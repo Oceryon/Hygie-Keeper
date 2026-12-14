@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
@@ -46,6 +47,15 @@ public sealed class SurveillanceVM : Section
     public ICommand PlanifierCommande { get; }
     public ICommand DeplanifierCommande { get; }
     public ICommand RelancerEnAdminCommande { get; }
+    public ICommand LancerMaintenantCommande { get; }
+
+    private bool _nettoyageEnCours;
+
+    public bool NettoyageEnCours
+    {
+        get => _nettoyageEnCours;
+        private set => Changer(ref _nettoyageEnCours, value);
+    }
 
     public double Cpu
     {
@@ -102,6 +112,7 @@ public sealed class SurveillanceVM : Section
         PlanifierCommande = new Commande(Planifier);
         DeplanifierCommande = new Commande(Deplanifier, () => EstPlanifie);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
+        LancerMaintenantCommande = new CommandeAsynchrone(LancerMaintenantAsync, () => !NettoyageEnCours);
     }
 
     public override void Activer()
@@ -193,6 +204,58 @@ public sealed class SurveillanceVM : Section
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         LirePlanification();
+    }
+
+    /// <summary>
+    /// Un passage tout de suite, identique au passage planifié : par la tâche quand elle existe (son
+    /// réglage est ainsi éprouvé), sinon par l'exécutable lui-même avec le même argument. La fin est
+    /// annoncée par la notification Windows du passage, et relue ici.
+    /// </summary>
+    private async Task LancerMaintenantAsync()
+    {
+        if (MessageBox.Show("Lancer maintenant le nettoyage planifié ?\n\nLes catégories du Nettoyage cochées par défaut, "
+                + "sans aperçu, en sautant celles dont un logiciel est ouvert. Une notification annoncera la fin.",
+                "Surveillance", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+
+        NettoyageEnCours = true;
+        EtatPlanification = "Nettoyage en cours…";
+        try
+        {
+            int code;
+            if (EstPlanifie)
+                code = await AttendreTacheAsync();
+            else
+            {
+                using var processus = Process.Start(Environment.ProcessPath!, NettoyagePlanifie.Argument);
+                await processus.WaitForExitAsync();
+                code = processus.ExitCode;
+            }
+            LirePlanification();
+            if (code != 0)
+                EtatPlanification = $"Le passage a échoué (code {code}) : détail dans {App.FichierErreurs}. " + EtatPlanification;
+        }
+        catch (Exception e) when (e is COMException or System.ComponentModel.Win32Exception)
+        {
+            EtatPlanification = $"Lancement impossible : {e.Message}";
+        }
+        finally { NettoyageEnCours = false; }
+    }
+
+    private static async Task<int> AttendreTacheAsync()
+    {
+        NettoyagePlanifie.Lancer();
+        var debut = DateTime.Now;
+        bool vue = false;
+        while (true)
+        {
+            await Task.Delay(1500);
+            var (etat, dernierCode) = NettoyagePlanifie.Etat();
+            if (etat == NettoyagePlanifie.TacheEnCours)
+                vue = true;
+            else if (vue || DateTime.Now - debut > TimeSpan.FromSeconds(30))
+                return dernierCode;
+        }
     }
 
     private void Deplanifier()

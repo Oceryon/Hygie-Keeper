@@ -44,11 +44,15 @@ public partial class App : Application
             var bilan = NettoyageAutomatique.Executer(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), journal, CancellationToken.None);
             journal.Ecrire($"# bilan : {bilan.Octets} octets, {bilan.Elements} éléments, {bilan.Ignores} laissés");
             Historique.Ajouter("Nettoyage planifié", bilan.Octets, bilan.Elements);
+            var laisses = bilan.Ignores == 0 ? "" : $", {bilan.Ignores} laissés (en cours d'utilisation)";
+            Notification.Afficher("Nettoyage terminé",
+                $"{FormatTaille.Texte(bilan.Octets)} libérés, {bilan.Elements} éléments supprimés{laisses}.");
             return 0;
         }
         catch (Exception ex)
         {
             Journaliser(ex);
+            Notification.Afficher("Nettoyage interrompu", $"Détail dans {FichierErreurs}");
             return 1;
         }
     }

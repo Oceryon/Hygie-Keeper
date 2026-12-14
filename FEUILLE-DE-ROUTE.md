@@ -9,6 +9,10 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.3, 14/12/2026)
+
+- Nettoyage planifié : bouton « Lancer maintenant » (par la tâche quand elle existe, sinon par l'exécutable) et notification Windows à la fin de chaque passage, réussi ou non. L'identifiant de notification est déclaré sous `HKCU\Software\Classes\AppUserModelId\Hygie`.
+
 ## Fait (v1.2, 14/12/2026)
 
 - Page Mises à jour : lecture de `winget upgrade --include-unknown` (tableau à colonnes fixes, en-têtes localisés, identifiants tronqués signalés), mise à jour de la sélection paquet par paquet (`--id --exact --silent`), état de chacun.
@@ -29,6 +33,7 @@
 
 ## Pistes
 
+- Nettoyage du registre (demandé par Oceryon le 14/12/2026, après avoir été écarté au départ : voir « Écarté volontairement »). Le gain de performance reste nul sur Windows 10/11 ; l'intérêt est l'ordre, retirer ce qui pointe vers rien. Garde-fous à tenir : seulement des entrées dont la cible est vérifiablement absente (fichier, dossier ou clé), par familles nommées (extensions de fichiers sans programme associé, chemins d'applications `App Paths`, listes récentes et MUICache vers des fichiers disparus, entrées de désinstallation et de démarrage orphelines, déjà couvertes ailleurs) ; jamais les classes COM ni les bibliothèques de types en masse, jamais `HKLM\SYSTEM` ; aperçu coché par famille, sauvegarde .reg avant toute suppression et restauration en un clic depuis l'application ; aucun « score » ni promesse de vitesse.
 - Option « chiffrer avec EFS » dans les Dossiers protégés, avec export du certificat dès la première utilisation (voir l'étude).
 - Applications du Microsoft Store (MSIX) dans la page Programmes.
 - Impact de chaque programme sur la durée du démarrage, si une source fiable existe (journal Diagnostics-Performance, lisible seulement en administrateur).
@@ -44,7 +49,7 @@
 
 ## Écarté volontairement
 
-- Nettoyeur et défragmenteur de registre : aucun gain mesurable sur Windows 10/11, risque de casser des applications ; Microsoft ne prend pas en charge ces outils.
+- Défragmenteur de registre : aucun gain mesurable sur Windows 10/11, risque de casser des applications ; Microsoft ne prend pas en charge ces outils. Le nettoyage du registre, écarté pour les mêmes raisons au départ, est passé dans les pistes à la demande de Oceryon (14/12/2026), avec les garde-fous qui y sont décrits.
 - Défragmentation : inutile sur SSD, et Windows optimise seul les disques durs (« Défragmenter et optimiser les lecteurs »).
 - Optimiseur de mémoire : vider la RAM force Windows à la recharger, ce qui ralentit.
 - Vidage du dossier Prefetch : Windows s'en sert pour lancer les programmes plus vite.

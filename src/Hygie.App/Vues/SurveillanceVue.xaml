@@ -101,6 +101,8 @@
                         <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,16,0" Foreground="{StaticResource Texte}" />
                         <Button Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" Command="{Binding PlanifierCommande}" />
                         <Button Content="Supprimer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding DeplanifierCommande}" />
+                        <Button Content="Lancer maintenant" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding LancerMaintenantCommande}"
+                                ToolTip="Un passage tout de suite, identique au passage planifié" />
                     </StackPanel>
                     <TextBlock Text="{Binding EtatPlanification}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{StaticResource Texte}" />
                 </StackPanel>
