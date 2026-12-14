@@ -41,6 +41,7 @@ public sealed class CategorieVM(ICategorieNettoyage categorie, bool estAdmin) : 
 
     public string Volume => _analyse is null ? ""
         : _analyse.Nombre == 0 ? "Rien à nettoyer"
+        : _analyse.Taille == 0 ? $"{_analyse.Nombre:N0} élément{(_analyse.Nombre > 1 ? "s" : "")}"
         : $"{FormatTaille.Texte(_analyse.Taille)} · {_analyse.Nombre:N0} élément{(_analyse.Nombre > 1 ? "s" : "")}";
 
     public string Statut
@@ -57,8 +58,13 @@ public sealed class NettoyageVM : Section
     private string _resume = "Lance une analyse pour voir ce qui peut être supprimé. Rien n'est effacé sans ta confirmation.";
     private CancellationTokenSource? _annulation;
 
-    public override string Titre => "Nettoyage";
-    public override string Icone => "\uE74D";
+    private readonly string _titre;
+    private readonly string _icone;
+
+    public override string Titre => _titre;
+    public override string Icone => _icone;
+    public string Entete { get; }
+    public string SousTitre { get; }
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<CategorieVM> Categories { get; }
@@ -94,9 +100,18 @@ public sealed class NettoyageVM : Section
         private set => Changer(ref _resume, value);
     }
 
-    public NettoyageVM()
+    public NettoyageVM() : this("Nettoyage", "\uE74D", "Nettoyage du disque",
+        "Fichiers temporaires, caches et résidus de Windows et des logiciels installés.", CatalogueNettoyage.Toutes())
     {
-        Categories = new(CatalogueNettoyage.Toutes()
+    }
+
+    public NettoyageVM(string titre, string icone, string entete, string sousTitre, IEnumerable<ICategorieNettoyage> catalogue)
+    {
+        _titre = titre;
+        _icone = icone;
+        Entete = entete;
+        SousTitre = sousTitre;
+        Categories = new(catalogue
             .Where(c => c.EstPresente)
             .Select(c => new CategorieVM(c, EstAdmin)));
         VueCategories = CollectionViewSource.GetDefaultView(Categories);
@@ -160,6 +175,15 @@ public sealed class NettoyageVM : Section
     private async Task NettoyerAsync()
     {
         var selection = Selection.Where(c => c.Analyse is { Nombre: > 0 }).ToList();
+        var bloquees = selection.Where(c => c.Categorie.ExigeFermeture && Processus.EnCours(c.Categorie.ProcessusBloquants).Count > 0).ToList();
+        foreach (var c in bloquees)
+            c.Statut = $"Ferme {string.Join(", ", Processus.EnCours(c.Categorie.ProcessusBloquants))} pour effacer ceci";
+        selection = selection.Except(bloquees).ToList();
+        if (selection.Count == 0)
+        {
+            Resume = "Les logiciels concernés sont ouverts : ferme-les, puis relance le nettoyage.";
+            return;
+        }
         long total = selection.Sum(c => c.Analyse!.Taille);
         int nombre = selection.Sum(c => c.Analyse!.Nombre);
 

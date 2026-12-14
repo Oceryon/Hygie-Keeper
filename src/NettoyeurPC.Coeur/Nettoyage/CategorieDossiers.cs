@@ -18,7 +18,8 @@ public sealed class CategorieDossiers(
     Func<IEnumerable<CibleDossier>> cibles,
     bool cocheeParDefaut = true,
     bool necessiteAdmin = false,
-    IReadOnlyList<string>? processusBloquants = null) : ICategorieNettoyage
+    IReadOnlyList<string>? processusBloquants = null,
+    bool exigeFermeture = false) : ICategorieNettoyage
 {
     public string Id => id;
     public string Nom => nom;
@@ -27,6 +28,7 @@ public sealed class CategorieDossiers(
     public bool CocheeParDefaut => cocheeParDefaut;
     public bool NecessiteAdmin => necessiteAdmin;
     public IReadOnlyList<string> ProcessusBloquants => processusBloquants ?? [];
+    public bool ExigeFermeture => exigeFermeture;
 
     public bool EstPresente => Cibles().Any(c => Directory.Exists(c.Racine));
 
