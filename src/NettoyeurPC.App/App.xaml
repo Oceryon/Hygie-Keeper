@@ -66,6 +66,10 @@
             <vues:DemarrageVue />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:ProgrammesVM}">
+            <vues:ProgrammesVue />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:SectionAVenir}">
             <StackPanel Margin="32,28">
                 <TextBlock Text="{Binding Titre}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
