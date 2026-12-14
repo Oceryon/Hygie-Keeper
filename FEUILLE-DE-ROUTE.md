@@ -5,9 +5,13 @@
 - Squelette : solution .NET 10, cœur séparé de l'interface, tests.
 - Nettoyage du disque : 24 catégories (Windows, corbeille, navigateurs Chromium et Firefox, Discord, VS Code, Spotify, Steam, caches de shaders DirectX, AMD, NVIDIA), aperçu, confirmation, annulation, journal, relance en administrateur. Une catégorie n'apparaît que si le logiciel concerné est installé.
 
+## Fait (v0.2, 14/12/2026)
+
+- Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
+
 ## À faire, par ordre proposé
 
-1. Démarrage : programmes lancés à l'ouverture de session (clés Run, dossier Démarrage), désactivables sans suppression par la même clé `StartupApproved` que le Gestionnaire des tâches ; tâches planifiées et services tiers.
+1. Démarrage, suite : services tiers (type de démarrage automatique ou manuel, par l'API du gestionnaire de services) ; suppression des seules entrées orphelines ; impact mesuré sur la durée du démarrage, si une source fiable existe.
 2. Programmes : liste des logiciels installés (clés Uninstall), désinstallation par leur propre désinstallateur, puis recherche des restes avec aperçu.
 3. Confidentialité : historique, cookies, données de formulaire par navigateur ; documents récents, listes de raccourcis, historique de l'Exécuter ; broyeur de fichiers.
 4. Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par empreinte.

@@ -34,10 +34,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Sections =
         [
             new NettoyageVM(),
-            new SectionAVenir("Démarrage", "\uE7E8",
-                "Ce qui se lance avec Windows, et ce que ça coûte au démarrage.",
-                ["Programmes lancés à l'ouverture de session (clés Run, dossier Démarrage), activables et désactivables sans rien supprimer",
-                 "Tâches planifiées tierces", "Services non Microsoft", "Impact mesuré sur la durée du démarrage"]),
+            new DemarrageVM(),
             new SectionAVenir("Programmes", "\uE74C",
                 "Désinstaller proprement.",
                 ["Liste des programmes installés avec taille et date", "Désinstallation par le programme lui-même",

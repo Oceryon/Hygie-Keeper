@@ -1,0 +1,76 @@
+<UserControl x:Class="NettoyeurPC.App.Vues.DemarrageVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="32,28,32,20">
+
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Démarrage" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
+            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap"
+                       Text="Ce qui se lance avec Windows. Décocher désactive sans rien supprimer, comme le Gestionnaire des tâches : recocher suffit pour revenir en arrière." />
+
+            <Border Background="{StaticResource FondAlerte}" CornerRadius="6" Padding="14,10" Margin="0,0,0,14"
+                    Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}"
+                            Padding="12,5" Command="{Binding RelancerEnAdminCommande}" />
+                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Alerte}"
+                               Text="Sans droits administrateur, les programmes lancés pour tous les utilisateurs ne peuvent pas être modifiés." />
+                </DockPanel>
+            </Border>
+
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
+                           Foreground="{StaticResource Texte}" />
+            </DockPanel>
+        </StackPanel>
+
+        <Border Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}" BorderThickness="1" CornerRadius="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                <ItemsControl ItemsSource="{Binding VueElements}">
+                    <ItemsControl.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Margin="10,14,0,4"
+                                               Foreground="{StaticResource Accent}" />
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ItemsControl.GroupStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="10,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding EstActif}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top" Margin="0,3,0,0"
+                                          ToolTip="Coché : lancé au démarrage. Décoché : désactivé." />
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
+                                        <TextBlock Text="{Binding Editeur, StringFormat='  ·  {0}'}" Foreground="{StaticResource TexteDiscret}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Commande}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                               FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TexteDiscret}"
+                                               ToolTip="{Binding Commande}" />
+                                    <TextBlock Text="{Binding Emplacement}" FontSize="12" Foreground="{StaticResource TexteDiscret}" />
+                                    <TextBlock Text="Le fichier lancé n'existe plus : entrée orpheline, sans doute laissée par une désinstallation."
+                                               FontSize="12.5" Foreground="{StaticResource Alerte}"
+                                               Visibility="{Binding CibleIntrouvable, Converter={StaticResource SiVrai}}" />
+                                    <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="{StaticResource Alerte}"
+                                               Visibility="{Binding Note, Converter={StaticResource SiTexte}}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Content="Emplacement" Style="{StaticResource BoutonBase}" Padding="10,4" FontSize="12.5"
+                                        Margin="16,0,0,0" VerticalAlignment="Top" Command="{Binding OuvrirEmplacementCommande}"
+                                        ToolTip="Ouvre l'Explorateur sur le fichier lancé" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</UserControl>
