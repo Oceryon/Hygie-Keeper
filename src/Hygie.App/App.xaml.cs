@@ -19,19 +19,20 @@ public partial class App : Application
         if (e.Args.Contains(Migration.Argument, StringComparer.OrdinalIgnoreCase))
         {
             // Lancé par le script d'installation : la reprise de NettoyeurPC est faite, rien d'autre.
-            StartupUri = null;
             Shutdown(0);
             return;
         }
         if (e.Args.Contains(NettoyagePlanifie.Argument, StringComparer.OrdinalIgnoreCase))
         {
             // Lancé par la tâche planifiée : pas de fenêtre, pas de question, un journal et l'historique.
-            StartupUri = null;
             Shutdown(NettoyerSansFenetre());
             return;
         }
         DispatcherUnhandledException += Erreur;
         base.OnStartup(e);
+        // La fenêtre s'ouvre ici et pas par StartupUri dans App.xaml : WPF refuse de remettre
+        // StartupUri à null, ce qui faisait planter les modes sans fenêtre (--migrer, --nettoyage-auto).
+        new FenetrePrincipale().Show();
     }
 
     private static int NettoyerSansFenetre()
