@@ -5,6 +5,12 @@ public abstract class Section : ObservableObject
 {
     public abstract string Titre { get; }
     public abstract string Icone { get; }
+
+    /// <summary>Appelé quand la page s'affiche (rafraîchir, démarrer un minuteur).</summary>
+    public virtual void Activer() { }
+
+    /// <summary>Appelé quand on la quitte.</summary>
+    public virtual void Desactiver() { }
 }
 
 /// <summary>Module pas encore écrit : la page dit ce qu'il fera.</summary>
@@ -25,7 +31,15 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     public Section SectionCourante
     {
         get => _sectionCourante;
-        set => Changer(ref _sectionCourante, value);
+        set
+        {
+            var ancienne = _sectionCourante;
+            if (Changer(ref _sectionCourante, value))
+            {
+                ancienne.Desactiver();
+                value.Activer();
+            }
+        }
     }
 
     public FenetrePrincipaleVM()
@@ -41,10 +55,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
                 NettoyeurPC.Coeur.Confidentialite.CatalogueConfidentialite.Toutes()),
             new BroyeurVM(),
             new EspaceVM(),
-            new SectionAVenir("Surveillance", "\uE9D9",
-                "L'état du PC en un coup d'œil.",
-                ["Processus les plus gourmands", "Températures et santé des disques (SMART)",
-                 "Nettoyage planifié par le Planificateur de tâches"]),
+            new SurveillanceVM(),
             new SectionAVenir("Dossiers protégés", "\uE72E",
                 "Masquer et verrouiller des dossiers par mot de passe.",
                 ["Masquage et verrouillage par les droits NTFS, mot de passe haché (PBKDF2)",

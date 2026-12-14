@@ -218,6 +218,7 @@ public sealed class NettoyageVM : Section
                     : $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés, {bilan.Ignores:N0} en cours d'utilisation laissés";
                 Progression = 100.0 * (i + 1) / selection.Count;
             }
+            Historique.Ajouter(Titre, libere, nombre);
             Resume = $"{FormatTaille.Texte(libere)} libérés."
                 + (ignores > 0 ? $" {ignores:N0} fichiers verrouillés ont été laissés en place." : "");
         }
