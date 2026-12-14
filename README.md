@@ -21,6 +21,7 @@ L'application démarre sans droits administrateur. Les catégories système (Win
 - `src/NettoyeurPC.Coeur` : la logique, sans interface (catégories de nettoyage, parcours du disque, journal). Testable seule.
 - `src/NettoyeurPC.App` : l'interface WPF (MVVM sans bibliothèque tierce).
 - `tests/NettoyeurPC.Tests` : tests xUnit du cœur.
+- `outils/icone` : source de l'icône. `dessiner.ps1` la trace en vectoriel avec WPF à chaque taille (à lancer avec `powershell.exe`, qui tourne en STA), `assembler.py` réunit les PNG en `.ico` sans bibliothèque.
 
 ## Règles de sûreté du nettoyage
 

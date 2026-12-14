@@ -6,7 +6,12 @@
     <RootNamespace>NettoyeurPC.App</RootNamespace>
     <AssemblyName>NettoyeurPC</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Ressources\NettoyeurPC.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Ressources\NettoyeurPC.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\NettoyeurPC.Coeur\NettoyeurPC.Coeur.csproj" />
