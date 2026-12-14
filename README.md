@@ -10,6 +10,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 - Nettoyage : 24 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
 - Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
 - Programmes : désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg).
+- Mises à jour : logiciels dont winget connaît une version plus récente, mis à jour par winget à la demande.
 - Confidentialité : traces de Windows et des navigateurs ; jamais les mots de passe.
 - Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
 - Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par SHA-256.
