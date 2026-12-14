@@ -81,6 +81,36 @@ public sealed class GestionnaireDemarrage(SourcesDemarrage sources)
         cle.SetValue(element.Cle, Approbation.Valeur(actif, DateTime.UtcNow), RegistryValueKind.Binary);
     }
 
+    /// <summary>
+    /// Supprime une entrée orpheline (son fichier n'existe plus), et seulement celle-là. La valeur de
+    /// registre est d'abord exportée en .reg ; un fichier du dossier Démarrage part à la Corbeille.
+    /// Rend le chemin de la sauvegarde, ou nul pour un fichier envoyé à la Corbeille.
+    /// </summary>
+    public string? SupprimerOrphelin(ElementDemarrage element)
+    {
+        if (!element.CibleIntrouvable)
+            throw new InvalidOperationException("Seule une entrée dont le fichier a disparu peut être supprimée.");
+        var source = Sources().FirstOrDefault(s => s.Origine == element.Origine)
+            ?? throw new ArgumentException("Cet élément ne relève pas du registre ni des dossiers Démarrage.", nameof(element));
+
+        string? sauvegarde = null;
+        if (source.CleRun is not null)
+        {
+            sauvegarde = NettoyeurPC.Coeur.Systeme.Sauvegardes.ExporterValeur(source.Racine, source.CleRun, element.Cle, "demarrage-" + element.Nom);
+            using var run = source.Racine.OpenSubKey(source.CleRun, writable: true);
+            run?.DeleteValue(element.Cle, throwOnMissingValue: false);
+        }
+        else
+        {
+            var fichier = Path.Combine(source.Dossier!, element.Cle);
+            if (!NettoyeurPC.Coeur.Systeme.Corbeille.Envoyer([fichier]))
+                throw new IOException($"Impossible d'envoyer {fichier} à la Corbeille.");
+        }
+        using (var approbations = source.Racine.OpenSubKey(source.CleApprobation, writable: true))
+            approbations?.DeleteValue(element.Cle, throwOnMissingValue: false);
+        return sauvegarde;
+    }
+
     internal static ElementDemarrage Creer(string nom, string cle, string commande, OrigineDemarrage origine, bool actif)
     {
         var executable = LigneCommande.Resoudre(LigneCommande.Executable(commande));
