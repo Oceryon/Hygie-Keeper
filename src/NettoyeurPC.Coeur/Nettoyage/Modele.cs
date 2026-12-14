@@ -34,6 +34,12 @@ public interface ICategorieNettoyage
     /// <summary>Faux quand le logiciel concerné n'est pas installé : la catégorie n'est pas affichée.</summary>
     bool EstPresente { get; }
 
+    /// <summary>
+    /// Vrai quand effacer pendant que le logiciel tourne risquerait d'abîmer ses données (bases SQLite
+    /// d'un navigateur) : la catégorie est alors sautée tant qu'un de ses processus est ouvert.
+    /// </summary>
+    bool ExigeFermeture => false;
+
     ResultatAnalyse Analyser(CancellationToken jeton);
 
     ResultatNettoyage Nettoyer(ResultatAnalyse analyse, JournalNettoyage? journal, CancellationToken jeton);
