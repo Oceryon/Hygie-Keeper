@@ -1,0 +1,127 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Input;
+using Microsoft.Win32;
+using Hygie.Coeur.Confidentialite;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.App.VuesModeles;
+
+public sealed class BroyeurVM : Section
+{
+    private string? _selection;
+    private string _resume = "Ajoute des fichiers ou des dossiers. Le broyage est irréversible : pas de Corbeille.";
+    private string _avertissementSsd = "";
+    private bool _enCours;
+    private CancellationTokenSource? _annulation;
+
+    public override string Titre => "Broyeur";
+    public override string Icone => "";
+
+    public ObservableCollection<string> Elements { get; } = [];
+    public ICommand AjouterFichiersCommande { get; }
+    public ICommand AjouterDossierCommande { get; }
+    public ICommand RetirerCommande { get; }
+    public ICommand BroyerCommande { get; }
+    public ICommand AnnulerCommande { get; }
+
+    public string? Selection
+    {
+        get => _selection;
+        set => Changer(ref _selection, value);
+    }
+
+    public string Resume
+    {
+        get => _resume;
+        private set => Changer(ref _resume, value);
+    }
+
+    public string AvertissementSsd
+    {
+        get => _avertissementSsd;
+        private set => Changer(ref _avertissementSsd, value);
+    }
+
+    public bool EnCours
+    {
+        get => _enCours;
+        private set => Changer(ref _enCours, value);
+    }
+
+    public BroyeurVM()
+    {
+        AjouterFichiersCommande = new Commande(AjouterFichiers, () => !EnCours);
+        AjouterDossierCommande = new Commande(AjouterDossier, () => !EnCours);
+        RetirerCommande = new Commande(() => { Elements.Remove(Selection!); MettreAJourSsd(); }, () => !EnCours && Selection is not null);
+        BroyerCommande = new CommandeAsynchrone(BroyerAsync, () => !EnCours && Elements.Count > 0);
+        AnnulerCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
+    }
+
+    private void AjouterFichiers()
+    {
+        var dialogue = new OpenFileDialog { Multiselect = true, Title = "Fichiers à broyer" };
+        if (dialogue.ShowDialog() == true)
+            foreach (var f in dialogue.FileNames)
+                Ajouter(f);
+    }
+
+    private void AjouterDossier()
+    {
+        var dialogue = new OpenFolderDialog { Title = "Dossier à broyer (avec tout son contenu)" };
+        if (dialogue.ShowDialog() == true)
+            Ajouter(dialogue.FolderName);
+    }
+
+    private void Ajouter(string chemin)
+    {
+        if (!Broyeur.EstAutorise(chemin))
+        {
+            MessageBox.Show($"{chemin}\n\nDossier système ou dossier personnel racine : broyage refusé.", "Broyeur",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (!Elements.Contains(chemin, StringComparer.OrdinalIgnoreCase))
+            Elements.Add(chemin);
+        MettreAJourSsd();
+    }
+
+    private void MettreAJourSsd()
+    {
+        var ssd = Elements.Select(e => Path.GetPathRoot(e)!).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Where(r => Disques.EstSsd(r) == true).ToList();
+        AvertissementSsd = ssd.Count == 0 ? ""
+            : $"{string.Join(", ", ssd)} : disque SSD. L'écrasement n'y est pas garanti (le contrôleur écrit ailleurs) ; "
+              + "le fichier disparaît, mais seul le chiffrement du disque (BitLocker) empêche à coup sûr une récupération.";
+    }
+
+    private async Task BroyerAsync()
+    {
+        var liste = Elements.ToList();
+        if (MessageBox.Show($"Détruire définitivement {liste.Count} élément(s) ?\n\n{string.Join("\n", liste.Take(10))}"
+                + (liste.Count > 10 ? "\n…" : "") + "\n\nAucune récupération possible, ni par la Corbeille ni par un logiciel.",
+                "Broyeur", MessageBoxButton.OKCancel, MessageBoxImage.Stop) != MessageBoxResult.OK)
+            return;
+
+        _annulation = new CancellationTokenSource();
+        EnCours = true;
+        var progression = new Progress<string>(f => Resume = $"Broyage : {f}");
+        try
+        {
+            var bilan = await Task.Run(() => Broyeur.Broyer(liste, progression, _annulation.Token));
+            Elements.Clear();
+            Resume = $"{bilan.Broyes} fichier(s) broyé(s) ({FormatTaille.Texte(bilan.Octets)})."
+                + (bilan.Echecs > 0 ? $" {bilan.Echecs} fichier(s) ouverts ou protégés laissés en place." : "");
+        }
+        catch (OperationCanceledException) { Resume = "Broyage interrompu : les fichiers déjà traités sont détruits."; }
+        catch (InvalidOperationException e) { Resume = e.Message; }
+        finally
+        {
+            EnCours = false;
+            _annulation = null;
+            CommandManager.InvalidateRequerySuggested();
+            MettreAJourSsd();
+        }
+    }
+}

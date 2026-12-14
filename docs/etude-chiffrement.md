@@ -10,11 +10,11 @@ Décembre 2026. Question posée par la feuille de route : faut-il ajouter aux do
 
 ## Trois façons d'obtenir un vrai chiffrement
 
-1. Chiffrer dans NettoyeurPC, fichier par fichier (AES-256-GCM, clé dérivée du mot de passe par PBKDF2 ou Argon2).
+1. Chiffrer dans Hygie, fichier par fichier (AES-256-GCM, clé dérivée du mot de passe par PBKDF2 ou Argon2).
    - Pour : tout dans une seule application, aucun outil tiers.
-   - Contre : c'est le seul choix où une erreur de NettoyeurPC peut faire perdre des données pour de bon. Il faut gérer une coupure de courant au milieu d'un dossier de 20 Go (journal de reprise), les fichiers ouverts, les copies temporaires en clair que laissent les logiciels, la récupération en cas d'oubli du mot de passe (il n'y en a pas : c'est le principe). Le dossier n'est pas utilisable tant qu'il est chiffré : il faut tout déchiffrer pour travailler dedans, puis tout rechiffrer.
+   - Contre : c'est le seul choix où une erreur d'Hygie peut faire perdre des données pour de bon. Il faut gérer une coupure de courant au milieu d'un dossier de 20 Go (journal de reprise), les fichiers ouverts, les copies temporaires en clair que laissent les logiciels, la récupération en cas d'oubli du mot de passe (il n'y en a pas : c'est le principe). Le dossier n'est pas utilisable tant qu'il est chiffré : il faut tout déchiffrer pour travailler dedans, puis tout rechiffrer.
 2. EFS, le chiffrement de fichiers intégré à NTFS (Windows Pro, que tu as).
-   - Pour : transparent pour toi, illisible pour les autres comptes et hors de Windows ; NettoyeurPC n'aurait qu'à l'activer (`File.Encrypt`).
+   - Pour : transparent pour toi, illisible pour les autres comptes et hors de Windows ; Hygie n'aurait qu'à l'activer (`File.Encrypt`).
    - Contre : la clé est liée à ton compte Windows, pas à un mot de passe de dossier ; perdre le profil sans avoir exporté le certificat, c'est perdre les fichiers. Ne protège pas contre quelqu'un qui ouvre ta session.
 3. Ce qui existe déjà et est éprouvé : BitLocker (tout le disque) ou un conteneur VeraCrypt (un fichier qui se monte comme un lecteur, avec son propre mot de passe).
    - Pour : audité, utilisé par des millions de personnes, résistant aux coupures, le conteneur s'utilise comme un lecteur ordinaire.
@@ -22,6 +22,6 @@ Décembre 2026. Question posée par la feuille de route : faut-il ajouter aux do
 
 ## Recommandation
 
-Ne pas écrire de chiffrement maison dans NettoyeurPC. Le bénéfice (un seul outil) ne compense pas le risque de perte définitive de données, qui serait le pire défaut possible pour un utilitaire censé protéger. La page Dossiers protégés le dit et oriente vers BitLocker ou VeraCrypt pour les données vraiment sensibles.
+Ne pas écrire de chiffrement maison dans Hygie. Le bénéfice (un seul outil) ne compense pas le risque de perte définitive de données, qui serait le pire défaut possible pour un utilitaire censé protéger. La page Dossiers protégés le dit et oriente vers BitLocker ou VeraCrypt pour les données vraiment sensibles.
 
-Si le besoin se confirme, l'option la moins risquée serait d'ajouter une case « chiffrer avec EFS » : Windows fait le travail, NettoyeurPC ne fait que l'activer, et l'application devrait alors proposer l'export du certificat (`cipher /x`) dès la première utilisation.
+Si le besoin se confirme, l'option la moins risquée serait d'ajouter une case « chiffrer avec EFS » : Windows fait le travail, Hygie ne fait que l'activer, et l'application devrait alors proposer l'export du certificat (`cipher /x`) dès la première utilisation.
