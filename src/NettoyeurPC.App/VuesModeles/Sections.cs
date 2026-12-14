@@ -35,10 +35,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         [
             new NettoyageVM(),
             new DemarrageVM(),
-            new SectionAVenir("Programmes", "\uE74C",
-                "Désinstaller proprement.",
-                ["Liste des programmes installés avec taille et date", "Désinstallation par le programme lui-même",
-                 "Recherche des restes (dossiers, raccourcis) après désinstallation, avec aperçu avant suppression"]),
+            new ProgrammesVM(),
             new SectionAVenir("Confidentialité", "\uEA18",
                 "Effacer les traces d'utilisation.",
                 ["Historique, cookies et données de formulaire des navigateurs, au choix par navigateur",
