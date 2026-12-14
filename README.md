@@ -2,7 +2,27 @@
 
 Outil de nettoyage et d'entretien de Windows 11, écrit sur mesure pour remplacer Wise Care 365, CCleaner et Wise Folder Hider. Code original : aucun logiciel existant n'a été décompilé ; les fonctions s'appuient sur les API Windows documentées.
 
-## Lancer
+## Ce qu'il fait
+
+- Accueil : espace libre par lecteur, place libérée au fil des nettoyages, exclusions, outils de Windows (point de restauration, Nettoyage de disque, DISM).
+- Nettoyage : 24 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
+- Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
+- Programmes : désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg).
+- Confidentialité : traces de Windows et des navigateurs ; jamais les mots de passe.
+- Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
+- Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par SHA-256.
+- Surveillance : processeur, mémoire, programmes actifs, santé des disques ; nettoyage planifié chaque semaine.
+- Dossiers protégés : masquage et verrou NTFS par mot de passe (ce n'est pas du chiffrement : voir [docs/etude-chiffrement.md](docs/etude-chiffrement.md)).
+
+## Installer
+
+```powershell
+powershell -NoProfile -File outils\installer.ps1
+```
+
+Publie l'application dans `%LocalAppData%\Programs\NettoyeurPC` et crée le raccourci du menu Démarrer. La même commande met à jour une installation (application fermée).
+
+## Développer
 
 Prérequis : SDK .NET 10 (`winget install Microsoft.DotNet.SDK.10`).
 
@@ -21,6 +41,8 @@ L'application démarre sans droits administrateur. Les catégories système (Win
 - `src/NettoyeurPC.Coeur` : la logique, sans interface (catégories de nettoyage, parcours du disque, journal). Testable seule.
 - `src/NettoyeurPC.App` : l'interface WPF (MVVM sans bibliothèque tierce).
 - `tests/NettoyeurPC.Tests` : tests xUnit du cœur.
+- `outils/installer.ps1` : publication et raccourci.
+- `docs/` : études et choix de conception.
 - `outils/icone` : source de l'icône. `dessiner.ps1` la trace en vectoriel avec WPF à chaque taille (à lancer avec `powershell.exe`, qui tourne en STA), `assembler.py` réunit les PNG en `.ico` sans bibliothèque.
 
 ## Règles de sûreté du nettoyage
@@ -33,6 +55,9 @@ Un nettoyeur qui se trompe détruit des données ; ces règles sont testées.
 4. Les fichiers récents (moins de 24 h dans les temporaires, 3 jours pour Windows Update) sont gardés.
 5. Les dossiers racines sont conservés, seuls leurs sous-dossiers vides partent.
 6. Rien n'est effacé sans aperçu ni confirmation ; chaque suppression est tracée dans `%LocalAppData%\NettoyeurPC\journaux\`.
+7. Les chemins listés dans les exclusions ne sont jamais supprimés, vérifiés à l'analyse et de nouveau au nettoyage.
+8. Ailleurs que dans le Nettoyage, rien n'est définitif sans le dire : Corbeille pour les fichiers, export .reg ou .xml avant toute suppression dans le registre ou le Planificateur (`%LocalAppData%\NettoyeurPC\sauvegardes\`). Seul le Broyeur détruit, après une confirmation qui le dit.
+9. Le nettoyage planifié est plus prudent que le manuel : catégories cochées par défaut seulement, et toute catégorie dont un logiciel est ouvert est sautée.
 
 Les erreurs imprévues sont détaillées dans `%LocalAppData%\NettoyeurPC\erreurs.log`.
 

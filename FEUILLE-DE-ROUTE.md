@@ -9,7 +9,23 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
-## À faire, par ordre proposé
+## Fait (v1.0, 14/12/2026)
+
+- Démarrage, suite : services tiers (automatique, manuel, désactivé, par l'API du gestionnaire de services) ; retrait des entrées orphelines après export .reg ou .xml.
+- Programmes : inventaire des clés Uninstall, désinstallation par le désinstallateur du logiciel, recherche des restes (dossiers à son nom, clés Software, entrée orpheline) avec gardes, retrait vers la Corbeille et sauvegarde .reg.
+- Confidentialité : documents récents, listes de raccourcis, historiques de la boîte Exécuter et de l'Explorateur ; historique et cookies des navigateurs Chromium, cookies et formulaires de Firefox, navigateur fermé obligatoire. Broyeur avec détection du SSD.
+- Espace disque : dossiers les plus lourds avec descente, 100 plus gros fichiers, doublons (taille, puis début, puis SHA-256).
+- Surveillance : processeur, mémoire, programmes actifs, santé des disques (Storage de Windows) ; nettoyage planifié hebdomadaire en mode silencieux ; historique de la place libérée.
+- Dossiers protégés : mot de passe PBKDF2, masquage, verrou NTFS hérité, commande de secours. Chiffrement étudié et écarté : [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
+- Améliorations : page d'Accueil, exclusions du nettoyage, lanceurs des outils de Windows (point de restauration, Nettoyage de disque, DISM), script d'installation.
+
+## Pistes
+
+- Option « chiffrer avec EFS » dans les Dossiers protégés, avec export du certificat dès la première utilisation (voir l'étude).
+- Applications du Microsoft Store (MSIX) dans la page Programmes.
+- Impact de chaque programme sur la durée du démarrage, si une source fiable existe (journal Diagnostics-Performance, lisible seulement en administrateur).
+
+## Feuille de route initiale (réalisée)
 
 1. Démarrage, suite : services tiers (type de démarrage automatique ou manuel, par l'API du gestionnaire de services) ; suppression des seules entrées orphelines ; impact mesuré sur la durée du démarrage, si une source fiable existe.
 2. Programmes : liste des logiciels installés (clés Uninstall), désinstallation par leur propre désinstallateur, puis recherche des restes avec aperçu.
@@ -24,7 +40,9 @@
 - Défragmentation : inutile sur SSD, et Windows optimise seul les disques durs (« Défragmenter et optimiser les lecteurs »).
 - Optimiseur de mémoire : vider la RAM force Windows à la recharger, ce qui ralentit.
 - Vidage du dossier Prefetch : Windows s'en sert pour lancer les programmes plus vite.
-- Windows.old et le magasin de composants (WinSxS) : à confier à `cleanmgr` et `DISM /StartComponentCleanup`, seuls sûrs ; un lancement depuis l'application est envisageable.
+- Windows.old et le magasin de composants (WinSxS) : confiés à `cleanmgr` et `DISM /StartComponentCleanup`, seuls sûrs, lancés depuis l'Accueil.
+- Mots de passe enregistrés des navigateurs, données de formulaire Chromium (même fichier que les adresses et les cartes), historique de Firefox (même base que les favoris) : jamais proposés.
+- Température du processeur : illisible sans pilote noyau ; non affichée plutôt qu'inventée.
 
 ## Broyeur de fichiers : limite à dire
 
