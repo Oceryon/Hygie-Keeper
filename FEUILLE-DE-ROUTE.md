@@ -35,6 +35,12 @@
 
 Toutes les propositions soumises le 14/12/2026 ont été acceptées, une par une. Les entrées détaillées plus bas (registre, zone de notification, EFS, Store, impact au démarrage) en font partie.
 
+Optimisations retenues le 14/12/2026 (toutes acceptées), chaque réglage réversible depuis Hygie :
+
+- Diagnostic : mémoire sous sa vitesse nominale (profil XMP/EXPO désactivé, repéré par la référence des barrettes ; constaté sur le poste : Corsair CMK32GX4M2E3200C16, 3200 MT/s prévus, 2133 en service), avec la marche à suivre dans le BIOS ; date du pilote graphique, alerte au-delà de trois mois ; TRIM des SSD vérifié et relancé à la demande ; mode d'alimentation affiché et modifiable.
+- Windows : moins de publicités et de suggestions (menu Démarrer, écran de verrouillage, Explorateur, Bing dans la recherche) ; télémétrie au minimum autorisé ; effets visuels allégés ; réglage de l'Assistant de stockage.
+- Jeux : profil « session de jeu » (pause de OneDrive et des mises à jour Windows, fermeture des programmes de fond choisis, rétablissement en fin de session) ; planification GPU accélérée par le matériel et Mode Jeu ; enregistrement en arrière-plan de la Xbox Game Bar désactivable ; caches web d'Epic Games, EA app et Ubisoft Connect dans le Nettoyage.
+
 - Nom affiché « Hygie Cleaner » dans la fenêtre, le menu Démarrer et les notifications (le projet, l'exécutable et le dossier de données gardent « Hygie »).
 - Test réel de la désinstallation : faux programme jetable inscrit dans le profil, désinstallé par Hygie, restes retirés et vérifiés.
 - Restauration des sauvegardes depuis l'application : liste des .reg et .xml de `%LocalAppData%\Hygie\sauvegardes\`, restauration en un clic. À faire avant le nettoyage du registre.
@@ -63,6 +69,7 @@ Toutes les propositions soumises le 14/12/2026 ont été acceptées, une par une
 
 - Défragmenteur de registre : aucun gain mesurable sur Windows 10/11, risque de casser des applications ; Microsoft ne prend pas en charge ces outils. Le nettoyage du registre, écarté pour les mêmes raisons au départ, est passé dans les pistes à la demande de Oceryon (14/12/2026), avec les garde-fous qui y sont décrits.
 - Défragmentation : inutile sur SSD, et Windows optimise seul les disques durs (« Défragmenter et optimiser les lecteurs »).
+- « Boosters » de jeu et réglages réseau miracles (algorithme de Nagle, paramètres TCP), désactivation de services Windows en masse, « debloat » agressif : sans gain mesurable ou avec un risque de casse ; non proposés le 14/12/2026.
 - Optimiseur de mémoire : vider la RAM force Windows à la recharger, ce qui ralentit.
 - Vidage du dossier Prefetch : Windows s'en sert pour lancer les programmes plus vite.
 - Windows.old et le magasin de composants (WinSxS) : confiés à `cleanmgr` et `DISM /StartComponentCleanup`, seuls sûrs, lancés depuis l'Accueil.
