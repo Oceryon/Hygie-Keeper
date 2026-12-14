@@ -1,0 +1,119 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Hygie.Coeur.Programmes;
+
+/// <summary>Un logiciel pour lequel winget connaît une version plus récente.</summary>
+public sealed record MiseAJour(string Nom, string Id, string Version, string Disponible, string Source)
+{
+    /// <summary>winget tronque les colonnes trop longues par « … » : un identifiant tronqué ne se cible pas.</summary>
+    public bool IdComplet => !Id.EndsWith('…');
+}
+
+public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message);
+
+/// <summary>
+/// Mises à jour par winget, le gestionnaire de paquets de Windows. winget n'a pas de sortie JSON pour
+/// « upgrade » : on lit son tableau à colonnes fixes, dont les intitulés suivent la langue de Windows
+/// (Nom/ID/Version/Disponible/Source en français). Les positions des colonnes se prennent sur l'en-tête,
+/// repéré par la ligne de tirets qui le suit.
+/// </summary>
+public static partial class MisesAJour
+{
+    private const string Commune = "--disable-interactivity --accept-source-agreements";
+
+    public static async Task<IReadOnlyList<MiseAJour>> ListerAsync(CancellationToken jeton = default)
+    {
+        var (code, sortie) = await ExecuterAsync($"upgrade --include-unknown {Commune}", jeton);
+        var liste = Analyser(sortie);
+        if (liste.Count == 0 && code != 0 && !sortie.Contains('-'))
+            throw new InvalidOperationException($"winget a échoué (code 0x{code:X8}) : {DerniereLigne(sortie)}");
+        return liste;
+    }
+
+    /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>
+    public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
+    {
+        var (code, sortie) = await ExecuterAsync(
+            $"upgrade --id \"{id}\" --exact --silent --accept-package-agreements {Commune}", jeton);
+        return new ResultatMiseAJour(code == 0, code, DerniereLigne(sortie));
+    }
+
+    /// <summary>Lit tous les tableaux d'une sortie de « winget upgrade ».</summary>
+    public static IReadOnlyList<MiseAJour> Analyser(string sortie)
+    {
+        // La barre de progression se réécrit sur place par des retours chariot : seul le dernier état compte.
+        var lignes = sortie.Replace("\r\n", "\n").Split('\n')
+            .Select(l => l[(l.LastIndexOf('\r') + 1)..].TrimEnd())
+            .ToList();
+        var resultat = new List<MiseAJour>();
+        for (int i = 1; i < lignes.Count; i++)
+        {
+            if (!Tirets().IsMatch(lignes[i]))
+                continue;
+            var debuts = Mot().Matches(lignes[i - 1]).Select(m => m.Index).ToArray();
+            if (debuts.Length < 4)
+                continue;
+            for (i++; i < lignes.Count; i++)
+            {
+                var ligne = lignes[i];
+                if (ligne.Length <= debuts[3])
+                    break;
+                var champs = Enumerable.Range(0, debuts.Length).Select(c => Champ(ligne, debuts, c)).ToArray();
+                if (champs[1].Length == 0)
+                    break;
+                resultat.Add(new MiseAJour(champs[0], champs[1], champs[2], champs[3], champs.Length > 4 ? champs[4] : ""));
+            }
+        }
+        return resultat;
+    }
+
+    private static string Champ(string ligne, int[] debuts, int colonne)
+    {
+        int debut = debuts[colonne];
+        if (debut >= ligne.Length)
+            return "";
+        int fin = colonne + 1 < debuts.Length ? Math.Min(debuts[colonne + 1], ligne.Length) : ligne.Length;
+        return ligne[debut..fin].Trim();
+    }
+
+    private static string DerniereLigne(string sortie) =>
+        sortie.Replace("\r\n", "\n").Split('\n')
+            .Select(l => l[(l.LastIndexOf('\r') + 1)..].Trim())
+            .LastOrDefault(l => l.Length > 1 && !l.All(c => "-\\|/█▒ ".Contains(c))) ?? "";
+
+    private static async Task<(int Code, string Sortie)> ExecuterAsync(string arguments, CancellationToken jeton)
+    {
+        var info = new ProcessStartInfo(Executable(), arguments)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+        };
+        using var processus = Process.Start(info) ?? throw new InvalidOperationException("winget n'a pas pu être lancé.");
+        var sortie = processus.StandardOutput.ReadToEndAsync(jeton);
+        var erreurs = processus.StandardError.ReadToEndAsync(jeton);
+        await processus.WaitForExitAsync(jeton);
+        return (processus.ExitCode, await sortie + await erreurs);
+    }
+
+    /// <summary>winget est un alias d'exécution d'application, rangé dans WindowsApps.</summary>
+    private static string Executable()
+    {
+        var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Microsoft", "WindowsApps", "winget.exe");
+        if (File.Exists(alias))
+            return alias;
+        throw new InvalidOperationException("winget est introuvable : installe « Programme d'installation d'application » depuis le Microsoft Store.");
+    }
+
+    [GeneratedRegex(@"^-{20,}$")]
+    private static partial Regex Tirets();
+
+    [GeneratedRegex(@"\S+")]
+    private static partial Regex Mot();
+}

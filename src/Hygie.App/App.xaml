@@ -69,6 +69,10 @@
             <vues:ProgrammesVue />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:MisesAJourVM}">
+            <vues:MisesAJourVue />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:BroyeurVM}">
             <vues:BroyeurVue />
         </DataTemplate>
