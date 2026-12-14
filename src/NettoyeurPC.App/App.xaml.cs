@@ -1,6 +1,9 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using NettoyeurPC.Coeur.Nettoyage;
+using NettoyeurPC.Coeur.Surveillance;
+using NettoyeurPC.Coeur.Systeme;
 
 namespace NettoyeurPC.App;
 
@@ -12,20 +15,50 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (e.Args.Contains(NettoyagePlanifie.Argument, StringComparer.OrdinalIgnoreCase))
+        {
+            // Lancé par la tâche planifiée : pas de fenêtre, pas de question, un journal et l'historique.
+            StartupUri = null;
+            Shutdown(NettoyerSansFenetre());
+            return;
+        }
         DispatcherUnhandledException += Erreur;
         base.OnStartup(e);
     }
 
-    private static void Erreur(object sender, DispatcherUnhandledExceptionEventArgs e)
+    private static int NettoyerSansFenetre()
+    {
+        try
+        {
+            using var journal = JournalNettoyage.Ouvrir();
+            journal.Ecrire("# nettoyage planifié");
+            var bilan = NettoyageAutomatique.Executer(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), journal, CancellationToken.None);
+            journal.Ecrire($"# bilan : {bilan.Octets} octets, {bilan.Elements} éléments, {bilan.Ignores} laissés");
+            Historique.Ajouter("Nettoyage planifié", bilan.Octets, bilan.Elements);
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Journaliser(ex);
+            return 1;
+        }
+    }
+
+    private static void Journaliser(Exception ex)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FichierErreurs)!);
-            File.AppendAllText(FichierErreurs, $"--- {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n{e.Exception}\n\n");
+            File.AppendAllText(FichierErreurs, $"--- {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n{ex}\n\n");
         }
         catch (IOException)
         {
         }
+    }
+
+    private static void Erreur(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Journaliser(e.Exception);
         MessageBox.Show($"{e.Exception.Message}\n\nDétail dans {FichierErreurs}", "Erreur inattendue",
             MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;

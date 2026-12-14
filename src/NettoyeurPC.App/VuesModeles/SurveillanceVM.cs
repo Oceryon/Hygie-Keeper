@@ -1,0 +1,203 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Management;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Threading;
+using NettoyeurPC.Coeur.Nettoyage;
+using NettoyeurPC.Coeur.Surveillance;
+using NettoyeurPC.Coeur.Systeme;
+
+namespace NettoyeurPC.App.VuesModeles;
+
+public sealed record ProgrammeActifVM(string Nom, string Cpu, string Memoire, string Instances);
+
+public sealed record DisqueVM(string Nom, string Detail, string Sante, bool Alerte, string Compteurs);
+
+public sealed record JourVM(DayOfWeek Jour, string Nom);
+
+public sealed class SurveillanceVM : Section
+{
+    private readonly Moniteur _moniteur = new();
+    private readonly DispatcherTimer _minuteur = new() { Interval = TimeSpan.FromSeconds(2) };
+    private bool _mesureEnCours;
+    private double _cpu;
+    private double _memoirePart;
+    private string _memoireTexte = "";
+    private string _etatPlanification = "";
+    private bool _estPlanifie;
+    private JourVM _jour;
+    private int _heure = 12;
+    private bool _disquesCharges;
+
+    public override string Titre => "Surveillance";
+    public override string Icone => "";
+
+    public bool EstAdmin { get; } = Privileges.EstAdministrateur();
+    public ObservableCollection<ProgrammeActifVM> Programmes { get; } = [];
+    public ObservableCollection<DisqueVM> Disques { get; } = [];
+    public IReadOnlyList<JourVM> Jours { get; } = Enumerable.Range(1, 7)
+        .Select(i => (DayOfWeek)(i % 7))
+        .Select(j => new JourVM(j, CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetDayName(j)))
+        .ToList();
+    public IReadOnlyList<int> Heures { get; } = Enumerable.Range(0, 24).ToList();
+
+    public ICommand PlanifierCommande { get; }
+    public ICommand DeplanifierCommande { get; }
+    public ICommand RelancerEnAdminCommande { get; }
+
+    public double Cpu
+    {
+        get => _cpu;
+        private set
+        {
+            if (Changer(ref _cpu, value))
+                Signaler(nameof(CpuTexte));
+        }
+    }
+
+    public string CpuTexte => $"{_cpu:N0} %";
+
+    public double MemoirePart
+    {
+        get => _memoirePart;
+        private set => Changer(ref _memoirePart, value);
+    }
+
+    public string MemoireTexte
+    {
+        get => _memoireTexte;
+        private set => Changer(ref _memoireTexte, value);
+    }
+
+    public bool EstPlanifie
+    {
+        get => _estPlanifie;
+        private set => Changer(ref _estPlanifie, value);
+    }
+
+    public string EtatPlanification
+    {
+        get => _etatPlanification;
+        private set => Changer(ref _etatPlanification, value);
+    }
+
+    public JourVM Jour
+    {
+        get => _jour;
+        set => Changer(ref _jour, value);
+    }
+
+    public int Heure
+    {
+        get => _heure;
+        set => Changer(ref _heure, value);
+    }
+
+    public SurveillanceVM()
+    {
+        _jour = Jours.Single(j => j.Jour == DayOfWeek.Sunday);
+        _minuteur.Tick += async (_, _) => await MesurerAsync();
+        PlanifierCommande = new Commande(Planifier);
+        DeplanifierCommande = new Commande(Deplanifier, () => EstPlanifie);
+        RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
+    }
+
+    public override void Activer()
+    {
+        _ = MesurerAsync();
+        _minuteur.Start();
+        LirePlanification();
+        if (!_disquesCharges)
+            _ = ChargerDisquesAsync();
+    }
+
+    public override void Desactiver() => _minuteur.Stop();
+
+    private async Task MesurerAsync()
+    {
+        if (_mesureEnCours)
+            return;
+        _mesureEnCours = true;
+        try
+        {
+            var etat = await Task.Run(_moniteur.Mesurer);
+            Cpu = etat.Cpu;
+            MemoirePart = etat.MemoireTotale == 0 ? 0 : 100.0 * etat.MemoireUtilisee / etat.MemoireTotale;
+            MemoireTexte = $"{FormatTaille.Texte(etat.MemoireUtilisee)} sur {FormatTaille.Texte(etat.MemoireTotale)}";
+            var haut = etat.Programmes
+                .OrderByDescending(p => Math.Round(p.Cpu, 1)).ThenByDescending(p => p.Memoire)
+                .Take(15)
+                .Select(p => new ProgrammeActifVM(p.Nom, $"{p.Cpu:N1} %", FormatTaille.Texte(p.Memoire),
+                    p.Instances > 1 ? $"{p.Instances} processus" : ""))
+                .ToList();
+            Programmes.Clear();
+            foreach (var p in haut)
+                Programmes.Add(p);
+        }
+        finally { _mesureEnCours = false; }
+    }
+
+    private async Task ChargerDisquesAsync()
+    {
+        _disquesCharges = true;
+        try
+        {
+            var disques = await Task.Run(SanteDisques.Lire);
+            Disques.Clear();
+            foreach (var d in disques)
+            {
+                var compteurs = new List<string>();
+                if (d.Temperature is { } t) compteurs.Add($"{t} °C");
+                if (d.Usure is { } u) compteurs.Add($"usure {u} %");
+                if (d.HeuresFonctionnement is { } h) compteurs.Add($"{h:N0} h de fonctionnement");
+                if (d.Remarque is { } r) compteurs.Add(r);
+                Disques.Add(new DisqueVM(d.Nom, $"{d.Type} · {FormatTaille.Texte(d.Taille)}", d.Sante, d.Alerte, string.Join(" · ", compteurs)));
+            }
+        }
+        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException)
+        {
+            Disques.Add(new DisqueVM("Disques", "", "Illisible", false, e.Message));
+        }
+    }
+
+    private void LirePlanification()
+    {
+        var p = NettoyagePlanifie.Lire();
+        EstPlanifie = p is not null;
+        var dernier = Historique.Lire().LastOrDefault(h => h.Origine == "Nettoyage planifié");
+        var bilan = dernier is null ? "" : $" Dernier passage le {dernier.Date:dd/MM/yyyy à HH:mm} : {FormatTaille.Texte(dernier.Octets)} libérés.";
+        if (p is null)
+        {
+            EtatPlanification = "Aucun nettoyage planifié." + bilan;
+            return;
+        }
+        Jour = Jours.Single(j => j.Jour == p.Jour);
+        Heure = p.Heure;
+        var prochain = p.Prochaine is { } d ? $" Prochain passage le {d:dd/MM/yyyy à HH:mm}." : "";
+        var ailleurs = string.Equals(p.Executable, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase) ? ""
+            : $" Attention : la tâche lance {p.Executable}, pas cette copie de NettoyeurPC ; enregistre-la de nouveau.";
+        EtatPlanification = $"Chaque {Jour.Nom} à {Heure} h.{prochain}{bilan}{ailleurs}";
+    }
+
+    private void Planifier()
+    {
+        try
+        {
+            NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure);
+        }
+        catch (COMException e)
+        {
+            MessageBox.Show($"Le Planificateur de tâches a refusé l'enregistrement.\n\n{e.Message}", "Surveillance",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        LirePlanification();
+    }
+
+    private void Deplanifier()
+    {
+        NettoyagePlanifie.Supprimer();
+        LirePlanification();
+    }
+}
