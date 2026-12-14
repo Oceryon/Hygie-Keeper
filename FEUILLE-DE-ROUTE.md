@@ -31,8 +31,19 @@
 - Dossiers protégés : mot de passe PBKDF2, masquage, verrou NTFS hérité, commande de secours. Chiffrement étudié et écarté : [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
 - Améliorations : page d'Accueil, exclusions du nettoyage, lanceurs des outils de Windows (point de restauration, Nettoyage de disque, DISM), script d'installation.
 
-## Pistes
+## À réaliser (retenu par Oceryon le 14/12/2026)
 
+Toutes les propositions soumises le 14/12/2026 ont été acceptées, une par une. Les entrées détaillées plus bas (registre, zone de notification, EFS, Store, impact au démarrage) en font partie.
+
+- Nom affiché « Hygie Cleaner » dans la fenêtre, le menu Démarrer et les notifications (le projet, l'exécutable et le dossier de données gardent « Hygie »).
+- Test réel de la désinstallation : faux programme jetable inscrit dans le profil, désinstallé par Hygie, restes retirés et vérifiés.
+- Restauration des sauvegardes depuis l'application : liste des .reg et .xml de `%LocalAppData%\Hygie\sauvegardes\`, restauration en un clic. À faire avant le nettoyage du registre.
+- Désinstallation propre d'Hygie : entrée dans « Applications installées » de Windows, qui retire l'application, sa tâche planifiée, son identifiant de notification (`HKCU\Software\Classes\AppUserModelId\Hygie`) et, au choix, ses données.
+- Quasi-doublons de photos dans l'Espace disque : empreinte visuelle (dHash), meilleure définition gardée.
+- « Tout vérifier » sur l'Accueil : nettoyage possible, entrées orphelines, mises à jour en attente, santé des disques, puis une liste d'actions.
+- Thème sombre qui suit le réglage de Windows.
+- Journal des passages consultable dans l'application (historique et détail de chaque journal).
+- Mises à jour winget planifiées : chaque semaine, pour une liste de logiciels choisis, avec notification.
 - Nettoyage du registre (demandé par Oceryon le 14/12/2026, après avoir été écarté au départ : voir « Écarté volontairement »). Le gain de performance reste nul sur Windows 10/11 ; l'intérêt est l'ordre, retirer ce qui pointe vers rien. Garde-fous à tenir : seulement des entrées dont la cible est vérifiablement absente (fichier, dossier ou clé), par familles nommées (extensions de fichiers sans programme associé, chemins d'applications `App Paths`, listes récentes et MUICache vers des fichiers disparus, entrées de désinstallation et de démarrage orphelines, déjà couvertes ailleurs) ; jamais les classes COM ni les bibliothèques de types en masse, jamais `HKLM\SYSTEM` ; aperçu coché par famille, sauvegarde .reg avant toute suppression et restauration en un clic depuis l'application ; aucun « score » ni promesse de vitesse.
 - Icône dans la zone de notification de la barre des tâches, en bas à droite (demandé par Oceryon le 14/12/2026) : Hygie y reste disponible fenêtre fermée. Menu au clic droit : ouvrir, lancer le nettoyage, état du dernier passage et du prochain ; option pour démarrer avec Windows directement dans la zone, et pour que la croix de la fenêtre l'y range au lieu de quitter. Une seule instance à la fois (un second lancement rouvre la fenêtre existante). Les notifications de fin de nettoyage existent déjà (v1.3) ; l'icône pourrait signaler un disque presque plein. Voie technique : `NotifyIcon` de Windows Forms, disponible dans .NET sans paquet tiers.
 - Option « chiffrer avec EFS » dans les Dossiers protégés, avec export du certificat dès la première utilisation (voir l'étude).
