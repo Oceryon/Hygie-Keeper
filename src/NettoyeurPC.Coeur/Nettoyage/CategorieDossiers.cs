@@ -48,7 +48,7 @@ public sealed class CategorieDossiers(
         {
             foreach (var fichier in ExplorateurFichiers.Fichiers(new DirectoryInfo(cible.Racine), cible.Motif, cible.Recursif, jeton))
             {
-                if (!vus.Add(fichier.FullName))
+                if (!vus.Add(fichier.FullName) || Exclusions.Contient(fichier.FullName))
                     continue;
                 try
                 {
@@ -72,7 +72,8 @@ public sealed class CategorieDossiers(
         foreach (var element in analyse.Elements)
         {
             jeton.ThrowIfCancellationRequested();
-            if (ExplorateurFichiers.SupprimerFichier(element.Chemin))
+            // Une exclusion ajoutée entre l'analyse et le nettoyage compte aussi.
+            if (!Exclusions.Contient(element.Chemin) && ExplorateurFichiers.SupprimerFichier(element.Chemin))
             {
                 supprimes++;
                 octets += element.Taille;

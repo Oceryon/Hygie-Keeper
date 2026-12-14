@@ -13,15 +13,6 @@ public abstract class Section : ObservableObject
     public virtual void Desactiver() { }
 }
 
-/// <summary>Module pas encore écrit : la page dit ce qu'il fera.</summary>
-public sealed class SectionAVenir(string titre, string icone, string description, IReadOnlyList<string> fonctions) : Section
-{
-    public override string Titre => titre;
-    public override string Icone => icone;
-    public string Description => description;
-    public IReadOnlyList<string> Fonctions => fonctions;
-}
-
 public sealed class FenetrePrincipaleVM : ObservableObject
 {
     private Section _sectionCourante;
@@ -47,6 +38,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         // Icônes : glyphes de la police Segoe Fluent Icons, présente sur Windows 11.
         Sections =
         [
+            new AccueilVM(),
             new NettoyageVM(),
             new DemarrageVM(),
             new ProgrammesVM(),
@@ -59,5 +51,6 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new ProtectionVM(),
         ];
         _sectionCourante = Sections[0];
+        _sectionCourante.Activer();
     }
 }
