@@ -61,6 +61,18 @@ public static class NettoyagePlanifie
         Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
     }
 
+    /// <summary>Lance la tâche tout de suite, par le Planificateur : le même chemin qu'un passage planifié.</summary>
+    public static void Lancer(string nom = NomParDefaut) => Dossier().GetTask(nom).Run(null);
+
+    /// <summary>État de la tâche (TASK_STATE : 3 prête, 4 en cours) et code de sortie du dernier passage.</summary>
+    public static (int Etat, int DernierCode) Etat(string nom = NomParDefaut)
+    {
+        dynamic tache = Dossier().GetTask(nom);
+        return ((int)tache.State, (int)tache.LastTaskResult);
+    }
+
+    public const int TacheEnCours = 4;
+
     public static void Supprimer(string nom = NomParDefaut)
     {
         try { Dossier().DeleteTask(nom, 0); }

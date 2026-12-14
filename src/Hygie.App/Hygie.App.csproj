@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- Version de Windows visée : donne accès aux notifications Windows (Notification.cs). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>Hygie.App</RootNamespace>
     <AssemblyName>Hygie</AssemblyName>
@@ -11,6 +13,8 @@
 
   <ItemGroup>
     <Resource Include="Ressources\Hygie.ico" />
+    <!-- Copiée à côté de l'exécutable : c'est l'icône des notifications. -->
+    <Content Include="Ressources\Hygie.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
