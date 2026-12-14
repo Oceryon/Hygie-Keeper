@@ -36,3 +36,7 @@ Un nettoyeur qui se trompe détruit des données ; ces règles sont testées.
 Les erreurs imprévues sont détaillées dans `%LocalAppData%\NettoyeurPC\erreurs.log`.
 
 La suite : [FEUILLE-DE-ROUTE.md](FEUILLE-DE-ROUTE.md).
+
+## Licence
+
+NettoyeurPC est un logiciel libre, distribué sous la licence publique générale GNU, version 3 ou toute version ultérieure (GPL-3.0-or-later). Chacun peut l'utiliser, l'étudier, le modifier et le redistribuer ; toute version modifiée redistribuée doit rester sous la même licence. Texte complet : [LICENSE](LICENSE).
