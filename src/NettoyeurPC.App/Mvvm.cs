@@ -25,8 +25,12 @@ public abstract class ObservableObject : INotifyPropertyChanged
     }
 }
 
-public sealed class Commande(Action executer, Func<bool>? peutExecuter = null) : ICommand
+public sealed class Commande(Action<object?> executer, Func<bool>? peutExecuter = null) : ICommand
 {
+    public Commande(Action executer, Func<bool>? peutExecuter = null) : this(_ => executer(), peutExecuter)
+    {
+    }
+
     public event EventHandler? CanExecuteChanged
     {
         add => CommandManager.RequerySuggested += value;
@@ -35,7 +39,7 @@ public sealed class Commande(Action executer, Func<bool>? peutExecuter = null) :
 
     public bool CanExecute(object? parametre) => peutExecuter?.Invoke() ?? true;
 
-    public void Execute(object? parametre) => executer();
+    public void Execute(object? parametre) => executer(parametre);
 }
 
 public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExecuter = null) : ICommand
