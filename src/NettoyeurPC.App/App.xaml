@@ -86,24 +86,8 @@
             <vues:ProtectionVue />
         </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:SectionAVenir}">
-            <StackPanel Margin="32,28">
-                <TextBlock Text="{Binding Titre}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
-                <TextBlock Text="{Binding Description}" FontSize="15" Margin="0,6,0,20" Foreground="{StaticResource TexteDiscret}" />
-                <Border Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="20">
-                    <StackPanel>
-                        <TextBlock Text="Module à venir. Il fera :" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="{StaticResource Texte}" />
-                        <ItemsControl ItemsSource="{Binding Fonctions}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding StringFormat='•  {0}'}" TextWrapping="Wrap" Margin="0,3"
-                                               Foreground="{StaticResource Texte}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+        <DataTemplate DataType="{x:Type vm:AccueilVM}">
+            <vues:AccueilVue />
         </DataTemplate>
     </Application.Resources>
 </Application>
