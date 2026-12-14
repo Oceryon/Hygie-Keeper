@@ -106,7 +106,7 @@ public sealed class NettoyageVM : Section
         NettoyerCommande = new CommandeAsynchrone(NettoyerAsync,
             () => !EnCours && Categories.Any(c => c.EstCochee && c.Analyse is { Nombre: > 0 }));
         AnnulerCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
-        RelancerEnAdminCommande = new Commande(RelancerEnAdmin, () => !EstAdmin && !EnCours);
+        RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin && !EnCours);
         OuvrirJournauxCommande = new Commande(OuvrirJournaux);
     }
 
@@ -221,22 +221,6 @@ public sealed class NettoyageVM : Section
         _annulation = null;
         EnCours = false;
         CommandManager.InvalidateRequerySuggested();
-    }
-
-    private static void RelancerEnAdmin()
-    {
-        var exe = Environment.ProcessPath;
-        if (exe is null)
-            return;
-        try
-        {
-            Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });
-            Application.Current.Shutdown();
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            // Élévation refusée dans la fenêtre UAC : on reste tel quel.
-        }
     }
 
     private static void OuvrirJournaux()
