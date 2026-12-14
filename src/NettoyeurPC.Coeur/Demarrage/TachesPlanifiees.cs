@@ -36,6 +36,24 @@ public static class TachesPlanifiees
         tache.Enabled = actif;
     }
 
+    /// <summary>Supprime une tâche orpheline après l'avoir exportée en XML (réimportable dans le Planificateur).</summary>
+    public static string SupprimerOrpheline(ElementDemarrage element)
+    {
+        if (element.Origine != OrigineDemarrage.TachePlanifiee || !element.CibleIntrouvable)
+            throw new InvalidOperationException("Seule une tâche dont le programme a disparu peut être supprimée.");
+        dynamic service = Connecter() ?? throw new InvalidOperationException("Planificateur de tâches indisponible.");
+        int separateur = element.Cle.LastIndexOf('\\');
+        var dossier = separateur <= 0 ? "\\" : element.Cle[..separateur];
+        var nom = element.Cle[(separateur + 1)..];
+        dynamic repertoire = service.GetFolder(dossier);
+        dynamic tache = repertoire.GetTask(nom);
+        string xml = tache.Xml;
+        var sauvegarde = NettoyeurPC.Coeur.Systeme.Sauvegardes.NouveauFichier("tache-" + nom, ".xml");
+        File.WriteAllText(sauvegarde, xml, System.Text.Encoding.Unicode);
+        repertoire.DeleteTask(nom, 0);
+        return sauvegarde;
+    }
+
     private static dynamic? Connecter()
     {
         var type = Type.GetTypeFromProgID("Schedule.Service");

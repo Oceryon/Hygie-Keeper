@@ -23,6 +23,7 @@ public sealed class ElementDemarrageVM : ObservableObject
         _element = element;
         _parent = parent;
         OuvrirEmplacementCommande = new Commande(OuvrirEmplacement, () => _element.Executable is { } e && File.Exists(e));
+        SupprimerCommande = new CommandeAsynchrone(SupprimerAsync, () => PeutModifier && _element.CibleIntrouvable);
     }
 
     public string Nom => _element.Nom;
@@ -34,6 +35,7 @@ public sealed class ElementDemarrageVM : ObservableObject
     public bool PeutModifier => !_enCours && (!_element.NecessiteAdmin || _parent.EstAdmin);
     public string Note => _element.NecessiteAdmin && !_parent.EstAdmin ? "Nécessite les droits administrateur" : "";
     public ICommand OuvrirEmplacementCommande { get; }
+    public ICommand SupprimerCommande { get; }
 
     /// <summary>
     /// La case à cocher écrit directement ici. En cas de refus (droits, tâche protégée), on prévient
@@ -80,6 +82,32 @@ public sealed class ElementDemarrageVM : ObservableObject
         }
     }
 
+    private async Task SupprimerAsync()
+    {
+        var element = _element;
+        var message = $"Supprimer l'entrée orpheline « {element.Nom} » ?\n\n{element.Commande}\n\n"
+            + (element.Origine is OrigineDemarrage.DossierUtilisateur or OrigineDemarrage.DossierCommun
+                ? "Le raccourci part à la Corbeille."
+                : "Une sauvegarde est prise avant (fichier .reg ou .xml, dans le dossier des sauvegardes).");
+        if (MessageBox.Show(message, "Démarrage", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        try
+        {
+            await Task.Run(() =>
+            {
+                if (element.Origine == OrigineDemarrage.TachePlanifiee)
+                    TachesPlanifiees.SupprimerOrpheline(element);
+                else
+                    _parent.Gestionnaire.SupprimerOrphelin(element);
+            });
+            _parent.Retirer(this);
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or SecurityException or COMException or IOException or InvalidOperationException)
+        {
+            MessageBox.Show($"Suppression impossible.\n\n{e.Message}", "Démarrage", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void OuvrirEmplacement()
     {
         if (_element.Executable is { } exe && File.Exists(exe))
@@ -98,6 +126,12 @@ public sealed class DemarrageVM : Section
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public GestionnaireDemarrage Gestionnaire { get; } = new(SourcesDemarrage.Systeme());
     public ObservableCollection<ElementDemarrageVM> Elements { get; } = [];
+    public ObservableCollection<ServiceVM> Services { get; } = [];
+    public ICommand OuvrirSauvegardesCommande { get; } = new Commande(() =>
+    {
+        Directory.CreateDirectory(Sauvegardes.Dossier);
+        Process.Start(new ProcessStartInfo(Sauvegardes.Dossier) { UseShellExecute = true });
+    });
     public ICollectionView VueElements { get; }
 
     public ICommand ActualiserCommande { get; }
@@ -138,6 +172,10 @@ public sealed class DemarrageVM : Section
             Elements.Clear();
             foreach (var e in elements)
                 Elements.Add(new ElementDemarrageVM(e, this));
+            var services = await Task.Run(() => ServicesTiers.Lister());
+            Services.Clear();
+            foreach (var s in services)
+                Services.Add(new ServiceVM(s, EstAdmin));
             MettreAJourResume();
         }
         finally
@@ -146,11 +184,18 @@ public sealed class DemarrageVM : Section
         }
     }
 
+    public void Retirer(ElementDemarrageVM element)
+    {
+        Elements.Remove(element);
+        MettreAJourResume();
+    }
+
     public void MettreAJourResume()
     {
         int actifs = Elements.Count(e => e.EstActif);
         int introuvables = Elements.Count(e => e.CibleIntrouvable);
         Resume = $"{Elements.Count} programmes au démarrage, dont {actifs} actifs."
-            + (introuvables > 0 ? $" {introuvables} pointent vers un fichier qui n'existe plus." : "");
+            + (introuvables > 0 ? $" {introuvables} pointent vers un fichier qui n'existe plus." : "")
+            + (Services.Count > 0 ? $" {Services.Count} services tiers." : "");
     }
 }
