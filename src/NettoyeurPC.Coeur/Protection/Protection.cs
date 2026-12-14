@@ -1,0 +1,197 @@
+using System.Security.AccessControl;
+using System.Security.Cryptography;
+using System.Security.Principal;
+using System.Text.Json;
+using NettoyeurPC.Coeur.Confidentialite;
+
+namespace NettoyeurPC.Coeur.Protection;
+
+public sealed record DossierProtege(string Chemin, bool Masque, bool Verrouille);
+
+/// <summary>Contenu de protection.json : l'empreinte du mot de passe, jamais le mot de passe.</summary>
+public sealed record EtatProtection(string Sel, string Empreinte, int Iterations, List<DossierProtege> Dossiers);
+
+/// <summary>
+/// Mot de passe maître haché par PBKDF2-SHA256 (600 000 itérations, sel aléatoire), comparé en temps
+/// constant.
+/// </summary>
+public static class MotDePasse
+{
+    public const int Iterations = 600_000;
+
+    public static (string Sel, string Empreinte) Hacher(string motDePasse, int iterations = Iterations)
+    {
+        var sel = RandomNumberGenerator.GetBytes(16);
+        return (Convert.ToBase64String(sel), Convert.ToBase64String(Deriver(motDePasse, sel, iterations)));
+    }
+
+    public static bool Verifier(string motDePasse, string sel, string empreinte, int iterations) =>
+        CryptographicOperations.FixedTimeEquals(
+            Deriver(motDePasse, Convert.FromBase64String(sel), iterations),
+            Convert.FromBase64String(empreinte));
+
+    private static byte[] Deriver(string motDePasse, byte[] sel, int iterations) =>
+        Rfc2898DeriveBytes.Pbkdf2(motDePasse, sel, iterations, HashAlgorithmName.SHA256, 32);
+}
+
+/// <summary>
+/// Masquer : attributs Caché + Système, que l'Explorateur n'affiche pas par défaut.
+/// Verrouiller : une règle NTFS « refuser » pour Tout le monde, héritée par tout le contenu. Le
+/// propriétaire garde le droit de modifier les autorisations (règle implicite de Windows) : c'est ce qui
+/// permet de déverrouiller, et c'est aussi la limite assumée. Un administrateur, ou toi depuis les
+/// propriétés du dossier, peut lever le verrou ; ce n'est pas du chiffrement.
+/// </summary>
+public sealed class GestionnaireProtection(string fichierEtat)
+{
+    private const FileSystemRights DroitsRefuses =
+        FileSystemRights.ListDirectory | FileSystemRights.ReadData | FileSystemRights.Traverse | FileSystemRights.ExecuteFile
+        | FileSystemRights.CreateFiles | FileSystemRights.CreateDirectories | FileSystemRights.AppendData | FileSystemRights.WriteData
+        | FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles
+        | FileSystemRights.ReadExtendedAttributes | FileSystemRights.WriteExtendedAttributes | FileSystemRights.WriteAttributes;
+
+    private static readonly SecurityIdentifier ToutLeMonde = new(WellKnownSidType.WorldSid, null);
+
+    public static string FichierParDefaut { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NettoyeurPC", "protection.json");
+
+    private EtatProtection? _etat;
+    private bool _ouvert;
+
+    public bool EstConfigure => Charger() is not null;
+    public bool EstOuvert => _ouvert;
+    public IReadOnlyList<DossierProtege> Dossiers => Charger()?.Dossiers ?? [];
+
+    /// <summary>Commande à donner en cas d'oubli du mot de passe : retire la règle posée par NettoyeurPC.</summary>
+    public static string CommandeDeSecours(string chemin) => $"icacls \"{chemin}\" /remove:d *{ToutLeMonde.Value}";
+
+    private EtatProtection? Charger()
+    {
+        if (_etat is null && File.Exists(fichierEtat))
+            _etat = JsonSerializer.Deserialize<EtatProtection>(File.ReadAllText(fichierEtat));
+        return _etat;
+    }
+
+    private void Enregistrer()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(fichierEtat)!);
+        var temporaire = fichierEtat + ".tmp";
+        File.WriteAllText(temporaire, JsonSerializer.Serialize(_etat, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(temporaire, fichierEtat, overwrite: true);
+    }
+
+    public void DefinirMotDePasse(string motDePasse)
+    {
+        if (motDePasse.Length < 8)
+            throw new ArgumentException("Le mot de passe doit faire au moins 8 caractères.");
+        if (EstConfigure && !_ouvert)
+            throw new InvalidOperationException("Ouvre d'abord la protection avec l'ancien mot de passe.");
+        var (sel, empreinte) = MotDePasse.Hacher(motDePasse);
+        _etat = new EtatProtection(sel, empreinte, MotDePasse.Iterations, Charger()?.Dossiers ?? []);
+        Enregistrer();
+        _ouvert = true;
+    }
+
+    public bool Ouvrir(string motDePasse)
+    {
+        var etat = Charger() ?? throw new InvalidOperationException("Aucun mot de passe défini.");
+        _ouvert = MotDePasse.Verifier(motDePasse, etat.Sel, etat.Empreinte, etat.Iterations);
+        return _ouvert;
+    }
+
+    public void Fermer() => _ouvert = false;
+
+    private EtatProtection EtatOuvert()
+    {
+        if (!_ouvert)
+            throw new InvalidOperationException("Protection fermée : mot de passe requis.");
+        return Charger()!;
+    }
+
+    public void Proteger(string chemin, bool masquer, bool verrouiller)
+    {
+        var etat = EtatOuvert();
+        chemin = Path.TrimEndingDirectorySeparator(Path.GetFullPath(chemin));
+        if (!Directory.Exists(chemin))
+            throw new DirectoryNotFoundException(chemin);
+        if (!Broyeur.EstAutorise(chemin) || EstSensible(chemin))
+            throw new InvalidOperationException($"{chemin} : dossier système, dossier personnel racine ou dossier de NettoyeurPC, protection refusée.");
+        if (etat.Dossiers.Any(d => string.Equals(d.Chemin, chemin, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"{chemin} est déjà protégé.");
+
+        if (masquer)
+            Masquer(chemin, true);
+        if (verrouiller)
+            Verrouiller(chemin, true);
+        etat.Dossiers.Add(new DossierProtege(chemin, masquer, verrouiller));
+        Enregistrer();
+    }
+
+    /// <summary>Lève masquage et verrou le temps de travailler dedans ; le dossier reste dans la liste.</summary>
+    public void Ouvrir(DossierProtege dossier) => Appliquer(dossier, false);
+
+    /// <summary>Remet masquage et verrou tels qu'ils ont été choisis.</summary>
+    public void Refermer(DossierProtege dossier) => Appliquer(dossier, true);
+
+    public void Retirer(DossierProtege dossier)
+    {
+        var etat = EtatOuvert();
+        Appliquer(dossier, false);
+        etat.Dossiers.RemoveAll(d => string.Equals(d.Chemin, dossier.Chemin, StringComparison.OrdinalIgnoreCase));
+        Enregistrer();
+    }
+
+    private void Appliquer(DossierProtege dossier, bool proteger)
+    {
+        EtatOuvert();
+        if (!Directory.Exists(dossier.Chemin))
+            throw new DirectoryNotFoundException(dossier.Chemin);
+        // Ordre : le verrou d'abord levé (sinon on ne peut pas changer les attributs), en dernier posé.
+        if (dossier.Verrouille && !proteger)
+            Verrouiller(dossier.Chemin, false);
+        if (dossier.Masque)
+            Masquer(dossier.Chemin, proteger);
+        if (dossier.Verrouille && proteger)
+            Verrouiller(dossier.Chemin, true);
+    }
+
+    public static bool EstVerrouille(string chemin) =>
+        new DirectoryInfo(chemin).GetAccessControl().GetAccessRules(true, false, typeof(SecurityIdentifier))
+            .OfType<FileSystemAccessRule>()
+            .Any(r => r.AccessControlType == AccessControlType.Deny && r.IdentityReference.Equals(ToutLeMonde));
+
+    internal static void Masquer(string chemin, bool masquer)
+    {
+        var info = new DirectoryInfo(chemin);
+        const FileAttributes Invisible = FileAttributes.Hidden | FileAttributes.System;
+        info.Attributes = masquer ? info.Attributes | Invisible : info.Attributes & ~Invisible;
+    }
+
+    internal static void Verrouiller(string chemin, bool verrouiller)
+    {
+        var info = new DirectoryInfo(chemin);
+        var securite = info.GetAccessControl();
+        if (!verrouiller)
+        {
+            // Le dossier redevient lisible, puis Windows retire les règles héritées de tout le contenu.
+            securite.RemoveAccessRuleAll(new FileSystemAccessRule(ToutLeMonde, DroitsRefuses, AccessControlType.Deny));
+            info.SetAccessControl(securite);
+            return;
+        }
+        // En deux temps : d'abord le contenu seul (Windows doit encore pouvoir parcourir le dossier pour
+        // propager la règle), puis le dossier lui-même, sans héritage, donc sans parcours.
+        securite.AddAccessRule(new FileSystemAccessRule(ToutLeMonde, DroitsRefuses,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.InheritOnly, AccessControlType.Deny));
+        info.SetAccessControl(securite);
+        securite = info.GetAccessControl();
+        securite.AddAccessRule(new FileSystemAccessRule(ToutLeMonde, DroitsRefuses, AccessControlType.Deny));
+        info.SetAccessControl(securite);
+    }
+
+    private static bool EstSensible(string chemin)
+    {
+        var donnees = Path.GetDirectoryName(FichierParDefaut)!;
+        return donnees.StartsWith(chemin + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(donnees, chemin, StringComparison.OrdinalIgnoreCase)
+            || chemin.StartsWith(donnees + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
+}

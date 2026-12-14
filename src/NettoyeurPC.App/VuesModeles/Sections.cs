@@ -56,11 +56,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new BroyeurVM(),
             new EspaceVM(),
             new SurveillanceVM(),
-            new SectionAVenir("Dossiers protégés", "\uE72E",
-                "Masquer et verrouiller des dossiers par mot de passe.",
-                ["Masquage et verrouillage par les droits NTFS, mot de passe haché (PBKDF2)",
-                 "Limite assumée : un administrateur peut lever un verrou NTFS ; pour une vraie protection, chiffrement",
-                 "Option de chiffrement réel du contenu (AES-256) à étudier"]),
+            new ProtectionVM(),
         ];
         _sectionCourante = Sections[0];
     }
