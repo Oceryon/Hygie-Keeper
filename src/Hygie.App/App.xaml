@@ -3,8 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Hygie.App"
              xmlns:vm="clr-namespace:Hygie.App.VuesModeles"
-             xmlns:vues="clr-namespace:Hygie.App.Vues"
-             StartupUri="FenetrePrincipale.xaml">
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
     <Application.Resources>
         <SolidColorBrush x:Key="Fond" Color="#F4F6FA" />
         <SolidColorBrush x:Key="Carte" Color="#FFFFFF" />
