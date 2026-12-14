@@ -82,6 +82,10 @@
             <vues:SurveillanceVue />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:ProtectionVM}">
+            <vues:ProtectionVue />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:SectionAVenir}">
             <StackPanel Margin="32,28">
                 <TextBlock Text="{Binding Titre}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
