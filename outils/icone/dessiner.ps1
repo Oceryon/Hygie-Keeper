@@ -1,5 +1,5 @@
 ﻿param([string]$Sortie)
-# Dessin original de l'icône NettoyeurPC, en coordonnées 256 x 256, rendu à chaque taille.
+# Dessin original de l'icône Hygie, en coordonnées 256 x 256, rendu à chaque taille.
 # À lancer avec powershell.exe (5.1), qui tourne en STA comme WPF l'exige.
 Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
 New-Item -ItemType Directory -Force $Sortie | Out-Null

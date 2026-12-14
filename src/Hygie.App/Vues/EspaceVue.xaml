@@ -1,0 +1,105 @@
+<UserControl x:Class="Hygie.App.Vues.EspaceVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Racine">
+    <DockPanel Margin="32,28,32,20">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="Espace disque" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
+            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap"
+                       Text="Où va la place : dossiers les plus lourds, plus gros fichiers, doublons. Ce que tu retires part à la Corbeille." />
+            <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Left" Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
+                <Button DockPanel.Dock="Left" Content="Remonter" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RemonterCommande}" />
+                <Button DockPanel.Dock="Right" Content="Annuler" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AnnulerCommande}"
+                        Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
+                <Button DockPanel.Dock="Right" Content="Chercher les doublons" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
+                        Command="{Binding ChercherDoublonsCommande}" />
+                <Button DockPanel.Dock="Right" Content="Analyser" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding AnalyserCommande}" />
+                <TextBox Text="{Binding Racine, UpdateSourceTrigger=PropertyChanged}" Margin="10,0,0,0" Padding="6,5" VerticalContentAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{StaticResource Texte}" />
+        </StackPanel>
+
+        <TabControl Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}">
+            <TabItem Header="Dossiers">
+                <ListBox ItemsSource="{Binding Dossiers}" BorderThickness="0" HorizontalContentAlignment="Stretch">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,3" Background="Transparent" ToolTip="{Binding Chemin}">
+                                <Grid.InputBindings>
+                                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.OuvrirDossierCommande, ElementName=Racine}"
+                                                  CommandParameter="{Binding}" />
+                                </Grid.InputBindings>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="120" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Texte}" />
+                                <ProgressBar Grid.Column="1" Value="{Binding Part, Mode=OneWay}" Height="8" Margin="10,0"
+                                             Foreground="{StaticResource Accent}" Background="{StaticResource Fond}" BorderThickness="0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Taille}" TextAlignment="Right" Foreground="{StaticResource Texte}" />
+                                <TextBlock Grid.Column="3" Text="{Binding Fichiers}" TextAlignment="Right" Foreground="{StaticResource TexteDiscret}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </TabItem>
+
+            <TabItem Header="Gros fichiers">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6">
+                        <Button Content="Montrer dans l'Explorateur" Style="{StaticResource BoutonBase}" Command="{Binding MontrerCommande}" />
+                        <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding CorbeilleGrosCommande}" />
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding GrosFichiers}" SelectedItem="{Binding GrosSelectionne}" AutoGenerateColumns="False"
+                              HeadersVisibility="Column" GridLinesVisibility="None" CanUserAddRows="False" Background="{StaticResource Carte}"
+                              BorderThickness="0" RowHeight="28">
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Binding="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" Width="34" />
+                            <DataGridTextColumn Header="Fichier" Binding="{Binding Chemin}" Width="*" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Modifié le" Binding="{Binding Modification, StringFormat=dd/MM/yyyy}" Width="100" IsReadOnly="True" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Doublons">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6">
+                        <Button Content="Cocher tout sauf le premier" Style="{StaticResource BoutonBase}" Command="{Binding CocherSaufUnCommande}" />
+                        <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding CorbeilleDoublonsCommande}" />
+                        <TextBlock Text="Fichiers d'au moins 1 Mo, identiques au contenu près (SHA-256)." VerticalAlignment="Center" Margin="14,0"
+                                   Foreground="{StaticResource TexteDiscret}" />
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Doublons}" Margin="8,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,6">
+                                        <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
+                                        <ItemsControl ItemsSource="{Binding Fichiers}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="14,2">
+                                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" Margin="0,0,8,0" />
+                                                        <Button DockPanel.Dock="Right" Content="Montrer" Padding="8,1" Margin="8,0,0,0"
+                                                                Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}" />
+                                                        <TextBlock Text="{Binding Chemin}" TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas"
+                                                                   FontSize="12.5" Foreground="{StaticResource Texte}" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

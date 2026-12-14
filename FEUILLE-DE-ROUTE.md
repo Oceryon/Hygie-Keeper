@@ -9,6 +9,10 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.1, 14/12/2026)
+
+- Renommage en Hygie : projet, exécutable, dossier de données, tâche planifiée et raccourci ; reprise automatique d'une installation de NettoyeurPC (données, dossiers protégés, nettoyage planifié), testée.
+
 ## Fait (v1.0, 14/12/2026)
 
 - Démarrage, suite : services tiers (automatique, manuel, désactivé, par l'API du gestionnaire de services) ; retrait des entrées orphelines après export .reg ou .xml.

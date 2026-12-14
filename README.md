@@ -1,6 +1,8 @@
-# NettoyeurPC
+# Hygie
 
 Outil de nettoyage et d'entretien de Windows 11, écrit sur mesure pour remplacer Wise Care 365, CCleaner et Wise Folder Hider. Code original : aucun logiciel existant n'a été décompilé ; les fonctions s'appuient sur les API Windows documentées.
+
+Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hygiène. L'application s'est appelée NettoyeurPC jusqu'à sa version 1.0 : la version 1.1 reprend au premier lancement ses données (dossiers protégés compris) et son nettoyage planifié, et le script d'installation retire l'ancienne installation.
 
 ## Ce qu'il fait
 
@@ -20,14 +22,14 @@ Outil de nettoyage et d'entretien de Windows 11, écrit sur mesure pour remplace
 powershell -NoProfile -File outils\installer.ps1
 ```
 
-Publie l'application dans `%LocalAppData%\Programs\NettoyeurPC` et crée le raccourci du menu Démarrer. La même commande met à jour une installation (application fermée).
+Publie l'application dans `%LocalAppData%\Programs\Hygie` et crée le raccourci du menu Démarrer. La même commande met à jour une installation (application fermée).
 
 ## Développer
 
 Prérequis : SDK .NET 10 (`winget install Microsoft.DotNet.SDK.10`).
 
 ```powershell
-dotnet run --project src/NettoyeurPC.App
+dotnet run --project src/Hygie.App
 ```
 
 ```powershell
@@ -38,9 +40,9 @@ L'application démarre sans droits administrateur. Les catégories système (Win
 
 ## Organisation
 
-- `src/NettoyeurPC.Coeur` : la logique, sans interface (catégories de nettoyage, parcours du disque, journal). Testable seule.
-- `src/NettoyeurPC.App` : l'interface WPF (MVVM sans bibliothèque tierce).
-- `tests/NettoyeurPC.Tests` : tests xUnit du cœur.
+- `src/Hygie.Coeur` : la logique, sans interface (catégories de nettoyage, parcours du disque, journal). Testable seule.
+- `src/Hygie.App` : l'interface WPF (MVVM sans bibliothèque tierce).
+- `tests/Hygie.Tests` : tests xUnit du cœur.
 - `outils/installer.ps1` : publication et raccourci.
 - `docs/` : études et choix de conception.
 - `outils/icone` : source de l'icône. `dessiner.ps1` la trace en vectoriel avec WPF à chaque taille (à lancer avec `powershell.exe`, qui tourne en STA), `assembler.py` réunit les PNG en `.ico` sans bibliothèque.
@@ -54,15 +56,15 @@ Un nettoyeur qui se trompe détruit des données ; ces règles sont testées.
 3. Jamais de forçage : un fichier verrouillé est laissé en place et compté comme ignoré.
 4. Les fichiers récents (moins de 24 h dans les temporaires, 3 jours pour Windows Update) sont gardés.
 5. Les dossiers racines sont conservés, seuls leurs sous-dossiers vides partent.
-6. Rien n'est effacé sans aperçu ni confirmation ; chaque suppression est tracée dans `%LocalAppData%\NettoyeurPC\journaux\`.
+6. Rien n'est effacé sans aperçu ni confirmation ; chaque suppression est tracée dans `%LocalAppData%\Hygie\journaux\`.
 7. Les chemins listés dans les exclusions ne sont jamais supprimés, vérifiés à l'analyse et de nouveau au nettoyage.
-8. Ailleurs que dans le Nettoyage, rien n'est définitif sans le dire : Corbeille pour les fichiers, export .reg ou .xml avant toute suppression dans le registre ou le Planificateur (`%LocalAppData%\NettoyeurPC\sauvegardes\`). Seul le Broyeur détruit, après une confirmation qui le dit.
+8. Ailleurs que dans le Nettoyage, rien n'est définitif sans le dire : Corbeille pour les fichiers, export .reg ou .xml avant toute suppression dans le registre ou le Planificateur (`%LocalAppData%\Hygie\sauvegardes\`). Seul le Broyeur détruit, après une confirmation qui le dit.
 9. Le nettoyage planifié est plus prudent que le manuel : catégories cochées par défaut seulement, et toute catégorie dont un logiciel est ouvert est sautée.
 
-Les erreurs imprévues sont détaillées dans `%LocalAppData%\NettoyeurPC\erreurs.log`.
+Les erreurs imprévues sont détaillées dans `%LocalAppData%\Hygie\erreurs.log`.
 
 La suite : [FEUILLE-DE-ROUTE.md](FEUILLE-DE-ROUTE.md).
 
 ## Licence
 
-NettoyeurPC est un logiciel libre, distribué sous la licence publique générale GNU, version 3 ou toute version ultérieure (GPL-3.0-or-later). Chacun peut l'utiliser, l'étudier, le modifier et le redistribuer ; toute version modifiée redistribuée doit rester sous la même licence. Texte complet : [LICENSE](LICENSE).
+Hygie est un logiciel libre, distribué sous la licence publique générale GNU, version 3 ou toute version ultérieure (GPL-3.0-or-later). Chacun peut l'utiliser, l'étudier, le modifier et le redistribuer ; toute version modifiée redistribuée doit rester sous la même licence. Texte complet : [LICENSE](LICENSE).

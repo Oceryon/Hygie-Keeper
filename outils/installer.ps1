@@ -1,23 +1,31 @@
-﻿# Publie NettoyeurPC dans %LocalAppData%\Programs\NettoyeurPC et (re)crée son raccourci du menu Démarrer.
+﻿# Publie Hygie dans %LocalAppData%\Programs\Hygie et (re)crée son raccourci du menu Démarrer.
 # Sert aussi à mettre à jour une installation existante : ferme d'abord l'application.
 # Usage : powershell -NoProfile -File outils\installer.ps1
 $ErrorActionPreference = 'Stop'
 $depot = Split-Path $PSScriptRoot
-$cible = Join-Path $env:LOCALAPPDATA 'Programs\NettoyeurPC'
+$cible = Join-Path $env:LOCALAPPDATA 'Programs\Hygie'
 
-if (Get-Process NettoyeurPC -ErrorAction SilentlyContinue) {
-    throw 'NettoyeurPC est ouvert : ferme-le avant de le mettre à jour.'
+if (Get-Process Hygie, NettoyeurPC -ErrorAction SilentlyContinue) {
+    throw "L'application est ouverte : ferme-la avant de la mettre à jour."
 }
 
-dotnet publish (Join-Path $depot 'src\NettoyeurPC.App') -c Release -o $cible --nologo
+dotnet publish (Join-Path $depot 'src\Hygie.App') -c Release -o $cible --nologo
 if ($LASTEXITCODE -ne 0) { throw "Échec de la publication (code $LASTEXITCODE)." }
 
-$raccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'NettoyeurPC.lnk'
+$raccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'Hygie.lnk'
 $shell = New-Object -ComObject WScript.Shell
 $lien = $shell.CreateShortcut($raccourci)
-$lien.TargetPath = Join-Path $cible 'NettoyeurPC.exe'
+$lien.TargetPath = Join-Path $cible 'Hygie.exe'
 $lien.WorkingDirectory = $cible
 $lien.Description = 'Nettoyage et entretien du PC'
 $lien.Save()
 
-Write-Host "NettoyeurPC installé dans $cible ; raccourci : $raccourci"
+# Reprise de NettoyeurPC, l'ancien nom : données et nettoyage planifié par l'application elle-même,
+# puis retrait de l'ancienne installation et de son raccourci.
+& (Join-Path $cible 'Hygie.exe') --migrer | Out-Null
+$ancienne = Join-Path $env:LOCALAPPDATA 'Programs\NettoyeurPC'
+if (Test-Path $ancienne) { Remove-Item -Recurse -Force $ancienne; Write-Host "Ancienne installation retirée : $ancienne" }
+$ancienRaccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'NettoyeurPC.lnk'
+if (Test-Path $ancienRaccourci) { Remove-Item -Force $ancienRaccourci }
+
+Write-Host "Hygie installé dans $cible ; raccourci : $raccourci"
