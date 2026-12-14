@@ -1,0 +1,38 @@
+# NettoyeurPC
+
+Outil de nettoyage et d'entretien de Windows 11, écrit sur mesure pour remplacer Wise Care 365, CCleaner et Wise Folder Hider. Code original : aucun logiciel existant n'a été décompilé ; les fonctions s'appuient sur les API Windows documentées.
+
+## Lancer
+
+Prérequis : SDK .NET 10 (`winget install Microsoft.DotNet.SDK.10`).
+
+```powershell
+dotnet run --project src/NettoyeurPC.App
+```
+
+```powershell
+dotnet test
+```
+
+L'application démarre sans droits administrateur. Les catégories système (Windows Update, Windows\Temp, vidages mémoire) sont alors grisées ; le bouton « Relancer en administrateur » les débloque.
+
+## Organisation
+
+- `src/NettoyeurPC.Coeur` : la logique, sans interface (catégories de nettoyage, parcours du disque, journal). Testable seule.
+- `src/NettoyeurPC.App` : l'interface WPF (MVVM sans bibliothèque tierce).
+- `tests/NettoyeurPC.Tests` : tests xUnit du cœur.
+
+## Règles de sûreté du nettoyage
+
+Un nettoyeur qui se trompe détruit des données ; ces règles sont testées.
+
+1. Jamais de traversée de jonction ni de lien symbolique (un lien dans %TEMP% vers Documents ne fait pas vider Documents).
+2. Jamais de fichier « en nuage » OneDrive : supprimer l'espace réservé le supprimerait sur tous les appareils.
+3. Jamais de forçage : un fichier verrouillé est laissé en place et compté comme ignoré.
+4. Les fichiers récents (moins de 24 h dans les temporaires, 3 jours pour Windows Update) sont gardés.
+5. Les dossiers racines sont conservés, seuls leurs sous-dossiers vides partent.
+6. Rien n'est effacé sans aperçu ni confirmation ; chaque suppression est tracée dans `%LocalAppData%\NettoyeurPC\journaux\`.
+
+Les erreurs imprévues sont détaillées dans `%LocalAppData%\NettoyeurPC\erreurs.log`.
+
+La suite : [FEUILLE-DE-ROUTE.md](FEUILLE-DE-ROUTE.md).

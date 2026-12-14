@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NettoyeurPC.App/NettoyeurPC.App.csproj" />
+    <Project Path="src/NettoyeurPC.Coeur/NettoyeurPC.Coeur.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NettoyeurPC.Tests/NettoyeurPC.Tests.csproj" />
+  </Folder>
+</Solution>

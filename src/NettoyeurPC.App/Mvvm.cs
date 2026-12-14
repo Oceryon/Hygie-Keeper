@@ -1,0 +1,86 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Input;
+
+namespace NettoyeurPC.App;
+
+/// <summary>Socle MVVM minimal, pour ne dépendre d'aucune bibliothèque tierce.</summary>
+public abstract class ObservableObject : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    protected void Signaler([CallerMemberName] string? propriete = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propriete));
+
+    protected bool Changer<T>(ref T champ, T valeur, [CallerMemberName] string? propriete = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(champ, valeur))
+            return false;
+        champ = valeur;
+        Signaler(propriete);
+        return true;
+    }
+}
+
+public sealed class Commande(Action executer, Func<bool>? peutExecuter = null) : ICommand
+{
+    public event EventHandler? CanExecuteChanged
+    {
+        add => CommandManager.RequerySuggested += value;
+        remove => CommandManager.RequerySuggested -= value;
+    }
+
+    public bool CanExecute(object? parametre) => peutExecuter?.Invoke() ?? true;
+
+    public void Execute(object? parametre) => executer();
+}
+
+public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExecuter = null) : ICommand
+{
+    private bool _enCours;
+
+    public event EventHandler? CanExecuteChanged
+    {
+        add => CommandManager.RequerySuggested += value;
+        remove => CommandManager.RequerySuggested -= value;
+    }
+
+    public bool CanExecute(object? parametre) => !_enCours && (peutExecuter?.Invoke() ?? true);
+
+    public async void Execute(object? parametre)
+    {
+        _enCours = true;
+        CommandManager.InvalidateRequerySuggested();
+        try { await executer(); }
+        finally
+        {
+            _enCours = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+}
+
+/// <summary>Vrai → Visible. Avec Inverse, vrai → Collapsed.</summary>
+public sealed class VisibiliteBooleenne : IValueConverter
+{
+    public bool Inverse { get; set; }
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        (value is true) ^ Inverse ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Texte vide ou nul → Collapsed.</summary>
+public sealed class VisibiliteTexte : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        string.IsNullOrEmpty(value as string) ? Visibility.Collapsed : Visibility.Visible;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

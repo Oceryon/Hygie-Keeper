@@ -1,0 +1,247 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Input;
+using NettoyeurPC.Coeur.Nettoyage;
+using NettoyeurPC.Coeur.Systeme;
+
+namespace NettoyeurPC.App.VuesModeles;
+
+public sealed class CategorieVM(ICategorieNettoyage categorie, bool estAdmin) : ObservableObject
+{
+    private bool _estCochee = categorie.CocheeParDefaut && (!categorie.NecessiteAdmin || estAdmin);
+    private ResultatAnalyse? _analyse;
+    private string _statut = "";
+
+    public ICategorieNettoyage Categorie => categorie;
+    public string Nom => categorie.Nom;
+    public string Description => categorie.Description;
+    public string Groupe => categorie.Groupe;
+    public bool EstDisponible => !categorie.NecessiteAdmin || estAdmin;
+    public string Note => EstDisponible ? "" : "Nécessite les droits administrateur";
+
+    public bool EstCochee
+    {
+        get => _estCochee;
+        set => Changer(ref _estCochee, value);
+    }
+
+    public ResultatAnalyse? Analyse
+    {
+        get => _analyse;
+        set
+        {
+            if (Changer(ref _analyse, value))
+                Signaler(nameof(Volume));
+        }
+    }
+
+    public string Volume => _analyse is null ? ""
+        : _analyse.Nombre == 0 ? "Rien à nettoyer"
+        : $"{FormatTaille.Texte(_analyse.Taille)} · {_analyse.Nombre:N0} élément{(_analyse.Nombre > 1 ? "s" : "")}";
+
+    public string Statut
+    {
+        get => _statut;
+        set => Changer(ref _statut, value);
+    }
+}
+
+public sealed class NettoyageVM : Section
+{
+    private bool _enCours;
+    private double _progression;
+    private string _resume = "Lance une analyse pour voir ce qui peut être supprimé. Rien n'est effacé sans ta confirmation.";
+    private CancellationTokenSource? _annulation;
+
+    public override string Titre => "Nettoyage";
+    public override string Icone => "\uE74D";
+
+    public bool EstAdmin { get; } = Privileges.EstAdministrateur();
+    public ObservableCollection<CategorieVM> Categories { get; }
+    public ICollectionView VueCategories { get; }
+
+    public ICommand AnalyserCommande { get; }
+    public ICommand NettoyerCommande { get; }
+    public ICommand AnnulerCommande { get; }
+    public ICommand RelancerEnAdminCommande { get; }
+    public ICommand OuvrirJournauxCommande { get; }
+
+    public bool EnCours
+    {
+        get => _enCours;
+        private set
+        {
+            if (Changer(ref _enCours, value))
+                Signaler(nameof(Libre));
+        }
+    }
+
+    public bool Libre => !_enCours;
+
+    public double Progression
+    {
+        get => _progression;
+        private set => Changer(ref _progression, value);
+    }
+
+    public string Resume
+    {
+        get => _resume;
+        private set => Changer(ref _resume, value);
+    }
+
+    public NettoyageVM()
+    {
+        Categories = new(CatalogueNettoyage.Toutes()
+            .Where(c => c.EstPresente)
+            .Select(c => new CategorieVM(c, EstAdmin)));
+        VueCategories = CollectionViewSource.GetDefaultView(Categories);
+        VueCategories.GroupDescriptions.Add(new PropertyGroupDescription(nameof(CategorieVM.Groupe)));
+
+        AnalyserCommande = new CommandeAsynchrone(AnalyserAsync, () => !EnCours);
+        NettoyerCommande = new CommandeAsynchrone(NettoyerAsync,
+            () => !EnCours && Categories.Any(c => c.EstCochee && c.Analyse is { Nombre: > 0 }));
+        AnnulerCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
+        RelancerEnAdminCommande = new Commande(RelancerEnAdmin, () => !EstAdmin && !EnCours);
+        OuvrirJournauxCommande = new Commande(OuvrirJournaux);
+    }
+
+    private IEnumerable<CategorieVM> Selection => Categories.Where(c => c.EstCochee && c.EstDisponible);
+
+    private async Task AnalyserAsync()
+    {
+        var selection = Selection.ToList();
+        if (selection.Count == 0)
+        {
+            Resume = "Coche au moins une catégorie.";
+            return;
+        }
+
+        foreach (var c in Categories)
+        {
+            c.Analyse = null;
+            c.Statut = "";
+        }
+
+        using var annulation = Demarrer();
+        try
+        {
+            for (int i = 0; i < selection.Count; i++)
+            {
+                var c = selection[i];
+                c.Statut = "Analyse…";
+                Resume = $"Analyse : {c.Nom}";
+                c.Analyse = await Task.Run(() => c.Categorie.Analyser(annulation.Token));
+                c.Statut = "";
+                Progression = 100.0 * (i + 1) / selection.Count;
+            }
+            long total = selection.Sum(c => c.Analyse!.Taille);
+            int nombre = selection.Sum(c => c.Analyse!.Nombre);
+            Resume = nombre == 0
+                ? "Rien à nettoyer."
+                : $"{FormatTaille.Texte(total)} récupérables ({nombre:N0} éléments). Vérifie la liste, puis lance le nettoyage.";
+        }
+        catch (OperationCanceledException)
+        {
+            Resume = "Analyse annulée.";
+            foreach (var c in selection.Where(c => c.Analyse is null))
+                c.Statut = "";
+        }
+        finally
+        {
+            Terminer();
+        }
+    }
+
+    private async Task NettoyerAsync()
+    {
+        var selection = Selection.Where(c => c.Analyse is { Nombre: > 0 }).ToList();
+        long total = selection.Sum(c => c.Analyse!.Taille);
+        int nombre = selection.Sum(c => c.Analyse!.Nombre);
+
+        var message = $"Supprimer définitivement {nombre:N0} éléments ({FormatTaille.Texte(total)}) ?\n\n"
+            + string.Join("\n", selection.Select(c => "• " + c.Nom));
+        var ouverts = Processus.EnCours(selection.SelectMany(c => c.Categorie.ProcessusBloquants));
+        if (ouverts.Count > 0)
+            message += $"\n\nEn cours d'exécution : {string.Join(", ", ouverts)}. Leurs fichiers ouverts seront laissés en place ;"
+                + " ferme-les d'abord pour tout nettoyer.";
+
+        if (MessageBox.Show(message, "Confirmer le nettoyage", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
+            return;
+
+        using var annulation = Demarrer();
+        using var journal = JournalNettoyage.Ouvrir();
+        long libere = 0;
+        int ignores = 0;
+        try
+        {
+            for (int i = 0; i < selection.Count; i++)
+            {
+                var c = selection[i];
+                var analyse = c.Analyse!;
+                c.Statut = "Nettoyage…";
+                Resume = $"Nettoyage : {c.Nom}";
+                var bilan = await Task.Run(() => c.Categorie.Nettoyer(analyse, journal, annulation.Token));
+                libere += bilan.OctetsLiberes;
+                ignores += bilan.Ignores;
+                c.Analyse = null;
+                c.Statut = bilan.Ignores == 0
+                    ? $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés"
+                    : $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés, {bilan.Ignores:N0} en cours d'utilisation laissés";
+                Progression = 100.0 * (i + 1) / selection.Count;
+            }
+            Resume = $"{FormatTaille.Texte(libere)} libérés."
+                + (ignores > 0 ? $" {ignores:N0} fichiers verrouillés ont été laissés en place." : "");
+        }
+        catch (OperationCanceledException)
+        {
+            Resume = $"Nettoyage interrompu après {FormatTaille.Texte(libere)} libérés.";
+        }
+        finally
+        {
+            Terminer();
+        }
+    }
+
+    private CancellationTokenSource Demarrer()
+    {
+        _annulation = new CancellationTokenSource();
+        Progression = 0;
+        EnCours = true;
+        CommandManager.InvalidateRequerySuggested();
+        return _annulation;
+    }
+
+    private void Terminer()
+    {
+        _annulation = null;
+        EnCours = false;
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private static void RelancerEnAdmin()
+    {
+        var exe = Environment.ProcessPath;
+        if (exe is null)
+            return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });
+            Application.Current.Shutdown();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // Élévation refusée dans la fenêtre UAC : on reste tel quel.
+        }
+    }
+
+    private static void OuvrirJournaux()
+    {
+        Directory.CreateDirectory(JournalNettoyage.Dossier);
+        Process.Start(new ProcessStartInfo(JournalNettoyage.Dossier) { UseShellExecute = true });
+    }
+}
