@@ -95,7 +95,13 @@ public static class NettoyagePlanifie
         action.Arguments = argument;
 
         Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {jour} à {heure} h, {executable} {argument}");
-        try { Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null); }
+        try
+        {
+            if (eleve)
+                Recreer(Dossier(service), nom, definition, Systeme.OuvertureAdministrateur.Verrou());
+            else
+                Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
+        }
         catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
     }
 
@@ -115,6 +121,41 @@ public static class NettoyagePlanifie
             Systeme.Suivi.Noter("planificateur", $"« {nom} » suit l'application : {executable}");
         }
         catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("planificateur", e); }
+    }
+
+    /// <summary>
+    /// Enregistrer par-dessus une tâche existante garde ses anciens droits : créée sans administrateur, elle resterait
+    /// modifiable par n'importe quel programme. Enregistrée d'abord pour vérifier que Windows l'accepte, puis refaite.
+    /// </summary>
+    private static void Recreer(dynamic dossier, string nom, dynamic definition, string droits)
+    {
+        dossier.RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
+        dossier.DeleteTask(nom, 0);
+        dossier.RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, droits);
+    }
+
+    /// <summary>
+    /// Donne aux passages déjà planifiés les droits d'administrateur, ou les leur retire, sans toucher au créneau.
+    /// À appeler en administrateur.
+    /// </summary>
+    public static void Accorder(string executable, bool eleve)
+    {
+        foreach (var nom in new[] { NomParDefaut, NomMisesAJour })
+            try
+            {
+                dynamic dossier = Dossier();
+                dynamic definition = dossier.GetTask(nom).Definition;
+                int niveau = eleve ? 1 : 0;
+                if ((int)definition.Principal.RunLevel == niveau || (int)definition.Actions.Count != 1
+                    || !string.Equals((string)definition.Actions.Item(1).Path, executable, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                definition.Principal.RunLevel = niveau;
+                definition.RegistrationInfo.SecurityDescriptor = null;  // sinon l'ancien l'emporte
+                Recreer(dossier, nom, definition, Systeme.OuvertureAdministrateur.Verrou(modifiable: !eleve));
+                Systeme.Suivi.Noter("planificateur", $"« {nom} » passe {(eleve ? "en administrateur" : "avec des droits ordinaires")}");
+            }
+            catch (FileNotFoundException) { }
+            catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("planificateur", e); }
     }
 
     /// <summary>Une tâche enregistrée par Hygie lancé en administrateur ne se change ni ne se retire sans ces droits.</summary>

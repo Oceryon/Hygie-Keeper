@@ -147,15 +147,10 @@ public sealed class MisesAJourVM : Section
                         p.Etat = $"Fait : {p.Disponible}";
                         p.EstCoche = false;
                     }
-                    else if (resultat.RefuseAdministrateur)
-                    {
-                        MisesAJour.MettreAJourSansDroits(p.Id);
-                        p.Etat = "Refuse l'administrateur : relancée avec des droits ordinaires, dans sa propre fenêtre.";
-                    }
                     else
                         p.Etat = $"Échec (0x{resultat.Code:X8}) : {resultat.Message}";
                 }
-                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException)
+                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
                 {
                     p.Etat = $"Échec : {e.Message}";
                 }

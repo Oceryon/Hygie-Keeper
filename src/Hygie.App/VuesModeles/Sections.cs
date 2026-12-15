@@ -26,6 +26,12 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     private Section _sectionCourante;
     private IDisposable? _silence;
 
+    public string Droits { get; } = Privileges.EstAdministrateur() ? "Administrateur" : "Droits ordinaires";
+
+    public string DetailDroits { get; } = Privileges.EstAdministrateur()
+        ? "Hygie est ouverte en administrateur : rien ne lui est interdit. Se change dans les Réglages."
+        : "Certains nettoyages et réglages demandent l'administrateur. Les Réglages permettent de toujours ouvrir Hygie ainsi.";
+
     public IReadOnlyList<Section> Sections { get; }
 
     /// <summary>Les mêmes pages, réunies par thème.</summary>

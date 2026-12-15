@@ -109,7 +109,7 @@ public static class Installation
             {
                 NettoyagePlanifie.Supprimer();
                 NettoyagePlanifie.Supprimer(NettoyagePlanifie.NomMisesAJour);
-                OuvertureAdministrateur.Retirer();
+                OuvertureAdministrateur.Retirer(Environment.ProcessPath!);
             };
         retirerTaches?.Invoke();
         LancerAvecWindows(false, "", racine);

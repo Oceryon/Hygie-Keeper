@@ -9,13 +9,23 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.15.1, 15/12/2026)
+
+Corrections après le premier démarrage en administrateur :
+
+- winget refuse de mettre à jour en administrateur un logiciel installé pour un seul compte (code 0x8A15007D, six échecs sur trente-cinq). Ces mises à jour sont relancées avec des droits ordinaires, sans fenêtre, et leur résultat s'affiche comme les autres.
+- Les mises à jour hebdomadaires passent en administrateur comme le reste : sinon, Windows demanderait un accord pour chaque logiciel, sans personne devant l'écran. Celles déjà planifiées suivent à l'ouverture d'Hygie.
+- winget est lancé depuis son dossier d'origine, et non par le raccourci du profil, que n'importe quel programme pourrait remplacer.
+- La session de jeu arrête OneDrive avec des droits ordinaires, car il refuse l'administrateur.
+- Les droits d'Hygie s'affichent sous son nom.
+
 ## Fait (v1.15, 15/12/2026)
 
 Ouverture en administrateur, demandée par Oceryon pour ne plus rencontrer de limitation :
 
 - Une tâche du Planificateur, créée une seule fois avec l'accord de l'utilisateur, ouvre Hygie avec ces droits sans question, démarrage avec Windows compris. Exiger l'administrateur dans l'exécutable aurait posé la question à chaque ouverture et bloqué le démarrage avec Windows.
 - Installation dans Program Files au lieu du profil : c'est la condition pour que cette tâche ne serve pas de porte d'entrée à un autre programme. L'ancienne installation est retirée ; démarrage avec Windows et tâches planifiées suivent.
-- Le nettoyage planifié passe en administrateur si l'ouverture l'est au moment où on l'enregistre. Les mises à jour hebdomadaires restent sans ces droits, car certains installateurs les refusent ; depuis la page Mises à jour, ceux-là sont relancés avec des droits ordinaires, dans leur propre fenêtre.
+- Le nettoyage planifié passe en administrateur si l'ouverture l'est.
 - Dossiers, fichiers et sites ouverts depuis Hygie gardent des droits ordinaires.
 
 ## Fait (v1.14, 15/12/2026)

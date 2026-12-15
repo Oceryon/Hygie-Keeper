@@ -13,8 +13,10 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
 
 public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
 {
-    /// <summary>L'installateur refuse de tourner en administrateur.</summary>
-    public bool RefuseAdministrateur => (uint)Code == 0x8A150056;  // INSTALLER_PROHIBITS_ELEVATION
+    /// <summary>winget ou l'installateur refuse de travailler en administrateur.</summary>
+    public bool RefuseAdministrateur => (uint)Code is
+        0x8A150056 or  // INSTALLER_PROHIBITS_ELEVATION
+        0x8A15007D;    // ADMIN_CONTEXT_ACTION_PROHIBITED : logiciel installé pour le seul compte de l'utilisateur
 }
 
 /// <summary>
@@ -46,15 +48,31 @@ public static partial class MisesAJour
         return liste;
     }
 
-    /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>
+    /// <summary>
+    /// Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation). Refusé parce
+    /// qu'Hygie est administrateur, il est relancé avec des droits ordinaires.
+    /// </summary>
     public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
     {
         var (code, sortie) = await ExecuterAsync(Commande(id), jeton);
-        return new ResultatMiseAJour(code == 0, code, DerniereLigne(sortie));
+        var resultat = new ResultatMiseAJour(code == 0, code, DerniereLigne(sortie));
+        if (!resultat.RefuseAdministrateur || !Systeme.Privileges.EstAdministrateur())
+            return resultat;
+        try
+        {
+            (code, sortie) = await Systeme.Lancement.OrdinaireAsync(Executable(), Commande(id), DureeMaximale, jeton);
+            Systeme.Suivi.Noter("winget", $"{id}, relancé avec des droits ordinaires : code 0x{code:X8}, {DerniereLigne(sortie)}");
+            return new ResultatMiseAJour(code == 0, code, DerniereLigne(sortie));
+        }
+        catch (Exception e) when (e is InvalidOperationException or TimeoutException or IOException or UnauthorizedAccessException
+            or System.Runtime.InteropServices.COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        {
+            Systeme.Suivi.NoterErreur("winget", e);
+            return resultat with { Message = $"{resultat.Message} Relance avec des droits ordinaires impossible : {e.Message}" };
+        }
     }
 
-    /// <summary>La même, avec des droits ordinaires et dans sa propre fenêtre : sa réussite s'y lit, pas ici.</summary>
-    public static void MettreAJourSansDroits(string id) => Systeme.Lancement.Ordinaire(Executable(), Commande(id));
+    private static readonly TimeSpan DureeMaximale = TimeSpan.FromMinutes(30);
 
     private static string Commande(string id) => $"upgrade --id \"{id}\" --exact --silent --accept-package-agreements {Commune}";
 
@@ -124,9 +142,17 @@ public static partial class MisesAJour
         return (processus.ExitCode, texte);
     }
 
-    /// <summary>winget est un alias d'exécution d'application, rangé dans WindowsApps.</summary>
-    private static string Executable()
+    /// <summary>
+    /// Dans le dossier du paquet, que personne ne peut modifier. L'alias de même nom est dans le profil, où n'importe
+    /// quel programme pourrait le remplacer : Hygie administrateur ne le lance jamais.
+    /// </summary>
+    internal static string Executable()
     {
+        var paquet = new Windows.Management.Deployment.PackageManager().FindPackagesForUser("", "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe").FirstOrDefault();
+        if (paquet is not null && Path.Combine(paquet.InstalledPath, "winget.exe") is var direct && File.Exists(direct))
+            return direct;
+        if (Systeme.Privileges.EstAdministrateur())
+            throw new InvalidOperationException("winget est introuvable dans son dossier d'origine : répare « Programme d'installation d'application » depuis le Microsoft Store.");
         var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Microsoft", "WindowsApps", "winget.exe");
         if (File.Exists(alias))
