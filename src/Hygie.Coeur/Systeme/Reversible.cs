@@ -132,18 +132,46 @@ public static class Sauvegardes
     internal static string LigneValeur(RegistryKey cle, string nom)
     {
         var entete = nom.Length == 0 ? "@" : $"\"{Echapper(nom)}\"";
-        var genre = cle.GetValueKind(nom);
-        var valeur = cle.GetValue(nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-        return genre switch
+        // Type et octets tels que Windows les garde : .NET confond les types rares et refait les autres.
+        var (type, octets) = Brut(cle, nom);
+        return type switch
         {
-            RegistryValueKind.String => $"{entete}=\"{Echapper((string)valeur!)}\"",
-            RegistryValueKind.DWord => $"{entete}=dword:{(uint)(int)valeur!:x8}",
-            RegistryValueKind.ExpandString => $"{entete}=hex(2):{Hex(Encoding.Unicode.GetBytes((string)valeur! + "\0"))}",
-            RegistryValueKind.MultiString => $"{entete}=hex(7):{Hex(Encoding.Unicode.GetBytes(string.Join("\0", (string[])valeur!) + "\0\0"))}",
-            RegistryValueKind.QWord => $"{entete}=hex(b):{Hex(BitConverter.GetBytes((long)valeur!))}",
-            _ => $"{entete}=hex:{Hex(valeur as byte[] ?? [])}",
+            TexteRegistre when TexteSimple(octets) is { } texte => $"{entete}=\"{Echapper(texte)}\"",
+            EntierRegistre when octets.Length == 4 => $"{entete}=dword:{BitConverter.ToUInt32(octets):x8}",
+            BinaireRegistre => $"{entete}=hex:{Hex(octets)}",
+            _ => $"{entete}=hex({type:x}):{Hex(octets)}",
         };
     }
+
+    private const uint TexteRegistre = 1, BinaireRegistre = 3, EntierRegistre = 4;  // REG_SZ, REG_BINARY, REG_DWORD
+
+    /// <summary>Nul si le texte ne tient pas entre guillemets sur une ligne de .reg : il s'écrit alors en octets.</summary>
+    private static string? TexteSimple(byte[] octets)
+    {
+        if (octets.Length < 2 || octets.Length % 2 != 0 || octets[^1] != 0 || octets[^2] != 0)
+            return null;
+        var texte = Encoding.Unicode.GetString(octets, 0, octets.Length - 2);
+        return texte.AsSpan().IndexOfAny('\r', '\n', '\0') < 0 ? texte : null;
+    }
+
+    private static (uint Type, byte[] Octets) Brut(RegistryKey cle, string nom)
+    {
+        const int PlusDeDonnees = 234;
+        int taille = 0;
+        int erreur = RegQueryValueEx(cle.Handle, nom, IntPtr.Zero, out uint type, null, ref taille);
+        while (erreur is 0 or PlusDeDonnees)
+        {
+            var octets = new byte[taille];
+            erreur = RegQueryValueEx(cle.Handle, nom, IntPtr.Zero, out type, octets, ref taille);
+            if (erreur == 0)
+                return (type, octets[..taille]);
+        }
+        throw new IOException($"Valeur « {nom} » illisible dans {cle.Name} (erreur {erreur}).");
+    }
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, EntryPoint = "RegQueryValueExW")]
+    private static extern int RegQueryValueEx(Microsoft.Win32.SafeHandles.SafeRegistryHandle cle, string nom, IntPtr reserve, out uint type,
+        [Out] byte[]? octets, ref int taille);
 
     private static string Echapper(string s) => s.Replace("\\", "\\\\").Replace("\"", "\\\"");
 

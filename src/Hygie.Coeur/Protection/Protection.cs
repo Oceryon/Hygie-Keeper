@@ -122,13 +122,52 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
         if (etat.Dossiers.Any(d => string.Equals(d.Chemin, chemin, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"{chemin} est déjà protégé.");
 
-        // Avant le masquage : Windows refuse de chiffrer un dossier portant l'attribut Système.
-        Laisses = chiffrer ? _efs.Chiffrer(chemin).Laisses : [];
-        if (masquer)
-            Masquer(chemin, true);
-        if (verrouiller)
-            Verrouiller(chemin, true);
-        etat.Dossiers.Add(new DossierProtege(chemin, masquer, verrouiller, chiffrer));
+        // Noté avant d'agir : un dossier verrouillé que la liste ignore ne se rouvrirait plus d'ici.
+        var dossier = new DossierProtege(chemin, masquer, verrouiller, chiffrer);
+        etat.Dossiers.Add(dossier);
+        try { Enregistrer(); }
+        catch
+        {
+            etat.Dossiers.Remove(dossier);
+            throw;
+        }
+
+        bool chiffre = false;
+        try
+        {
+            // Avant le masquage : Windows refuse de chiffrer un dossier portant l'attribut Système.
+            Laisses = chiffrer ? _efs.Chiffrer(chemin).Laisses : [];
+            chiffre = chiffrer;
+            if (masquer)
+                Masquer(chemin, true);
+            if (verrouiller)
+                Verrouiller(chemin, true);
+        }
+        catch
+        {
+            // Si tout n'a pas pu être défait, le dossier reste dans la liste : « Retirer » y reviendra.
+            if (Defaire(dossier, chiffre))
+                Oublier(dossier);
+            throw;
+        }
+    }
+
+    private bool Defaire(DossierProtege dossier, bool chiffre)
+    {
+        try
+        {
+            if (dossier.Verrouille)
+                Verrouiller(dossier.Chemin, false);
+            if (dossier.Masque)
+                Masquer(dossier.Chemin, false);
+            return !chiffre || _efs.Dechiffrer(dossier.Chemin).Laisses.Count == 0;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException) { return false; }
+    }
+
+    private void Oublier(DossierProtege dossier)
+    {
+        Charger()!.Dossiers.RemoveAll(d => string.Equals(d.Chemin, dossier.Chemin, StringComparison.OrdinalIgnoreCase));
         Enregistrer();
     }
 
@@ -140,13 +179,21 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
 
     public void Retirer(DossierProtege dossier)
     {
-        var etat = EtatOuvert();
+        EtatOuvert();
+        if (!Directory.Exists(dossier.Chemin))
+        {
+            // Sur un lecteur débranché, le dossier garde son verrou : l'oublier maintenant empêcherait de le lever.
+            if (Path.GetPathRoot(dossier.Chemin) is { } racine && !Directory.Exists(racine))
+                throw new DirectoryNotFoundException($"Le lecteur {racine} n'est pas branché : rebranche-le pour lever la protection.");
+            Laisses = [];
+            Oublier(dossier);
+            return;
+        }
         Appliquer(dossier, false);
         Laisses = dossier.Chiffre ? _efs.Dechiffrer(dossier.Chemin).Laisses : [];
         if (Laisses.Count > 0)
             throw new IOException($"{Laisses.Count} élément(s) encore chiffré(s), sans doute ouvert(s) : {Laisses[0]}. Le dossier est ouvert et reste dans la liste ; ferme les fichiers, puis recommence.");
-        etat.Dossiers.RemoveAll(d => string.Equals(d.Chemin, dossier.Chemin, StringComparison.OrdinalIgnoreCase));
-        Enregistrer();
+        Oublier(dossier);
     }
 
     private void Appliquer(DossierProtege dossier, bool proteger)
@@ -154,8 +201,18 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
         EtatOuvert();
         if (!Directory.Exists(dossier.Chemin))
             throw new DirectoryNotFoundException(dossier.Chemin);
-        // Un fichier déplacé (et non copié) dans le dossier pendant qu'il était ouvert n'est pas chiffré.
-        Laisses = dossier.Chiffre && proteger ? _efs.Chiffrer(dossier.Chemin).Laisses : [];
+        Laisses = [];
+        Exception? refus = null;
+        if (dossier.Chiffre && proteger)
+        {
+            // Un fichier déplacé (et non copié) dans le dossier pendant qu'il était ouvert n'est pas chiffré.
+            try { Laisses = _efs.Chiffrer(dossier.Chemin).Laisses; }
+            catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException or NotSupportedException or CryptographicException)
+            {
+                // Le masquage et le verrou ne dépendent pas du chiffrement : ils sont remis quand même, puis le refus est dit.
+                refus = e;
+            }
+        }
         // Ordre : le verrou d'abord levé (sinon on ne peut pas changer les attributs), en dernier posé.
         if (dossier.Verrouille && !proteger)
             Verrouiller(dossier.Chemin, false);
@@ -163,6 +220,9 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
             Masquer(dossier.Chemin, proteger);
         if (dossier.Verrouille && proteger)
             Verrouiller(dossier.Chemin, true);
+        if (refus is not null)
+            throw new InvalidOperationException((dossier.Masque || dossier.Verrouille ? "Le dossier est refermé, mais ce qui y a été ajouté n'est pas chiffré : " : "")
+                + refus.Message, refus);
     }
 
     public static bool EstVerrouille(string chemin) =>

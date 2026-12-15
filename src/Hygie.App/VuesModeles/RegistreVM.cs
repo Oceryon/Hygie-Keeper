@@ -147,7 +147,7 @@ public sealed class RegistreVM : Section
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Resume = $"Rien n'a été retiré : la sauvegarde n'a pas pu être écrite ({e.Message}).";
+            Resume = $"Retrait arrêté : {e.Message.Trim()} Relance l'analyse ; ce qui aurait déjà été retiré a sa sauvegarde dans la page Historique.";
         }
         finally { _occupe = false; }
     }

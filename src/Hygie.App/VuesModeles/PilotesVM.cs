@@ -137,7 +137,7 @@ public sealed class PilotesVM : ObservableObject
             var ids = choisis.Select(p => p.Pilote.Id).ToList();
             var bilan = await Task.Run(() => PilotesWindowsUpdate.Installer(ids, progression));
             foreach (var r in bilan.Resultats)
-                foreach (var p in choisis.Where(p => p.Titre == r.Titre))
+                foreach (var p in choisis.Where(p => p.Pilote.Id == r.Id))
                 {
                     p.Etat = r.Message;
                     p.EstCoche = false;
@@ -145,7 +145,7 @@ public sealed class PilotesVM : ObservableObject
             Resume = $"{bilan.Resultats.Count(r => r.Reussi)} pilote(s) installé(s) sur {choisis.Count}."
                 + (bilan.RedemarrageNecessaire ? " Redémarre Windows pour terminer." : "");
         }
-        catch (Exception e) when (e is COMException or InvalidOperationException)
+        catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
         {
             Resume = $"Installation interrompue : {e.Message.Trim()}";
         }

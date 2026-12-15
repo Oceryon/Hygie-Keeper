@@ -63,7 +63,8 @@ public sealed class CategorieValeursRegistre(
         int supprimes = 0, ignores = 0;
         foreach (var groupe in Valeurs().ToList().GroupBy(v => v.Cle))
         {
-            jeton.ThrowIfCancellationRequested();
+            if (jeton.IsCancellationRequested)
+                return new ResultatNettoyage(supprimes, ignores, 0, Interrompu: true);
             using var k = racine.OpenSubKey(groupe.Key, writable: true);
             foreach (var (_, valeur) in groupe)
             {

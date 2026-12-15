@@ -183,12 +183,15 @@ public sealed class SurveillanceVM : Section
             EtatPlanification = "Aucun nettoyage planifié." + bilan;
             return;
         }
-        Jour = Jours.Single(j => j.Jour == p.Jour);
-        Heure = p.Heure;
+        if (!p.Modifiee)
+        {
+            Jour = Jours.Single(j => j.Jour == p.Jour);
+            Heure = p.Heure;
+        }
         var prochain = p.Prochaine is { } d ? $" Prochain passage le {d:dd/MM/yyyy à HH:mm}." : "";
         var ailleurs = string.Equals(p.Executable, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase) ? ""
             : $" Attention : la tâche lance {p.Executable}, pas cette copie d'Hygie ; enregistre-la de nouveau.";
-        EtatPlanification = $"Chaque {Jour.Nom} à {Heure} h.{prochain}{bilan}{ailleurs}";
+        EtatPlanification = $"{p.Texte}{prochain}{bilan}{ailleurs}";
     }
 
     private void Planifier()
@@ -197,11 +200,7 @@ public sealed class SurveillanceVM : Section
         {
             NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure);
         }
-        catch (COMException e)
-        {
-            MessageBox.Show($"Le Planificateur de tâches a refusé l'enregistrement.\n\n{e.Message}", "Surveillance",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
         LirePlanification();
     }
 
@@ -224,7 +223,7 @@ public sealed class SurveillanceVM : Section
             if (code != 0)
                 EtatPlanification = $"Le passage a échoué (code {code}) : détail dans {App.FichierErreurs}. " + EtatPlanification;
         }
-        catch (Exception e) when (e is COMException or System.ComponentModel.Win32Exception)
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             EtatPlanification = $"Lancement impossible : {e.Message}";
         }
@@ -233,7 +232,11 @@ public sealed class SurveillanceVM : Section
 
     private void Deplanifier()
     {
-        NettoyagePlanifie.Supprimer();
+        try { NettoyagePlanifie.Supprimer(); }
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
         LirePlanification();
     }
+
+    private static void Refus(Exception e) =>
+        MessageBox.Show($"Le Planificateur de tâches a refusé.\n\n{e.Message}", "Surveillance", MessageBoxButton.OK, MessageBoxImage.Warning);
 }

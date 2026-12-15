@@ -77,9 +77,11 @@ public static class ExplorateurFichiers
 
     /// <summary>
     /// Retire les sous-dossiers devenus vides, du plus profond au moins profond. La racine elle-même
-    /// est toujours conservée : des logiciels comptent sur l'existence de leur dossier de cache.
+    /// est toujours conservée : des logiciels comptent sur l'existence de leur dossier de cache. Un dossier
+    /// exclu, ou créé depuis moins que l'âge minimal (une installation vient de le préparer), reste aussi.
+    /// L'âge se lit à la création : en vider un change sa date de modification.
     /// </summary>
-    public static int SupprimerSousDossiersVides(DirectoryInfo racine)
+    public static int SupprimerSousDossiersVides(DirectoryInfo racine, TimeSpan? ageMinimal = null)
     {
         if (!racine.Exists || EstPointAnalyse(racine.Attributes))
             return 0;
@@ -91,11 +93,13 @@ public static class ExplorateurFichiers
 
         foreach (var sousDossier in sousDossiers)
         {
-            if (EstPointAnalyse(sousDossier.Attributes))
+            if (EstPointAnalyse(sousDossier.Attributes) || Exclusions.Contient(sousDossier.FullName))
                 continue;
-            retires += SupprimerSousDossiersVides(sousDossier);
+            retires += SupprimerSousDossiersVides(sousDossier, ageMinimal);
             try
             {
+                if (ageMinimal is { } age && DateTime.UtcNow - sousDossier.CreationTimeUtc < age)
+                    continue;
                 if (!sousDossier.EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0 }).Any())
                 {
                     sousDossier.Delete(recursive: false);

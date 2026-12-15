@@ -9,6 +9,10 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.9.1, 15/12/2026)
+
+- Revue complète du code : 32 défauts corrigés, 45 essais ajoutés, dont 23 vérifiés en échec sur la v1.9.0. Surtout des garde-fous de suppression : dossiers qui contiennent un dossier personnel (broyeur, restes, `%TEMP%`), liens physiques, fichiers tout juste arrivés, exclusion d'un lecteur entier. Aussi : protection des dossiers qui ne laisse plus rien à moitié fait, panne de winget distinguée de « à jour », analyse d'un lecteur entier, désinstallation relançable.
+
 ## Fait (v1.9, 15/12/2026)
 
 - « Tout vérifier » sur l'Accueil : santé des disques, place libre, matériel, mises à jour, nettoyage possible, entrées orphelines du démarrage et du registre. Trois niveaux (alerte, à regarder, bon), un bouton « Voir » vers la page concernée, aucune note ni compteur de « problèmes ». Rien n'est modifié ; l'échec d'une vérification n'arrête pas les autres.

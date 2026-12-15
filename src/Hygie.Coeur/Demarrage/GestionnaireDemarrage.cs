@@ -114,7 +114,8 @@ public sealed class GestionnaireDemarrage(SourcesDemarrage sources)
     internal static ElementDemarrage Creer(string nom, string cle, string commande, OrigineDemarrage origine, bool actif)
     {
         var executable = LigneCommande.Resoudre(LigneCommande.Executable(commande));
-        bool introuvable = executable is not null && !File.Exists(executable);
+        // La même prudence que pour le registre : un lecteur débranché ou un dossier illisible n'est pas une absence.
+        bool introuvable = executable is not null && Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(executable);
         return new ElementDemarrage(nom, cle, commande, executable, introuvable ? null : Editeur(executable), origine, actif, introuvable);
     }
 

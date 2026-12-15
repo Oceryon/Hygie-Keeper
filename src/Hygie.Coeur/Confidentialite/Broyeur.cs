@@ -2,10 +2,12 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.Win32.SafeHandles;
 using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Confidentialite;
 
-public sealed record BilanBroyage(int Broyes, int Echecs, long Octets);
+/// <param name="Partages">Laissés intacts : leur contenu porte d'autres noms (liens physiques), que l'écrasement détruirait.</param>
+public sealed record BilanBroyage(int Broyes, int Echecs, long Octets, int Partages = 0);
 
 /// <summary>
 /// Destruction de fichiers : contenu écrasé par des données aléatoires, nom remplacé, puis suppression.
@@ -19,7 +21,7 @@ public static class Broyeur
 
     public static BilanBroyage Broyer(IEnumerable<string> chemins, IProgress<string>? progression, CancellationToken jeton)
     {
-        int broyes = 0, echecs = 0;
+        int broyes = 0, echecs = 0, partages = 0;
         long octets = 0;
         foreach (var chemin in chemins)
         {
@@ -33,6 +35,11 @@ public static class Broyeur
             {
                 jeton.ThrowIfCancellationRequested();
                 progression?.Report(fichier.FullName);
+                if (IdentiteFichier.Lire(fichier.FullName) is { Noms: > 1 })
+                {
+                    partages++;
+                    continue;
+                }
                 long taille = fichier.Length;
                 if (BroyerFichier(fichier.FullName))
                 {
@@ -45,7 +52,7 @@ public static class Broyeur
             if (Directory.Exists(chemin))
                 SupprimerArborescenceVide(new DirectoryInfo(chemin));
         }
-        return new BilanBroyage(broyes, echecs, octets);
+        return new BilanBroyage(broyes, echecs, octets, partages);
     }
 
     internal static bool BroyerFichier(string chemin)
@@ -88,34 +95,26 @@ public static class Broyeur
     {
         if ((racine.Attributes & FileAttributes.ReparsePoint) != 0)
             return;
-        foreach (var sous in racine.GetDirectories())
-            SupprimerArborescenceVide(sous);
-        try { racine.Delete(recursive: false); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        try
+        {
+            foreach (var sous in racine.GetDirectories())
+                SupprimerArborescenceVide(sous);
+            racine.Delete(recursive: false);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Dossier refusé ou encore occupé : il reste, et les suivants sont traités quand même.
+        }
     }
 
-    /// <summary>Jamais une racine de lecteur, Windows, Program Files, ProgramData ou un dossier personnel racine.</summary>
+    /// <summary>
+    /// Jamais une racine de lecteur, Windows, Program Files, ProgramData ou un dossier personnel racine, ni
+    /// un dossier qui en contient un (C:\Users, AppData).
+    /// </summary>
     public static bool EstAutorise(string chemin)
     {
-        var complet = Path.TrimEndingDirectorySeparator(Path.GetFullPath(chemin));
-        if (string.Equals(Path.TrimEndingDirectorySeparator(Path.GetPathRoot(complet) ?? ""), complet, StringComparison.OrdinalIgnoreCase))
-            return false;
-        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        if (complet.Equals(windows, StringComparison.OrdinalIgnoreCase)
-            || complet.StartsWith(windows + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-            return false;
-        Environment.SpecialFolder[] proteges =
-        [
-            Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.CommonApplicationData,
-            Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.Desktop, Environment.SpecialFolder.MyDocuments,
-            Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.MyVideos,
-            Environment.SpecialFolder.ApplicationData, Environment.SpecialFolder.LocalApplicationData,
-        ];
-        var telechargements = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-        return !proteges.Select(Environment.GetFolderPath).Append(telechargements)
-            .Where(p => p.Length > 0)
-            .Any(p => string.Equals(Path.TrimEndingDirectorySeparator(p), complet, StringComparison.OrdinalIgnoreCase));
+        var complet = Path.GetFullPath(chemin);
+        return !Chemins.EstDans(complet, Environment.GetFolderPath(Environment.SpecialFolder.Windows)) && !Chemins.EmporteUnProtege(complet);
     }
 }
 

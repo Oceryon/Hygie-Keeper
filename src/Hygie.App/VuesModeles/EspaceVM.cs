@@ -148,7 +148,7 @@ public sealed class EspaceVM : Section
                 Racine = d.Chemin;
                 await AnalyserAsync();
             }
-        });
+        }, () => !EnCours);
         ChercherDoublonsCommande = new CommandeAsynchrone(ChercherDoublonsAsync, () => !EnCours && Directory.Exists(Racine));
         AnnulerCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
         MontrerCommande = new Commande((object? o) =>

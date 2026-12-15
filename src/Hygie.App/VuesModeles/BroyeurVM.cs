@@ -112,7 +112,8 @@ public sealed class BroyeurVM : Section
             var bilan = await Task.Run(() => Broyeur.Broyer(liste, progression, _annulation.Token));
             Elements.Clear();
             Resume = $"{bilan.Broyes} fichier(s) broyé(s) ({FormatTaille.Texte(bilan.Octets)})."
-                + (bilan.Echecs > 0 ? $" {bilan.Echecs} fichier(s) ouverts ou protégés laissés en place." : "");
+                + (bilan.Echecs > 0 ? $" {bilan.Echecs} fichier(s) ouverts ou protégés laissés en place." : "")
+                + (bilan.Partages > 0 ? $" {bilan.Partages} fichier(s) laissés intacts : leur contenu porte aussi un autre nom (lien physique), que le broyage détruirait." : "");
         }
         catch (OperationCanceledException) { Resume = "Broyage interrompu : les fichiers déjà traités sont détruits."; }
         catch (InvalidOperationException e) { Resume = e.Message; }

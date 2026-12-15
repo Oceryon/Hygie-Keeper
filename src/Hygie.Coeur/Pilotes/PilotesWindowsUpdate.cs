@@ -10,7 +10,8 @@ public sealed record PilotePropose(string Id, string Titre, string Fournisseur, 
     public bool EstMicroprogramme => Classe.Equals("Firmware", StringComparison.OrdinalIgnoreCase);
 }
 
-public sealed record ResultatPilote(string Titre, bool Reussi, string Message);
+/// <param name="Id">Identifiant Windows Update : deux pilotes peuvent porter le même titre.</param>
+public sealed record ResultatPilote(string Id, string Titre, bool Reussi, string Message);
 
 public sealed record BilanPilotes(IReadOnlyList<ResultatPilote> Resultats, bool RedemarrageNecessaire);
 
@@ -48,7 +49,8 @@ public static class PilotesWindowsUpdate
         for (int i = 0; i < (int)trouves.Count; i++)
         {
             dynamic pilote = trouves.Item(i);
-            if (!ids.Contains((string)pilote.Identity.UpdateID))
+            string id = pilote.Identity.UpdateID;
+            if (!ids.Contains(id))
                 continue;
             string titre = pilote.Title;
             try
@@ -64,7 +66,7 @@ public static class PilotesWindowsUpdate
                 int code = (int)telechargeur.Download().ResultCode;
                 if (code is not (Reussi or ReussiAvecErreurs))
                 {
-                    resultats.Add(new ResultatPilote(titre, false, $"téléchargement refusé (code {code})"));
+                    resultats.Add(new ResultatPilote(id, titre, false, $"téléchargement refusé (code {code})"));
                     continue;
                 }
                 progression?.Report($"Installation : {titre}…");
@@ -73,11 +75,11 @@ public static class PilotesWindowsUpdate
                 dynamic bilan = installateur.Install();
                 code = (int)bilan.ResultCode;
                 redemarrer |= (bool)bilan.RebootRequired;
-                resultats.Add(new ResultatPilote(titre, code == Reussi, code == Reussi ? "installé" : $"installation échouée (code {code}, 0x{(int)bilan.HResult:X8})"));
+                resultats.Add(new ResultatPilote(id, titre, code == Reussi, code == Reussi ? "installé" : $"installation échouée (code {code}, 0x{(int)bilan.HResult:X8})"));
             }
             catch (COMException e)
             {
-                resultats.Add(new ResultatPilote(titre, false, $"{e.Message.Trim()} (0x{e.HResult:X8})"));
+                resultats.Add(new ResultatPilote(id, titre, false, $"{e.Message.Trim()} (0x{e.HResult:X8})"));
             }
         }
         return new BilanPilotes(resultats, redemarrer);

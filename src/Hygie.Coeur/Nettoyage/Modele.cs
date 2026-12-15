@@ -16,7 +16,7 @@ public sealed record ResultatAnalyse(long Taille, int Nombre, IReadOnlyList<Elem
 }
 
 /// <summary>Bilan d'un nettoyage : un fichier verrouillé ou protégé est « ignoré », jamais forcé.</summary>
-public sealed record ResultatNettoyage(int Supprimes, int Ignores, long OctetsLiberes);
+public sealed record ResultatNettoyage(int Supprimes, int Ignores, long OctetsLiberes, bool Interrompu = false);
 
 /// <summary>Une ligne cochable de l'écran de nettoyage.</summary>
 public interface ICategorieNettoyage

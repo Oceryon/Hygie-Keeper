@@ -78,45 +78,63 @@ public static class Installation
               + string.Join("\n", dossiers.Select(d => d.Chemin));
     }
 
-    /// <summary>Retire tout ce qu'Hygie a inscrit dans Windows ; les données partent à la Corbeille si demandé.</summary>
-    public static void RetirerInscriptions(bool donnees, RegistryKey? racine = null)
+    /// <summary>
+    /// Retire tout ce qu'Hygie a inscrit dans Windows ; les données partent à la Corbeille si demandé. Les
+    /// tâches planifiées d'abord, car Windows peut les refuser ; l'entrée d'« Applications installées » en
+    /// dernier, pour que la désinstallation se relance si quoi que ce soit a échoué avant.
+    /// </summary>
+    public static void RetirerInscriptions(bool donnees, RegistryKey? racine = null, Action? retirerTaches = null)
     {
         bool reel = racine is null;
         racine ??= Registry.CurrentUser;
+        if (reel)
+            retirerTaches ??= () =>
+            {
+                NettoyagePlanifie.Supprimer();
+                NettoyagePlanifie.Supprimer(NettoyagePlanifie.NomMisesAJour);
+            };
+        retirerTaches?.Invoke();
         LancerAvecWindows(false, "", racine);
         racine.DeleteSubKeyTree(CleNotification, throwOnMissingSubKey: false);
+        if (reel)
+        {
+            foreach (var raccourci in new[] { Produit.Nom, Nom }
+                .Select(n => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), n + ".lnk")))
+                File.Delete(raccourci);
+            if (donnees && Directory.Exists(Produit.Donnees))
+                Corbeille.Envoyer([Produit.Donnees]);
+        }
         racine.DeleteSubKeyTree(CleDesinstallation, throwOnMissingSubKey: false);
-        if (!reel)
-            return;
-        NettoyagePlanifie.Supprimer();
-        NettoyagePlanifie.Supprimer(NettoyagePlanifie.NomMisesAJour);
-        foreach (var raccourci in new[] { Produit.Nom, Nom }
-            .Select(n => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), n + ".lnk")))
-            File.Delete(raccourci);
-        if (donnees && Directory.Exists(Produit.Donnees))
-            Corbeille.Envoyer([Produit.Donnees]);
     }
 
     /// <summary>
     /// Un exécutable ne peut pas s'effacer lui-même : un interpréteur de commandes supprime le dossier
-    /// juste après la fermeture. Refusé si le dossier n'est pas, sans doute possible, celui d'Hygie.
+    /// après la fermeture. Refusé si le dossier n'est pas, sans doute possible, celui d'Hygie. À appeler en
+    /// dernier, juste avant de quitter.
     /// </summary>
     public static bool SupprimerDossier(string executable)
     {
         var dossier = Path.GetDirectoryName(Path.GetFullPath(executable))!;
         if (!EstDossierDInstallation(dossier))
             return false;
+        EffacerQuandLibre(dossier);
+        return true;
+    }
+
+    /// <summary>
+    /// Recommence chaque seconde, une minute au plus, tant que le dossier résiste : l'exécutable reste
+    /// verrouillé jusqu'à la vraie fin de l'application, dont la durée n'est pas connue d'avance.
+    /// </summary>
+    internal static void EffacerQuandLibre(string dossier) =>
         Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
-            $"/d /c \"ping -n 4 127.0.0.1 >nul & rmdir /s /q \"{dossier}\"\"")
+            $"/d /c \"for /l %i in (1,1,60) do @if exist \"{dossier}\" (ping -n 2 127.0.0.1 >nul & rmdir /s /q \"{dossier}\" 2>nul)\"")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
             WorkingDirectory = Environment.SystemDirectory,
         })?.Dispose();
-        return true;
-    }
 
-    internal static bool EstDossierDInstallation(string dossier) =>
+    public static bool EstDossierDInstallation(string dossier) =>
         string.Equals(dossier, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Nom),
             StringComparison.OrdinalIgnoreCase)
         && File.Exists(Path.Combine(dossier, "Hygie.exe")) && File.Exists(Path.Combine(dossier, "Hygie.Coeur.dll"));

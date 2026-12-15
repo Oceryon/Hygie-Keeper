@@ -3,7 +3,15 @@ using System.Runtime.InteropServices;
 
 namespace Hygie.Coeur.Surveillance;
 
-public sealed record Planification(DayOfWeek Jour, int Heure, string Executable, DateTime? DerniereExecution, DateTime? Prochaine);
+/// <param name="Modifiee">
+/// La tâche a été changée à la main dans le Planificateur et ne se résume plus à un jour et une heure :
+/// Jour et Heure n'ont alors pas de sens.
+/// </param>
+public sealed record Planification(DayOfWeek Jour, int Heure, string Executable, DateTime? DerniereExecution, DateTime? Prochaine, bool Modifiee = false)
+{
+    public string Texte => Modifiee ? "Tâche modifiée à la main dans le Planificateur de tâches."
+        : $"Chaque {CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetDayName(Jour)} à {Heure} h.";
+}
 
 /// <summary>
 /// Nettoyage hebdomadaire par une tâche du Planificateur, au nom de l'utilisateur et sans élévation :
@@ -30,16 +38,37 @@ public static class NettoyagePlanifie
         catch (FileNotFoundException) { return null; }
 
         dynamic definition = tache.Definition;
-        dynamic declencheur = definition.Triggers.Item(1);
-        dynamic action = definition.Actions.Item(1);
-        int jours = (int)declencheur.DaysOfWeek;
-        var jour = Enumerable.Range(0, 7).Select(i => (DayOfWeek)i).FirstOrDefault(j => (jours & (1 << (int)j)) != 0);
-        var debut = DateTime.Parse((string)declencheur.StartBoundary, CultureInfo.InvariantCulture);
-        return new Planification(jour, debut.Hour, (string)action.Path, Date((DateTime)tache.LastRunTime), Date((DateTime)tache.NextRunTime));
+        (DayOfWeek Jour, int Heure)? creneau = null;
+        var executable = "";
+        if ((int)definition.Triggers.Count == 1)
+        {
+            dynamic declencheur = definition.Triggers.Item(1);
+            if ((int)declencheur.Type == TriggerHebdomadaire)
+                creneau = Creneau((int)declencheur.DaysOfWeek, (string)declencheur.StartBoundary);
+        }
+        if ((int)definition.Actions.Count > 0)
+        {
+            dynamic action = definition.Actions.Item(1);
+            if ((int)action.Type == ActionExecutable)
+                executable = (string)action.Path;
+        }
+        return new Planification(creneau?.Jour ?? DayOfWeek.Sunday, creneau?.Heure ?? 0, executable,
+            Date((DateTime)tache.LastRunTime), Date((DateTime)tache.NextRunTime), Modifiee: creneau is null);
     }
 
+    /// <summary>Nul si le déclencheur hebdomadaire ne tient pas en un jour et une heure.</summary>
+    internal static (DayOfWeek Jour, int Heure)? Creneau(int jours, string? debut)
+    {
+        var choisis = Enumerable.Range(0, 7).Where(j => (jours & (1 << j)) != 0).ToList();
+        return choisis.Count == 1 && DateTime.TryParse(debut, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? ((DayOfWeek)choisis[0], date.Hour)
+            : null;
+    }
+
+    /// <param name="limite">Durée maximale, au format ISO 8601. Windows tue le passage qui la dépasse.</param>
     public static void Enregistrer(string executable, DayOfWeek jour, int heure, string nom = NomParDefaut,
-        string argument = Argument, string description = "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).")
+        string argument = Argument, string description = "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).",
+        string limite = "PT1H")
     {
         dynamic service = Service();
         dynamic definition = service.NewTask(0);
@@ -49,7 +78,9 @@ public static class NettoyagePlanifie
         definition.Principal.RunLevel = 0;
         definition.Settings.StartWhenAvailable = true;
         definition.Settings.DisallowStartIfOnBatteries = true;
-        definition.Settings.ExecutionTimeLimit = "PT1H";
+        // Commencé, un passage finit même si le portable est débranché : interrompre un installateur abîme le logiciel.
+        definition.Settings.StopIfGoingOnBatteries = false;
+        definition.Settings.ExecutionTimeLimit = limite;
         definition.Settings.Enabled = true;
 
         dynamic declencheur = definition.Triggers.Create(TriggerHebdomadaire);
@@ -61,8 +92,13 @@ public static class NettoyagePlanifie
         action.Path = executable;
         action.Arguments = argument;
 
-        Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
+        try { Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null); }
+        catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
     }
+
+    /// <summary>Une tâche enregistrée par Hygie lancé en administrateur ne se change ni ne se retire sans ces droits.</summary>
+    private static UnauthorizedAccessException Refus(string nom, Exception e) =>
+        new($"Windows refuse de toucher à la tâche « {nom} », créée en administrateur : ouvre Hygie en administrateur, puis recommence.", e);
 
     /// <summary>Lance la tâche tout de suite, par le Planificateur : le même chemin qu'un passage planifié.</summary>
     public static void Lancer(string nom = NomParDefaut) => Dossier().GetTask(nom).Run(null);
@@ -81,6 +117,7 @@ public static class NettoyagePlanifie
         try { Dossier().DeleteTask(nom, 0); }
         catch (FileNotFoundException) { }
         catch (COMException e) when ((uint)e.HResult == 0x80070002) { }
+        catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
     }
 
     /// <summary>Premier créneau (jour, heure) à venir : sert de point de départ au déclencheur.</summary>

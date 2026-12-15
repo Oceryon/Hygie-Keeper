@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using Hygie.Coeur.Registre;
 using Hygie.Coeur.Systeme;
@@ -24,7 +25,7 @@ public sealed class EtatSession
 /// remet tout à la fin. Un programme est prié de se fermer, jamais tué : s'il demande d'enregistrer un
 /// travail ou se range dans la zone de notification, il reste ouvert et c'est dit.
 /// </summary>
-public sealed class SessionDeJeu(SourcesRegistre sources, string? fichier = null)
+public sealed partial class SessionDeJeu(SourcesRegistre sources, string? fichier = null)
 {
     private const string CleMisesAJour = @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
     private static readonly string[] Debuts = ["PauseUpdatesStartTime", "PauseFeatureUpdatesStartTime", "PauseQualityUpdatesStartTime"];
@@ -52,15 +53,22 @@ public sealed class SessionDeJeu(SourcesRegistre sources, string? fichier = null
 
         foreach (var chemin in programmes)
         {
-            switch (Fermer(chemin, attente ?? TimeSpan.FromSeconds(8)))
+            var ouverts = EnMarche(chemin);
+            try
             {
-                case true:
-                    etat.ARouvrir.Add(chemin);
-                    Ecrire(etat);
-                    break;
-                case false:
+                if (ouverts.Count == 0)
+                    continue;
+                // Noté avant de demander : un programme lent, ou qui attend une réponse, peut se fermer bien après.
+                // À la fin, seuls ceux qui ne tournent plus sont rouverts.
+                etat.ARouvrir.AddRange(ouverts.Select(o => o.Chemin).Distinct(StringComparer.OrdinalIgnoreCase));
+                Ecrire(etat);
+                if (!Fermer(ouverts.Select(o => o.Processus), attente ?? TimeSpan.FromSeconds(8)))
                     remarques.Add($"{Path.GetFileNameWithoutExtension(chemin)} est resté ouvert : il attend une réponse ou s'est rangé près de l'horloge.");
-                    break;
+            }
+            finally
+            {
+                foreach (var o in ouverts)
+                    o.Processus.Dispose();
             }
         }
         if (oneDrive && TrouverOneDrive() is { } chemin1 && Processus.EnCours(["OneDrive"]).Count > 0)
@@ -93,8 +101,14 @@ public sealed class SessionDeJeu(SourcesRegistre sources, string? fichier = null
         var etat = EnCours() ?? throw new InvalidOperationException("Aucune session de jeu en cours.");
         var remarques = new List<string>();
         lancer ??= Lancement.Ordinaire;
-        foreach (var chemin in etat.ARouvrir.Where(c => Processus.EnCours([Path.GetFileNameWithoutExtension(c)]).Count == 0))
-            Rouvrir(chemin, "");
+        foreach (var chemin in etat.ARouvrir)
+        {
+            var ouverts = EnMarche(chemin);
+            foreach (var o in ouverts)
+                o.Processus.Dispose();
+            if (ouverts.Count == 0)
+                Rouvrir(chemin, "");
+        }
         if (etat.OneDrive is { } oneDrive && Processus.EnCours(["OneDrive"]).Count == 0)
             Rouvrir(oneDrive, "/background");
         if (etat.MisesAJour is { } avant)
@@ -153,29 +167,45 @@ public sealed class SessionDeJeu(SourcesRegistre sources, string? fichier = null
         static string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Vrai : fermé. Faux : resté ouvert. Nul : il ne tournait pas.</summary>
-    private static bool? Fermer(string chemin, TimeSpan attente)
+    /// <summary>
+    /// Processus de ce programme dans la session de l'utilisateur. Reconnu à son chemin, pas à son seul nom :
+    /// « launcher.exe » ou « update.exe » en désignent des dizaines. À libérer par l'appelant.
+    /// </summary>
+    private static List<(Process Processus, string Chemin)> EnMarche(string chemin)
     {
         using var courant = Process.GetCurrentProcess();
-        var processus = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(chemin))
-            .Where(p => p.SessionId == courant.SessionId && p.Id != courant.Id).ToList();
+        var trouves = new List<(Process, string)>();
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(chemin)))
+        {
+            if (p.SessionId == courant.SessionId && p.Id != courant.Id && Processus.Chemin(p) is { } reel && MemeProgramme(reel, chemin))
+                trouves.Add((p, reel));
+            else
+                p.Dispose();
+        }
+        return trouves;
+    }
+
+    /// <summary>Même chemin, au numéro de version près : Discord et d'autres changent de dossier à chaque mise à jour (app-1.0.9187).</summary>
+    internal static bool MemeProgramme(string a, string b) =>
+        string.Equals(Version().Replace(a, "*"), Version().Replace(b, "*"), StringComparison.OrdinalIgnoreCase);
+
+    [GeneratedRegex(@"\d+(\.\d+)+")]
+    private static partial Regex Version();
+
+    /// <summary>Vrai si tous se sont fermés dans le temps donné.</summary>
+    private static bool Fermer(IEnumerable<Process> processus, TimeSpan attente)
+    {
         try
         {
-            if (processus.Count == 0)
-                return null;
-            foreach (var p in processus)
+            var liste = processus.ToList();
+            foreach (var p in liste)
                 p.CloseMainWindow();
             var limite = DateTime.Now + attente;
-            return processus.All(p => p.WaitForExit(Math.Max(0, (int)(limite - DateTime.Now).TotalMilliseconds)));
+            return liste.All(p => p.WaitForExit(Math.Max(0, (int)(limite - DateTime.Now).TotalMilliseconds)));
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             return false;
-        }
-        finally
-        {
-            foreach (var p in processus)
-                p.Dispose();
         }
     }
 
@@ -206,6 +236,8 @@ public sealed class SessionDeJeu(SourcesRegistre sources, string? fichier = null
     private void Ecrire(EtatSession etat)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_fichier)!);
-        File.WriteAllText(_fichier, JsonSerializer.Serialize(etat));
+        var temporaire = _fichier + ".tmp";
+        File.WriteAllText(temporaire, JsonSerializer.Serialize(etat));
+        File.Move(temporaire, _fichier, overwrite: true);
     }
 }

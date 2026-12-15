@@ -19,7 +19,7 @@ public static class CatalogueNettoyage
         // --- Windows ---
         new CategorieDossiers("temp-utilisateur", "Fichiers temporaires de l'utilisateur",
             "Dossier %TEMP%. Les fichiers de moins de 24 heures sont gardés (installations en cours).",
-            "Windows", () => [new(Path.GetTempPath(), AgeMinimal: UnJour)]),
+            "Windows", () => Temporaires(Path.GetTempPath())),
 
         new CategorieDossiers("temp-windows", "Fichiers temporaires de Windows",
             "Dossier Windows\\Temp. Les fichiers de moins de 24 heures sont gardés.",
@@ -115,6 +115,13 @@ public static class CatalogueNettoyage
                 new(Path.Combine(Local, "NVIDIA Corporation", "NV_Cache")),
             ], cocheeParDefaut: false),
     ];
+
+    /// <summary>
+    /// Rien si %TEMP% vise une racine de lecteur, Windows ou un dossier personnel : sans variable TEMP,
+    /// Windows rend le profil ou son propre dossier, et certains la pointent vers un disque entier.
+    /// </summary>
+    internal static IEnumerable<CibleDossier> Temporaires(string dossier) =>
+        Systeme.Chemins.EmporteUnProtege(dossier) ? [] : [new(dossier, AgeMinimal: UnJour)];
 
     private static CategorieDossiers Chromium(string id, string nom, string dossierDonnees, string processus) =>
         new(id, $"{nom} - cache",

@@ -290,7 +290,8 @@ public sealed class OptimisationVM : Section
             EtatSession = (terminer ? "Session terminée" : "Session commencée")
                 + (remarques.Count > 0 ? ". " + string.Join(" ", remarques) : terminer ? ", tout est rétabli." : ". Bon jeu !");
         }
-        catch (Exception e) when (e is InvalidOperationException or IOException or Win32Exception)
+        catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException or Win32Exception
+            or System.Runtime.InteropServices.COMException)
         {
             EtatSession = e.Message;
         }

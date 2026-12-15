@@ -92,8 +92,11 @@ public sealed class ProtectionVM : Section
         RefermerCommande = new Commande(o => _ = AgirAsync(o, d => _gestionnaire.Refermer(d.Dossier), false), () => !Occupe);
         RetirerCommande = new Commande(o =>
         {
-            if (o is DossierProtegeVM d && MessageBox.Show($"Retirer la protection de {d.Chemin} ?\n\nLe dossier redevient visible et accessible."
-                    + (d.Dossier.Chiffre ? " Son contenu est déchiffré, ce qui peut prendre du temps." : ""),
+            if (o is DossierProtegeVM d && MessageBox.Show(!d.Existe
+                        ? $"{d.Chemin} est introuvable. Le retirer de la liste ?\n\nS'il a seulement été déplacé ou renommé, il garde sa protection : "
+                            + $"remets-le d'abord à sa place, ou lève son verrou plus tard dans un terminal par la commande\n{GestionnaireProtection.CommandeDeSecours("nouveau chemin")}"
+                        : $"Retirer la protection de {d.Chemin} ?\n\nLe dossier redevient visible et accessible."
+                            + (d.Dossier.Chiffre ? " Son contenu est déchiffré, ce qui peut prendre du temps." : ""),
                     "Dossiers protégés", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
                 _ = AgirAsync(d, x => _gestionnaire.Retirer(x.Dossier), false);
         }, () => !Occupe);

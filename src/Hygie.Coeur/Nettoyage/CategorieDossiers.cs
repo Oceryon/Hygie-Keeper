@@ -52,7 +52,10 @@ public sealed class CategorieDossiers(
                     continue;
                 try
                 {
-                    if (cible.AgeMinimal is { } age && maintenant - fichier.LastWriteTimeUtc < age)
+                    // Un fichier extrait d'une archive ou copié garde sa vieille date de modification : sa création,
+                    // elle, dit qu'il vient d'arriver.
+                    var recent = fichier.CreationTimeUtc > fichier.LastWriteTimeUtc ? fichier.CreationTimeUtc : fichier.LastWriteTimeUtc;
+                    if (cible.AgeMinimal is { } age && maintenant - recent < age)
                         continue;
                     elements.Add(new ElementNettoyable(fichier.FullName, fichier.Length));
                 }
@@ -71,7 +74,9 @@ public sealed class CategorieDossiers(
 
         foreach (var element in analyse.Elements)
         {
-            jeton.ThrowIfCancellationRequested();
+            // Pas d'exception : ce qui est déjà supprimé doit rester compté.
+            if (jeton.IsCancellationRequested)
+                return new ResultatNettoyage(supprimes, ignores, octets, Interrompu: true);
             // Une exclusion ajoutée entre l'analyse et le nettoyage compte aussi.
             if (!Exclusions.Contient(element.Chemin) && ExplorateurFichiers.SupprimerFichier(element.Chemin))
             {
@@ -87,7 +92,7 @@ public sealed class CategorieDossiers(
         }
 
         foreach (var cible in Cibles().Where(c => c.Recursif))
-            ExplorateurFichiers.SupprimerSousDossiersVides(new DirectoryInfo(cible.Racine));
+            ExplorateurFichiers.SupprimerSousDossiersVides(new DirectoryInfo(cible.Racine), cible.AgeMinimal);
 
         return new ResultatNettoyage(supprimes, ignores, octets);
     }
