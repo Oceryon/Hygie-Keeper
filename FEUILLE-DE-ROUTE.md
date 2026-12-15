@@ -9,6 +9,11 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.8, 15/12/2026)
+
+- Espace disque, onglet Photos proches : la même photo redimensionnée ou recompressée, par empreinte visuelle (dHash sur 256 bits), groupée autour de la meilleure définition, avec vignettes. Seuils mesurés sur 6 300 photos : 8 bits d'écart entre définitions différentes, 3 à définition égale (au-delà, ce sont des rafales). Deux heures de prise de vue différentes ne sont jamais rapprochées. Rien n'est coché d'avance.
+- Dossiers protégés : case « Chiffrer » (EFS). La sauvegarde de la clé, avec mot de passe, est obligatoire et relue avant le premier chiffrement ; le cœur refuse de chiffrer sans elle. Retirer la protection déchiffre. Essai réel disponible mais non lancé (`HYGIE_ESSAI_EFS=1`), car il crée un certificat dans le profil.
+
 ## Fait (v1.7, 15/12/2026)
 
 - Optimisation, volet Diagnostic : mémoire sous sa vitesse de vente (lue dans la référence des barrettes, car Windows ne donne que la vitesse standard) avec la marche à suivre dans le BIOS ; pilote graphique de plus de trois mois ; TRIM des SSD et date du dernier passage, relancé par `defrag /L` ; mode d'alimentation. Aucune note globale.
@@ -62,9 +67,7 @@
 
 Toutes les propositions soumises le 14/12/2026 ont été acceptées, une par une. Les entrées détaillées plus bas (registre, zone de notification, EFS, Store, impact au démarrage) en font partie.
 
-- Quasi-doublons de photos dans l'Espace disque : empreinte visuelle (dHash), meilleure définition gardée.
 - « Tout vérifier » sur l'Accueil : nettoyage possible, entrées orphelines, mises à jour en attente, santé des disques, puis une liste d'actions.
-- Option « chiffrer avec EFS » dans les Dossiers protégés, avec export du certificat dès la première utilisation (voir l'étude).
 
 ## Feuille de route initiale (réalisée)
 

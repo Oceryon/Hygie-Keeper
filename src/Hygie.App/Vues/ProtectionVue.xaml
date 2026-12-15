@@ -9,7 +9,7 @@
                        Text="Masquer un dossier aux regards et le verrouiller par mot de passe." />
             <Border Background="{DynamicResource FondAlerte}" CornerRadius="6" Padding="14,10" Margin="0,0,0,16">
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
-                           Text="Limite à connaître : le verrou est une règle d'autorisation de Windows, pas du chiffrement. Il arrête les autres comptes et les curieux, pas un administrateur ni quelqu'un qui démarre le disque sur un autre système. Pour des données vraiment sensibles : BitLocker, ou un conteneur chiffré (VeraCrypt)." />
+                           Text="Limite à connaître : le verrou est une règle d'autorisation de Windows, pas du chiffrement. Il arrête les autres comptes et les curieux, pas un administrateur ni quelqu'un qui démarre le disque sur un autre système. « Chiffrer » confie le contenu à Windows (EFS), avec une clé liée à ton compte : perdre le compte sans sa sauvegarde, c'est perdre les fichiers, et quiconque ouvre ta session les lit. Pour tout le disque : BitLocker ; pour un coffre à mot de passe : VeraCrypt." />
             </Border>
 
             <!-- Premier usage : choisir le mot de passe -->
@@ -36,6 +36,8 @@
                     <Button Content="Protéger un dossier…" Style="{StaticResource BoutonPrincipal}" Command="{Binding AjouterCommande}" />
                     <CheckBox Content="Masquer" IsChecked="{Binding Masquer}" VerticalAlignment="Center" Margin="16,0,0,0" />
                     <CheckBox Content="Verrouiller" IsChecked="{Binding Verrouiller}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <CheckBox Content="Chiffrer" IsChecked="{Binding Chiffrer}" VerticalAlignment="Center" Margin="12,0,0,0"
+                              ToolTip="Chiffrement de fichiers intégré à Windows (EFS) : illisible pour les autres comptes et hors de ce Windows, transparent pour toi" />
                     <Button Content="Fermer" Style="{StaticResource BoutonBase}" Margin="24,0,0,0" Command="{Binding FermerCommande}"
                             ToolTip="Redemander le mot de passe" />
                 </StackPanel>
@@ -48,7 +50,7 @@
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Button Content="Ouvrir" Style="{StaticResource BoutonBase}" Padding="10,3"
                                                 Command="{Binding DataContext.OuvrirDossierCommande, ElementName=Racine}" CommandParameter="{Binding}"
-                                                Visibility="{Binding EstProtege, Converter={StaticResource SiVrai}}" />
+                                                Visibility="{Binding PeutOuvrir, Converter={StaticResource SiVrai}}" />
                                         <Button Content="Refermer" Style="{StaticResource BoutonPrincipal}" Padding="10,3"
                                                 Command="{Binding DataContext.RefermerCommande, ElementName=Racine}" CommandParameter="{Binding}"
                                                 Visibility="{Binding EstOuvert, Converter={StaticResource SiVrai}}" />

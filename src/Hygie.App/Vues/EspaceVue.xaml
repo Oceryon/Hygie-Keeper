@@ -6,7 +6,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Espace disque" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
             <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="Où va la place : dossiers les plus lourds, plus gros fichiers, doublons. Ce que tu retires part à la Corbeille." />
+                       Text="Où va la place : dossiers les plus lourds, plus gros fichiers, doublons, photos en plusieurs versions. Ce que tu retires part à la Corbeille." />
             <DockPanel Margin="0,0,0,10">
                 <Button DockPanel.Dock="Left" Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
                 <Button DockPanel.Dock="Left" Content="Remonter" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RemonterCommande}" />
@@ -98,6 +98,64 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Photos proches">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6">
+                        <Button Content="Chercher" Style="{StaticResource BoutonPrincipal}" Command="{Binding ChercherPhotosCommande}" />
+                        <Button Content="Cocher tout sauf la meilleure" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding CocherPhotosCommande}" />
+                        <Button Content="Cochées à la Corbeille" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding CorbeillePhotosCommande}" />
+                        <TextBlock Text="La même photo redimensionnée ou recompressée." VerticalAlignment="Center" Margin="14,0"
+                                   Foreground="{DynamicResource TexteDiscret}" />
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding Photos}" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch" Focusable="False"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter />
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4,8">
+                                    <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <ItemsControl ItemsSource="{Binding Fichiers}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,6,8,0" Width="220">
+                                                    <StackPanel ToolTip="{Binding Chemin}">
+                                                        <Button Height="130" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch"
+                                                                Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}">
+                                                            <Image Source="{Binding Vignette, IsAsync=True}" Stretch="Uniform" Height="130" />
+                                                        </Button>
+                                                        <CheckBox IsChecked="{Binding EstCoche}" Margin="0,6,0,0">
+                                                            <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
+                                                        </CheckBox>
+                                                        <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
+                                                        <TextBlock Text="{Binding Dossier}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </DockPanel>
             </TabItem>
         </TabControl>

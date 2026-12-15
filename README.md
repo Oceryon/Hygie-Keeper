@@ -15,11 +15,11 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 - Optimisation : diagnostic du matériel bridé, réglages de Windows réversibles un par un, session de jeu.
 - Confidentialité : traces de Windows et des navigateurs ; jamais les mots de passe.
 - Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
-- Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par SHA-256.
+- Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par SHA-256, même photo en plusieurs définitions.
 - Surveillance : processeur, mémoire, programmes actifs, santé des disques ; nettoyage planifié chaque semaine.
 - Historique : détail de chaque nettoyage, recherche d'un fichier supprimé, sauvegardes restaurables en un clic.
 - Réglages : icône près de l'horloge, démarrage avec Windows, alerte de disque presque plein, désinstallation.
-- Dossiers protégés : masquage et verrou NTFS par mot de passe (ce n'est pas du chiffrement : voir [docs/etude-chiffrement.md](docs/etude-chiffrement.md)).
+- Dossiers protégés : masquage et verrou NTFS par mot de passe, chiffrement par Windows (EFS) en option ; limites dans [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
 
 ## Installer
 

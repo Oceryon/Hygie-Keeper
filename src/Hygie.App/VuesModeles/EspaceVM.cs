@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using Hygie.Coeur.Espace;
 using Hygie.Coeur.Systeme;
@@ -19,7 +20,7 @@ public sealed class DossierVM(PoidsDossier dossier, long total)
     public bool EstDossier => Directory.Exists(dossier.Chemin);
 }
 
-public sealed class FichierVM(string chemin, long taille, DateTime? modification) : ObservableObject
+public class FichierVM(string chemin, long taille, DateTime? modification) : ObservableObject
 {
     private bool _estCoche;
     public string Chemin => chemin;
@@ -34,10 +35,42 @@ public sealed class FichierVM(string chemin, long taille, DateTime? modification
     }
 }
 
-public sealed class GroupeVM(GroupeDoublons groupe)
+public sealed class PhotoVM(Photo photo, bool meilleure) : FichierVM(photo.Chemin, photo.Taille, photo.PriseLe?.LocalDateTime)
 {
-    public string Entete => $"{groupe.Chemins.Count} copies de {FormatTaille.Texte(groupe.Taille)} · {FormatTaille.Texte(groupe.Gaspille)} récupérables";
-    public ObservableCollection<FichierVM> Fichiers { get; } = new(groupe.Chemins.Select(c => new FichierVM(c, groupe.Taille, null)));
+    private readonly Lazy<BitmapSource?> _vignette = new(() => Lire(photo.Chemin));
+
+    public string Detail => $"{photo.Largeur} × {photo.Hauteur} · {Taille}" + (meilleure ? " · la meilleure" : "");
+    public string Dossier => Path.GetDirectoryName(Chemin) ?? "";
+    public string Nom => Path.GetFileName(Chemin);
+
+    /// <summary>Lue hors du fil de l'interface ; chargée d'un coup, pour ne pas garder le fichier ouvert.</summary>
+    public BitmapSource? Vignette => _vignette.Value;
+
+    private static BitmapSource? Lire(string chemin)
+    {
+        try
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            image.DecodePixelHeight = 130;
+            image.UriSource = new Uri(chemin);
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch (Exception e) when (e is IOException or NotSupportedException or UnauthorizedAccessException or ArgumentException or System.Runtime.InteropServices.COMException)
+        {
+            return null;
+        }
+    }
+}
+
+public sealed class GroupeVM(string entete, IEnumerable<FichierVM> fichiers)
+{
+    public string Entete => entete;
+    public ObservableCollection<FichierVM> Fichiers { get; } = new(fichiers);
 }
 
 public sealed class EspaceVM : Section
@@ -54,6 +87,7 @@ public sealed class EspaceVM : Section
     public ObservableCollection<DossierVM> Dossiers { get; } = [];
     public ObservableCollection<FichierVM> GrosFichiers { get; } = [];
     public ObservableCollection<GroupeVM> Doublons { get; } = [];
+    public ObservableCollection<GroupeVM> Photos { get; } = [];
 
     public ICommand ParcourirCommande { get; }
     public ICommand AnalyserCommande { get; }
@@ -65,6 +99,9 @@ public sealed class EspaceVM : Section
     public ICommand CorbeilleGrosCommande { get; }
     public ICommand CocherSaufUnCommande { get; }
     public ICommand CorbeilleDoublonsCommande { get; }
+    public ICommand ChercherPhotosCommande { get; }
+    public ICommand CocherPhotosCommande { get; }
+    public ICommand CorbeillePhotosCommande { get; }
 
     public string Racine
     {
@@ -122,13 +159,11 @@ public sealed class EspaceVM : Section
         });
         CorbeilleGrosCommande = new Commande(() => EnvoyerALaCorbeille(GrosFichiers.Where(f => f.EstCoche).ToList(), GrosFichiers),
             () => !EnCours && GrosFichiers.Any(f => f.EstCoche));
-        CocherSaufUnCommande = new Commande(() =>
-        {
-            foreach (var g in Doublons)
-                for (int i = 0; i < g.Fichiers.Count; i++)
-                    g.Fichiers[i].EstCoche = i > 0;
-        }, () => Doublons.Count > 0);
-        CorbeilleDoublonsCommande = new Commande(CorbeilleDoublons, () => !EnCours && Doublons.Any(g => g.Fichiers.Any(f => f.EstCoche)));
+        CocherSaufUnCommande = new Commande(() => CocherSaufLePremier(Doublons), () => Doublons.Count > 0);
+        CorbeilleDoublonsCommande = new Commande(() => CorbeilleGroupes(Doublons), () => !EnCours && Doublons.Any(g => g.Fichiers.Any(f => f.EstCoche)));
+        ChercherPhotosCommande = new CommandeAsynchrone(ChercherPhotosAsync, () => !EnCours && Directory.Exists(Racine));
+        CocherPhotosCommande = new Commande(() => CocherSaufLePremier(Photos), () => Photos.Count > 0);
+        CorbeillePhotosCommande = new Commande(() => CorbeilleGroupes(Photos), () => !EnCours && Photos.Any(g => g.Fichiers.Any(f => f.EstCoche)));
     }
 
     private CancellationTokenSource Demarrer()
@@ -176,7 +211,8 @@ public sealed class EspaceVM : Section
             var groupes = await Task.Run(() => AnalyseEspace.ChercherDoublons(racine, 1024 * 1024, progression, annulation.Token));
             Doublons.Clear();
             foreach (var g in groupes)
-                Doublons.Add(new GroupeVM(g));
+                Doublons.Add(new GroupeVM($"{g.Chemins.Count} copies de {FormatTaille.Texte(g.Taille)} · {FormatTaille.Texte(g.Gaspille)} récupérables",
+                    g.Chemins.Select(c => new FichierVM(c, g.Taille, null))));
             Resume = groupes.Count == 0
                 ? $"Aucun doublon d'au moins 1 Mo dans {racine}."
                 : $"{groupes.Count} groupes de doublons, {FormatTaille.Texte(groupes.Sum(g => g.Gaspille))} récupérables en gardant un exemplaire de chaque.";
@@ -185,23 +221,51 @@ public sealed class EspaceVM : Section
         finally { Terminer(); }
     }
 
-    private void CorbeilleDoublons()
+    private async Task ChercherPhotosAsync()
     {
-        foreach (var g in Doublons)
+        var racine = Racine;
+        var annulation = Demarrer();
+        var progression = new Progress<int>(n => Resume = $"Photos dans {racine} : {n:N0} lues…");
+        Resume = $"Photos dans {racine}…";
+        try
+        {
+            var groupes = await Task.Run(() => PhotosProches.ChercherAsync(racine, progression, annulation.Token));
+            Photos.Clear();
+            foreach (var g in groupes)
+                Photos.Add(new GroupeVM($"{g.Photos.Count} versions · {FormatTaille.Texte(g.Recuperable)} récupérables",
+                    g.Photos.Select((p, i) => new PhotoVM(p, i == 0))));
+            Resume = groupes.Count == 0
+                ? $"Aucune photo en plusieurs versions dans {racine}."
+                : $"{groupes.Count} photo(s) en plusieurs versions, {FormatTaille.Texte(groupes.Sum(g => g.Recuperable))} récupérables en gardant la meilleure. Regarde avant de cocher : une retouche légère se ressemble aussi.";
+        }
+        catch (OperationCanceledException) { Resume = "Recherche annulée."; }
+        finally { Terminer(); }
+    }
+
+    private static void CocherSaufLePremier(IEnumerable<GroupeVM> groupes)
+    {
+        foreach (var g in groupes)
+            for (int i = 0; i < g.Fichiers.Count; i++)
+                g.Fichiers[i].EstCoche = i > 0;
+    }
+
+    private void CorbeilleGroupes(ObservableCollection<GroupeVM> groupes)
+    {
+        foreach (var g in groupes)
             if (g.Fichiers.All(f => f.EstCoche))
             {
                 MessageBox.Show("Un groupe a tous ses exemplaires cochés : garde-en au moins un.", "Espace disque",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-        var choisis = Doublons.SelectMany(g => g.Fichiers.Where(f => f.EstCoche)).ToList();
+        var choisis = groupes.SelectMany(g => g.Fichiers.Where(f => f.EstCoche)).ToList();
         if (EnvoyerALaCorbeille(choisis, null))
-            foreach (var g in Doublons.ToList())
+            foreach (var g in groupes.ToList())
             {
                 foreach (var f in g.Fichiers.Where(f => !File.Exists(f.Chemin)).ToList())
                     g.Fichiers.Remove(f);
                 if (g.Fichiers.Count < 2)
-                    Doublons.Remove(g);
+                    groupes.Remove(g);
             }
     }
 

@@ -7,10 +7,10 @@ namespace Hygie.Tests;
 /// <summary>Essai qui touche au vrai poste (Corbeille, profil) : lancé seulement si HYGIE_ESSAI_REEL vaut 1.</summary>
 public sealed class EssaiReelAttribute : FactAttribute
 {
-    public EssaiReelAttribute()
+    public EssaiReelAttribute(string variable = "HYGIE_ESSAI_REEL")
     {
-        if (Environment.GetEnvironmentVariable("HYGIE_ESSAI_REEL") != "1")
-            Skip = "Essai sur le vrai poste : mettre HYGIE_ESSAI_REEL à 1.";
+        if (Environment.GetEnvironmentVariable(variable) != "1")
+            Skip = $"Essai sur le vrai poste : mettre {variable} à 1.";
     }
 }
 

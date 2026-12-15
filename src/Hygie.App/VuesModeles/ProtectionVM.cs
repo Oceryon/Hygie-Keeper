@@ -12,19 +12,20 @@ public sealed class DossierProtegeVM(DossierProtege dossier)
 {
     public DossierProtege Dossier => dossier;
     public string Chemin => dossier.Chemin;
-    public string Mode => (dossier.Masque, dossier.Verrouille) switch
+    public string Mode => string.Join(", ", new[]
     {
-        (true, true) => "masqué et verrouillé",
-        (true, false) => "masqué",
-        _ => "verrouillé",
-    };
+        dossier.Masque ? "masqué" : null, dossier.Verrouille ? "verrouillé" : null, dossier.Chiffre ? "chiffré" : null,
+    }.OfType<string>());
 
     public bool Existe => Directory.Exists(dossier.Chemin);
 
     public bool EstProtege => Existe
         && (!dossier.Verrouille || GestionnaireProtection.EstVerrouille(dossier.Chemin))
-        && (!dossier.Masque || new DirectoryInfo(dossier.Chemin).Attributes.HasFlag(FileAttributes.Hidden));
+        && (!dossier.Masque || new DirectoryInfo(dossier.Chemin).Attributes.HasFlag(FileAttributes.Hidden))
+        && (!dossier.Chiffre || new DirectoryInfo(dossier.Chemin).Attributes.HasFlag(FileAttributes.Encrypted));
 
+    // Un dossier seulement chiffré s'utilise tel quel : il n'y a rien à ouvrir ni à refermer.
+    public bool PeutOuvrir => EstProtege && (dossier.Masque || dossier.Verrouille);
     public bool EstOuvert => Existe && !EstProtege;
     public string Etat => !Existe ? "Introuvable (déplacé ou renommé ?)" : EstProtege ? $"Protégé, {Mode}" : "Ouvert : pense à le refermer";
 }
@@ -35,6 +36,7 @@ public sealed class ProtectionVM : Section
     private string _message = "";
     private bool _masquer = true;
     private bool _verrouiller = true;
+    private bool _chiffrer;
     private bool _occupe;
 
     public override string Titre => "Dossiers protégés";
@@ -71,6 +73,12 @@ public sealed class ProtectionVM : Section
         set => Changer(ref _verrouiller, value);
     }
 
+    public bool Chiffrer
+    {
+        get => _chiffrer;
+        set => Changer(ref _chiffrer, value);
+    }
+
     public bool Occupe
     {
         get => _occupe;
@@ -79,15 +87,16 @@ public sealed class ProtectionVM : Section
 
     public ProtectionVM()
     {
-        AjouterCommande = new Commande(Ajouter, () => EstOuvert && !Occupe && (Masquer || Verrouiller));
-        OuvrirDossierCommande = new Commande(o => Agir(o, d => _gestionnaire.Ouvrir(d.Dossier), true));
-        RefermerCommande = new Commande(o => Agir(o, d => _gestionnaire.Refermer(d.Dossier), false));
+        AjouterCommande = new CommandeAsynchrone(AjouterAsync, () => EstOuvert && !Occupe && (Masquer || Verrouiller || Chiffrer));
+        OuvrirDossierCommande = new Commande(o => _ = AgirAsync(o, d => _gestionnaire.Ouvrir(d.Dossier), true), () => !Occupe);
+        RefermerCommande = new Commande(o => _ = AgirAsync(o, d => _gestionnaire.Refermer(d.Dossier), false), () => !Occupe);
         RetirerCommande = new Commande(o =>
         {
-            if (o is DossierProtegeVM d && MessageBox.Show($"Retirer la protection de {d.Chemin} ?\n\nLe dossier redevient visible et accessible.",
+            if (o is DossierProtegeVM d && MessageBox.Show($"Retirer la protection de {d.Chemin} ?\n\nLe dossier redevient visible et accessible."
+                    + (d.Dossier.Chiffre ? " Son contenu est déchiffré, ce qui peut prendre du temps." : ""),
                     "Dossiers protégés", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
-                Agir(d, x => _gestionnaire.Retirer(x.Dossier), false);
-        });
+                _ = AgirAsync(d, x => _gestionnaire.Retirer(x.Dossier), false);
+        }, () => !Occupe);
         FermerCommande = new Commande(() => { _gestionnaire.Fermer(); Rafraichir(); }, () => EstOuvert);
     }
 
@@ -142,38 +151,76 @@ public sealed class ProtectionVM : Section
         Rafraichir();
     }
 
-    private void Ajouter()
+    private async Task AjouterAsync()
     {
         var dialogue = new OpenFolderDialog { Title = "Dossier à protéger" };
         if (dialogue.ShowDialog() != true)
             return;
+        var dossier = dialogue.FolderName;
+        bool masquer = Masquer, verrouiller = Verrouiller, chiffrer = Chiffrer;
+        Occupe = true;
         try
         {
-            _gestionnaire.Proteger(dialogue.FolderName, Masquer, Verrouiller);
-            Message = $"{dialogue.FolderName} est protégé.";
+            if (chiffrer && !await PreparerChiffrementAsync(dossier))
+                return;
+            Message = chiffrer ? "Chiffrement par Windows…" : "";
+            await Task.Run(() => _gestionnaire.Proteger(dossier, masquer, verrouiller, chiffrer));
+            Message = $"{dossier} est protégé." + Laisses();
         }
-        catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException)
+        catch (Exception e) when (EstPrevue(e)) { Message = e.Message; }
+        finally
         {
-            Message = e.Message;
+            Occupe = false;
+            Rafraichir();
         }
-        Rafraichir();
     }
 
-    private void Agir(object? o, Action<DossierProtegeVM> action, bool montrer)
+    /// <summary>Vrai si la clé a sa sauvegarde, faite maintenant au besoin. Sans elle, rien n'est chiffré.</summary>
+    private async Task<bool> PreparerChiffrementAsync(string dossier)
+    {
+        if (!ChiffrementEfs.Disponible(dossier))
+        {
+            Message = "Ce lecteur ne gère pas le chiffrement de Windows (EFS) : il faut un volume NTFS.";
+            return false;
+        }
+        Message = "Recherche de la clé de chiffrement de ton compte…";
+        using var certificat = await Task.Run(ChiffrementEfs.CertificatEnService);
+        if (ChiffrementEfs.EstExporte(certificat))
+            return true;
+        if (new FenetreCertificat(certificat) { Owner = Application.Current.MainWindow }.ShowDialog() == true)
+            return true;
+        Message = "Sans sauvegarde de la clé, rien n'a été chiffré.";
+        return false;
+    }
+
+    private string Laisses() => _gestionnaire.Laisses is { Count: > 0 } l
+        ? $" {l.Count} élément(s) ouvert(s) ou refusé(s) non chiffré(s), dont {l[0]} : ils le seront à la prochaine fermeture du dossier."
+        : "";
+
+    private static bool EstPrevue(Exception e) =>
+        e is InvalidOperationException or IOException or UnauthorizedAccessException or NotSupportedException
+            or System.Security.Cryptography.CryptographicException;
+
+    private async Task AgirAsync(object? o, Action<DossierProtegeVM> action, bool montrer)
     {
         if (o is not DossierProtegeVM d)
             return;
+        Occupe = true;
         try
         {
-            action(d);
-            Message = "";
+            await Task.Run(() => action(d));
+            Message = Laisses().TrimStart();
             if (montrer)
                 Process.Start(new ProcessStartInfo("explorer.exe", $"\"{d.Chemin}\"") { UseShellExecute = true });
         }
-        catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException)
+        catch (Exception e) when (EstPrevue(e))
         {
-            Message = $"{e.Message}\nEn dernier recours, dans un terminal : {GestionnaireProtection.CommandeDeSecours(d.Chemin)}";
+            Message = e.Message + (d.Dossier.Verrouille ? $"\nEn dernier recours, dans un terminal : {GestionnaireProtection.CommandeDeSecours(d.Chemin)}" : "");
         }
-        Rafraichir();
+        finally
+        {
+            Occupe = false;
+            Rafraichir();
+        }
     }
 }
