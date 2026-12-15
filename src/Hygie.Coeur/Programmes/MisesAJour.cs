@@ -9,6 +9,9 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
 {
     /// <summary>winget tronque les colonnes trop longues par « … » : un identifiant tronqué ne se cible pas.</summary>
     public bool IdComplet => !Id.EndsWith('…');
+
+    /// <summary>winget écrit « Unknown » pour un logiciel qui n'a pas déclaré sa version à Windows.</summary>
+    public bool VersionConnue => Version.Any(char.IsDigit);
 }
 
 public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
@@ -18,12 +21,15 @@ public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
         0x8A150056 or  // INSTALLER_PROHIBITS_ELEVATION
         0x8A15007D;    // ADMIN_CONTEXT_ACTION_PROHIBITED : logiciel installé pour le seul compte de l'utilisateur
 
+    private const uint ChangeInstallateur = 0x8A15008E;  // UPDATE_INSTALL_TECHNOLOGY_MISMATCH
+
+    /// <summary>Recommencer n'y changera rien : il faut désinstaller, puis installer.</summary>
+    public bool AReinstaller => (uint)Code == ChangeInstallateur;
+
     internal static ResultatMiseAJour Lire(int code, string message) => (uint)code switch
     {
         0x8A150109 or 0x8A15010B => new(true, code, "Fait, redémarre le PC pour finir"),  // REBOOT_REQUIRED_TO_FINISH, REBOOT_INITIATED
-        // Recommencer n'y changera rien : dire quoi faire à la place.
-        0x8A15008E => new(false, code, "La nouvelle version s'installe autrement : désinstalle l'ancienne, puis installe la nouvelle."),
-        0x8A15002B => new(false, code, "winget ne sait pas lire la version installée : à mettre à jour depuis le logiciel."),
+        ChangeInstallateur => new(false, code, "La nouvelle version s'installe autrement : l'ancienne doit d'abord être désinstallée."),
         _ => new(code == 0, code, message),
     };
 }
@@ -44,11 +50,12 @@ public static partial class MisesAJour
         return Interpreter(code, sortie);
     }
 
-    /// <summary>Les mêmes, sans les logiciels que l'utilisateur ne veut plus voir proposés.</summary>
+    /// <summary>Les mêmes, sans les logiciels que l'utilisateur ne veut plus voir, ni ceux dont on sait qu'ils sont à jour.</summary>
     public static async Task<IReadOnlyList<MiseAJour>> ListerProposeesAsync(CancellationToken jeton = default)
     {
-        var ecartees = Systeme.Preferences.Lire().MisesAJourEcartees;
-        return (await ListerAsync(jeton)).Where(p => !ecartees.Contains(p.Id, StringComparer.OrdinalIgnoreCase)).ToList();
+        var liste = await ListerAsync(jeton);
+        var preferences = Systeme.Preferences.Lire();
+        return liste.Where(p => AProposer(p, preferences)).ToList();
     }
 
     // Les deux seuls codes non nuls qui veulent dire « rien à mettre à jour » (winget error <code>).
@@ -64,33 +71,97 @@ public static partial class MisesAJour
         return liste;
     }
 
-    /// <summary>
-    /// Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation). Refusé parce
-    /// qu'Hygie est administrateur, il est relancé avec des droits ordinaires.
-    /// </summary>
+    /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>
     public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
     {
-        var (code, sortie) = await ExecuterAsync(Commande(id), jeton);
-        var resultat = ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
-        if (!resultat.RefuseAdministrateur || !Systeme.Privileges.EstAdministrateur())
-            return resultat;
+        // Sans --include-unknown, winget liste un logiciel de version inconnue mais refuse de le mettre à jour.
+        var (code, sortie) = await LancerAsync($"upgrade --id \"{id}\" --exact --include-unknown --silent --accept-package-agreements {Commune}", jeton);
+        return ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
+    }
+
+    /// <summary>
+    /// Pour une nouvelle version qui change d'installateur : télécharge, désinstalle l'ancienne, installe la nouvelle.
+    /// Le téléchargement vient d'abord : s'il échoue, l'ancienne version reste en place.
+    /// </summary>
+    public static Task<ResultatMiseAJour> ReinstallerAsync(string id, Action<string>? etape = null, CancellationToken jeton = default) =>
+        ReinstallerAsync(id, etape, a => LancerAsync(a, jeton), TimeSpan.FromSeconds(2), jeton);
+
+    internal static async Task<ResultatMiseAJour> ReinstallerAsync(string id, Action<string>? etape, Func<string, Task<(int Code, string Sortie)>> lancer,
+        TimeSpan pause, CancellationToken jeton = default)
+    {
+        var dossier = Directory.CreateTempSubdirectory("hygie-telechargement-").FullName;
         try
         {
-            (code, sortie) = await Systeme.Lancement.OrdinaireAsync(Executable(), Commande(id), DureeMaximale, jeton);
-            Systeme.Suivi.Noter("winget", $"{id}, relancé avec des droits ordinaires : code 0x{code:X8}, {DerniereLigne(sortie)}");
-            return ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
+            etape?.Invoke("Téléchargement…");
+            var (code, sortie) = await lancer($"download --id \"{id}\" --exact --download-directory \"{dossier}\" --accept-package-agreements {Commune}");
+            if (code != 0)
+                return new(false, code, $"Téléchargement impossible, rien n'a changé : {DerniereLigne(sortie)}");
+
+            etape?.Invoke("Désinstallation de l'ancienne version…");
+            (code, sortie) = await lancer($"uninstall --id \"{id}\" --exact --silent {Commune}");
+            if (code != 0)
+                return new(false, code, $"Désinstallation refusée, la nouvelle version n'est pas posée : {DerniereLigne(sortie)}");
+            // Certains désinstallateurs rendent la main avant d'avoir fini : installer par-dessus effacerait la nouvelle version.
+            for (int i = 0; ; i++)
+            {
+                (code, _) = await lancer($"list --id \"{id}\" --exact {Commune}");
+                if ((uint)code == AucunPaquet)
+                    break;
+                if (i == 30)
+                    return new(false, code, "La désinstallation n'est pas finie : termine-la, puis recommence.");
+                await Task.Delay(pause, jeton);
+            }
+
+            etape?.Invoke("Installation de la nouvelle version…");
+            (code, sortie) = await lancer($"install --id \"{id}\" --exact --silent --accept-package-agreements {Commune}");
+            var resultat = ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
+            return resultat.Reussi ? resultat
+                : resultat with { Message = $"L'ancienne version est désinstallée, mais la nouvelle n'a pas pu être posée. À installer à la main (identifiant {id}) : {resultat.Message}" };
+        }
+        finally
+        {
+            try { Directory.Delete(dossier, recursive: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("winget", e); }
+        }
+    }
+
+    /// <summary>
+    /// Un logiciel qui ne dit pas sa version resterait proposé pour toujours : on retient celle qu'on vient de poser.
+    /// </summary>
+    public static void Retenir(MiseAJour paquet)
+    {
+        if (paquet.VersionConnue)
+            return;
+        try { Systeme.Preferences.Modifier(p => p.VersionsPosees[paquet.Id] = paquet.Disponible); }
+        // Il sera seulement proposé une fois de trop.
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("winget", e); }
+    }
+
+    internal static bool AProposer(MiseAJour paquet, Systeme.Preferences p) =>
+        !p.MisesAJourEcartees.Contains(paquet.Id, StringComparer.OrdinalIgnoreCase)
+        && (paquet.VersionConnue || p.VersionsPosees.GetValueOrDefault(paquet.Id) != paquet.Disponible);
+
+    /// <summary>Refusée parce qu'Hygie est administrateur, la commande est relancée avec des droits ordinaires.</summary>
+    private static async Task<(int Code, string Sortie)> LancerAsync(string arguments, CancellationToken jeton)
+    {
+        var (code, sortie) = await ExecuterAsync(arguments, jeton);
+        if (!new ResultatMiseAJour(false, code, "").RefuseAdministrateur || !Systeme.Privileges.EstAdministrateur())
+            return (code, sortie);
+        try
+        {
+            (code, sortie) = await Systeme.Lancement.OrdinaireAsync(Executable(), arguments, DureeMaximale, jeton);
+            Systeme.Suivi.Noter("winget", $"{arguments}, relancé avec des droits ordinaires : code 0x{code:X8}, {DerniereLigne(sortie)}");
+            return (code, sortie);
         }
         catch (Exception e) when (e is InvalidOperationException or TimeoutException or IOException or UnauthorizedAccessException
             or System.Runtime.InteropServices.COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
         {
             Systeme.Suivi.NoterErreur("winget", e);
-            return resultat with { Message = $"{resultat.Message} Relance avec des droits ordinaires impossible : {e.Message}" };
+            return (code, $"{DerniereLigne(sortie)} Relance avec des droits ordinaires impossible : {e.Message}");
         }
     }
 
     private static readonly TimeSpan DureeMaximale = TimeSpan.FromMinutes(30);
-
-    private static string Commande(string id) => $"upgrade --id \"{id}\" --exact --silent --accept-package-agreements {Commune}";
 
     /// <summary>Lit tous les tableaux d'une sortie de « winget upgrade ».</summary>
     public static IReadOnlyList<MiseAJour> Analyser(string sortie)

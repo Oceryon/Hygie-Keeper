@@ -25,6 +25,9 @@ public sealed class MiseAJourVM(MiseAJour paquet) : ObservableObject
         set => Cocher(ref _estCoche, value && Selectionnable);
     }
 
+    /// <summary>winget demande de désinstaller d'abord l'ancienne version.</summary>
+    public bool AReinstaller { get; set; }
+
     public string Etat
     {
         get => _etat;
@@ -62,6 +65,10 @@ public sealed class MisesAJourVM : Section
     public ICommand ActualiserCommande { get; }
     public ICommand ToutCocherCommande { get; }
     public ICommand MettreAJourCommande { get; }
+    public ICommand ReinstallerCommande { get; }
+
+    /// <summary>Au moins un logiciel attend d'être réinstallé.</summary>
+    public bool AReinstaller => !Occupe && Paquets.Any(p => p.AReinstaller);
 
     public string Resume
     {
@@ -72,7 +79,11 @@ public sealed class MisesAJourVM : Section
     public bool Occupe
     {
         get => _occupe;
-        private set => Changer(ref _occupe, value);
+        private set
+        {
+            if (Changer(ref _occupe, value))
+                Signaler(nameof(AReinstaller));
+        }
     }
 
     private bool _installe;
@@ -117,6 +128,7 @@ public sealed class MisesAJourVM : Section
         }, () => Installe && !_arreter);
         ToutCocherCommande = new Commande(ToutCocher, () => !Occupe && Paquets.Count > 0);
         MettreAJourCommande = new CommandeAsynchrone(MettreAJourAsync, () => !Occupe && Paquets.Any(p => p.EstCoche));
+        ReinstallerCommande = new CommandeAsynchrone(ReinstallerAsync, () => AReinstaller);
     }
 
     /// <summary>winget met plusieurs secondes à répondre : la liste se lit à la première visite, pas au lancement.</summary>
@@ -176,7 +188,23 @@ public sealed class MisesAJourVM : Section
                 + "Windows peut demander l'autorisation administrateur pour certaines.",
                 "Mises à jour", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
+        await InstallerAsync(choisis, "Mise à jour", p => MisesAJour.MettreAJourAsync(p.Id));
+    }
 
+    private async Task ReinstallerAsync()
+    {
+        var choisis = Paquets.Where(p => p.AReinstaller).ToList();
+        if (MessageBox.Show($"Réinstaller {string.Join(", ", choisis.Select(p => p.Nom))} ?\n\n"
+                + "Hygie télécharge la nouvelle version, désinstalle l'ancienne, puis installe la nouvelle. "
+                + "Les réglages de ces logiciels sont en général gardés, mais leur désinstallateur en décide : "
+                + "sauvegarde d'abord ce à quoi tu tiens. Ferme-les aussi.",
+                "Réinstaller", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
+            return;
+        await InstallerAsync(choisis, "Réinstallation", p => MisesAJour.ReinstallerAsync(p.Id, etape => p.Etat = etape));
+    }
+
+    private async Task InstallerAsync(List<MiseAJourVM> choisis, string geste, Func<MiseAJourVM, Task<ResultatMiseAJour>> installer)
+    {
         Occupe = Installe = true;
         _arreter = false;
         int reussies = 0, tentees = 0;
@@ -189,14 +217,16 @@ public sealed class MisesAJourVM : Section
             {
                 tentees++;
                 var p = choisis[i];
-                Resume = $"Mise à jour {i + 1} sur {choisis.Count} : {p.Nom}…";
+                Resume = $"{geste} {i + 1} sur {choisis.Count} : {p.Nom}…";
                 p.Etat = "En cours…";
                 try
                 {
-                    var resultat = await MisesAJour.MettreAJourAsync(p.Id);
+                    var resultat = await installer(p);
+                    p.AReinstaller = resultat.AReinstaller;
                     if (resultat.Reussi)
                     {
                         reussies++;
+                        MisesAJour.Retenir(p.Paquet);
                         p.Etat = resultat.Code == 0 ? $"Fait : {p.Disponible}" : resultat.Message;
                         p.EstCoche = false;
                     }
@@ -208,10 +238,11 @@ public sealed class MisesAJourVM : Section
                     p.Etat = $"Échec : {e.Message}";
                 }
             }
-            var bilan = $"{reussies} mise(s) à jour faite(s) sur {choisis.Count}"
+            var bilan = $"{geste} : {reussies} faite(s) sur {choisis.Count}"
                 + (tentees < choisis.Count ? $", {choisis.Count - tentees} pas commencée(s)" : "")
                 + (tentees > reussies ? $", {tentees - reussies} en échec" : "") + ".";
-            Resume = $"{bilan} « Actualiser » relit l'état réel.";
+            Resume = bilan + (choisis.Any(p => p.AReinstaller) ? " « Réinstaller » règle ceux dont l'installateur a changé."
+                : " « Actualiser » relit l'état réel.");
             // Cela dure souvent vingt minutes : on est passé à autre chose.
             if (Application.Current.MainWindow is not { IsActive: true })
                 Notification.Afficher("Mises à jour terminées", bilan, Titre);

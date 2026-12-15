@@ -24,6 +24,8 @@
                         <Border />
                     </DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="2,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Réinstaller…" Style="{StaticResource BoutonPrincipal}" Padding="12,4" Command="{Binding ReinstallerCommande}"
+                                Visibility="{Binding AReinstaller, Converter={StaticResource SiVrai}}" ToolTip="Désinstalle l'ancienne version, puis installe la nouvelle" />
                         <Button DockPanel.Dock="Right" Content="Arrêter après celle-ci" Style="{StaticResource BoutonBase}" Padding="12,4" Command="{Binding ArreterCommande}"
                                 Visibility="{Binding Installe, Converter={StaticResource SiVrai}}" ToolTip="L'installation en cours va jusqu'au bout ; les suivantes ne commencent pas" />
                         <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
