@@ -25,7 +25,10 @@ public sealed class NettoyageTests : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(chemin)!);
         File.WriteAllBytes(chemin, new byte[octets]);
         if (age is { } a)
+        {
+            File.SetCreationTimeUtc(chemin, DateTime.UtcNow - a);
             File.SetLastWriteTimeUtc(chemin, DateTime.UtcNow - a);
+        }
         return chemin;
     }
 

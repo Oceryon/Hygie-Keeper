@@ -46,8 +46,7 @@ public static class Exclusions
         var liste = Lister();
         if (liste.Count == 0)
             return false;
-        return liste.Any(e => string.Equals(chemin, e, StringComparison.OrdinalIgnoreCase)
-            || chemin.StartsWith(e + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+        return liste.Any(e => Systeme.Chemins.EstDans(chemin, e));
     }
 
     private static void Ecrire(IEnumerable<string> liste)

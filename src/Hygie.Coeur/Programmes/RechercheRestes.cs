@@ -46,16 +46,19 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
     {
         if (EstMicrosoft(programme))
             return [];
-        var encore = inventaire.Lister().FirstOrDefault(p => p.CleRegistre == programme.CleRegistre && p.Portee == programme.Portee);
+        var installes = inventaire.ListerTout();
+        var encore = installes.FirstOrDefault(p => MemeEntree(p, programme));
         if (encore is not null && encore.DesinstallateurPresent)
             throw new InvalidOperationException($"« {programme.Nom} » est toujours installé : désinstalle-le d'abord.");
 
         var restes = new List<Reste>();
         var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var noms = Noms(programme).ToList();
+        var ailleurs = installes.Where(p => !MemeEntree(p, programme)).ToList();
+        // « Outil 2.1 » et « Outil 2.3 » ont le même nom court, donc les mêmes dossiers : s'il en reste un, il les garde.
+        var noms = Noms(programme).Except(ailleurs.SelectMany(Noms), StringComparer.OrdinalIgnoreCase).ToList();
         // Dossiers d'installation des autres programmes : un candidat qui en contient un est écarté.
-        var autres = inventaire.Lister()
-            .Where(p => p.CleRegistre != programme.CleRegistre && p.DossierInstallation is not null)
+        var autres = ailleurs
+            .Where(p => p.DossierInstallation is not null)
             .Select(p => Path.TrimEndingDirectorySeparator(p.DossierInstallation!) + Path.DirectorySeparatorChar)
             .ToList();
 
@@ -116,6 +119,9 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
         return (retires, sauvegardes);
     }
 
+    /// <summary>La même clé peut exister pour l'utilisateur et pour la machine : la portée fait partie de l'identité.</summary>
+    public static bool MemeEntree(ProgrammeInstalle a, ProgrammeInstalle b) => a.CleRegistre == b.CleRegistre && a.Portee == b.Portee;
+
     internal static bool EstMicrosoft(ProgrammeInstalle programme) =>
         programme.Editeur?.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) == true;
 
@@ -135,7 +141,8 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
 
     /// <summary>
     /// Un dossier n'est proposé que s'il est à au moins deux niveaux sous la racine d'un lecteur, hors
-    /// de Windows, et n'est ni une des bases fouillées ni le profil de l'utilisateur.
+    /// de Windows, et n'est ni une des bases fouillées, ni un dossier personnel ou commun, ni un dossier qui
+    /// en contient un : un désinstallateur peut avoir déclaré « Téléchargements » comme dossier d'installation.
     /// </summary>
     internal bool EstDossierSur(string chemin)
     {
@@ -147,10 +154,7 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         if (complet.StartsWith(windows + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             return false;
-        var interdits = basesDossiers.Append(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))
-            .Append(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))
-            .Select(Path.TrimEndingDirectorySeparator);
-        if (interdits.Any(i => string.Equals(i, complet, StringComparison.OrdinalIgnoreCase)))
+        if (Chemins.EmporteUnProtege(complet) || basesDossiers.Append(Path.GetTempPath()).Any(b => Chemins.EstDans(b, complet)))
             return false;
         return (File.GetAttributes(complet) & FileAttributes.ReparsePoint) == 0;
     }

@@ -20,7 +20,7 @@ public static class Historique
             File.AppendAllText(Fichier,
                 $"{DateTime.Now.ToString("s", CultureInfo.InvariantCulture)}\t{origine.Replace('\t', ' ')}\t{octets}\t{elements}\n");
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // L'historique est un confort : il ne doit jamais faire échouer un nettoyage.
         }
@@ -31,7 +31,10 @@ public static class Historique
         if (!File.Exists(Fichier))
             return [];
         var entrees = new List<EntreeHistorique>();
-        foreach (var ligne in File.ReadLines(Fichier))
+        string[] lignes;
+        try { lignes = File.ReadAllLines(Fichier); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+        foreach (var ligne in lignes)
         {
             var champs = ligne.Split('\t');
             if (champs.Length == 4

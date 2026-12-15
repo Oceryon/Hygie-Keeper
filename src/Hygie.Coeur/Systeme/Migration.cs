@@ -29,7 +29,7 @@ public static class Migration
             if (tache is not null)
                 faits.Add(tache);
         }
-        catch (COMException e)
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException)
         {
             faits.Add($"tâche planifiée non reprise : {e.Message}");
         }
@@ -69,7 +69,8 @@ public static class Migration
     public static string? MigrerTache(string executable)
     {
         var ancienne = NettoyagePlanifie.Lire(AncienneTache);
-        if (ancienne is null)
+        // Une tâche refaite à la main est l'affaire de son auteur : pas de jour ni d'heure à reprendre.
+        if (ancienne is null or { Modifiee: true })
             return null;
         if (NettoyagePlanifie.Lire() is null)
             NettoyagePlanifie.Enregistrer(executable, ancienne.Jour, ancienne.Heure);

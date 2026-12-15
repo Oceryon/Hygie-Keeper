@@ -52,6 +52,9 @@ public static class LigneCommande
             var prefixe = string.Join(' ', mots, 0, i);
             if (prefixe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || File.Exists(prefixe))
                 return prefixe;
+            // Windows complète lui-même l'extension : « C:\Outils\veille /x » lance veille.exe.
+            if (Path.IsPathFullyQualified(prefixe) && File.Exists(prefixe + ".exe"))
+                return prefixe + ".exe";
         }
         return mots[0];
     }

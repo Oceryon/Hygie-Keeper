@@ -26,8 +26,18 @@ public static partial class MisesAJour
     public static async Task<IReadOnlyList<MiseAJour>> ListerAsync(CancellationToken jeton = default)
     {
         var (code, sortie) = await ExecuterAsync($"upgrade --include-unknown {Commune}", jeton);
+        return Interpreter(code, sortie);
+    }
+
+    // Les deux seuls codes non nuls qui veulent dire « rien à mettre à jour » (winget error <code>).
+    private const uint MiseAJourInapplicable = 0x8A15002B;  // UPDATE_NOT_APPLICABLE
+    private const uint AucunPaquet = 0x8A150014;            // NO_APPLICATIONS_FOUND
+
+    /// <summary>Une panne (source injoignable, winget abîmé) ne doit jamais passer pour « tout est à jour ».</summary>
+    internal static IReadOnlyList<MiseAJour> Interpreter(int code, string sortie)
+    {
         var liste = Analyser(sortie);
-        if (liste.Count == 0 && code != 0 && !sortie.Contains('-'))
+        if (liste.Count == 0 && code != 0 && (uint)code is not (MiseAJourInapplicable or AucunPaquet))
             throw new InvalidOperationException($"winget a échoué (code 0x{code:X8}) : {DerniereLigne(sortie)}");
         return liste;
     }

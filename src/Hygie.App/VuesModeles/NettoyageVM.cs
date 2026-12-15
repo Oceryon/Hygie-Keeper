@@ -197,13 +197,22 @@ public sealed class NettoyageVM : Section
         if (MessageBox.Show(message, "Confirmer le nettoyage", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
 
+        // Le journal avant tout : s'il ne s'ouvre pas, rien n'est supprimé et la page reste utilisable.
+        JournalNettoyage journal;
+        try { journal = JournalNettoyage.Ouvrir(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Resume = $"Rien n'a été supprimé : le journal n'a pas pu être créé ({e.Message.Trim()}).";
+            return;
+        }
+        using var fermeture = journal;
         using var annulation = Demarrer();
-        using var journal = JournalNettoyage.Ouvrir();
-        journal.Ecrire($"# origine : {Titre}");
         long libere = 0;
-        int ignores = 0;
+        int supprimes = 0, ignores = 0;
+        bool interrompu = false;
         try
         {
+            journal.Ecrire($"# origine : {Titre}");
             for (int i = 0; i < selection.Count; i++)
             {
                 var c = selection[i];
@@ -212,23 +221,35 @@ public sealed class NettoyageVM : Section
                 Resume = $"Nettoyage : {c.Nom}";
                 var bilan = await Task.Run(() => c.Categorie.Nettoyer(analyse, journal, annulation.Token));
                 libere += bilan.OctetsLiberes;
+                supprimes += bilan.Supprimes;
                 ignores += bilan.Ignores;
                 c.Analyse = null;
+                if (bilan.Interrompu)
+                {
+                    interrompu = true;
+                    c.Statut = $"Interrompu : {FormatTaille.Texte(bilan.OctetsLiberes)} libérés";
+                    break;
+                }
                 c.Statut = bilan.Ignores == 0
                     ? $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés"
                     : $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés, {bilan.Ignores:N0} en cours d'utilisation laissés";
                 Progression = 100.0 * (i + 1) / selection.Count;
             }
-            Historique.Ajouter(Titre, libere, nombre);
-            Resume = $"{FormatTaille.Texte(libere)} libérés."
-                + (ignores > 0 ? $" {ignores:N0} fichiers verrouillés ont été laissés en place." : "");
+            Resume = interrompu
+                ? $"Nettoyage interrompu après {FormatTaille.Texte(libere)} libérés ({supprimes:N0} éléments supprimés)."
+                : $"{FormatTaille.Texte(libere)} libérés."
+                    + (ignores > 0 ? $" {ignores:N0} fichiers verrouillés ont été laissés en place." : "");
         }
-        catch (OperationCanceledException)
+        catch (IOException e)
         {
-            Resume = $"Nettoyage interrompu après {FormatTaille.Texte(libere)} libérés.";
+            interrompu = true;
+            Resume = $"Nettoyage arrêté : le journal ne s'écrit plus ({e.Message.Trim()}).";
         }
         finally
         {
+            // Ce qui est parti est parti, même si le passage n'est pas allé au bout.
+            if (!interrompu || supprimes > 0)
+                Historique.Ajouter(Titre, libere, supprimes);
             Terminer();
         }
     }

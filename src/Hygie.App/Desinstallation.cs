@@ -1,3 +1,5 @@
+using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using Hygie.Coeur.Systeme;
 
@@ -30,11 +32,21 @@ internal static class Desinstallation
             donnees = reponse == MessageBoxResult.Yes;
         }
         Installation.FermerAutresInstances(executable);
-        Installation.RetirerInscriptions(donnees);
-        bool dossier = Installation.SupprimerDossier(executable);
+        try { Installation.RetirerInscriptions(donnees); }
+        catch (Exception e) when (e is UnauthorizedAccessException or COMException or IOException)
+        {
+            App.Journaliser(e);
+            if (!silencieux)
+                MessageBox.Show($"La désinstallation s'est arrêtée : {e.Message}\n\nHygie Cleaner reste installé, tu peux la relancer.",
+                    "Désinstaller " + Produit.Nom, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return 1;
+        }
+        // Le message d'abord : tant qu'il est ouvert, l'exécutable est verrouillé et son dossier ne s'efface pas.
         if (!silencieux)
-            MessageBox.Show(dossier ? "Hygie Cleaner est désinstallé." : $"Les inscriptions sont retirées. Le dossier de l'application est laissé en place :\n{executable}",
+            MessageBox.Show(Installation.EstDossierDInstallation(Path.GetDirectoryName(executable)!) ? "Hygie Cleaner est désinstallé."
+                    : $"Les inscriptions sont retirées. Le dossier de l'application est laissé en place :\n{executable}",
                 Produit.Nom, MessageBoxButton.OK, MessageBoxImage.Information);
+        Installation.SupprimerDossier(executable);
         return 0;
     }
 }

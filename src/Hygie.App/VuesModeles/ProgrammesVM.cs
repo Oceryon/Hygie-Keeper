@@ -142,7 +142,7 @@ public sealed class ProgrammesVM : Section
             Resume = $"Désinstallation de {programme.Nom} en cours…";
             await InventaireProgrammes.DesinstallerAsync(programme);
             // Certains désinstallateurs rendent la main avant d'avoir fini : on laisse le temps de conclure.
-            for (int i = 0; i < 10 && _inventaire.Lister().Any(p => p.CleRegistre == programme.CleRegistre && p.DesinstallateurPresent); i++)
+            for (int i = 0; i < 10 && _inventaire.Lister().Any(p => RechercheRestes.MemeEntree(p, programme) && p.DesinstallateurPresent); i++)
                 await Task.Delay(1000);
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -153,7 +153,7 @@ public sealed class ProgrammesVM : Section
         finally { Occupe = false; }
 
         await ChargerAsync();
-        if (Programmes.Any(p => p.Programme.CleRegistre == programme.CleRegistre && p.Programme.DesinstallateurPresent))
+        if (Programmes.Any(p => RechercheRestes.MemeEntree(p.Programme, programme) && p.Programme.DesinstallateurPresent))
         {
             Resume = $"« {programme.Nom} » est toujours installé (désinstallation annulée ou encore en cours). Actualise quand elle sera finie.";
             return;

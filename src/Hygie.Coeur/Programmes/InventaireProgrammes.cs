@@ -29,7 +29,7 @@ public sealed record ProgrammeInstalle(
         get
         {
             var exe = LigneCommande.Resoudre(LigneCommande.Executable(CommandeDesinstallation));
-            return exe is null || File.Exists(exe);
+            return exe is null || !Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(exe);
         }
     }
 }
@@ -67,7 +67,15 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
 
     public SourcesProgrammes Sources => sources;
 
-    public IReadOnlyList<ProgrammeInstalle> Lister()
+    public IReadOnlyList<ProgrammeInstalle> Lister() =>
+        ListerTout()
+            .GroupBy(p => (p.Nom.ToLowerInvariant(), p.Version))
+            .Select(g => g.First())
+            .OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+    /// <summary>Toutes les entrées, sans réunir celles de même nom et de même version.</summary>
+    internal List<ProgrammeInstalle> ListerTout()
     {
         var programmes = new List<ProgrammeInstalle>();
         foreach (var (racine, chemin, portee) in Emplacements())
@@ -83,11 +91,7 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
                     programmes.Add(programme);
             }
         }
-        return programmes
-            .GroupBy(p => (p.Nom.ToLowerInvariant(), p.Version))
-            .Select(g => g.First())
-            .OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase)
-            .ToList();
+        return programmes;
     }
 
     internal static ProgrammeInstalle? Lire(RegistryKey cle, string chemin, PorteeInstallation portee)
@@ -134,10 +138,12 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
 
     internal static (string Executable, string Arguments) Decouper(string commande)
     {
-        var texte = commande.Trim();
+        // Variables développées d'abord : sinon l'exécutable ne se retrouve plus dans la commande, et ses arguments se perdent.
+        var texte = Environment.ExpandEnvironmentVariables(commande).Trim();
         var executable = LigneCommande.Executable(texte) ?? texte;
-        int debut = texte.IndexOf(executable, StringComparison.OrdinalIgnoreCase);
-        var reste = debut < 0 ? "" : texte[(debut + executable.Length)..];
-        return (Environment.ExpandEnvironmentVariables(executable), reste.TrimStart('"').Trim());
+        var ecrit = texte.Contains(executable, StringComparison.OrdinalIgnoreCase) ? executable : Path.ChangeExtension(executable, null);
+        int debut = texte.IndexOf(ecrit, StringComparison.OrdinalIgnoreCase);
+        var reste = debut < 0 ? "" : texte[(debut + ecrit.Length)..];
+        return (executable, reste.TrimStart('"').Trim());
     }
 }

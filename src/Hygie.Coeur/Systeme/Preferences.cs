@@ -2,7 +2,10 @@ using System.Text.Json;
 
 namespace Hygie.Coeur.Systeme;
 
-/// <summary>Réglages de l'application, dans preferences.json. Un fichier illisible rend les valeurs d'origine.</summary>
+/// <summary>
+/// Réglages de l'application, dans preferences.json. Un fichier illisible rend les valeurs d'origine à
+/// la lecture, mais n'est jamais écrasé par elles.
+/// </summary>
 public sealed class Preferences
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
@@ -31,20 +34,29 @@ public sealed class Preferences
 
     public static Preferences Lire()
     {
-        try
-        {
-            return File.Exists(Fichier) ? JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Fichier)) ?? new() : new();
-        }
+        try { return Charger(); }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
         {
             return new();
         }
     }
 
-    /// <summary>Relit, modifie, réécrit : deux pages qui règlent chacune leur option ne s'écrasent pas.</summary>
+    private static Preferences Charger() =>
+        File.Exists(Fichier) ? JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Fichier)) ?? new() : new();
+
+    /// <summary>
+    /// Relit, modifie, réécrit : deux pages qui règlent chacune leur option ne s'écrasent pas. Un fichier
+    /// occupé lève l'erreur au lieu de tout remettre à zéro ; un fichier abîmé est mis de côté.
+    /// </summary>
     public static Preferences Modifier(Action<Preferences> changement)
     {
-        var p = Lire();
+        Preferences p;
+        try { p = Charger(); }
+        catch (JsonException)
+        {
+            File.Move(Fichier, Fichier + ".abime", overwrite: true);
+            p = new();
+        }
         changement(p);
         Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
         var temporaire = Fichier + ".tmp";

@@ -127,8 +127,7 @@ public sealed class AccueilVM : Section
         var p = NettoyagePlanifie.Lire();
         Planification = p is null
             ? "Aucun nettoyage planifié (page Surveillance pour en créer un)."
-            : $"Nettoyage planifié chaque {System.Globalization.CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetDayName(p.Jour)} à {p.Heure} h"
-              + (p.Prochaine is { } d ? $", prochain passage le {d:dd/MM/yyyy à HH:mm}." : ".");
+            : $"Nettoyage planifié. {p.Texte}" + (p.Prochaine is { } d ? $" Prochain passage le {d:dd/MM/yyyy à HH:mm}." : "");
     }
 
     private async Task VerifierAsync()
@@ -173,13 +172,22 @@ public sealed class AccueilVM : Section
     private void ChargerExclusions()
     {
         ListeExclusions.Clear();
-        foreach (var e in Exclusions.Lister())
-            ListeExclusions.Add(e);
+        try
+        {
+            foreach (var e in Exclusions.Lister())
+                ListeExclusions.Add(e);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Cette page s'ouvre avec l'application : une liste illisible ne doit pas l'en empêcher.
+            MessageOutils = $"La liste des exclusions ne se lit pas : {e.Message.Trim()}";
+        }
     }
 
     private void ChargerLecteurs()
     {
         Lecteurs.Clear();
+        double seuil = Preferences.Lire().SeuilDisque / 100.0;
         foreach (var d in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed))
         {
             try
@@ -190,7 +198,7 @@ public sealed class AccueilVM : Section
                 var nom = d.VolumeLabel is { Length: > 0 } etiquette ? $"{d.Name.TrimEnd('\\')} {etiquette}" : d.Name.TrimEnd('\\');
                 Lecteurs.Add(new LecteurVM(nom,
                     $"{FormatTaille.Texte(d.AvailableFreeSpace)} libres sur {FormatTaille.Texte(d.TotalSize)}",
-                    100 * (1 - partLibre), partLibre < 0.1));
+                    100 * (1 - partLibre), partLibre < seuil));
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

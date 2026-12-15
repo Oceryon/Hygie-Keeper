@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Espace;
 
@@ -29,7 +30,7 @@ public static class AnalyseEspace
         var plusGros = new PriorityQueue<GrosFichier, long>();
         long total = 0;
         int compte = 0;
-        var prefixe = Path.TrimEndingDirectorySeparator(dossierRacine.FullName) + Path.DirectorySeparatorChar;
+        var prefixe = Chemins.Prefixe(dossierRacine.FullName);
 
         foreach (var fichier in ExplorateurFichiers.Fichiers(dossierRacine, "*", true, jeton))
         {
@@ -46,9 +47,7 @@ public static class AnalyseEspace
             if (++compte % 2000 == 0)
                 progression?.Report(compte);
 
-            var relatif = fichier.FullName.StartsWith(prefixe, StringComparison.OrdinalIgnoreCase) ? fichier.FullName[prefixe.Length..] : fichier.Name;
-            int separateur = relatif.IndexOf(Path.DirectorySeparatorChar);
-            var enfant = separateur < 0 ? "" : prefixe + relatif[..separateur];
+            var enfant = Enfant(prefixe, fichier.FullName);
             var (t, n) = parEnfant.GetValueOrDefault(enfant);
             parEnfant[enfant] = (t + taille, n + 1);
 
@@ -69,9 +68,17 @@ public static class AnalyseEspace
         return new ResultatEspace(dossierRacine.FullName, total, compte, dossiers, gros);
     }
 
+    /// <summary>Sous-dossier direct de la racine qui contient ce fichier ; vide s'il est à la racine même.</summary>
+    internal static string Enfant(string prefixe, string fichier)
+    {
+        int separateur = fichier.StartsWith(prefixe, StringComparison.OrdinalIgnoreCase) ? fichier.IndexOf(Path.DirectorySeparatorChar, prefixe.Length) : -1;
+        return separateur < 0 ? "" : fichier[..separateur];
+    }
+
     /// <summary>
     /// Fichiers identiques : regroupés par taille, puis par empreinte des 64 premiers Ko, puis par
     /// SHA-256 complet. Seuls les fichiers d'au moins <paramref name="tailleMinimale"/> octets comptent.
+    /// Plusieurs noms d'un même contenu (liens physiques) n'en font qu'un : en retirer un ne libère rien.
     /// </summary>
     public static IReadOnlyList<GroupeDoublons> ChercherDoublons(string racine, long tailleMinimale, IProgress<int>? progression, CancellationToken jeton)
     {
@@ -94,7 +101,8 @@ public static class AnalyseEspace
         var groupes = new List<GroupeDoublons>();
         foreach (var (taille, candidats) in parTaille.Where(p => p.Value.Count > 1))
         {
-            foreach (var parDebut in Regrouper(candidats, c => Empreinte(c, 64 * 1024, jeton)))
+            var distincts = candidats.DistinctBy(c => IdentiteFichier.Lire(c) is { Noms: > 1 } i ? $"{i.Volume}:{i.Numero}" : c);
+            foreach (var parDebut in Regrouper(distincts, c => Empreinte(c, 64 * 1024, jeton)))
                 foreach (var parComplet in Regrouper(parDebut, c => Empreinte(c, long.MaxValue, jeton)))
                     groupes.Add(new GroupeDoublons(taille, Empreinte(parComplet[0], long.MaxValue, jeton)!, parComplet.Order().ToList()));
         }

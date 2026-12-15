@@ -42,7 +42,8 @@ public static class LectureJournaux
         long octets = 0;
         foreach (var l in Lignes(fichier, date))
         {
-            if (l.Etat == "supprimé") { supprimes++; octets += l.Octets; }
+            // « vidée » : la Corbeille ; « effacé » : une valeur d'historique du registre.
+            if (l.Etat is "supprimé" or "vidée" or "effacé") { supprimes++; octets += l.Octets; }
             else ignores++;
         }
         return new ResumeJournal(fichier, date, Origine(fichier), supprimes, ignores, octets);
