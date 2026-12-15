@@ -9,6 +9,11 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.6, 15/12/2026)
+
+- Mises à jour, volet Logiciels : source de chaque paquet (winget ou Microsoft Store), logiciels suivis et mis à jour chaque semaine par une tâche planifiée, avec trace (`mises-a-jour.log`) et notification. Les applications empaquetées du Store se mettent à jour par le Store lui-même : un bouton ouvre sa page.
+- Mises à jour, volet Pilotes : ceux que Windows Update propose, installés à la demande en administrateur après un point de restauration dont l'existence est vérifiée. Microprogrammes montrés mais non installables. Pilote graphique à part : version et date en service, alerte au-delà de trois mois, page officielle d'AMD, NVIDIA ou Intel.
+
 ## Fait (v1.5, 15/12/2026)
 
 - Page Registre : entrées vers un fichier ou un type vérifiablement absent, par familles (App Paths, « Ouvrir avec », extensions, MUICache, programmes récents et compatibilité). Absence affirmée seulement sur un disque fixe présent, dans un dossier lisible, hors du dossier de Windows. Jamais les classes COM, les bibliothèques de types ni `HKLM\SYSTEM`. Sauvegarde .reg avant, restauration depuis l'Historique, testée à l'identique. Extensions décochées par défaut. Aucun score ni promesse de vitesse.
@@ -50,11 +55,6 @@
 
 Toutes les propositions soumises le 14/12/2026 ont été acceptées, une par une. Les entrées détaillées plus bas (registre, zone de notification, EFS, Store, impact au démarrage) en font partie.
 
-Page Mises à jour en deux volets (demandé par Oceryon le 14/12/2026) :
-
-- Applications : la page actuelle (winget, v1.2), complétée par les applications du Microsoft Store que winget connaît (source `msstore`) et par les mises à jour planifiées déjà retenues.
-- Pilotes : ceux que Windows Update propose sans les avoir installés, lus par l'agent Windows Update (objet COM `Microsoft.Update.Session`, recherche `IsInstalled=0 and Type='Driver'`), installés à la demande avec les droits administrateur et un point de restauration avant. Le pilote graphique à part : Windows Update ne propose souvent qu'une version ancienne du pilote AMD ; Hygie affiche la version et la date en service et renvoie à la page officielle d'AMD, sans rien télécharger d'un site tiers. Jamais de « mise à jour de pilotes » tirée d'une base non officielle, ni de pilote de carte mère ou de BIOS : ceux-là se font chez le fabricant.
-
 Optimisations retenues le 14/12/2026 (toutes acceptées), chaque réglage réversible depuis Hygie :
 
 - Diagnostic : mémoire sous sa vitesse nominale (profil XMP/EXPO désactivé, repéré par la référence des barrettes ; constaté sur le poste : Corsair CMK32GX4M2E3200C16, 3200 MT/s prévus, 2133 en service), avec la marche à suivre dans le BIOS ; date du pilote graphique, alerte au-delà de trois mois ; TRIM des SSD vérifié et relancé à la demande ; mode d'alimentation affiché et modifiable.
@@ -63,7 +63,6 @@ Optimisations retenues le 14/12/2026 (toutes acceptées), chaque réglage réver
 
 - Quasi-doublons de photos dans l'Espace disque : empreinte visuelle (dHash), meilleure définition gardée.
 - « Tout vérifier » sur l'Accueil : nettoyage possible, entrées orphelines, mises à jour en attente, santé des disques, puis une liste d'actions.
-- Mises à jour winget planifiées : chaque semaine, pour une liste de logiciels choisis, avec notification.
 - Option « chiffrer avec EFS » dans les Dossiers protégés, avec export du certificat dès la première utilisation (voir l'étude).
 
 ## Feuille de route initiale (réalisée)

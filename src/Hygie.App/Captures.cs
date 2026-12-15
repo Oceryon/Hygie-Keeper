@@ -8,7 +8,7 @@ using Hygie.App.VuesModeles;
 namespace Hygie.App;
 
 /// <summary>
-/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes]</c>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes] [--pages titre,titre]</c>
 /// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
 /// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
 /// </summary>
@@ -43,7 +43,9 @@ internal static class Captures
         fenetre.Show();
         var modele = (FenetrePrincipaleVM)fenetre.DataContext;
         int numero = 0;
-        foreach (var section in modele.Sections)
+        int f = Array.IndexOf(arguments, "--pages");
+        var filtre = f >= 0 && f + 1 < arguments.Length ? arguments[f + 1].Split(',') : null;
+        foreach (var section in modele.Sections.Where(s => filtre is null || filtre.Contains(s.Titre)))
         {
             page = section.Titre;
             modele.SectionCourante = section;

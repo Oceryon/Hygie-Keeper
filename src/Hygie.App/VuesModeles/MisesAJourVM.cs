@@ -15,6 +15,7 @@ public sealed class MiseAJourVM(MiseAJour paquet) : ObservableObject
     public string Id => paquet.Id;
     public string Version => paquet.Version;
     public string Disponible => paquet.Disponible;
+    public string Source => paquet.Source == "msstore" ? "Microsoft Store" : paquet.Source;
     public bool Selectionnable => paquet.IdComplet;
 
     public bool EstCoche
@@ -41,6 +42,14 @@ public sealed class MisesAJourVM : Section
 
     public ObservableCollection<MiseAJourVM> Paquets { get; } = [];
 
+    public MisesAJourPlanifieesVM Planifiees { get; } = new();
+    public PilotesVM Pilotes { get; } = new();
+
+    /// <summary>Le Store met à jour lui-même ses applications empaquetées : on ouvre sa page plutôt que de la refaire.</summary>
+    public ICommand OuvrirStoreCommande { get; } = new Commande(() =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-windows-store://downloadsandupdates") { UseShellExecute = true }));
+
+    public ICommand SuivreCommande { get; }
     public ICommand ActualiserCommande { get; }
     public ICommand ToutCocherCommande { get; }
     public ICommand MettreAJourCommande { get; }
@@ -60,6 +69,12 @@ public sealed class MisesAJourVM : Section
     public MisesAJourVM()
     {
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
+        SuivreCommande = new Commande(() =>
+        {
+            Planifiees.Suivre(Paquets.Where(p => p.EstCoche).Select(p => p.Id).ToList(), true);
+            foreach (var p in Paquets)
+                p.EstCoche = false;
+        }, () => Paquets.Any(p => p.EstCoche));
         ToutCocherCommande = new Commande(ToutCocher, () => !Occupe && Paquets.Count > 0);
         MettreAJourCommande = new CommandeAsynchrone(MettreAJourAsync, () => !Occupe && Paquets.Any(p => p.EstCoche));
     }
@@ -71,7 +86,9 @@ public sealed class MisesAJourVM : Section
         {
             _chargee = true;
             _ = ChargerAsync();
+            Pilotes.ChargerUneFois();
         }
+        Planifiees.Lire();
     }
 
     private async Task ChargerAsync()
