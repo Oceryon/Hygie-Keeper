@@ -21,7 +21,7 @@ public static class MisesAJourPlanifiees
     public static async Task<BilanMisesAJour> ExecuterAsync(IReadOnlyCollection<string> suivis,
         Func<Task<IReadOnlyList<MiseAJour>>>? lister = null, Func<string, Task<ResultatMiseAJour>>? mettreAJour = null)
     {
-        var disponibles = suivis.Count == 0 ? [] : await (lister ?? (() => MisesAJour.ListerAsync()))();
+        var disponibles = suivis.Count == 0 ? [] : await (lister ?? (() => MisesAJour.ListerProposeesAsync()))();
         using var passage = PassageMisesAJour.Commencer();
         var faites = new List<string>();
         var echouees = new List<string>();
@@ -29,6 +29,8 @@ public static class MisesAJourPlanifiees
         {
             var resultat = await (mettreAJour ?? (id => MisesAJour.MettreAJourAsync(id)))(p.Id);
             (resultat.Reussi ? faites : echouees).Add(p.Nom);
+            if (resultat.Reussi)
+                MisesAJour.Retenir(p);
             Noter($"{p.Id}\t{p.Version} -> {p.Disponible}\t{(resultat.Reussi ? "fait" : $"échec 0x{resultat.Code:X8} {resultat.Message}")}");
         }
         var bilan = new BilanMisesAJour(faites, echouees);

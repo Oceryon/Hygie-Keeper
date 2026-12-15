@@ -9,6 +9,11 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.16.1, 15/12/2026)
+
+- Les logiciels qui ne déclarent pas leur version se mettent à jour : il manquait `--include-unknown` à la commande de mise à jour, alors que la liste l'avait. Une fois posés, ils ne reviennent plus dans la liste jusqu'à la version suivante.
+- « Réinstaller », pour une nouvelle version qui change d'installateur : télécharge, désinstalle, attend la fin, installe. Si le téléchargement échoue, l'ancienne version reste. Jamais sans accord, donc jamais dans le passage hebdomadaire.
+
 ## Fait (v1.16, 15/12/2026)
 
 Tiré du suivi de la première vraie soirée d'usage :

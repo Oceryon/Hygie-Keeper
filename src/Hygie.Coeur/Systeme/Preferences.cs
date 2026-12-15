@@ -27,6 +27,9 @@ public sealed class Preferences
     /// <summary>Identifiants winget que la page Mises à jour ne propose plus.</summary>
     public List<string> MisesAJourEcartees { get; set; } = [];
 
+    /// <summary>Dernière version posée par Hygie des logiciels qui ne déclarent pas la leur, par identifiant winget.</summary>
+    public Dictionary<string, string> VersionsPosees { get; set; } = [];
+
     /// <summary>Programmes que la session de jeu ferme, puis rouvre : chemins complets des exécutables.</summary>
     public List<string> ProgrammesSession { get; set; } = [];
 

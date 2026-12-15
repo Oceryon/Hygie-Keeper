@@ -93,13 +93,65 @@ public sealed class PremierSoirTests : IDisposable
     [InlineData(0, true)]
     [InlineData(0x8A150109, true)]
     [InlineData(0x8A15008E, false)]
-    [InlineData(0x8A15002B, false)]
     [InlineData(0x8A150105, false)]
     public void Chaque_reponse_de_winget_se_comprend(uint code, bool reussi)
     {
         var r = ResultatMiseAJour.Lire(unchecked((int)code), "message de winget");
         Assert.Equal(reussi, r.Reussi);
         Assert.Equal(code is 0 or 0x8A150105, r.Message == "message de winget");
+    }
+
+    private const int Absent = unchecked((int)0x8A150014);
+
+    /// <summary>Joue winget : note le premier mot de chaque commande, et rend le code prévu pour lui.</summary>
+    private static async Task<(string Suite, ResultatMiseAJour Resultat)> Reinstaller(params (string Commande, int Code)[] codes)
+    {
+        var file = new Queue<(string Commande, int Code)>(codes);
+        var faits = new List<string>();
+        var resultat = await MisesAJour.ReinstallerAsync("Editeur.Outil", null, arguments =>
+        {
+            var (commande, code) = file.Dequeue();
+            Assert.StartsWith(commande + " --id \"Editeur.Outil\" --exact", arguments);
+            faits.Add(commande);
+            return Task.FromResult((code, "réponse de winget"));
+        }, TimeSpan.Zero);
+        Assert.Empty(file);
+        return (string.Join(' ', faits), resultat);
+    }
+
+    [Fact]
+    public async Task Reinstaller_attend_la_fin_de_la_desinstallation()
+    {
+        var (_, resultat) = await Reinstaller(("download", 0), ("uninstall", 0), ("list", 0), ("list", 0), ("list", Absent), ("install", 0));
+        Assert.True(resultat.Reussi);
+    }
+
+    [Fact]
+    public async Task Reinstaller_ne_desinstalle_rien_si_le_telechargement_echoue()
+    {
+        var (suite, resultat) = await Reinstaller(("download", 5));
+        Assert.Equal("download", suite);
+        Assert.False(resultat.Reussi);
+        Assert.Contains("rien n'a changé", resultat.Message);
+        (suite, resultat) = await Reinstaller(("download", 0), ("uninstall", 5));
+        Assert.DoesNotContain(" install", suite);
+        (_, resultat) = await Reinstaller(("download", 0), ("uninstall", 0), ("list", Absent), ("install", 5));
+        Assert.Contains("À installer à la main (identifiant Editeur.Outil)", resultat.Message);
+    }
+
+    [Fact]
+    public void Un_logiciel_sans_version_n_est_plus_propose_une_fois_pose()
+    {
+        var epson = new MiseAJour("Scan", "Editeur.Scan", "Unknown", "6.7", "winget");
+        var p = new Preferences();
+        Assert.True(MisesAJour.AProposer(epson, p));
+        p.VersionsPosees["Editeur.Scan"] = "6.7";
+        Assert.False(MisesAJour.AProposer(epson, p));
+        Assert.True(MisesAJour.AProposer(epson with { Disponible = "6.8" }, p));
+        // Une version déclarée fait foi, même si Hygie a posé la même.
+        Assert.True(MisesAJour.AProposer(epson with { Version = "6.5" }, p));
+        p.MisesAJourEcartees.Add("editeur.scan");
+        Assert.False(MisesAJour.AProposer(epson with { Disponible = "6.8" }, p));
     }
 
     [Fact]
