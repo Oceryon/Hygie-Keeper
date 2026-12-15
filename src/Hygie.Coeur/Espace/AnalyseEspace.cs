@@ -8,7 +8,8 @@ public sealed record PoidsDossier(string Chemin, long Taille, int Fichiers);
 
 public sealed record GrosFichier(string Chemin, long Taille, DateTime Modification);
 
-public sealed record ResultatEspace(string Racine, long Total, int Fichiers, IReadOnlyList<PoidsDossier> Dossiers, IReadOnlyList<GrosFichier> GrosFichiers);
+public sealed record ResultatEspace(string Racine, long Total, int Fichiers, IReadOnlyList<PoidsDossier> Dossiers, IReadOnlyList<GrosFichier> GrosFichiers,
+    IReadOnlyList<PoidsType> Types);
 
 public sealed record GroupeDoublons(long Taille, string Empreinte, IReadOnlyList<string> Chemins)
 {
@@ -27,6 +28,7 @@ public static class AnalyseEspace
     {
         var dossierRacine = new DirectoryInfo(racine);
         var parEnfant = new Dictionary<string, (long Taille, int Fichiers)>(StringComparer.OrdinalIgnoreCase);
+        var parExtension = new Dictionary<string, (long Taille, int Fichiers)>(StringComparer.OrdinalIgnoreCase);
         var plusGros = new PriorityQueue<GrosFichier, long>();
         long total = 0;
         int compte = 0;
@@ -50,6 +52,8 @@ public static class AnalyseEspace
             var enfant = Enfant(prefixe, fichier.FullName);
             var (t, n) = parEnfant.GetValueOrDefault(enfant);
             parEnfant[enfant] = (t + taille, n + 1);
+            var (te, ne) = parExtension.GetValueOrDefault(fichier.Extension);
+            parExtension[fichier.Extension] = (te + taille, ne + 1);
 
             if (plusGros.Count < nombreGrosFichiers)
                 plusGros.Enqueue(new GrosFichier(fichier.FullName, taille, modification), taille);
@@ -65,7 +69,7 @@ public static class AnalyseEspace
         while (plusGros.Count > 0)
             gros.Add(plusGros.Dequeue());
         gros.Reverse();
-        return new ResultatEspace(dossierRacine.FullName, total, compte, dossiers, gros);
+        return new ResultatEspace(dossierRacine.FullName, total, compte, dossiers, gros, TypesFichiers.Regrouper(parExtension));
     }
 
     /// <summary>Sous-dossier direct de la racine qui contient ce fichier ; vide s'il est à la racine même.</summary>

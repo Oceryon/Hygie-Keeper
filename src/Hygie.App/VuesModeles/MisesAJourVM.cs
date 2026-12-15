@@ -21,7 +21,7 @@ public sealed class MiseAJourVM(MiseAJour paquet) : ObservableObject
     public bool EstCoche
     {
         get => _estCoche;
-        set => Changer(ref _estCoche, value && Selectionnable);
+        set => Cocher(ref _estCoche, value && Selectionnable);
     }
 
     public string Etat

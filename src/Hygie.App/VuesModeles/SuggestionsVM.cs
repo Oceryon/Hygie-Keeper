@@ -42,7 +42,7 @@ public sealed class ElementSuggestionVM : ObservableObject
     public bool EstCoche
     {
         get => _estCoche;
-        set => Changer(ref _estCoche, value);
+        set => Cocher(ref _estCoche, value);
     }
 }
 

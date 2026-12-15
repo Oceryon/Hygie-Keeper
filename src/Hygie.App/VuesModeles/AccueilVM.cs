@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
-using Microsoft.Win32;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Suggestions;
@@ -35,7 +34,6 @@ public sealed class AccueilVM : Section
     private string _planification = "";
     private string _resumeSuggestions = "";
     private string _messageOutils = "";
-    private string? _exclusionSelectionnee;
 
     public override string Titre => "Accueil";
     public override string Icone => "";
@@ -67,14 +65,10 @@ public sealed class AccueilVM : Section
 
     public ObservableCollection<LecteurVM> Lecteurs { get; } = [];
     public ObservableCollection<PassageVM> Passages { get; } = [];
-    public ObservableCollection<string> ListeExclusions { get; } = [];
 
     public ICommand PointDeRestaurationCommande { get; }
     public ICommand NettoyageDeDisqueCommande { get; }
     public ICommand NettoyageComposantsCommande { get; }
-    public ICommand ExclureDossierCommande { get; }
-    public ICommand ExclureFichierCommande { get; }
-    public ICommand RetirerExclusionCommande { get; }
 
     public string Bilan
     {
@@ -94,12 +88,6 @@ public sealed class AccueilVM : Section
         private set => Changer(ref _messageOutils, value);
     }
 
-    public string? ExclusionSelectionnee
-    {
-        get => _exclusionSelectionnee;
-        set => Changer(ref _exclusionSelectionnee, value);
-    }
-
     public AccueilVM()
     {
         VerifierCommande = new CommandeAsynchrone(VerifierAsync, () => !Verifie);
@@ -112,34 +100,16 @@ public sealed class AccueilVM : Section
         NettoyageComposantsCommande = new Commande(() => MessageOutils = OutilsWindows.NettoyageDesComposants()
             ? "DISM nettoie le magasin de composants (WinSxS) : cela peut prendre plusieurs minutes ; la fenêtre reste ouverte pour lire le résultat."
             : "Élévation refusée : DISM n'a pas été lancé.");
-        ExclureDossierCommande = new Commande(() =>
-        {
-            var dialogue = new OpenFolderDialog { Title = "Dossier que le nettoyage ne doit jamais toucher" };
-            if (dialogue.ShowDialog() == true)
-                Exclure(dialogue.FolderName);
-        });
-        ExclureFichierCommande = new Commande(() =>
-        {
-            var dialogue = new OpenFileDialog { Title = "Fichier que le nettoyage ne doit jamais toucher" };
-            if (dialogue.ShowDialog() == true)
-                Exclure(dialogue.FileName);
-        });
-        RetirerExclusionCommande = new Commande(() =>
-        {
-            Exclusions.Retirer(ExclusionSelectionnee!);
-            ChargerExclusions();
-        }, () => ExclusionSelectionnee is not null);
     }
 
     public override void Activer()
     {
         ChargerLecteurs();
         ChargerHistorique();
-        ChargerExclusions();
         ChargerSuggestions();
         var p = NettoyagePlanifie.Lire();
         Planification = p is null
-            ? "Aucun nettoyage planifié (page Surveillance pour en créer un)."
+            ? "Aucun nettoyage planifié (page Réglages pour en créer un)."
             : $"Nettoyage planifié. {p.Texte}" + (p.Prochaine is { } d ? $" Prochain passage le {d:dd/MM/yyyy à HH:mm}." : "");
     }
 
@@ -174,27 +144,6 @@ public sealed class AccueilVM : Section
             };
         }
         finally { Verifie = false; }
-    }
-
-    private void Exclure(string chemin)
-    {
-        Exclusions.Ajouter(chemin);
-        ChargerExclusions();
-    }
-
-    private void ChargerExclusions()
-    {
-        ListeExclusions.Clear();
-        try
-        {
-            foreach (var e in Exclusions.Lister())
-                ListeExclusions.Add(e);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            // Cette page s'ouvre avec l'application : une liste illisible ne doit pas l'en empêcher.
-            MessageOutils = $"La liste des exclusions ne se lit pas : {e.Message.Trim()}";
-        }
     }
 
     private void ChargerSuggestions()

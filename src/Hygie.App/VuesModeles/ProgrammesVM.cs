@@ -5,19 +5,37 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Systeme;
 
 namespace Hygie.App.VuesModeles;
 
-public sealed class ProgrammeVM(ProgrammeInstalle programme)
+public sealed class ProgrammeVM(ProgrammeInstalle programme) : ObservableObject
 {
+    private long? _taille = programme.Taille;
+    private DateTime? _ouverture;
+
+    public DateTime? Ouverture
+    {
+        get => _ouverture;
+        private set => Changer(ref _ouverture, value);
+    }
+
+    public void Completer(UsageProgramme usage)
+    {
+        Ouverture = usage.Ouverture;
+        _taille = usage.Taille;
+        Signaler(nameof(Taille));
+        Signaler(nameof(TailleOctets));
+    }
+
     public ProgrammeInstalle Programme => programme;
     public string Nom => programme.Nom;
     public string Editeur => programme.Editeur ?? "";
     public string Version => programme.Version ?? "";
     public DateTime? Date => programme.DateInstallation;
-    public long TailleOctets => programme.Taille ?? 0;
-    public string Taille => programme.Taille is { } t ? FormatTaille.Texte(t) : "";
+    public long TailleOctets => _taille ?? 0;
+    public string Taille => _taille is { } t ? FormatTaille.Texte(t) : "";
     public string Portee => programme.Portee == PorteeInstallation.Utilisateur ? "Utilisateur" : "Tous";
     public string Etat => programme.DesinstallateurPresent ? "" : "Désinstallateur introuvable";
 }
@@ -34,7 +52,7 @@ public sealed class ResteVM(Reste reste) : ObservableObject
     public bool EstCoche
     {
         get => _estCoche;
-        set => Changer(ref _estCoche, value);
+        set => Cocher(ref _estCoche, value);
     }
 }
 
@@ -122,10 +140,28 @@ public sealed class ProgrammesVM : Section
             Programmes.Clear();
             foreach (var p in liste)
                 Programmes.Add(new ProgrammeVM(p));
-            long total = liste.Sum(p => p.Taille ?? 0);
-            Resume = $"{liste.Count} programmes installés, {FormatTaille.Texte(total)} déclarés.";
+            Resume = $"{liste.Count} programmes installés.";
+            _ = CompleterAsync(Programmes.ToList());
         }
         finally { Occupe = false; }
+    }
+
+    /// <summary>Dernières ouvertures et tailles, sans retenir la liste : peser les dossiers muets prend quelques secondes.</summary>
+    private async Task CompleterAsync(List<ProgrammeVM> lignes)
+    {
+        try
+        {
+            var usages = await Task.Run(() => DernierUsage.Lire(lignes.Select(l => l.Programme).ToList(), Microsoft.Win32.Registry.CurrentUser, CancellationToken.None).ToList());
+            foreach (var (ligne, usage) in lignes.Zip(usages))
+                ligne.Completer(usage.Usage);
+            // La liste a pu être relue entre-temps : son total viendra de l'autre passage.
+            if (lignes.Count > 0 && ReferenceEquals(Programmes.FirstOrDefault(), lignes[0]) && !Occupe)
+                Resume = $"{lignes.Count} programmes installés, {FormatTaille.Texte(lignes.Sum(l => l.TailleOctets))}.";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Resume = $"{lignes.Count} programmes installés. Dernières ouvertures illisibles : {e.Message.Trim()}";
+        }
     }
 
     private async Task DesinstallerAsync()

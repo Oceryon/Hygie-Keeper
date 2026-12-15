@@ -6,7 +6,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Espace disque" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
             <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="Où va la place : dossiers les plus lourds, plus gros fichiers, doublons, photos en plusieurs versions. Ce que tu retires part à la Corbeille." />
+                       Text="Où va la place : dossiers les plus lourds, types de fichiers, plus gros fichiers, doublons, photos en plusieurs versions. Ce que tu retires part à la Corbeille." />
             <DockPanel Margin="0,0,0,10">
                 <Button DockPanel.Dock="Left" Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
                 <Button DockPanel.Dock="Left" Content="Remonter" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RemonterCommande}" />
@@ -47,6 +47,30 @@
                 </ListBox>
             </TabItem>
 
+            <TabItem Header="Types">
+                <ListBox ItemsSource="{Binding Types}" BorderThickness="0" HorizontalContentAlignment="Stretch">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,3" Background="Transparent">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="230" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="130" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Nom}" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
+                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" Height="8" Margin="10,0"
+                                             Foreground="{DynamicResource Accent}" Background="{DynamicResource Fond}" BorderThickness="0" />
+                                <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </TabItem>
+
             <TabItem Header="Gros fichiers">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6">
@@ -57,7 +81,15 @@
                               HeadersVisibility="Column" GridLinesVisibility="None" CanUserAddRows="False" Background="{DynamicResource Carte}"
                               BorderThickness="0" RowHeight="28">
                         <DataGrid.Columns>
-                            <DataGridCheckBoxColumn Binding="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" Width="34" />
+                            <!-- La colonne à cases de WPF demande deux clics : un pour la ligne, un pour la case. -->
+                            <DataGridTemplateColumn Width="34">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  MinWidth="0" Padding="0" AutomationProperties.Name="{Binding Chemin}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Fichier" Binding="{Binding Chemin}" Width="*" IsReadOnly="True" />
                             <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" IsReadOnly="True" />
                             <DataGridTextColumn Header="Modifié le" Binding="{Binding Modification, StringFormat=dd/MM/yyyy}" Width="100" IsReadOnly="True" />

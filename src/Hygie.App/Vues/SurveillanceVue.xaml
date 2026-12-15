@@ -43,8 +43,14 @@
                                     <ColumnDefinition Width="80" />
                                     <ColumnDefinition Width="100" />
                                     <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="40" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Nom}" Foreground="{DynamicResource Texte}" />
+                                <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Texte}">
+                                    <Run Text="{Binding Nom, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Processus, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
+                                </TextBlock>
+                                <Button Grid.Column="4" Content="&#xE838;" FontFamily="{StaticResource Icones}" FontSize="14" Background="Transparent" BorderThickness="0"
+                                        Padding="4,2" HorizontalAlignment="Right" Foreground="{DynamicResource TexteDiscret}" Command="{Binding MontrerCommande}"
+                                        ToolTip="{Binding Chemin}" AutomationProperties.Name="Montrer dans l'Explorateur" />
                                 <TextBlock Grid.Column="1" Text="{Binding Cpu}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
                                 <TextBlock Grid.Column="2" Text="{Binding Memoire}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
                                 <TextBlock Grid.Column="3" Text="{Binding Instances}" TextAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
@@ -88,25 +94,11 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Text="Nettoyage planifié" FontSize="17" FontWeight="SemiBold" Margin="0,12,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
-                <StackPanel>
-                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Margin="0,0,0,10"
-                               Text="Une fois par semaine, sans fenêtre : les catégories du Nettoyage cochées par défaut, en sautant celles dont un logiciel est ouvert. Rattrapé au démarrage suivant si le PC était éteint, jamais sur batterie. Chaque passage a son journal." />
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Chaque" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
-                        <ComboBox ItemsSource="{Binding Jours}" SelectedItem="{Binding Jour}" DisplayMemberPath="Nom" Width="110" />
-                        <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
-                        <ComboBox ItemsSource="{Binding Heures}" SelectedItem="{Binding Heure}" Width="76" />
-                        <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,16,0" Foreground="{DynamicResource Texte}" />
-                        <Button Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" Command="{Binding PlanifierCommande}" />
-                        <Button Content="Supprimer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding DeplanifierCommande}" />
-                        <Button Content="Lancer maintenant" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding LancerMaintenantCommande}"
-                                ToolTip="Un passage tout de suite, identique au passage planifié" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding EtatPlanification}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Texte}" />
-                </StackPanel>
-            </Border>
+            <DockPanel Margin="0,12,0,0">
+                <Button DockPanel.Dock="Right" Content="Ouvrir" Style="{StaticResource BoutonBase}" Padding="14,3" Command="{Binding VoirPlanificationCommande}" />
+                <TextBlock Text="Le nettoyage de chaque semaine se règle maintenant dans la page Réglages." VerticalAlignment="Center" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TexteDiscret}" />
+            </DockPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -17,6 +17,8 @@ public sealed class ReglagesVM : Section
     public string Version => $"{Produit.Nom} {Produit.Version}";
     public string Donnees => Produit.Donnees;
     public IReadOnlyList<int> Seuils { get; } = [5, 10, 15, 20];
+    public PlanificationVM Planification { get; } = new();
+    public ExclusionsVM Exclusions { get; } = new();
 
     public ICommand OuvrirDonneesCommande { get; } = new Commande(() =>
     {
@@ -79,6 +81,8 @@ public sealed class ReglagesVM : Section
     public override void Activer()
     {
         _preferences = Preferences.Lire();
+        Planification.LirePlanification();
+        Exclusions.ChargerExclusions();
         Signaler("");
     }
 

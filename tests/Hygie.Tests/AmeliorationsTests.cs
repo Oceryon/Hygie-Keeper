@@ -1,15 +1,17 @@
+using Hygie.Coeur.Espace;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Protection;
 using Hygie.Coeur.Registre;
 using Hygie.Coeur.Suggestions;
+using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
 using Microsoft.Win32;
 
 namespace Hygie.Tests;
 
-/// <summary>Améliorations de la v1.11 : corbeille dans l'historique, raccourcis cassés, fichiers d'état abîmés, journaux bornés.</summary>
+/// <summary>Améliorations des v1.11 et v1.12 : corbeille dans l'historique, raccourcis cassés, fichiers d'état abîmés, journaux bornés.</summary>
 [Collection("Sauvegardes")]
 public sealed class AmeliorationsTests : IDisposable
 {
@@ -220,5 +222,102 @@ public sealed class AmeliorationsTests : IDisposable
         using var cle = racine.OpenSubKey("Cle");
         Assert.Null(cle?.GetValue("Valeur"));
         Assert.Equal("pas du JSON", File.ReadAllText(fichier + ".abime"));
+    }
+
+    // --- v1.12 : cases du Nettoyage ---
+
+    private CategorieDossiers Categorie(string id, bool cochee)
+    {
+        File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(Chemin(id)).FullName, "f.tmp"), new byte[10]);
+        return new CategorieDossiers(id, id, "", "g", () => [new CibleDossier(Chemin(id))], cochee);
+    }
+
+    [Fact]
+    public void Le_passage_hebdomadaire_respecte_les_cases_decochees_et_n_en_ajoute_aucune()
+    {
+        var categories = new[] { Categorie("gardee", true), Categorie("decochee", true), Categorie("ajoutee", false) };
+
+        NettoyageAutomatique.Executer(categories, estAdmin: false, null, CancellationToken.None,
+            new Dictionary<string, bool> { ["decochee"] = false, ["ajoutee"] = true });
+
+        Assert.False(File.Exists(Path.Combine(Chemin("gardee"), "f.tmp")));
+        Assert.True(File.Exists(Path.Combine(Chemin("decochee"), "f.tmp")));
+        Assert.True(File.Exists(Path.Combine(Chemin("ajoutee"), "f.tmp")));
+    }
+
+    // --- v1.12 : dernière ouverture et taille ---
+
+    private static ProgrammeInstalle Programme(string? dossier, long? taille = null, string cle = "k") =>
+        new("Outil", null, null, null, taille, dossier, "x.exe", PorteeInstallation.Machine, cle);
+
+    [Fact]
+    public void La_derniere_ouverture_est_la_plus_recente_de_Windows_et_de_Steam()
+    {
+        var dossier = Directory.CreateDirectory(Chemin("outil")).FullName;
+        var ouvertures = new Dictionary<string, DateTime> { [Path.Combine(dossier, "outil.exe")] = new(2026, 5, 1) };
+
+        Assert.Equal(new DateTime(2026, 5, 1), DernierUsage.Derniere(Programme(dossier), ouvertures, null));
+        Assert.Equal(new DateTime(2026, 6, 1), DernierUsage.Derniere(Programme(dossier), ouvertures, new JeuSteam("1", new(2026, 6, 1), 0)));
+        Assert.Null(DernierUsage.Derniere(Programme(null) with { Nom = "Autre" }, ouvertures, null));
+    }
+
+    [Theory]
+    [InlineData(@"outil\bin\app.exe", true)]
+    [InlineData(@"outil\icone.ico", false)]
+    [InlineData(@"Package Cache\{1}\setup.exe", false)]
+    public void Un_dossier_non_declare_se_lit_dans_l_icone_du_programme(string icone, bool attendu)
+    {
+        var p = Programme(null) with { Icone = Chemin(icone) };
+        var ouvertures = new Dictionary<string, DateTime> { [Chemin(icone)] = new(2026, 5, 1) };
+        Assert.Equal(attendu ? new DateTime(2026, 5, 1) : null, DernierUsage.De(p, ouvertures));
+    }
+
+    [Fact]
+    public void Un_programme_lance_d_ailleurs_se_reconnait_a_son_nom_exact()
+    {
+        var ouvertures = new Dictionary<string, DateTime> { [@"C:\Ailleurs\outil.exe"] = new(2026, 5, 1), [@"C:\Ailleurs\outilleur.exe"] = new(2026, 6, 1) };
+        Assert.Equal(new DateTime(2026, 5, 1), DernierUsage.De(Programme(Chemin("declare")), ouvertures));
+    }
+
+    [Fact]
+    public void Une_taille_absente_se_pese_sauf_dans_un_dossier_de_Windows()
+    {
+        var dossier = Directory.CreateDirectory(Chemin("outil")).FullName;
+        File.WriteAllBytes(Path.Combine(dossier, "a.bin"), new byte[300]);
+
+        Assert.Equal(300, DernierUsage.Taille(Programme(dossier), null, CancellationToken.None));
+        Assert.Equal(7, DernierUsage.Taille(Programme(dossier, 7), null, CancellationToken.None));
+        Assert.Equal(900, DernierUsage.Taille(Programme(dossier, 7), new JeuSteam("1", null, 900), CancellationToken.None));
+        Assert.Null(DernierUsage.Taille(Programme(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)), null, CancellationToken.None));
+        Assert.Null(DernierUsage.Taille(Programme(Chemin("disparu")), null, CancellationToken.None));
+    }
+
+    // --- v1.12 : types de fichiers ---
+
+    [Fact]
+    public void L_analyse_repartit_la_place_par_type_sans_rien_perdre()
+    {
+        foreach (var (nom, taille) in new[] { ("film.MKV", 500), ("clip.mp4", 100), ("photo.jpg", 50), ("sans", 5), ("x.inconnu", 7) })
+            File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(Chemin("medias")).FullName, nom), new byte[taille]);
+
+        var resultat = AnalyseEspace.Analyser(Chemin("medias"), 10, null, CancellationToken.None);
+
+        Assert.Equal(["Vidéos", "Images et photos", "Autres"], resultat.Types.Select(t => t.Nom));
+        Assert.Equal([".mkv", ".mp4"], resultat.Types[0].Extensions);
+        Assert.Contains("sans extension", resultat.Types[2].Extensions);
+        Assert.Equal(resultat.Total, resultat.Types.Sum(t => t.Taille));
+        Assert.Equal(resultat.Fichiers, resultat.Types.Sum(t => t.Fichiers));
+    }
+
+    // --- v1.12 : identité des programmes actifs ---
+
+    [Fact]
+    public void Un_programme_actif_donne_son_emplacement_et_un_processus_disparu_garde_son_nom()
+    {
+        var moi = Environment.ProcessId;
+        var identites = new IdentitesProgrammes();
+
+        Assert.Equal(Environment.ProcessPath, identites.Lire(new EtatProgramme("moi", 0, 0, 1, moi)).Chemin, ignoreCase: true);
+        Assert.Equal(new IdentiteProgramme("fantome", null), identites.Lire(new EtatProgramme("fantome", 0, 0, 1, int.MaxValue - 1)));
     }
 }

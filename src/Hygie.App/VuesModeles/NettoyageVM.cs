@@ -10,9 +10,10 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.App.VuesModeles;
 
-public sealed class CategorieVM(ICategorieNettoyage categorie, bool estAdmin) : ObservableObject
+/// <param name="retenir">Garde le choix de la case d'une fois sur l'autre ; nul quand la page repart toujours de ses cases d'origine.</param>
+public sealed class CategorieVM(ICategorieNettoyage categorie, bool estAdmin, bool? retenue = null, Action<string, bool?>? retenir = null) : ObservableObject
 {
-    private bool _estCochee = categorie.CocheeParDefaut && (!categorie.NecessiteAdmin || estAdmin);
+    private bool _estCochee = (retenue ?? categorie.CocheeParDefaut) && (!categorie.NecessiteAdmin || estAdmin);
     private ResultatAnalyse? _analyse;
     private string _statut = "";
 
@@ -26,7 +27,11 @@ public sealed class CategorieVM(ICategorieNettoyage categorie, bool estAdmin) : 
     public bool EstCochee
     {
         get => _estCochee;
-        set => Changer(ref _estCochee, value);
+        set
+        {
+            if (Changer(ref _estCochee, value))
+                retenir?.Invoke(categorie.Id, value == categorie.CocheeParDefaut ? null : value);
+        }
     }
 
     public ResultatAnalyse? Analyse
@@ -65,6 +70,19 @@ public sealed class NettoyageVM : Section
     public override string Icone => _icone;
     public string Entete { get; }
     public string SousTitre { get; }
+
+    /// <summary>Vrai pour la page Nettoyage, faux pour Confidentialité.</summary>
+    public bool EstMenage { get; }
+
+    public ICommand PlanifierCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<ReglagesVM>());
+
+    private static void Retenir(string categorie, bool? choix) => Preferences.Modifier(p =>
+    {
+        if (choix is { } c)
+            p.CasesNettoyage[categorie] = c;
+        else
+            p.CasesNettoyage.Remove(categorie);
+    });
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<CategorieVM> Categories { get; }
@@ -111,9 +129,12 @@ public sealed class NettoyageVM : Section
         _icone = icone;
         Entete = entete;
         SousTitre = sousTitre;
+        // Confidentialité repart toujours de ses cases d'origine : des cookies cochés une fois ne doivent pas l'être encore.
+        EstMenage = titre == "Nettoyage";
+        var cases = Preferences.Lire().CasesNettoyage;
         Categories = new(catalogue
             .Where(c => c.EstPresente)
-            .Select(c => new CategorieVM(c, EstAdmin)));
+            .Select(c => EstMenage ? new CategorieVM(c, EstAdmin, cases.TryGetValue(c.Id, out var choix) ? choix : null, Retenir) : new CategorieVM(c, EstAdmin)));
         VueCategories = CollectionViewSource.GetDefaultView(Categories);
         VueCategories.GroupDescriptions.Add(new PropertyGroupDescription(nameof(CategorieVM.Groupe)));
 

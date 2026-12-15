@@ -23,6 +23,16 @@ public abstract class ObservableObject : INotifyPropertyChanged
         Signaler(propriete);
         return true;
     }
+
+    /// <summary>
+    /// Pour une case dont dépend un bouton : WPF ne réévalue les boutons qu'après la souris ou le clavier, pas
+    /// quand la case est cochée par un lecteur d'écran.
+    /// </summary>
+    protected void Cocher(ref bool champ, bool valeur, [CallerMemberName] string? propriete = null)
+    {
+        if (Changer(ref champ, valeur, propriete))
+            CommandManager.InvalidateRequerySuggested();
+    }
 }
 
 public sealed class Commande(Action<object?> executer, Func<bool>? peutExecuter = null) : ICommand

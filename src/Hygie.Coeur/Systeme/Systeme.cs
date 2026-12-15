@@ -28,10 +28,12 @@ public static class Processus
             .ToList();
 
     /// <summary>Exécutable d'un processus, même lancé en administrateur ; nul si Windows ne le dit pas.</summary>
-    public static string? Chemin(Process processus)
+    public static string? Chemin(Process processus) => Chemin(processus.Id);
+
+    public static string? Chemin(int id)
     {
         const int InformationLimitee = 0x1000;
-        var poignee = OpenProcess(InformationLimitee, false, processus.Id);
+        var poignee = OpenProcess(InformationLimitee, false, id);
         if (poignee == IntPtr.Zero)
             return null;
         try

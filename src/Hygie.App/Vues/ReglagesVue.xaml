@@ -5,7 +5,7 @@
         <StackPanel Margin="32,28,32,20" MaxWidth="900" HorizontalAlignment="Left">
             <TextBlock Text="Réglages" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
             <TextBlock FontSize="15" Margin="0,6,0,18" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="Le comportement de l'application. Le thème clair ou sombre suit celui de Windows." />
+                       Text="Le comportement de l'application, le nettoyage de chaque semaine et ce qu'il ne touche jamais. Le thème clair ou sombre suit celui de Windows." />
 
             <TextBlock Text="Zone de notification" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
             <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
@@ -22,6 +22,47 @@
                     </StackPanel>
                 </StackPanel>
             </Border>
+
+            <StackPanel DataContext="{Binding Planification}">
+                <TextBlock Text="Nettoyage planifié" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
+                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Margin="0,0,0,10"
+                                   Text="Une fois par semaine, sans fenêtre : les catégories du Nettoyage cochées par défaut, sauf celles que tu y as décochées et celles dont un logiciel est ouvert. Rattrapé au démarrage suivant si le PC était éteint, jamais sur batterie. Chaque passage a son journal." />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Chaque" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
+                            <ComboBox ItemsSource="{Binding Jours}" SelectedItem="{Binding Jour}" DisplayMemberPath="Nom" Width="110" />
+                            <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
+                            <ComboBox ItemsSource="{Binding Heures}" SelectedItem="{Binding Heure}" Width="76" />
+                            <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,16,0" Foreground="{DynamicResource Texte}" />
+                            <Button Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" Command="{Binding PlanifierCommande}" />
+                            <Button Content="Supprimer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding DeplanifierCommande}" />
+                            <Button Content="Lancer maintenant" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding LancerMaintenantCommande}"
+                                    ToolTip="Un passage tout de suite, identique au passage planifié" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding EtatPlanification}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Texte}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel DataContext="{Binding Exclusions}">
+                <TextBlock Text="Exclusions du nettoyage" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,4" Foreground="{DynamicResource Texte}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TexteDiscret}"
+                           Text="Ce qui est listé ici n'est jamais supprimé, ni par le Nettoyage, ni par la Confidentialité, ni par le nettoyage planifié. Un dossier protège tout son contenu." />
+                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="10">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Button Content="Exclure un dossier…" Style="{StaticResource BoutonBase}" Command="{Binding ExclureDossierCommande}" />
+                            <Button Content="Exclure un fichier…" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ExclureFichierCommande}" />
+                            <Button Content="Retirer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RetirerExclusionCommande}" />
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding ListeExclusions}" SelectedItem="{Binding ExclusionSelectionnee}" MinHeight="60" MaxHeight="160"
+                                 BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" />
+                    </DockPanel>
+                </Border>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource Alerte}"
+                           Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            </StackPanel>
 
             <TextBlock Text="À propos" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
             <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
