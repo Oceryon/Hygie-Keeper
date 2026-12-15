@@ -93,6 +93,10 @@ public static class CatalogueNettoyage
         Application("vscode", "Visual Studio Code", Path.Combine(Itinerant, "Code"), ["Cache", "CachedData", "Code Cache", "GPUCache"], "Code"),
         Application("spotify", "Spotify", Path.Combine(Local, "Spotify"), ["Data"], "Spotify"),
         Application("steam", "Steam (pages web)", Path.Combine(Local, "Steam"), ["htmlcache"], "steam", "steamwebhelper"),
+        new CategorieDossiers("epic", "Epic Games (pages web)", "Fichiers de cache, recréés au prochain lancement. La connexion est gardée.", "Applications",
+            () => SousCachesWeb(Path.Combine(Local, "EpicGamesLauncher", "Saved"), "webcache*"), processusBloquants: ["EpicGamesLauncher", "EpicWebHelper"]),
+        Application("ea", "EA app (pages web)", Path.Combine(Local, "Electronic Arts", "EA Desktop", "CEF", "BrowserCache", "EADesktop"), CachesWeb, "EADesktop", "EACefSubProcess"),
+        Application("ubisoft", "Ubisoft Connect (pages web)", Path.Combine(DossierUbisoft(), "cache", "http2"), CachesWeb, "upc", "UbisoftConnect", "UplayWebCore"),
 
         // --- Pilotes graphiques : décochés, car les jeux recompilent ensuite leurs shaders (saccades passagères). ---
         new CategorieDossiers("shaders-directx", "Cache de shaders DirectX",
@@ -120,6 +124,23 @@ public static class CatalogueNettoyage
     private static CategorieDossiers Application(string id, string nom, string dossier, string[] caches, params string[] processus) =>
         new(id, nom, "Fichiers de cache, recréés au prochain lancement.", "Applications",
             () => caches.Select(c => new CibleDossier(Path.Combine(dossier, c))), processusBloquants: processus);
+
+    /// <summary>Dossiers jetables d'un navigateur embarqué ; cookies et stockage local restent, sinon il faudrait se reconnecter.</summary>
+    private static readonly string[] CachesWeb = ["Cache", "Code Cache", "GPUCache", "DawnCache"];
+
+    /// <summary>Le lanceur d'Epic change le nom de son dossier de cache (webcache_4430) à chaque version du navigateur.</summary>
+    internal static IEnumerable<CibleDossier> SousCachesWeb(string parent, string motif) =>
+        Directory.Exists(parent)
+            ? Directory.EnumerateDirectories(parent, motif).SelectMany(d => CachesWeb.Select(c => new CibleDossier(Path.Combine(d, c))))
+            : [];
+
+    private static string DossierUbisoft()
+    {
+        using var cle = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher");
+        return cle?.GetValue("InstallDir") as string is { Length: > 0 } dossier
+            ? dossier
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Ubisoft", "Ubisoft Game Launcher");
+    }
 
     /// <summary>
     /// Caches d'un navigateur Chromium. Un profil se reconnaît à son fichier Preferences

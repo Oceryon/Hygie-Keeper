@@ -50,6 +50,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new DemarrageVM(),
             new ProgrammesVM(),
             new MisesAJourVM(),
+            new OptimisationVM(),
             new NettoyageVM("Confidentialité", "\uEA18", "Confidentialité",
                 "Traces d'utilisation de Windows et des navigateurs. Jamais les mots de passe ; cookies décochés (ils déconnectent des sites) ; navigateur fermé obligatoire pour ses bases.",
                 Hygie.Coeur.Confidentialite.CatalogueConfidentialite.Toutes()),
