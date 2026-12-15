@@ -30,6 +30,12 @@ public sealed class Preferences
     /// <summary>Empreintes des certificats EFS dont la sauvegarde a été écrite et relue.</summary>
     public List<string> CertificatsExportes { get; set; } = [];
 
+    /// <summary>Suggestions et éléments écartés, avec la date jusqu'à laquelle se taire ; nulle, c'est pour toujours.</summary>
+    public Dictionary<string, DateTime?> SuggestionsEcartees { get; set; } = [];
+
+    /// <summary>Conseils déjà compris, qui ne reviennent pas.</summary>
+    public List<string> ConseilsCompris { get; set; } = [];
+
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
     public static Preferences Lire()

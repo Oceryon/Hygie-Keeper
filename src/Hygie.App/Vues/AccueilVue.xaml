@@ -46,6 +46,25 @@
                 </StackPanel>
             </Border>
 
+            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,18">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Voir" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" VerticalAlignment="Top"
+                            Command="{Binding VoirSuggestionsCommande}" />
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE82F;" FontFamily="{StaticResource Icones}" FontSize="16" Width="30" Margin="0,3,0,0" Foreground="{DynamicResource Accent}" />
+                    <StackPanel>
+                        <TextBlock Text="Suggestions" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                        <ItemsControl ItemsSource="{Binding Suggestions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding ResumeSuggestions}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <TextBlock Text="Lecteurs" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
             <ItemsControl ItemsSource="{Binding Lecteurs}">
                 <ItemsControl.ItemsPanel>

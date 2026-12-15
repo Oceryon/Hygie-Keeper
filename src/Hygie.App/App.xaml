@@ -125,6 +125,10 @@
             <vues:OptimisationVue />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:SuggestionsVM}">
+            <vues:SuggestionsVue />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:AccueilVM}">
             <vues:AccueilVue />
         </DataTemplate>

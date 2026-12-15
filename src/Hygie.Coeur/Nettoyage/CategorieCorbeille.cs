@@ -25,6 +25,13 @@ public sealed class CategorieCorbeille : ICategorieNettoyage
             : ResultatAnalyse.Vide;
     }
 
+    /// <summary>Octets déjà dans la Corbeille de ce lecteur ; zéro si Windows ne le dit pas.</summary>
+    internal static long Occupation(string racine)
+    {
+        var info = new SHQUERYRBINFO { cbSize = Marshal.SizeOf<SHQUERYRBINFO>() };
+        return SHQueryRecycleBin(racine, ref info) == 0 ? info.i64Size : 0;
+    }
+
     public ResultatNettoyage Nettoyer(ResultatAnalyse analyse, JournalNettoyage? journal, CancellationToken jeton)
     {
         if (analyse.Nombre == 0)

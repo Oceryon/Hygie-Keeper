@@ -51,6 +51,13 @@ internal static class Captures
             modele.SectionCourante = section;
             // Analyse sans effet sur le poste : la page vide ne montrerait rien.
             (section as RegistreVM)?.AnalyserCommande.Execute(null);
+            // L'examen lit tout le profil : on attend sa fin plutôt qu'une durée au hasard.
+            if (section is SuggestionsVM suggestions)
+            {
+                while (suggestions.EnCours)
+                    await Task.Delay(500);
+                suggestions.Suggestions.FirstOrDefault(x => x.ADesElements)?.BasculerCommande.Execute(null);
+            }
             if (arguments.Contains("--verifier"))
                 (section as AccueilVM)?.VerifierCommande.Execute(null);
             int d = Array.IndexOf(arguments, "--photos");

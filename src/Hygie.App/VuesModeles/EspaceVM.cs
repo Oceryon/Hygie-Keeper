@@ -166,6 +166,15 @@ public sealed class EspaceVM : Section
         CorbeillePhotosCommande = new Commande(() => CorbeilleGroupes(Photos), () => !EnCours && Photos.Any(g => g.Fichiers.Any(f => f.EstCoche)));
     }
 
+    /// <summary>Ouvre l'analyse sur ce dossier, depuis une autre page.</summary>
+    public void Examiner(string dossier)
+    {
+        if (EnCours)
+            return;
+        Racine = dossier;
+        AnalyserCommande.Execute(null);
+    }
+
     private CancellationTokenSource Demarrer()
     {
         _annulation = new CancellationTokenSource();
@@ -271,13 +280,8 @@ public sealed class EspaceVM : Section
 
     private bool EnvoyerALaCorbeille(List<FichierVM> fichiers, ObservableCollection<FichierVM>? liste)
     {
-        long total = fichiers.Sum(f => f.TailleOctets);
-        if (MessageBox.Show($"Envoyer {fichiers.Count} fichier(s) ({FormatTaille.Texte(total)}) à la Corbeille ?\n\n"
-                + string.Join("\n", fichiers.Take(8).Select(f => f.Chemin)) + (fichiers.Count > 8 ? "\n…" : ""),
-                "Espace disque", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+        if (EnvoiCorbeille.Demander("Espace disque", fichiers.Select(f => (f.Chemin, f.TailleOctets)).ToList()) is not { } partis)
             return false;
-        Corbeille.Envoyer(fichiers.Select(f => f.Chemin));
-        int partis = fichiers.Count(f => !File.Exists(f.Chemin));
         if (liste is not null)
             foreach (var f in fichiers.Where(f => !File.Exists(f.Chemin)))
                 liste.Remove(f);

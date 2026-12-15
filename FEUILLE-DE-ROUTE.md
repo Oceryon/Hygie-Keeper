@@ -9,6 +9,12 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.10, 15/12/2026)
+
+- Suggestions, demandées par Oceryon : une page pour les décisions que l'application ne peut pas prendre seule, et les trois premières sur l'Accueil. « Tout vérifier » garde les pannes. Constats : vieux téléchargements et installateurs déjà utilisés (liste à cocher, Corbeille), programmes et jeux Steam pas ouverts depuis six mois, dossiers qui ont pris plus de 1 Go et un cinquième depuis un relevé précédent, Bureau encombré, redémarrage attendu, démarrage chargé, nettoyage automatique absent, sauvegarde et point de restauration. Cinq au plus, sans note ni compteur ni notification ; réponses « Dans un mois », « Ne plus proposer » et « Garder » pour un seul programme.
+- Un programme dont Windows ne connaît pas la dernière ouverture n'est jamais dit inutilisé ; un dossier de téléchargement qui contient un lien, un fichier en nuage ou un chemin exclu n'est pas proposé.
+- Un fichier plus gros que la Corbeille n'y est plus envoyé (Suggestions, Espace disque).
+
 ## Fait (v1.9.1, 15/12/2026)
 
 - Revue complète du code : 32 défauts corrigés, 45 essais ajoutés, dont 23 vérifiés en échec sur la v1.9.0. Surtout des garde-fous de suppression : dossiers qui contiennent un dossier personnel (broyeur, restes, `%TEMP%`), liens physiques, fichiers tout juste arrivés, exclusion d'un lecteur entier. Aussi : protection des dossiers qui ne laisse plus rien à moitié fait, panne de winget distinguée de « à jour », analyse d'un lecteur entier, désinstallation relançable.
