@@ -19,7 +19,7 @@ public static partial class CatalogueSupervision
     public static IReadOnlyList<Veilleur> Tous { get; } = [.. DesRessources(), .. DesChangements(), .. DeLaSecurite(), .. DesPannes(), .. DesFichiers()];
 
     private static Veilleur Etat(string id, string groupe, string nom, string description, TimeSpan periode, Func<IReadOnlyDictionary<string, string>> lire, Func<Changement, Vu?> decrire, Func<string, string, bool>? memeValeur = null) =>
-        new(id, groupe, nom, description, periode, c => new SondeEtat(c, lire, decrire, memeValeur: memeValeur));
+        new(id, groupe, nom, description, periode, c => new SondeEtat(c, lire, x => EstHygie(x) ? null : decrire(x), memeValeur: memeValeur));
 
     private static IEnumerable<Veilleur> DesRessources() =>
     [
@@ -84,13 +84,13 @@ public static partial class CatalogueSupervision
                     _ => new(Gravite.Information, $"{Majuscule(genre)} modifié : {c.Cle}", fichier),
                 };
             }, Releves.AVersionPres),
-        Etat("programmes", Changements, "Programmes installés", "Installations, désinstallations et mises à jour. Celles du Microsoft Store se suivent dans « Mises à jour de Windows ».",
-            Courant, Releves.Programmes, c => c.Nature switch
+        new("programmes", Changements, "Programmes installés", "Installations, désinstallations et mises à jour. Celles du Microsoft Store se suivent dans « Mises à jour de Windows ».",
+            Courant, contexte => new SondeEtat(contexte, Releves.Programmes, c => c.Nature switch
             {
                 NatureChangement.Apparu => new(Gravite.Attention, $"Installé : {c.Cle}", c.Apres.Length == 0 ? "" : $"Version {c.Apres}."),
                 NatureChangement.Disparu => new(Gravite.Information, $"Désinstallé : {c.Cle}"),
                 _ => new(Gravite.Information, $"Mis à jour : {c.Cle}", Passage(c)),
-            }) with { Page = "Programmes" },
+            }, rapprocher: new Versions().Rapprocher)) { Page = "Programmes" },
         Etat("extensions", Changements, "Extensions de navigateur", "Une extension peut lire tout ce que tu fais dans le navigateur : une inconnue mérite un regard. Chrome, Edge, Brave, Vivaldi, Thorium, Opera et Firefox.",
             Lent, Releves.Extensions, c => c.Nature switch
             {

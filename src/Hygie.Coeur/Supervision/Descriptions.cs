@@ -87,6 +87,7 @@ public static partial class CatalogueSupervision
 
         public IEnumerable<(string, Vu)> Lire(IReadOnlyList<ProcessusVu> processus)
         {
+            bool misesAJour = Programmes.PassageMisesAJour.Recent;
             var vus = new List<(string, Vu)>();
             var neufs = processus.Where(p => !_regardes.Contains((p.Id, p.Creation))).ToList();
             _regardes = processus.Select(p => (p.Id, p.Creation)).ToHashSet();
@@ -95,18 +96,19 @@ public static partial class CatalogueSupervision
             var protege = SondeDossiers.Protege();
             foreach (var p in neufs)
                 if (Processus.Chemin(p.Id) is { } chemin && !protege(chemin))
-                    vus.Add((Cle(chemin), Decrire(p.Nom, chemin)));
+                    vus.Add((Cle(chemin), Decrire(p.Nom, chemin, misesAJour)));
             return vus;
         }
 
         internal static string Cle(string chemin) => Nombres().Replace(chemin, "#");
 
-        internal static Vu Decrire(string nom, string chemin)
+        /// <param name="misesAJour">Hygie met des logiciels à jour : leurs installateurs partent tous d'un dossier temporaire.</param>
+        internal static Vu Decrire(string nom, string chemin, bool misesAJour = false)
         {
             bool douteux = new[] { Path.GetTempPath(), Suggestions.Examen.DossierTelechargements(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") }
                 .Any(d => Chemins.EstDans(chemin, d.TrimEnd('\\')));
-            return new Vu(douteux ? Gravite.Attention : Gravite.Information, $"Premier lancement de {nom}",
-                douteux ? $"Depuis {Path.GetDirectoryName(chemin)} : un installateur, en général." : chemin, chemin);
+            return new Vu(douteux && !misesAJour ? Gravite.Attention : Gravite.Information, $"Premier lancement de {nom}",
+                !douteux ? chemin : $"Depuis {Path.GetDirectoryName(chemin)} : {(misesAJour ? "pendant les mises à jour demandées à Hygie" : "un installateur, en général")}.", chemin);
         }
 
         [GeneratedRegex(@"\d+")]
@@ -122,6 +124,54 @@ public static partial class CatalogueSupervision
     }
 
     // --- Changements et journaux ---
+
+    /// <summary>Ce qu'Hygie vient de poser elle-même n'apprend rien. La commande doit être exactement l'une des siennes : un nom s'imite.</summary>
+    internal static bool EstHygie(Changement c, string? executable = null)
+    {
+        executable ??= Environment.ProcessPath!;
+        var commande = Releves.Parties(c.Nature == NatureChangement.Disparu ? c.Avant : c.Apres)[^1];
+        return OuvertureAdministrateur.DossierSur(executable) && new[]
+            {
+                Installation.ArgumentZone, NettoyagePlanifie.Argument, NettoyagePlanifie.ArgumentMisesAJour, $"{OuvertureAdministrateur.ArgumentTache} $(Arg0)",
+            }.Any(a => commande.Equals($"\"{executable}\" {a}", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Beaucoup de programmes portent leur version dans leur nom : leur mise à jour ressemble à une installation suivie
+    /// d'une désinstallation. Le nouveau se dit alors « mis à jour », et le départ de l'ancien se tait.
+    /// </summary>
+    internal sealed partial class Versions
+    {
+        private static readonly TimeSpan Delai = TimeSpan.FromHours(6);
+        private readonly Dictionary<string, long> _remplaces = new(StringComparer.OrdinalIgnoreCase);
+
+        public Changement? Rapprocher(Changement c, IReadOnlyDictionary<string, string> avant, IReadOnlyDictionary<string, string> actuel)
+        {
+            if (c.Nature == NatureChangement.Disparu)
+                return _remplaces.Remove(c.Cle, out long quand) && Environment.TickCount64 - quand < Delai.TotalMilliseconds ? null : c;
+            if (c.Nature != NatureChangement.Apparu)
+                return c;
+            var racine = Racine(c.Cle);
+            // Plusieurs versions peuvent vivre côte à côte (.NET, Python) : la plus proche est celle qu'on remplace.
+            var ancien = avant.Where(a => a.Key != c.Cle && racine.Equals(Racine(a.Key), StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(a => Commun(Numero(a), Numero(new(c.Cle, c.Apres)))).Select(a => a.Key).FirstOrDefault();
+            if (ancien is null)
+                return c;
+            _remplaces[ancien] = Environment.TickCount64;
+            return new Changement(NatureChangement.Modifie, racine, avant[ancien], c.Apres);
+        }
+
+        /// <summary>« 7-Zip 26.06 (x64) » et « 7-Zip 24.09 (x64) » rendent « 7-Zip (x64) ».</summary>
+        internal static string Racine(string nom) => Numeros().Replace(nom, "").Trim();
+
+        private static string Numero(KeyValuePair<string, string> programme) =>
+            Numeros().Match(programme.Key) is { Success: true } m ? m.Value.TrimStart(' ', '-', 'v') : programme.Value;
+
+        private static int Commun(string a, string b) => a.Zip(b).TakeWhile(x => x.First == x.Second).Count();
+
+        [GeneratedRegex(@"(\s+-)?\s+v?\d+(\.\d+)+\b")]
+        private static partial Regex Numeros();
+    }
 
     internal static Vu Demarrage(Changement c)
     {

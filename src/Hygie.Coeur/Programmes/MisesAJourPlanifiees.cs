@@ -22,6 +22,7 @@ public static class MisesAJourPlanifiees
         Func<Task<IReadOnlyList<MiseAJour>>>? lister = null, Func<string, Task<ResultatMiseAJour>>? mettreAJour = null)
     {
         var disponibles = suivis.Count == 0 ? [] : await (lister ?? (() => MisesAJour.ListerAsync()))();
+        using var passage = PassageMisesAJour.Commencer();
         var faites = new List<string>();
         var echouees = new List<string>();
         foreach (var p in disponibles.Where(p => p.IdComplet && suivis.Contains(p.Id, StringComparer.OrdinalIgnoreCase)))

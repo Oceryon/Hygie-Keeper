@@ -92,7 +92,9 @@ public static class CatalogueNettoyage
         Application("discord", "Discord", Path.Combine(Itinerant, "discord"), ["Cache", "Code Cache", "GPUCache"], "Discord"),
         Application("vscode", "Visual Studio Code", Path.Combine(Itinerant, "Code"), ["Cache", "CachedData", "Code Cache", "GPUCache"], "Code"),
         Application("spotify", "Spotify", Path.Combine(Local, "Spotify"), ["Data"], "Spotify"),
-        Application("steam", "Steam (pages web)", Path.Combine(Local, "Steam"), ["htmlcache"], "steam", "steamwebhelper"),
+        // Son dossier « htmlcache » est un profil entier de navigateur : cookies et connexions compris, qui restent.
+        new CategorieDossiers("steam", "Steam (pages web)", "Fichiers de cache, recréés au prochain lancement. La connexion est gardée.", "Applications",
+            () => CachesChromium(Path.Combine(Local, "Steam", "htmlcache")), processusBloquants: ["steam", "steamwebhelper"]),
         new CategorieDossiers("epic", "Epic Games (pages web)", "Fichiers de cache, recréés au prochain lancement. La connexion est gardée.", "Applications",
             () => SousCachesWeb(Path.Combine(Local, "EpicGamesLauncher", "Saved"), "webcache*"), processusBloquants: ["EpicGamesLauncher", "EpicWebHelper"]),
         Application("ea", "EA app (pages web)", Path.Combine(Local, "Electronic Arts", "EA Desktop", "CEF", "BrowserCache", "EADesktop"), CachesWeb, "EADesktop", "EACefSubProcess"),

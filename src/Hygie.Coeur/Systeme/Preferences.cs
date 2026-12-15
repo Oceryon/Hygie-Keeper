@@ -24,6 +24,9 @@ public sealed class Preferences
     /// <summary>Identifiants winget mis à jour chaque semaine sans intervention.</summary>
     public List<string> PaquetsPlanifies { get; set; } = [];
 
+    /// <summary>Identifiants winget que la page Mises à jour ne propose plus.</summary>
+    public List<string> MisesAJourEcartees { get; set; } = [];
+
     /// <summary>Programmes que la session de jeu ferme, puis rouvre : chemins complets des exécutables.</summary>
     public List<string> ProgrammesSession { get; set; } = [];
 

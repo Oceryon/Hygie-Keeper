@@ -28,7 +28,7 @@ public static class VerificationGenerale
         Simple("Santé des disques", "Supervision", _ => Disques(SanteDisques.Lire())),
         Simple("Place libre", "Espace disque", _ => Place(DisquesPleins.Chercher(Preferences.Lire().SeuilDisque), Preferences.Lire().SeuilDisque)),
         Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
-        new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerAsync(jeton)).Count)]),
+        new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerProposeesAsync(jeton)).Count)]),
         Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
         Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()))]),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),

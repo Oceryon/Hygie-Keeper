@@ -7,7 +7,7 @@
             <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="4,9">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" VerticalAlignment="Center" Margin="16,0,4,0" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
-                    <CheckBox IsChecked="{Binding EstApplique}" IsEnabled="{Binding Modifiable}" VerticalContentAlignment="Top">
+                    <CheckBox IsChecked="{Binding EstApplique}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsEnabled="{Binding Modifiable}" VerticalContentAlignment="Top">
                         <StackPanel Margin="6,0,0,0">
                             <TextBlock Text="{Binding Nom}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12.5" Margin="0,2,0,0" Foreground="{DynamicResource TexteDiscret}"

@@ -32,7 +32,7 @@ public sealed class CategorieDossiers(
 
     public bool EstPresente => Cibles().Any(c => Directory.Exists(c.Racine));
 
-    private List<CibleDossier> Cibles()
+    internal List<CibleDossier> Cibles()
     {
         try { return cibles().ToList(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }

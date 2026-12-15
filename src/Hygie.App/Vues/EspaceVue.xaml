@@ -116,7 +116,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <DockPanel Margin="14,2">
-                                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" Margin="0,0,8,0" />
+                                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Chemin, Mode=OneWay}" />
                                                         <Button DockPanel.Dock="Right" Content="Montrer" Padding="8,1" Margin="8,0,0,0"
                                                                 Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}" />
                                                         <TextBlock Text="{Binding Chemin}" TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas"
@@ -174,7 +174,7 @@
                                                                 Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}">
                                                             <Image Source="{Binding Vignette, IsAsync=True}" Stretch="Uniform" Height="130" />
                                                         </Button>
-                                                        <CheckBox IsChecked="{Binding EstCoche}" Margin="0,6,0,0">
+                                                        <CheckBox IsChecked="{Binding EstCoche}" Margin="0,6,0,0" AutomationProperties.Name="{Binding Nom, Mode=OneWay}">
                                                             <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
                                                         </CheckBox>
                                                         <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />

@@ -37,6 +37,7 @@ public sealed class MisesAJourVM : Section
     private string _resume = "";
     private bool _occupe;
     private bool _chargee;
+    private bool _arreter;
 
     public override string Titre => "Mises à jour";
     public override string Icone => "";
@@ -50,6 +51,13 @@ public sealed class MisesAJourVM : Section
     public ICommand OuvrirStoreCommande { get; } = new Commande(() =>
         Lancement.Ouvrir("ms-windows-store://downloadsandupdates"));
 
+    /// <summary>Logiciels que l'utilisateur ne veut plus voir proposés.</summary>
+    public ObservableCollection<string> Ecartees { get; } = [];
+    public bool AEcartees => Ecartees.Count > 0;
+
+    public ICommand EcarterCommande { get; }
+    public ICommand ReproposerCommande { get; }
+    public ICommand ArreterCommande { get; }
     public ICommand SuivreCommande { get; }
     public ICommand ActualiserCommande { get; }
     public ICommand ToutCocherCommande { get; }
@@ -67,6 +75,15 @@ public sealed class MisesAJourVM : Section
         private set => Changer(ref _occupe, value);
     }
 
+    private bool _installe;
+
+    /// <summary>Des installations se suivent : on peut demander de s'arrêter après celle en cours.</summary>
+    public bool Installe
+    {
+        get => _installe;
+        private set => Changer(ref _installe, value);
+    }
+
     public MisesAJourVM()
     {
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
@@ -76,6 +93,28 @@ public sealed class MisesAJourVM : Section
             foreach (var p in Paquets)
                 p.EstCoche = false;
         }, () => Paquets.Any(p => p.EstCoche));
+        EcarterCommande = new Commande(() =>
+        {
+            var choisis = Paquets.Where(p => p.EstCoche).ToList();
+            var ids = choisis.Select(p => p.Id).ToList();
+            Preferences.Modifier(p => p.MisesAJourEcartees = p.MisesAJourEcartees.Union(ids, StringComparer.OrdinalIgnoreCase).ToList());
+            Planifiees.Suivre(ids, false);
+            foreach (var p in choisis)
+                Paquets.Remove(p);
+            LireEcartees();
+            Resume = $"{choisis.Count} logiciel(s) ne seront plus proposés.";
+        }, () => !Occupe && Paquets.Any(p => p.EstCoche));
+        ReproposerCommande = new Commande(o =>
+        {
+            Preferences.Modifier(p => p.MisesAJourEcartees.Remove((string)o!));
+            LireEcartees();
+            Resume = "« Actualiser » le fera revenir dans la liste.";
+        });
+        ArreterCommande = new Commande(() =>
+        {
+            _arreter = true;
+            Resume += " Arrêt demandé après celle-ci.";
+        }, () => Installe && !_arreter);
         ToutCocherCommande = new Commande(ToutCocher, () => !Occupe && Paquets.Count > 0);
         MettreAJourCommande = new CommandeAsynchrone(MettreAJourAsync, () => !Occupe && Paquets.Any(p => p.EstCoche));
     }
@@ -90,6 +129,15 @@ public sealed class MisesAJourVM : Section
             Pilotes.ChargerUneFois();
         }
         Planifiees.Lire();
+        LireEcartees();
+    }
+
+    private void LireEcartees()
+    {
+        Ecartees.Clear();
+        foreach (var id in Preferences.Lire().MisesAJourEcartees.Order(StringComparer.CurrentCultureIgnoreCase))
+            Ecartees.Add(id);
+        Signaler(nameof(AEcartees));
     }
 
     private async Task ChargerAsync()
@@ -98,7 +146,7 @@ public sealed class MisesAJourVM : Section
         Resume = "Interrogation de winget…";
         try
         {
-            var liste = await MisesAJour.ListerAsync();
+            var liste = await MisesAJour.ListerProposeesAsync();
             Paquets.Clear();
             foreach (var p in liste.OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase))
                 Paquets.Add(new MiseAJourVM(p));
@@ -129,12 +177,17 @@ public sealed class MisesAJourVM : Section
                 "Mises à jour", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
 
-        Occupe = true;
-        int reussies = 0;
+        Occupe = Installe = true;
+        _arreter = false;
+        int reussies = 0, tentees = 0;
+        using var passage = PassageMisesAJour.Commencer();
+        // Éteindre le PC au milieu d'une installation laisse le logiciel à moitié posé : Windows pose la question.
+        using var retenue = RetenueArret.Poser("Hygie met des logiciels à jour : éteindre maintenant peut en abîmer un.");
         try
         {
-            for (int i = 0; i < choisis.Count; i++)
+            for (int i = 0; i < choisis.Count && !_arreter; i++)
             {
+                tentees++;
                 var p = choisis[i];
                 Resume = $"Mise à jour {i + 1} sur {choisis.Count} : {p.Nom}…";
                 p.Etat = "En cours…";
@@ -144,19 +197,25 @@ public sealed class MisesAJourVM : Section
                     if (resultat.Reussi)
                     {
                         reussies++;
-                        p.Etat = $"Fait : {p.Disponible}";
+                        p.Etat = resultat.Code == 0 ? $"Fait : {p.Disponible}" : resultat.Message;
                         p.EstCoche = false;
                     }
                     else
-                        p.Etat = $"Échec (0x{resultat.Code:X8}) : {resultat.Message}";
+                        p.Etat = $"Échec : {resultat.Message} (0x{resultat.Code:X8})";
                 }
                 catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
                 {
                     p.Etat = $"Échec : {e.Message}";
                 }
             }
-            Resume = $"{reussies} mise(s) à jour faite(s) sur {choisis.Count}. « Actualiser » relit l'état réel.";
+            var bilan = $"{reussies} mise(s) à jour faite(s) sur {choisis.Count}"
+                + (tentees < choisis.Count ? $", {choisis.Count - tentees} pas commencée(s)" : "")
+                + (tentees > reussies ? $", {tentees - reussies} en échec" : "") + ".";
+            Resume = $"{bilan} « Actualiser » relit l'état réel.";
+            // Cela dure souvent vingt minutes : on est passé à autre chose.
+            if (Application.Current.MainWindow is not { IsActive: true })
+                Notification.Afficher("Mises à jour terminées", bilan, Titre);
         }
-        finally { Occupe = false; }
+        finally { Occupe = Installe = false; }
     }
 }

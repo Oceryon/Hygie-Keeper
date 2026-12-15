@@ -27,7 +27,7 @@
                         <DataTemplate>
                             <StackPanel Margin="10,8">
                                 <DockPanel>
-                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="32" />
+                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="32" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" />
                                     <ToggleButton DockPanel.Dock="Right" Content="Détail" IsChecked="{Binding EstOuverte}" VerticalAlignment="Top" Padding="12,4" Margin="16,0,0,0" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Compte, Mode=OneWay}" VerticalAlignment="Top" Margin="16,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                     <StackPanel>
@@ -39,7 +39,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel Margin="0,3">
-                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="30" />
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="30" AutomationProperties.Name="{Binding Cible, Mode=OneWay}" />
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Cible, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Texte}" />
                                                     <TextBlock Text="{Binding Emplacement, Mode=OneWay}" TextWrapping="Wrap" FontSize="11.5" FontFamily="Cascadia Mono, Consolas"

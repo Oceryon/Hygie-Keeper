@@ -18,8 +18,15 @@
                         <Button DockPanel.Dock="Left" Content="Tout cocher" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ToutCocherCommande}" />
                         <Button DockPanel.Dock="Left" Content="Suivre chaque semaine" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding SuivreCommande}"
                                 ToolTip="Ajoute les logiciels cochés à la liste mise à jour toute seule, plus bas" />
+                        <Button DockPanel.Dock="Left" Content="Ne plus proposer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding EcarterCommande}"
+                                ToolTip="Retire les logiciels cochés de cette liste : utile pour ceux que winget ne sait pas mettre à jour" />
                         <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
-                        <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                        <Border />
+                    </DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="2,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Arrêter après celle-ci" Style="{StaticResource BoutonBase}" Padding="12,4" Command="{Binding ArreterCommande}"
+                                Visibility="{Binding Installe, Converter={StaticResource SiVrai}}" ToolTip="L'installation en cours va jusqu'au bout ; les suivantes ne commencent pas" />
+                        <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
 
                     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,10,0,0">
@@ -37,7 +44,9 @@
                                     <Button Content="Arrêter" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="8,0,0,0" Command="{Binding Planifiees.DeplanifierCommande}" />
                                 </StackPanel>
                             </DockPanel>
-                            <ItemsControl ItemsSource="{Binding Planifiees.Suivis}" Margin="0,8,0,0">
+                            <!-- Quarante logiciels suivis ne doivent pas chasser la liste de l'écran. -->
+                            <ScrollViewer MaxHeight="92" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                            <ItemsControl ItemsSource="{Binding Planifiees.Suivis}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
                                         <WrapPanel />
@@ -50,31 +59,59 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            </ScrollViewer>
                             <TextBlock Text="{Binding Planifiees.Etat}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
-                            <TextBlock Text="Un logiciel ouvert peut être fermé par son installateur, et certains demandent l'autorisation administrateur : à réserver à ceux qui se mettent à jour sans question."
+                            <DockPanel Margin="0,8,0,0" Visibility="{Binding AEcartees, Converter={StaticResource SiVrai}}">
+                                <TextBlock Text="Plus proposés" FontWeight="SemiBold" Margin="0,3,10,0" Foreground="{DynamicResource Texte}" />
+                                <ItemsControl ItemsSource="{Binding Ecartees}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource BoutonBase}" Padding="10,3" FontSize="12.5" Margin="0,0,6,6"
+                                                    Command="{Binding DataContext.ReproposerCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="Le proposer de nouveau" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </DockPanel>
+                            <TextBlock Text="Un logiciel ouvert peut être fermé par son installateur, et Windows peut demander un accord si Hygie n'est pas en administrateur."
                                        TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
                         </StackPanel>
                     </Border>
 
-                    <DataGrid ItemsSource="{Binding Paquets}" AutoGenerateColumns="False" CanUserAddRows="False"
-                              SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="None"
-                              Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" RowBackground="{DynamicResource Carte}"
-                              AlternatingRowBackground="{DynamicResource CarteAlternee}" CanUserResizeRows="False" RowHeight="34">
+                    <DataGrid ItemsSource="{Binding Paquets}" Style="{StaticResource Tableau}" IsReadOnly="False" CanUserAddRows="False" RowHeight="NaN" MinRowHeight="36">
+                        <DataGrid.Resources>
+                            <Style x:Key="Cellule" TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="Margin" Value="4,0" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                            </Style>
+                        </DataGrid.Resources>
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="36">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
+                                        <CheckBox AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Installée" Binding="{Binding Version}" Width="120" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible}" Width="120" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Identifiant winget" Binding="{Binding Id}" Width="*" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="105" IsReadOnly="True" />
-                            <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="1.4*" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="1.6*" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Installée" Binding="{Binding Version}" Width="95" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible}" Width="100" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Identifiant winget" Binding="{Binding Id}" Width="1.3*" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="80" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
+                            <DataGridTemplateColumn Header="État" Width="2.4*" SortMemberPath="Etat">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,3" Foreground="{DynamicResource Texte}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -122,7 +159,7 @@
                             <DataGridTemplateColumn Width="36">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
+                                        <CheckBox AutomationProperties.Name="{Binding Titre, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>

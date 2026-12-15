@@ -17,6 +17,15 @@ public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
     public bool RefuseAdministrateur => (uint)Code is
         0x8A150056 or  // INSTALLER_PROHIBITS_ELEVATION
         0x8A15007D;    // ADMIN_CONTEXT_ACTION_PROHIBITED : logiciel installé pour le seul compte de l'utilisateur
+
+    internal static ResultatMiseAJour Lire(int code, string message) => (uint)code switch
+    {
+        0x8A150109 or 0x8A15010B => new(true, code, "Fait, redémarre le PC pour finir"),  // REBOOT_REQUIRED_TO_FINISH, REBOOT_INITIATED
+        // Recommencer n'y changera rien : dire quoi faire à la place.
+        0x8A15008E => new(false, code, "La nouvelle version s'installe autrement : désinstalle l'ancienne, puis installe la nouvelle."),
+        0x8A15002B => new(false, code, "winget ne sait pas lire la version installée : à mettre à jour depuis le logiciel."),
+        _ => new(code == 0, code, message),
+    };
 }
 
 /// <summary>
@@ -33,6 +42,13 @@ public static partial class MisesAJour
     {
         var (code, sortie) = await ExecuterAsync($"upgrade --include-unknown {Commune}", jeton);
         return Interpreter(code, sortie);
+    }
+
+    /// <summary>Les mêmes, sans les logiciels que l'utilisateur ne veut plus voir proposés.</summary>
+    public static async Task<IReadOnlyList<MiseAJour>> ListerProposeesAsync(CancellationToken jeton = default)
+    {
+        var ecartees = Systeme.Preferences.Lire().MisesAJourEcartees;
+        return (await ListerAsync(jeton)).Where(p => !ecartees.Contains(p.Id, StringComparer.OrdinalIgnoreCase)).ToList();
     }
 
     // Les deux seuls codes non nuls qui veulent dire « rien à mettre à jour » (winget error <code>).
@@ -55,14 +71,14 @@ public static partial class MisesAJour
     public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
     {
         var (code, sortie) = await ExecuterAsync(Commande(id), jeton);
-        var resultat = new ResultatMiseAJour(code == 0, code, DerniereLigne(sortie));
+        var resultat = ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
         if (!resultat.RefuseAdministrateur || !Systeme.Privileges.EstAdministrateur())
             return resultat;
         try
         {
             (code, sortie) = await Systeme.Lancement.OrdinaireAsync(Executable(), Commande(id), DureeMaximale, jeton);
             Systeme.Suivi.Noter("winget", $"{id}, relancé avec des droits ordinaires : code 0x{code:X8}, {DerniereLigne(sortie)}");
-            return new ResultatMiseAJour(code == 0, code, DerniereLigne(sortie));
+            return ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
         }
         catch (Exception e) when (e is InvalidOperationException or TimeoutException or IOException or UnauthorizedAccessException
             or System.Runtime.InteropServices.COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)

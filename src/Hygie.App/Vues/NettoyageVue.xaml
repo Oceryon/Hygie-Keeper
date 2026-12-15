@@ -60,7 +60,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding EstCochee}" VerticalAlignment="Top" Margin="0,3,0,0" />
+                                <CheckBox IsChecked="{Binding EstCochee}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" VerticalAlignment="Top" Margin="0,3,0,0" />
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                     <TextBlock Text="{Binding Description}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"

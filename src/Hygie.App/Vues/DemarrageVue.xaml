@@ -52,7 +52,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding EstActif}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top" Margin="0,3,0,0"
+                                <CheckBox IsChecked="{Binding EstActif}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top" Margin="0,3,0,0"
                                           ToolTip="Coché : lancé au démarrage. Décoché : désactivé." />
                                 <StackPanel Grid.Column="1">
                                     <StackPanel Orientation="Horizontal">
