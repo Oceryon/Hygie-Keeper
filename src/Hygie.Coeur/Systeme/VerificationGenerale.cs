@@ -1,0 +1,90 @@
+using System.Management;
+using System.Runtime.InteropServices;
+using Hygie.Coeur.Demarrage;
+using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Optimisation;
+using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Registre;
+using Hygie.Coeur.Surveillance;
+
+namespace Hygie.Coeur.Systeme;
+
+/// <summary><paramref name="Page"/> : titre de la page d'Hygie où agir.</summary>
+public sealed record PointVerifie(string Sujet, string Detail, Niveau Niveau, string Page);
+
+public sealed record Verification(string Sujet, string Page, Func<CancellationToken, Task<IReadOnlyList<PointVerifie>>> Examiner);
+
+/// <summary>
+/// « Tout vérifier » : passe en revue les modules et dit quoi faire, sans rien faire. Pas de note ni de
+/// total de « problèmes » : une entrée de registre orpheline n'est pas une panne, un disque défaillant si.
+/// </summary>
+public static class VerificationGenerale
+{
+    /// <summary>En dessous, nettoyer ne change rien de sensible.</summary>
+    internal const long SeuilNettoyage = 500L * 1024 * 1024;
+
+    public static IReadOnlyList<Verification> Toutes() =>
+    [
+        Simple("Santé des disques", "Surveillance", _ => Disques(SanteDisques.Lire())),
+        Simple("Place libre", "Espace disque", _ => Place(DisquesPleins.Chercher(Preferences.Lire().SeuilDisque), Preferences.Lire().SeuilDisque)),
+        Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
+        new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerAsync(jeton)).Count)]),
+        Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
+        Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()))]),
+        Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
+    ];
+
+    /// <summary>Lance tout en parallèle ; chaque résultat arrive dès qu'il est prêt, et l'échec de l'un n'arrête pas les autres.</summary>
+    public static Task ExecuterAsync(IEnumerable<Verification> verifications, Action<IReadOnlyList<PointVerifie>> recu, CancellationToken jeton) =>
+        Task.WhenAll(verifications.Select(async v =>
+        {
+            IReadOnlyList<PointVerifie> points;
+            try { points = await Task.Run(() => v.Examiner(jeton), jeton); }
+            catch (Exception e) when (e is ManagementException or COMException or IOException or UnauthorizedAccessException
+                or InvalidOperationException or System.ComponentModel.Win32Exception or System.Security.SecurityException)
+            {
+                points = [new PointVerifie(v.Sujet, $"Non vérifié : {e.Message.Trim()}", Niveau.Information, v.Page)];
+            }
+            recu(points);
+        }));
+
+    private static Verification Simple(string sujet, string page, Func<CancellationToken, IReadOnlyList<PointVerifie>> examiner) =>
+        new(sujet, page, jeton => Task.FromResult(examiner(jeton)));
+
+    internal static IReadOnlyList<PointVerifie> Disques(IReadOnlyList<SanteDisque> disques)
+    {
+        var alertes = disques.Where(d => d.Alerte)
+            .Select(d => new PointVerifie("Santé des disques", $"{d.Nom} : {d.Sante}. Sauvegarde tes fichiers maintenant, avant toute autre chose.", Niveau.Alerte, "Surveillance")).ToList();
+        return alertes.Count > 0 ? alertes
+            : [new PointVerifie("Santé des disques", disques.Count == 0 ? "Windows ne donne pas l'état des disques." : $"{disques.Count} disque(s) en bon état.",
+                disques.Count == 0 ? Niveau.Information : Niveau.Bon, "Surveillance")];
+    }
+
+    internal static IReadOnlyList<PointVerifie> Place(IReadOnlyList<DisquePlein> pleins, int seuil) => pleins.Count == 0
+        ? [new PointVerifie("Place libre", $"Plus de {seuil} % libres sur chaque lecteur.", Niveau.Bon, "Espace disque")]
+        : pleins.Select(d => new PointVerifie("Place libre", $"{d.Nom} : {FormatTaille.Texte(d.Libre)} libres sur {FormatTaille.Texte(d.Total)}.", Niveau.Alerte, "Espace disque")).ToList();
+
+    internal static PointVerifie Logiciels(int nombre) => nombre == 0
+        ? new("Mises à jour", "Logiciels à jour, d'après winget.", Niveau.Bon, "Mises à jour")
+        : new("Mises à jour", $"{nombre} logiciel(s) ont une version plus récente.", Niveau.Information, "Mises à jour");
+
+    internal static PointVerifie Nettoyage(IEnumerable<ICategorieNettoyage> categories, bool estAdmin, CancellationToken jeton)
+    {
+        long octets = categories.Where(c => c.CocheeParDefaut && c.EstPresente && (estAdmin || !c.NecessiteAdmin)).Sum(c => c.Analyser(jeton).Taille);
+        return octets < SeuilNettoyage
+            ? new("Nettoyage", $"{FormatTaille.Texte(octets)} de fichiers temporaires : rien qui vaille un passage.", Niveau.Bon, "Nettoyage")
+            : new("Nettoyage", $"{FormatTaille.Texte(octets)} récupérables.", Niveau.Information, "Nettoyage");
+    }
+
+    internal static PointVerifie Orphelins(IEnumerable<ElementDemarrage> elements)
+    {
+        int n = elements.Count(e => e.CibleIntrouvable);
+        return n == 0
+            ? new("Démarrage", "Chaque programme lancé au démarrage existe encore.", Niveau.Bon, "Démarrage")
+            : new("Démarrage", $"{n} entrée(s) lancent un programme disparu.", Niveau.Information, "Démarrage");
+    }
+
+    internal static PointVerifie EntreesRegistre(int nombre) => nombre == 0
+        ? new("Registre", "Aucune entrée orpheline.", Niveau.Bon, "Registre")
+        : new("Registre", $"{nombre} entrée(s) orpheline(s). Du rangement, sans effet sur la vitesse.", Niveau.Information, "Registre");
+}

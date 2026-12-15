@@ -9,6 +9,10 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.9, 15/12/2026)
+
+- « Tout vérifier » sur l'Accueil : santé des disques, place libre, matériel, mises à jour, nettoyage possible, entrées orphelines du démarrage et du registre. Trois niveaux (alerte, à regarder, bon), un bouton « Voir » vers la page concernée, aucune note ni compteur de « problèmes ». Rien n'est modifié ; l'échec d'une vérification n'arrête pas les autres.
+
 ## Fait (v1.8, 15/12/2026)
 
 - Espace disque, onglet Photos proches : la même photo redimensionnée ou recompressée, par empreinte visuelle (dHash sur 256 bits), groupée autour de la meilleure définition, avec vignettes. Seuils mesurés sur 6 300 photos : 8 bits d'écart entre définitions différentes, 3 à définition égale (au-delà, ce sont des rafales). Deux heures de prise de vue différentes ne sont jamais rapprochées. Rien n'est coché d'avance.
@@ -63,11 +67,9 @@
 - Dossiers protégés : mot de passe PBKDF2, masquage, verrou NTFS hérité, commande de secours. Chiffrement étudié et écarté : [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
 - Améliorations : page d'Accueil, exclusions du nettoyage, lanceurs des outils de Windows (point de restauration, Nettoyage de disque, DISM), script d'installation.
 
-## À réaliser (retenu par Oceryon le 14/12/2026)
+## À réaliser
 
-Toutes les propositions soumises le 14/12/2026 ont été acceptées, une par une. Les entrées détaillées plus bas (registre, zone de notification, EFS, Store, impact au démarrage) en font partie.
-
-- « Tout vérifier » sur l'Accueil : nettoyage possible, entrées orphelines, mises à jour en attente, santé des disques, puis une liste d'actions.
+Rien : tout ce que Oceryon a retenu le 14/12/2026 est fait (v1.4 à v1.9).
 
 ## Feuille de route initiale (réalisée)
 

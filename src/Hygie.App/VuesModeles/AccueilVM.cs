@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows.Input;
 using Microsoft.Win32;
 using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
 
@@ -12,8 +13,23 @@ public sealed record LecteurVM(string Nom, string Detail, double PartUtilisee, b
 
 public sealed record PassageVM(string Date, string Origine, string Libere);
 
+public sealed class PointVerifieVM(PointVerifie point)
+{
+    public Niveau Niveau => point.Niveau;
+    public string Sujet => point.Sujet;
+    public string Detail => point.Detail;
+    public bool EstAlerte => point.Niveau == Niveau.Alerte;
+    public bool EstBon => point.Niveau == Niveau.Bon;
+    public bool AVoir => !EstBon;
+
+    public ICommand VoirCommande { get; } = new Commande(() =>
+        (System.Windows.Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM)?.Aller(point.Page));
+}
+
 public sealed class AccueilVM : Section
 {
+    private string _verdict = "Passe en revue disques, matériel, mises à jour, nettoyage, démarrage et registre. Rien n'est modifié.";
+    private bool _verifie;
     private string _bilan = "";
     private string _planification = "";
     private string _messageOutils = "";
@@ -21,6 +37,21 @@ public sealed class AccueilVM : Section
 
     public override string Titre => "Accueil";
     public override string Icone => "";
+
+    public ObservableCollection<PointVerifieVM> Points { get; } = [];
+    public ICommand VerifierCommande { get; }
+
+    public string Verdict
+    {
+        get => _verdict;
+        private set => Changer(ref _verdict, value);
+    }
+
+    public bool Verifie
+    {
+        get => _verifie;
+        private set => Changer(ref _verifie, value);
+    }
 
     public ObservableCollection<LecteurVM> Lecteurs { get; } = [];
     public ObservableCollection<PassageVM> Passages { get; } = [];
@@ -59,6 +90,7 @@ public sealed class AccueilVM : Section
 
     public AccueilVM()
     {
+        VerifierCommande = new CommandeAsynchrone(VerifierAsync, () => !Verifie);
         PointDeRestaurationCommande = new Commande(() => MessageOutils = OutilsWindows.CreerPointDeRestauration("Hygie")
             ? "Point de restauration demandé : la fenêtre PowerShell dit s'il a été créé (Windows n'en fait qu'un par 24 h, et seulement si la Protection du système est active)."
             : "Élévation refusée : aucun point de restauration créé.");
@@ -97,6 +129,39 @@ public sealed class AccueilVM : Section
             ? "Aucun nettoyage planifié (page Surveillance pour en créer un)."
             : $"Nettoyage planifié chaque {System.Globalization.CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetDayName(p.Jour)} à {p.Heure} h"
               + (p.Prochaine is { } d ? $", prochain passage le {d:dd/MM/yyyy à HH:mm}." : ".");
+    }
+
+    private async Task VerifierAsync()
+    {
+        Verifie = true;
+        Points.Clear();
+        var verifications = VerificationGenerale.Toutes();
+        int restantes = verifications.Count;
+        Verdict = "Vérification…";
+        try
+        {
+            await VerificationGenerale.ExecuterAsync(verifications, points => System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                foreach (var p in points)
+                {
+                    // Le plus important en haut, au fil des arrivées.
+                    int rang = 0;
+                    while (rang < Points.Count && Points[rang].Niveau >= p.Niveau)
+                        rang++;
+                    Points.Insert(rang, new PointVerifieVM(p));
+                }
+                if (--restantes > 0)
+                    Verdict = $"Vérification… encore {restantes}.";
+            }), CancellationToken.None);
+            int alertes = Points.Count(p => p.EstAlerte), infos = Points.Count(p => p.AVoir && !p.EstAlerte);
+            Verdict = (alertes, infos) switch
+            {
+                (0, 0) => $"Rien à faire. Vérifié à {DateTime.Now:HH:mm}.",
+                (0, _) => $"Rien d'urgent ; {infos} point(s) à regarder si tu veux. Vérifié à {DateTime.Now:HH:mm}.",
+                _ => $"{alertes} point(s) à traiter" + (infos > 0 ? $", {infos} à regarder si tu veux" : "") + $". Vérifié à {DateTime.Now:HH:mm}.",
+            };
+        }
+        finally { Verifie = false; }
     }
 
     private void Exclure(string chemin)
