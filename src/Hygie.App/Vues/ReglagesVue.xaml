@@ -14,12 +14,12 @@
                     <StackPanel Margin="26,0,0,0" IsEnabled="{Binding IconeZone}">
                         <CheckBox IsChecked="{Binding CroixRange}" Margin="0,8,0,0" Content="La croix de la fenêtre range Hygie dans la zone au lieu de la quitter" />
                         <CheckBox IsChecked="{Binding LancerAvecWindows}" Margin="0,8,0,0" Content="Démarrer avec Windows, directement dans la zone" />
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <CheckBox IsChecked="{Binding AlerteDisque}" VerticalAlignment="Center" Content="Prévenir quand un disque a moins de" />
-                            <ComboBox ItemsSource="{Binding Seuils}" SelectedItem="{Binding SeuilDisque}" Width="76" Margin="10,0" />
-                            <TextBlock Text="% de place libre (une fois par jour)" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                        </StackPanel>
                     </StackPanel>
+                    <DockPanel Margin="0,12,0,0">
+                        <Button DockPanel.Dock="Right" Content="Ouvrir" Style="{StaticResource BoutonBase}" Padding="14,3" Margin="12,0,0,0" Command="{Binding VoirSupervisionCommande}" />
+                        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}"
+                                   Text="Ce qu'Hygie surveille tant qu'elle tourne, disques presque pleins compris, se règle dans la page Supervision." />
+                    </DockPanel>
                 </StackPanel>
             </Border>
 

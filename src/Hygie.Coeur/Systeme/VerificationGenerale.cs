@@ -25,7 +25,7 @@ public static class VerificationGenerale
 
     public static IReadOnlyList<Verification> Toutes() =>
     [
-        Simple("Santé des disques", "Surveillance", _ => Disques(SanteDisques.Lire())),
+        Simple("Santé des disques", "Supervision", _ => Disques(SanteDisques.Lire())),
         Simple("Place libre", "Espace disque", _ => Place(DisquesPleins.Chercher(Preferences.Lire().SeuilDisque), Preferences.Lire().SeuilDisque)),
         Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
         new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerAsync(jeton)).Count)]),
@@ -56,10 +56,10 @@ public static class VerificationGenerale
     internal static IReadOnlyList<PointVerifie> Disques(IReadOnlyList<SanteDisque> disques)
     {
         var alertes = disques.Where(d => d.Alerte)
-            .Select(d => new PointVerifie("Santé des disques", $"{d.Nom} : {d.Sante}. Sauvegarde tes fichiers maintenant, avant toute autre chose.", Niveau.Alerte, "Surveillance")).ToList();
+            .Select(d => new PointVerifie("Santé des disques", $"{d.Nom} : {d.Sante}. Sauvegarde tes fichiers maintenant, avant toute autre chose.", Niveau.Alerte, "Supervision")).ToList();
         return alertes.Count > 0 ? alertes
             : [new PointVerifie("Santé des disques", disques.Count == 0 ? "Windows ne donne pas l'état des disques." : $"{disques.Count} disque(s) en bon état.",
-                disques.Count == 0 ? Niveau.Information : Niveau.Bon, "Surveillance")];
+                disques.Count == 0 ? Niveau.Information : Niveau.Bon, "Supervision")];
     }
 
     internal static IReadOnlyList<PointVerifie> Place(IReadOnlyList<DisquePlein> pleins, int seuil) => pleins.Count == 0

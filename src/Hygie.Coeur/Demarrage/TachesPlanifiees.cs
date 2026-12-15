@@ -21,8 +21,25 @@ public static class TachesPlanifiees
         dynamic? service = Connecter();
         if (service is null)
             return elements;
-        Parcourir(service.GetFolder("\\"), elements);
+        Parcourir(service.GetFolder("\\"), (Action<object>)(t =>
+        {
+            if (Lire(t) is { } element)
+                elements.Add(element);
+        }));
         return elements;
+    }
+
+    /// <summary>Ce que lance chaque tâche, quel que soit son déclencheur, par chemin de tâche. Celles de Windows sont laissées.</summary>
+    internal static Dictionary<string, string> Actions()
+    {
+        var actions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (Connecter() is { } service)
+            Parcourir(((dynamic)service).GetFolder("\\"), (Action<object>)(t =>
+            {
+                try { actions[((string)((dynamic)t).Path).TrimStart('\\')] = Commande(((dynamic)t).Definition); }
+                catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException) { }
+            }));
+        return actions;
     }
 
     public static void ChangerEtat(ElementDemarrage element, bool actif)
@@ -64,7 +81,7 @@ public static class TachesPlanifiees
         return service;
     }
 
-    private static void Parcourir(dynamic dossier, List<ElementDemarrage> elements)
+    private static void Parcourir(dynamic dossier, Action<object> recevoir)
     {
         string chemin = dossier.Path;
         if (chemin.StartsWith(@"\Microsoft", StringComparison.OrdinalIgnoreCase))
@@ -73,13 +90,9 @@ public static class TachesPlanifiees
         try
         {
             foreach (dynamic tache in dossier.GetTasks(AvecTachesMasquees))
-            {
-                var element = Lire(tache);
-                if (element is not null)
-                    elements.Add(element);
-            }
+                recevoir(tache);
             foreach (dynamic sousDossier in dossier.GetFolders(0))
-                Parcourir(sousDossier, elements);
+                Parcourir(sousDossier, recevoir);
         }
         catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException)
         {
@@ -102,17 +115,7 @@ public static class TachesPlanifiees
             if (!auDemarrage)
                 return null;
 
-            string commande = "";
-            foreach (dynamic action in definition.Actions)
-            {
-                int type = action.Type;
-                if (type != ActionExecution)
-                    continue;
-                string programme = ((string)action.Path).Trim('"');
-                string arguments = action.Arguments ?? "";
-                commande = arguments.Length == 0 ? $"\"{programme}\"" : $"\"{programme}\" {arguments}";
-                break;
-            }
+            string commande = Commande(definition);
             if (commande.Length == 0)
                 return null;
 
@@ -125,5 +128,19 @@ public static class TachesPlanifiees
         {
             return null;
         }
+    }
+
+    private static string Commande(dynamic definition)
+    {
+        foreach (dynamic action in definition.Actions)
+        {
+            int type = action.Type;
+            if (type != ActionExecution)
+                continue;
+            string programme = ((string)action.Path).Trim('"');
+            string arguments = action.Arguments ?? "";
+            return arguments.Length == 0 ? $"\"{programme}\"" : $"\"{programme}\" {arguments}";
+        }
+        return "";
     }
 }

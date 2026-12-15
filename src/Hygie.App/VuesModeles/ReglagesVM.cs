@@ -16,7 +16,7 @@ public sealed class ReglagesVM : Section
 
     public string Version => $"{Produit.Nom} {Produit.Version}";
     public string Donnees => Produit.Donnees;
-    public IReadOnlyList<int> Seuils { get; } = [5, 10, 15, 20];
+    public ICommand VoirSupervisionCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<SupervisionVM>());
     public PlanificationVM Planification { get; } = new();
     public ExclusionsVM Exclusions { get; } = new();
 
@@ -59,22 +59,6 @@ public sealed class ReglagesVM : Section
             if (value != Installation.LanceAvecWindows())
                 Installation.LancerAvecWindows(value, Environment.ProcessPath!);
             Signaler();
-        }
-    }
-
-    public bool AlerteDisque
-    {
-        get => _preferences.AlerteDisque;
-        set => Regler(p => p.AlerteDisque = value);
-    }
-
-    public int SeuilDisque
-    {
-        get => _preferences.SeuilDisque;
-        set
-        {
-            if (value != _preferences.SeuilDisque)
-                Regler(p => p.SeuilDisque = value);
         }
     }
 

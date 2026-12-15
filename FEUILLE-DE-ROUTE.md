@@ -9,6 +9,20 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.14, 15/12/2026)
+
+Supervision, demandée par Oceryon : des yeux pour l'application qui tourne en fond, chaque type de surveillance réglable.
+
+- 44 veilleurs en cinq thèmes : ressources du PC, ce qui change, sécurité et vie privée, pannes et matériel, fichiers et habitudes. Chacun s'active, se coupe, notifie ou non, et dix ont un seuil. Un thème entier se coupe d'un geste, la supervision entière aussi.
+- La page Surveillance devient Supervision, en trois onglets : Événements (par jour, avec filtres), En direct (l'ancienne page), Veilleurs (les réglages). L'Accueil en montre le résumé.
+- L'alerte de disque presque plein quitte les Réglages pour devenir un veilleur, avec le seuil déjà choisi.
+- Un seul fil en basse priorité fait le tour des veilleurs ; celui qui échoue est rappelé de moins en moins souvent sans gêner les autres.
+- Contre le bruit : le premier passage prend ses repères en silence ; les nouveautés s'apprennent trois jours avant d'être dites, sauf ce qui est suspect ; une mise à jour qui ne change qu'un numéro de version n'est pas un changement ; plus de vingt changements d'un coup tiennent en une ligne ; six notifications par heure au plus.
+- Journal local, 90 jours, effaçable. Le Broyeur retire du journal les fichiers qu'il détruit ; les Dossiers protégés n'y laissent aucun nom.
+- Coupés d'origine : le temps passé par programme, et les dossiers surveillés tant qu'aucun n'est choisi. La température des disques et les mots de passe refusés demandent les droits d'administrateur.
+
+Limites : un programme ouvert moins de trente secondes peut passer inaperçu ; l'envoi vers le réseau se mesure pour le PC entier, pas par programme.
+
 ## Fait (v1.13, 15/12/2026)
 
 Suivi détaillé, demandé par Oceryon pour surveiller les premiers temps :

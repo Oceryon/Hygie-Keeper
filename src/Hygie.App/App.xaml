@@ -101,8 +101,8 @@
             <vues:EspaceVue />
         </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:SurveillanceVM}">
-            <vues:SurveillanceVue />
+        <DataTemplate DataType="{x:Type vm:SupervisionVM}">
+            <vues:SupervisionVue />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ProtectionVM}">

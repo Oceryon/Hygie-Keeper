@@ -16,7 +16,8 @@ public sealed record ProgrammeActifVM(string Nom, string Processus, string Cpu, 
 
 public sealed record DisqueVM(string Nom, string Detail, string Sante, bool Alerte, string Compteurs);
 
-public sealed class SurveillanceVM : Section
+/// <summary>L'état du PC à l'instant, mesuré tant qu'on le regarde.</summary>
+public sealed class EnDirectVM : ObservableObject
 {
     private readonly Moniteur _moniteur = new();
     private readonly IdentitesProgrammes _identites = new();
@@ -27,14 +28,10 @@ public sealed class SurveillanceVM : Section
     private string _memoireTexte = "";
     private bool _disquesCharges;
 
-    public override string Titre => "Surveillance";
-    public override string Icone => "";
-
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<ProgrammeActifVM> Programmes { get; } = [];
     public ObservableCollection<DisqueVM> Disques { get; } = [];
     public ICommand RelancerEnAdminCommande { get; }
-    public ICommand VoirPlanificationCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<ReglagesVM>());
     public double Cpu
     {
         get => _cpu;
@@ -59,13 +56,13 @@ public sealed class SurveillanceVM : Section
         private set => Changer(ref _memoireTexte, value);
     }
 
-    public SurveillanceVM()
+    public EnDirectVM()
     {
         _minuteur.Tick += async (_, _) => await MesurerAsync();
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
     }
 
-    public override void Activer()
+    public void Activer()
     {
         _ = MesurerAsync();
         _minuteur.Start();
@@ -73,7 +70,7 @@ public sealed class SurveillanceVM : Section
             _ = ChargerDisquesAsync();
     }
 
-    public override void Desactiver() => _minuteur.Stop();
+    public void Desactiver() => _minuteur.Stop();
 
     private async Task MesurerAsync()
     {

@@ -17,9 +17,9 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 - Confidentialité : traces de Windows et des navigateurs ; jamais les mots de passe.
 - Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
 - Espace disque : dossiers les plus lourds, types de fichiers, plus gros fichiers, doublons par SHA-256, même photo en plusieurs définitions.
-- Surveillance : processeur, mémoire, programmes actifs, santé des disques.
+- Supervision : 44 veilleurs notent ce qui se passe et ce qui change sur le PC (ressources, démarrage, services, protections, caméra et micro, pannes, appareils, fichiers) ; chacun se coupe, se règle et notifie ou non. Un onglet montre en direct le processeur, la mémoire, les programmes actifs et la santé des disques.
 - Historique : détail de chaque nettoyage, recherche d'un fichier supprimé, sauvegardes restaurables en un clic.
-- Réglages : nettoyage planifié chaque semaine, exclusions, suivi détaillé, icône près de l'horloge, démarrage avec Windows, alerte de disque presque plein, désinstallation.
+- Réglages : nettoyage planifié chaque semaine, exclusions, suivi détaillé, icône près de l'horloge, démarrage avec Windows, désinstallation.
 - Dossiers protégés : masquage et verrou NTFS par mot de passe, chiffrement par Windows (EFS) en option ; limites dans [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
 
 ## Installer
@@ -29,6 +29,12 @@ powershell -NoProfile -File outils\installer.ps1
 ```
 
 Publie l'application dans `%LocalAppData%\Programs\Hygie` et crée le raccourci du menu Démarrer et déclare l'application à Windows : elle se désinstalle depuis « Applications installées ». La même commande met à jour une installation (application quittée, icône de la zone de notification comprise).
+
+## Ce que voit la supervision
+
+Elle ne voit que pendant que l'application tourne, fenêtre ouverte ou rangée près de l'horloge. Au retour, elle compare avec ses derniers repères et signale ce qui a changé entre-temps.
+
+Son journal reste dans `%LocalAppData%\Hygie\supervision`, 90 jours par défaut ; rien n'est envoyé. Elle ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Elle signale, elle ne bloque rien : ce n'est pas un antivirus.
 
 ## Développer
 

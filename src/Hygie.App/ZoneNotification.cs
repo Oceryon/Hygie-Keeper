@@ -1,14 +1,13 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Threading;
 using Hygie.Coeur.Systeme;
 using Formulaires = System.Windows.Forms;
 
 namespace Hygie.App;
 
 /// <summary>
-/// Icône d'Hygie en bas à droite : ouvrir, lancer le nettoyage, voir le dernier passage et le prochain.
-/// Signale une fois par jour et par lecteur un disque presque plein. WPF n'a pas d'icône de zone : celle
+/// Icône d'Hygie en bas à droite : ouvrir, lancer le nettoyage, voir le dernier passage et le prochain, savoir ce
+/// que la supervision a vu et la mettre en pause. WPF n'a pas d'icône de zone : celle
 /// de Windows Forms, livrée avec .NET, évite tout paquet tiers.
 /// </summary>
 internal sealed class ZoneNotification : IDisposable
@@ -17,16 +16,18 @@ internal sealed class ZoneNotification : IDisposable
     private readonly Formulaires.ToolStripMenuItem _dernier = new() { Enabled = false };
     private readonly Formulaires.ToolStripMenuItem _prochain = new() { Enabled = false };
     private readonly Formulaires.ToolStripMenuItem _nettoyer = new("Lancer le nettoyage");
-    private readonly DispatcherTimer _disques = new() { Interval = TimeSpan.FromMinutes(30) };
-    private readonly Dictionary<string, DateTime> _signales = [];
+    private readonly Formulaires.ToolStripMenuItem _evenements = new();
+    private readonly Formulaires.ToolStripMenuItem _pause = new();
 
-    public ZoneNotification(Action ouvrir, Action quitter)
+    public ZoneNotification(Action<string?> ouvrir, Action quitter)
     {
-        var ouvrirMenu = new Formulaires.ToolStripMenuItem("Ouvrir " + Produit.Nom, null, (_, _) => ouvrir());
+        var ouvrirMenu = new Formulaires.ToolStripMenuItem("Ouvrir " + Produit.Nom, null, (_, _) => ouvrir(null));
         ouvrirMenu.Font = new System.Drawing.Font(System.Drawing.SystemFonts.MenuFont ?? System.Drawing.SystemFonts.DefaultFont, System.Drawing.FontStyle.Bold);
+        _evenements.Click += (_, _) => ouvrir(Ronde.Page);
+        _pause.Click += (_, _) => Ronde.Regler(p => p.SupervisionActive = !p.SupervisionActive);
         _nettoyer.Click += async (_, _) => await NettoyerAsync();
         var menu = new Formulaires.ContextMenuStrip();
-        menu.Items.AddRange([ouvrirMenu, _nettoyer, new Formulaires.ToolStripSeparator(), _dernier, _prochain,
+        menu.Items.AddRange([ouvrirMenu, _nettoyer, new Formulaires.ToolStripSeparator(), _evenements, _pause, new Formulaires.ToolStripSeparator(), _dernier, _prochain,
             new Formulaires.ToolStripSeparator(), new Formulaires.ToolStripMenuItem("Quitter", null, (_, _) => quitter())]);
         menu.Opening += (_, _) => Rafraichir();
         menu.ItemClicked += (_, e) => Suivi.Noter("clic", $"zone de notification : « {e.ClickedItem?.Text} »");
@@ -43,11 +44,11 @@ internal sealed class ZoneNotification : IDisposable
         _icone.MouseClick += (_, e) =>
         {
             if (e.Button == Formulaires.MouseButtons.Left)
-                ouvrir();
+                ouvrir(null);
         };
-        _disques.Tick += (_, _) => VerifierDisques();
-        _disques.Start();
-        VerifierDisques();
+        Ronde.Change += Compter;
+        Ronde.Vus += Compter;
+        Compter();
     }
 
     private void Rafraichir()
@@ -55,6 +56,8 @@ internal sealed class ZoneNotification : IDisposable
         _nettoyer.Enabled = !PassageAutomatique.EnCours;
         _dernier.Text = PassageAutomatique.Dernier();
         _prochain.Text = PassageAutomatique.Prochain();
+        _evenements.Text = Nouveaux() is > 0 and var n ? $"Voir ce qui s'est passé ({n} à regarder)" : "Voir ce qui s'est passé";
+        _pause.Text = Preferences.Lire().SupervisionActive ? "Mettre la supervision en pause" : "Reprendre la supervision";
     }
 
     private static async Task NettoyerAsync()
@@ -68,23 +71,19 @@ internal sealed class ZoneNotification : IDisposable
         }
     }
 
-    private void VerifierDisques()
+    private static int Nouveaux()
     {
-        var preferences = Preferences.Lire();
-        var pleins = preferences.AlerteDisque ? DisquesPleins.Chercher(preferences.SeuilDisque) : [];
-        // 63 caractères au plus pour une infobulle de la zone.
-        var texte = pleins.Count == 0 ? Produit.Nom : $"{Produit.Nom} : {pleins[0].Nom} presque plein ({FormatTaille.Texte(pleins[0].Libre)})";
-        _icone.Text = texte.Length > 63 ? texte[..63] : texte;
-        foreach (var d in pleins.Where(d => !_signales.TryGetValue(d.Nom, out var jour) || jour < DateTime.Today))
-        {
-            _signales[d.Nom] = DateTime.Today;
-            Notification.Afficher($"{d.Nom} est presque plein", $"{FormatTaille.Texte(d.Libre)} libres sur {FormatTaille.Texte(d.Total)}.");
-        }
+        try { return Ronde.Nouveaux().Count; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
     }
+
+    private void Compter() => _icone.Text = !Preferences.Lire().SupervisionActive ? $"{Produit.Nom} : supervision en pause"
+        : Nouveaux() is > 0 and var n ? $"{Produit.Nom} : {n} événement(s) à regarder" : Produit.Nom;
 
     public void Dispose()
     {
-        _disques.Stop();
+        Ronde.Change -= Compter;
+        Ronde.Vus -= Compter;
         _icone.Visible = false;
         _icone.Dispose();
     }

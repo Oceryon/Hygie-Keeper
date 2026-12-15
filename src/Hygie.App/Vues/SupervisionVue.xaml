@@ -1,0 +1,208 @@
+<UserControl x:Class="Hygie.App.Vues.SupervisionVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <UserControl.Resources>
+        <!-- Une ligne sans cadre de sélection : la liste se lit, elle ne se coche pas. -->
+        <Style x:Key="LigneNue" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BoutonIcone" TargetType="Button" BasedOn="{StaticResource BoutonBase}">
+            <Setter Property="FontFamily" Value="{StaticResource Icones}" />
+            <Setter Property="Padding" Value="7,4" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="32,28,32,20">
+        <StackPanel DockPanel.Dock="Top">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox IsChecked="{Binding Notifications}" Content="Notifications" Margin="0,0,18,0" IsEnabled="{Binding Active}"
+                              ToolTip="Six par heure au plus ; chaque veilleur choisit s'il en envoie" />
+                    <CheckBox IsChecked="{Binding Active}" Content="Supervision active" FontWeight="SemiBold" />
+                </StackPanel>
+                <TextBlock Text="Supervision" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+            </DockPanel>
+            <TextBlock FontSize="15" Margin="0,6,0,12" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap">
+                <Run Text="Ce qui se passe et ce qui change sur ce PC, noté ici et nulle part ailleurs." /> <Run Text="{Binding Etat, Mode=OneWay}" />
+            </TextBlock>
+            <Border Background="{DynamicResource FondAlerte}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12" Visibility="{Binding Intermittente, Converter={StaticResource SiVrai}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="La laisser tourner en fond" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" Command="{Binding EnFondCommande}"
+                            ToolTip="Coche dans les Réglages l'icône près de l'horloge, la croix qui range et le démarrage avec Windows" />
+                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Alerte}"
+                               Text="Hygie ne voit que pendant qu'elle tourne. Pour l'instant, fermer sa fenêtre ou redémarrer le PC arrête la supervision ; au retour, elle voit ce qui a changé entre-temps, mais pas tout ce qui s'est passé." />
+                </DockPanel>
+            </Border>
+        </StackPanel>
+
+        <TabControl SelectedIndex="{Binding Onglet}" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
+            <TabItem Header="Événements">
+                <DockPanel Margin="10">
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Content="Effacer…" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="8,0,0,0" Command="{Binding EffacerCommande}" />
+                        <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="Période" />
+                        <ComboBox ItemsSource="{Binding Gravites}" SelectedItem="{Binding GraviteMinimale}" Width="110" Margin="8,0,0,0" AutomationProperties.Name="Importance" />
+                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="190" Margin="8,0" AutomationProperties.Name="Thème" />
+                        <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=250}" Padding="6,5" VerticalContentAlignment="Center"
+                                 ToolTip="Chercher dans les événements" AutomationProperties.Name="Chercher dans les événements" />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,10,0,4" Foreground="{DynamicResource TexteDiscret}" />
+                    <ListBox ItemsSource="{Binding EvenementsParJour}" ItemContainerStyle="{StaticResource LigneNue}" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
+                             AutomationProperties.Name="Événements">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" Margin="2,12,0,4" Foreground="{DynamicResource Texte}" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="2,7" Margin="0,0,14,0">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                            <Button Content="{Binding Page}" Style="{StaticResource BoutonBase}" Padding="10,3" FontSize="12.5" Command="{Binding AllerCommande}"
+                                                    ToolTip="Ouvrir la page où agir" Visibility="{Binding AUnePage, Converter={StaticResource SiVrai}}" />
+                                            <Button Content="&#xE838;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="Montrer dans l'Explorateur"
+                                                    AutomationProperties.Name="Montrer dans l'Explorateur" Visibility="{Binding AMontrer, Converter={StaticResource SiVrai}}" />
+                                            <Button Content="&#xE713;" Style="{StaticResource BoutonIcone}" Command="{Binding ReglerCommande}" ToolTip="Régler ou couper ce veilleur"
+                                                    AutomationProperties.Name="Régler ce veilleur" />
+                                        </StackPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Heure}" Width="46" Foreground="{DynamicResource TexteDiscret}" />
+                                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" Margin="0,1,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="&#xE915;" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding EstAttention}" Value="True">
+                                                            <Setter Property="Text" Value="&#xE946;" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                                                            <Setter Property="Text" Value="&#xE7BA;" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding EstNouveau}" Value="True">
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}"
+                                                       Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="En direct">
+                <vues:EnDirectVue DataContext="{Binding EnDirect}" />
+            </TabItem>
+
+            <TabItem Header="Veilleurs">
+                <DockPanel Margin="10">
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Content="Réglages d'origine" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="8,0,0,0" Command="{Binding OrigineCommande}" />
+                        <Button DockPanel.Dock="Right" Content="Ouvrir le dossier" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="8,0,0,0" Command="{Binding OuvrirDossierCommande}" />
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" Width="100" AutomationProperties.Name="Durée de conservation" />
+                        <TextBlock DockPanel.Dock="Right" Text="Garder le journal" VerticalAlignment="Center" Margin="14,0,8,0" Foreground="{DynamicResource Texte}" />
+                        <TextBox Text="{Binding RechercheVeilleurs, UpdateSourceTrigger=PropertyChanged}" Padding="6,5" VerticalContentAlignment="Center"
+                                 ToolTip="Chercher un veilleur" AutomationProperties.Name="Chercher un veilleur" />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="2,10,0,4" Foreground="{DynamicResource TexteDiscret}"
+                               Text="Jamais regardés, quel que soit le réglage : ce que tu tapes, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités et le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom ici." />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding VeilleursParTheme}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Visibility="{Binding ADesVeilleurs, Converter={StaticResource SiVrai}}">
+                                        <DockPanel Margin="2,14,14,4">
+                                            <Button DockPanel.Dock="Right" Content="Tout couper" Style="{StaticResource BoutonBase}" Padding="10,3" FontSize="12.5" Margin="8,0,0,0"
+                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Tout couper : {0}}" Command="{Binding CouperCommande}" />
+                                            <Button DockPanel.Dock="Right" Content="Tout activer" Style="{StaticResource BoutonBase}" Padding="10,3" FontSize="12.5"
+                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Tout activer : {0}}" Command="{Binding ActiverCommande}" />
+                                            <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding Montres}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="2,9" Margin="0,0,14,0">
+                                                <DockPanel IsEnabled="{Binding Disponible}">
+                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="14,0,0,0" IsEnabled="{Binding Actif}">
+                                                        <ComboBox ItemsSource="{Binding Seuils}" SelectedItem="{Binding Seuil}" DisplayMemberPath="Texte" Width="118" Margin="0,0,14,0"
+                                                                  AutomationProperties.Name="{Binding Nom, StringFormat=Seuil de : {0}}" Visibility="{Binding AUnSeuil, Converter={StaticResource SiVrai}}" />
+                                                        <CheckBox IsChecked="{Binding Notifier}" Content="Notifier" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nom, StringFormat=Notifier : {0}}" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <CheckBox IsChecked="{Binding Actif}" AutomationProperties.Name="{Binding Nom}">
+                                                            <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                        </CheckBox>
+                                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12.5" Margin="26,3,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                                        <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" FontSize="12.5" Margin="26,2,0,0" Visibility="{Binding Etat, Converter={StaticResource SiTexte}}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding EnPanne}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <Border Visibility="{Binding ADesDossiers, Converter={StaticResource SiVrai}}">
+                                                        <DockPanel Margin="26,8,0,0" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                            <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+                                                                <Button Content="Ajouter un dossier…" Style="{StaticResource BoutonBase}" Padding="12,5" Command="{Binding AjouterDossierCommande}" />
+                                                                <Button Content="Retirer" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="0,6,0,0" Command="{Binding RetirerDossierCommande}" />
+                                                            </StackPanel>
+                                                            <ListBox ItemsSource="{Binding Dossiers}" SelectedItem="{Binding DossierChoisi}" MinHeight="66" MaxHeight="140" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
+                                                                     AutomationProperties.Name="Dossiers surveillés" />
+                                                        </DockPanel>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

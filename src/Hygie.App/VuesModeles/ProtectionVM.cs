@@ -174,6 +174,9 @@ public sealed class ProtectionVM : Section
             Message = chiffrer ? "Chiffrement par Windows…" : "";
             await Task.Run(() => _gestionnaire.Proteger(dossier, masquer, verrouiller, chiffrer));
             Message = $"{dossier} est protégé." + Laisses();
+            // La supervision a pu en parler avant aujourd'hui.
+            try { await Task.Run(() => Ronde.Journal.Retirer([dossier])); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Message += " Le journal de supervision n'a pas pu être purgé de son nom."; }
         }
         catch (Exception e) when (EstPrevue(e)) { Message = e.Message; }
         finally
