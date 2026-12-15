@@ -4,8 +4,33 @@ using System.Runtime.InteropServices;
 
 namespace Hygie.Coeur.Surveillance;
 
-/// <summary>Un programme, toutes ses instances réunies (un navigateur en lance des dizaines).</summary>
-public sealed record EtatProgramme(string Nom, double Cpu, long Memoire, int Instances);
+/// <summary>Un programme, toutes ses instances réunies (un navigateur en lance des dizaines) ; l'identifiant est celui de l'une d'elles.</summary>
+public sealed record EtatProgramme(string Nom, double Cpu, long Memoire, int Instances, int Id);
+
+public sealed record IdentiteProgramme(string Description, string? Chemin);
+
+/// <summary>Le nom qu'un programme se donne (« Isolation graphique de périphérique audio » pour audiodg) et l'emplacement de son exécutable.</summary>
+public sealed class IdentitesProgrammes
+{
+    private readonly Dictionary<string, IdentiteProgramme> _connues = new(StringComparer.OrdinalIgnoreCase);
+
+    public IdentiteProgramme Lire(EtatProgramme programme)
+    {
+        if (_connues.TryGetValue(programme.Nom, out var connue))
+            return connue;
+        var chemin = Systeme.Processus.Chemin(programme.Id);
+        string? description = null;
+        // Un processus protégé de Windows tait son emplacement : son nom se lit dans System32, sans affirmer qu'il vient de là.
+        var source = chemin ?? Path.Combine(Environment.SystemDirectory, programme.Nom + ".exe");
+        try { description = File.Exists(source) ? FileVersionInfo.GetVersionInfo(source).FileDescription?.Trim() : null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        var identite = new IdentiteProgramme(string.IsNullOrEmpty(description) ? programme.Nom : description, chemin);
+        // Illisible pour l'instant : le processus a pu se fermer entre-temps, on redemandera.
+        if (chemin is not null)
+            _connues[programme.Nom] = identite;
+        return identite;
+    }
+}
 
 public sealed record EtatSysteme(double Cpu, long MemoireUtilisee, long MemoireTotale, IReadOnlyList<EtatProgramme> Programmes);
 
@@ -24,7 +49,7 @@ public sealed class Moniteur
         long instant = Stopwatch.GetTimestamp();
         double ecouleMs = _instantPrecedent == 0 ? 0 : Stopwatch.GetElapsedTime(_instantPrecedent, instant).TotalMilliseconds;
         var temps = new Dictionary<int, TimeSpan>();
-        var mesures = new List<(string Nom, double Cpu, long Memoire)>();
+        var mesures = new List<(string Nom, double Cpu, long Memoire, int Id)>();
 
         foreach (var p in Process.GetProcesses())
         {
@@ -45,7 +70,7 @@ public sealed class Moniteur
                 {
                     // Processus protégé (antivirus, système) : mémoire seulement.
                 }
-                mesures.Add((p.ProcessName, cpu, memoire));
+                mesures.Add((p.ProcessName, cpu, memoire, p.Id));
             }
         }
         _tempsPrecedents = temps;
@@ -53,7 +78,7 @@ public sealed class Moniteur
 
         var programmes = mesures
             .GroupBy(m => m.Nom, StringComparer.OrdinalIgnoreCase)
-            .Select(g => new EtatProgramme(g.Key, g.Sum(m => m.Cpu), g.Sum(m => m.Memoire), g.Count()))
+            .Select(g => new EtatProgramme(g.Key, g.Sum(m => m.Cpu), g.Sum(m => m.Memoire), g.Count(), g.First().Id))
             .OrderByDescending(p => p.Cpu).ThenByDescending(p => p.Memoire)
             .ToList();
 

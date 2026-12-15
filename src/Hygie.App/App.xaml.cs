@@ -177,7 +177,8 @@ public partial class App : Application
         {
             using var journal = JournalNettoyage.Ouvrir();
             journal.Ecrire("# nettoyage planifié");
-            var bilan = NettoyageAutomatique.Executer(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), journal, CancellationToken.None);
+            var bilan = NettoyageAutomatique.Executer(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), journal, CancellationToken.None,
+                Preferences.Lire().CasesNettoyage);
             journal.Ecrire($"# bilan : {bilan.Octets} octets, {bilan.Elements} éléments, {bilan.Ignores} laissés");
             Historique.Ajouter("Nettoyage planifié", bilan.Octets, bilan.Elements);
             // Un relevé par semaine, pour que la page Suggestions sache ce qui a grossi même si on l'ouvre rarement.

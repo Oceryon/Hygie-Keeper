@@ -6,20 +6,20 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 
 ## Ce qu'il fait
 
-- Accueil : « Tout vérifier » en un clic, sans rien modifier ; espace libre par lecteur, place libérée au fil des nettoyages, exclusions, outils de Windows (point de restauration, Nettoyage de disque, DISM).
+- Accueil : « Tout vérifier » en un clic, sans rien modifier ; espace libre par lecteur, place libérée au fil des nettoyages, outils de Windows (point de restauration, Nettoyage de disque, DISM).
 - Suggestions : ce que toi seul peux trancher, d'après ce qui est vu sur le PC (vieux téléchargements, programmes délaissés, dossiers qui grossissent, redémarrage, automatismes) ; cinq au plus, chacune se traite, se repousse d'un mois ou ne revient plus ; un conseil à la fois.
 - Nettoyage : 30 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
 - Registre : entrées qui pointent vers un programme disparu, par familles, avec sauvegarde. Du rangement, pas de la vitesse.
 - Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
-- Programmes : désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg) ; applications du Microsoft Store.
+- Programmes : taille et dernière ouverture ; désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg) ; applications du Microsoft Store.
 - Mises à jour : logiciels par winget, à la demande ou chaque semaine pour ceux que tu choisis ; pilotes proposés par Windows Update, avec point de restauration.
 - Optimisation : diagnostic du matériel bridé, réglages de Windows réversibles un par un, session de jeu.
 - Confidentialité : traces de Windows et des navigateurs ; jamais les mots de passe.
 - Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
-- Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par SHA-256, même photo en plusieurs définitions.
-- Surveillance : processeur, mémoire, programmes actifs, santé des disques ; nettoyage planifié chaque semaine.
+- Espace disque : dossiers les plus lourds, types de fichiers, plus gros fichiers, doublons par SHA-256, même photo en plusieurs définitions.
+- Surveillance : processeur, mémoire, programmes actifs, santé des disques.
 - Historique : détail de chaque nettoyage, recherche d'un fichier supprimé, sauvegardes restaurables en un clic.
-- Réglages : icône près de l'horloge, démarrage avec Windows, alerte de disque presque plein, désinstallation.
+- Réglages : nettoyage planifié chaque semaine, exclusions, icône près de l'horloge, démarrage avec Windows, alerte de disque presque plein, désinstallation.
 - Dossiers protégés : masquage et verrou NTFS par mot de passe, chiffrement par Windows (EFS) en option ; limites dans [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
 
 ## Installer
@@ -43,6 +43,8 @@ dotnet test
 ```
 
 Un essai désinstalle pour de vrai un faux programme inscrit dans le profil ; il ne tourne que si la variable `HYGIE_ESSAI_REEL` vaut 1.
+
+`pwsh -NoProfile -File outils\essai-clics.ps1` clique pour de vrai dans une fenêtre hors de l'écran, avec des données d'essai.
 
 Pour essayer l'application sans toucher à ses vraies données, donner un autre dossier à la variable `HYGIE_DONNEES`. Pour voir toutes les pages d'un coup, en PNG, avec un rapport des erreurs de liaison :
 

@@ -324,17 +324,16 @@ public static class Examen
         var elements = new List<ElementSuggestion>();
         foreach (var p in programmes.Where(p => p.DesinstallateurPresent))
         {
-            var jeu = DernierUsage.IdSteam(p) is { } id ? jeux.GetValueOrDefault(id) : null;
-            var vues = new[] { DernierUsage.De(p, ouvertures), jeu?.DernierePartie }.OfType<DateTime>().ToList();
+            var jeu = DernierUsage.Jeu(p, jeux);
             // Jamais vu servir : on n'en sait rien, donc on n'en dit rien. Réinstallé depuis peu : il sert encore.
-            if (vues.Count == 0 || maintenant - vues.Max() < Anciennete || maintenant - p.DateInstallation < Anciennete)
+            if (DernierUsage.Derniere(p, ouvertures, jeu) is not { } vue || maintenant - vue < Anciennete || maintenant - p.DateInstallation < Anciennete)
                 continue;
             if (p.DossierInstallation is { } dossier && Path.IsPathFullyQualified(dossier) && enService.Any(c => Chemins.EstDans(c, dossier)))
                 continue;
-            long taille = jeu?.Taille ?? p.Taille ?? TailleDe(p.DossierInstallation);
+            long taille = DernierUsage.Taille(p, jeu, CancellationToken.None) ?? 0;
             if (taille < ProgrammeMinimal)
                 continue;
-            elements.Add(new(TypeElement.Programme, p.Nom, $"Ouvert pour la dernière fois le {vues.Max():dd/MM/yyyy}", taille, p.Nom,
+            elements.Add(new(TypeElement.Programme, p.Nom, $"Ouvert pour la dernière fois le {vue:dd/MM/yyyy}", taille, p.Nom,
                 IdProgramme(p)));
         }
         if (elements.Count > 0)
@@ -342,10 +341,6 @@ public static class Examen
                 "Pas ouverts depuis plus de six mois, d'après Windows et Steam. Windows ne voit pas ceux qu'un autre programme lance : vérifie avant de désinstaller.",
                 Suggestion.ImportanceDe(elements.Sum(e => e.Taille)), null, elements.OrderByDescending(e => e.Taille).ToList());
     }
-
-    /// <summary>Pour les programmes qui n'ont pas déclaré leur taille à Windows.</summary>
-    private static long TailleDe(string? dossier) => dossier is null || !Path.IsPathFullyQualified(dossier) ? 0
-        : ExplorateurFichiers.Fichiers(new DirectoryInfo(dossier), "*", true, CancellationToken.None).Sum(f => f.Exists ? f.Length : 0);
 
     // --- Dossiers qui grossissent ---
 
@@ -426,7 +421,7 @@ public static class Examen
         if (!nettoyagePlanifie && !assistantActif)
             yield return new Suggestion("automatisme", "Aucun nettoyage ne passe tout seul",
                 "Les fichiers temporaires s'accumulent jusqu'à ce que tu y penses. Un passage par semaine suffit, avec les seules catégories cochées par défaut.",
-                2, new Suite("Planifier", TypeSuite.Page, "Surveillance"), []);
+                2, new Suite("Planifier", TypeSuite.Page, "Réglages"), []);
     }
 
     private static bool HistoriqueDesFichiersActif() => File.Exists(Path.Combine(

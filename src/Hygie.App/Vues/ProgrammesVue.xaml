@@ -6,7 +6,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Programmes" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
             <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui." />
+                       Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui. Dernière ouverture vide : Windows n'en sait rien, le programme sert peut-être." />
         </StackPanel>
 
         <TabControl Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
@@ -62,8 +62,9 @@
                             <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110" />
                             <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" />
                             <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" />
+                            <DataGridTextColumn Header="Dernière ouverture" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="150" />
                             <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="80" />
-                            <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="170" />
+                            <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="Auto" MinWidth="50" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

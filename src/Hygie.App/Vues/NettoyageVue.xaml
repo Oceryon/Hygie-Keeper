@@ -27,6 +27,9 @@
                 </StackPanel>
                 <Button DockPanel.Dock="Right" Content="Journaux" Style="{StaticResource BoutonBase}" Padding="12,5"
                         Command="{Binding OuvrirJournauxCommande}" ToolTip="Ouvre le dossier où chaque nettoyage liste les fichiers supprimés" />
+                <Button DockPanel.Dock="Right" Content="Chaque semaine…" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="0,0,8,0"
+                        Command="{Binding PlanifierCommande}" ToolTip="Règle le nettoyage planifié, dans la page Réglages"
+                        Visibility="{Binding EstMenage, Converter={StaticResource SiVrai}}" />
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
                            Foreground="{DynamicResource Texte}" />
             </DockPanel>

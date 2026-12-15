@@ -1,0 +1,149 @@
+﻿# Clique pour de vrai dans Hygie, sur une fenêtre placée hors de l'écran par l'outil de capture, avec des données d'essai.
+# Aucun vrai réglage n'est touché ; le seul envoi à la Corbeille porte sur un fichier créé ici, retiré à la fin.
+# Usage, depuis la racine du dépôt, après « dotnet build -c Release » : pwsh -NoProfile -File outils\essai-clics.ps1
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -Namespace Essai -Name Fenetre -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
+$AE = [System.Windows.Automation.AutomationElement]
+$exe = Join-Path (Split-Path $PSScriptRoot) 'src\Hygie.App\bin\Release\net10.0-windows10.0.19041.0\Hygie.exe'
+$base = Join-Path ([IO.Path]::GetTempPath()) 'hygie-essai-clics'
+$echecs = 0
+if (Test-Path $base) { Remove-Item -Recurse -Force $base }
+$donnees = (New-Item -ItemType Directory -Force (Join-Path $base 'donnees')).FullName
+$medias = (New-Item -ItemType Directory -Force (Join-Path $base 'medias')).FullName
+[IO.File]::WriteAllBytes("$medias\essai-hygie-clic.mkv", (New-Object byte[] 3000000))
+[IO.File]::WriteAllBytes("$medias\garde.jpg", (New-Object byte[] 1000))
+$env:HYGIE_DONNEES = $donnees
+$prefs = Join-Path $donnees 'preferences.json'
+
+function Start-Page([string]$page, [int]$attente) {
+    $script:p = Start-Process $exe -ArgumentList '--captures', "`"$base\captures`"", '--pages', "`"$page`"", '--attente', $attente -PassThru
+    $cond = New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)
+    foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $f = $AE::RootElement.FindFirst('Children', $cond); if ($f) { return $f } }
+    throw 'Fenêtre introuvable'
+}
+function Find-Element($racine, [string]$nom, $type = [System.Windows.Automation.ControlType]::Button, [int]$secondes = 60, [int]$rang = 0) {
+    $c = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, $nom)),
+        (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $type)))
+    $fin = (Get-Date).AddSeconds($secondes)
+    do { $e = $racine.FindAll('Descendants', $c); if ($e.Count -gt $rang) { return $e[$rang] }; Start-Sleep -Milliseconds 300 } while ((Get-Date) -lt $fin)
+    throw "« $nom » introuvable"
+}
+function Invoke-Bouton($e) { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 700 }
+function Get-Textes($racine) {
+    $c = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)
+    @($racine.FindAll('Descendants', $c) | ForEach-Object { $_.Current.Name })
+}
+function Write-Verdict([string]$quoi, [bool]$ok) {
+    if (-not $ok) { $script:echecs++ }
+    "{0}  {1}" -f ($(if ($ok) { 'OK    ' } else { 'ÉCHEC ' }), $quoi)
+}
+# Windows garde chaque élément jeté en deux fichiers : $I (son chemin d'origine) et $R (son contenu).
+function Remove-DeLaCorbeille([string]$chemin) {
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $corbeille = Join-Path (Split-Path -Qualifier $chemin) "\`$Recycle.Bin\$sid"
+    foreach ($i in Get-ChildItem -LiteralPath $corbeille -Filter '$I*.mkv' -Force -ErrorAction SilentlyContinue) {
+        if ([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes($i.FullName)).Contains($chemin)) {
+            $contenu = Join-Path $corbeille ('$R' + $i.Name.Substring(2))
+            $trouve = Test-Path -LiteralPath $contenu
+            Remove-Item -LiteralPath $contenu, $i.FullName -Force
+            return $trouve
+        }
+    }
+    $false
+}
+function Stop-Essai { if (-not $script:p.HasExited) { Stop-Process -Id $script:p.Id }; $script:p.WaitForExit() }
+
+try {
+    # --- Suggestions ---
+    $f = Start-Page 'Suggestions' 90
+    $b = Find-Element $f 'Dans un mois' -secondes 120
+    Invoke-Bouton $b
+    $e = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SuggestionsEcartees
+    $premier = @($e.PSObject.Properties)[0]
+    Write-Verdict "« Dans un mois » : $($premier.Name) écarté jusqu'au $($premier.Value)" (([datetime]$premier.Value - (Get-Date)).TotalDays -gt 25)
+    Invoke-Bouton (Find-Element $f 'Ne plus proposer')
+    $e = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SuggestionsEcartees
+    Write-Verdict "« Ne plus proposer » : $(@($e.PSObject.Properties).Count) écartées, dont une pour toujours" (@($e.PSObject.Properties | Where-Object { $null -eq $_.Value }).Count -eq 1)
+    Invoke-Bouton (Find-Element $f 'Compris')
+    $c = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).ConseilsCompris
+    Write-Verdict "« Compris » : $($c -join ', ')" (@($c).Count -eq 1)
+    Invoke-Bouton (Find-Element $f 'Tout reproposer')
+    $e = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SuggestionsEcartees
+    Write-Verdict '« Tout reproposer » vide la liste' (@($e.PSObject.Properties).Count -eq 0)
+    # Proposé seulement sur un PC sans nettoyage automatique.
+    $planifier = try { Find-Element $f 'Planifier' -secondes 2 } catch { $null }
+    if ($planifier) {
+        Invoke-Bouton $planifier
+        Write-Verdict '« Planifier » ouvre les Réglages' ((Get-Textes $f) -contains 'Nettoyage planifié')
+    }
+    else { 'SAUTÉ   « Planifier » : pas proposé sur ce PC' }
+    Stop-Essai
+
+    # --- Cases du Nettoyage ---
+    $f = Start-Page 'Nettoyage' 60
+    Start-Sleep 3
+    $cases = $f.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::CheckBox)))
+    $premiere = $cases[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    $premiere.Toggle(); Start-Sleep 1
+    $n = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).CasesNettoyage
+    Write-Verdict "Case décochée retenue : $($n | ConvertTo-Json -Compress)" ($n.'temp-utilisateur' -eq $false)
+    Stop-Essai
+    $f = Start-Page 'Nettoyage' 60
+    Start-Sleep 3
+    $cases = $f.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::CheckBox)))
+    $premiere = $cases[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    Write-Verdict 'Toujours décochée au lancement suivant' ($premiere.Current.ToggleState -eq 'Off')
+    $premiere.Toggle(); Start-Sleep 1
+    $n = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).CasesNettoyage
+    Write-Verdict 'Recochée : plus rien à retenir' (@($n.PSObject.Properties).Count -eq 0)
+    Invoke-Bouton (Find-Element $f 'Chaque semaine…')
+    Write-Verdict '« Chaque semaine… » ouvre les Réglages' ((Get-Textes $f) -contains 'Exclusions du nettoyage')
+    Stop-Essai
+
+    # --- Espace disque, jusqu'à la Corbeille ---
+    $f = Start-Page 'Espace disque' 120
+    Start-Sleep 3
+    $zone = $f.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+    $zone.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($medias); Start-Sleep 1
+    Invoke-Bouton (Find-Element $f 'Analyser'); Start-Sleep 2
+    $tab = [System.Windows.Automation.ControlType]::TabItem
+    (Find-Element $f 'Types' $tab).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
+    $t = Get-Textes $f
+    Write-Verdict 'Onglet Types : Vidéos et Images' (($t -contains 'Vidéos') -and ($t -contains 'Images et photos'))
+    (Find-Element $f 'Gros fichiers' $tab).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
+    $cases = $f.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::CheckBox)))
+    $cases[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 1
+    $envoyer = Find-Element $f 'Cochés à la Corbeille'
+    Write-Verdict 'Le bouton Corbeille devient actif' $envoyer.Current.IsEnabled
+    # Invoke ne rend la main qu'une fois la confirmation fermée : il part dans un autre fil.
+    $fil = [PowerShell]::Create().AddScript({ param($b) $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }).AddArgument($envoyer)
+    $null = $fil.BeginInvoke()
+    $bouton = $null
+    $parProcessus = New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)
+    foreach ($i in 1..30) {
+        Start-Sleep -Milliseconds 400
+        foreach ($w in @($AE::RootElement.FindAll('Children', $parProcessus)) + @($f.FindAll('Children', $parProcessus))) {
+            $b = $w.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty, '1')))
+            if ($b -and $b.Current.Name -eq 'OK') { $bouton = $b; $dialogue = [System.Windows.Automation.TreeWalker]::RawViewWalker.GetParent($b); Start-Sleep 1; $question = @($dialogue.FindAll('Subtree', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.ControlType.ProgrammaticName + '=' + $_.Current.Name }) -join ' | ' }
+        }
+        if ($bouton) { break }
+    }
+    if (-not $bouton) { throw 'Confirmation introuvable' }
+    Write-Verdict 'La confirmation ne nomme que le fichier d''essai' (($question -like '*essai-hygie-clic.mkv*') -and ($question -notlike '*garde.jpg*') -and ($question -like '*1 élément*'))
+    if ($question -like '*presque pleine*') { throw 'Corbeille presque pleine : essai abandonné sans rien envoyer' }
+    if ($question -like '*essai-hygie-clic.mkv*' -and $question -notlike '*garde.jpg*') { $null = [Essai.Fenetre]::PostMessage([IntPtr]$bouton.Current.NativeWindowHandle, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) }
+    Start-Sleep 3
+    Write-Verdict 'Le fichier coché est parti, l''autre est resté' ((-not (Test-Path "$medias\essai-hygie-clic.mkv")) -and (Test-Path "$medias\garde.jpg"))
+    $journal = Get-ChildItem "$donnees\journaux" -Filter *.log | Select-Object -First 1 | Get-Content -Encoding UTF8
+    Write-Verdict 'Le fichier était bien dans la Corbeille' (Remove-DeLaCorbeille "$medias\essai-hygie-clic.mkv")
+    Write-Verdict 'Le départ est noté dans l''historique' (($journal -join "`n") -like '*corbeille*essai-hygie-clic.mkv*')
+}
+finally {
+    Stop-Essai
+    Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
+}
+"$echecs échec(s)"
+exit $echecs

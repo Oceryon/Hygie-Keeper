@@ -20,6 +20,15 @@ public sealed class DossierVM(PoidsDossier dossier, long total)
     public bool EstDossier => Directory.Exists(dossier.Chemin);
 }
 
+public sealed class TypeVM(PoidsType type, long total)
+{
+    public string Nom => type.Nom;
+    public string Detail => string.Join(", ", type.Extensions);
+    public string Taille => FormatTaille.Texte(type.Taille);
+    public string Fichiers => $"{type.Fichiers:N0} fichiers";
+    public double Part => total == 0 ? 0 : 100.0 * type.Taille / total;
+}
+
 public class FichierVM(string chemin, long taille, DateTime? modification) : ObservableObject
 {
     private bool _estCoche;
@@ -31,7 +40,7 @@ public class FichierVM(string chemin, long taille, DateTime? modification) : Obs
     public bool EstCoche
     {
         get => _estCoche;
-        set => Changer(ref _estCoche, value);
+        set => Cocher(ref _estCoche, value);
     }
 }
 
@@ -85,6 +94,7 @@ public sealed class EspaceVM : Section
     public override string Icone => "";
 
     public ObservableCollection<DossierVM> Dossiers { get; } = [];
+    public ObservableCollection<TypeVM> Types { get; } = [];
     public ObservableCollection<FichierVM> GrosFichiers { get; } = [];
     public ObservableCollection<GroupeVM> Doublons { get; } = [];
     public ObservableCollection<GroupeVM> Photos { get; } = [];
@@ -201,6 +211,9 @@ public sealed class EspaceVM : Section
             Dossiers.Clear();
             foreach (var d in resultat.Dossiers)
                 Dossiers.Add(new DossierVM(d, resultat.Total));
+            Types.Clear();
+            foreach (var t in resultat.Types)
+                Types.Add(new TypeVM(t, resultat.Total));
             GrosFichiers.Clear();
             foreach (var f in resultat.GrosFichiers)
                 GrosFichiers.Add(new FichierVM(f.Chemin, f.Taille, f.Modification));

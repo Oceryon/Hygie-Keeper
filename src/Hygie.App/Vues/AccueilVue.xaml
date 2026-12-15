@@ -5,7 +5,7 @@
         <StackPanel Margin="32,28,32,20">
             <TextBlock Text="Accueil" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
             <TextBlock FontSize="15" Margin="0,6,0,18" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="L'essentiel d'un coup d'œil, et les réglages communs à tous les modules." />
+                       Text="L'essentiel d'un coup d'œil." />
 
             <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,18">
                 <StackPanel>
@@ -119,21 +119,6 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-            </Border>
-
-            <TextBlock Text="Exclusions du nettoyage" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4" Foreground="{DynamicResource Texte}" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TexteDiscret}"
-                       Text="Ce qui est listé ici n'est jamais supprimé, ni par le Nettoyage, ni par la Confidentialité, ni par le nettoyage planifié. Un dossier protège tout son contenu." />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="10">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button Content="Exclure un dossier…" Style="{StaticResource BoutonBase}" Command="{Binding ExclureDossierCommande}" />
-                        <Button Content="Exclure un fichier…" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ExclureFichierCommande}" />
-                        <Button Content="Retirer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RetirerExclusionCommande}" />
-                    </StackPanel>
-                    <ListBox ItemsSource="{Binding ListeExclusions}" SelectedItem="{Binding ExclusionSelectionnee}" MinHeight="60" MaxHeight="160"
-                             BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" />
-                </DockPanel>
             </Border>
 
             <TextBlock Text="Outils de Windows" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4" Foreground="{DynamicResource Texte}" />

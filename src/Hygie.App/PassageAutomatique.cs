@@ -6,7 +6,7 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.App;
 
-/// <summary>Un passage du nettoyage planifié lancé tout de suite, depuis la page Surveillance ou la zone de notification.</summary>
+/// <summary>Un passage du nettoyage planifié lancé tout de suite, depuis la page Réglages ou la zone de notification.</summary>
 internal static class PassageAutomatique
 {
     public static bool EnCours { get; private set; }

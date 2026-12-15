@@ -36,6 +36,9 @@ public sealed class Preferences
     /// <summary>Conseils déjà compris, qui ne reviennent pas.</summary>
     public List<string> ConseilsCompris { get; set; } = [];
 
+    /// <summary>Cases du Nettoyage qui s'écartent de celles d'origine, par identifiant de catégorie.</summary>
+    public Dictionary<string, bool> CasesNettoyage { get; set; } = [];
+
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
     public static Preferences Lire()

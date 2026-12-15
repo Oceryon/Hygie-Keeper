@@ -9,6 +9,17 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.12, 15/12/2026)
+
+Deuxième lot d'améliorations demandé par Oceryon :
+
+- Programmes : dernière ouverture (Windows, Steam, ou en cours d'exécution), vide quand rien ne la dit ; taille pesée dans le dossier du programme quand il ne la déclare pas.
+- Réglages : le nettoyage planifié et les exclusions y sont réunis, au lieu du bas de Surveillance et de l'Accueil ; un bouton « Chaque semaine… » y mène depuis Nettoyage.
+- Nettoyage : les cases sont retenues d'une fois sur l'autre. Le passage hebdomadaire respecte celles qu'on décoche, mais n'en ajoute aucune : une case ajoutée a pu ne servir qu'une fois. Confidentialité repart toujours de ses cases d'origine, à cause des cookies.
+- Surveillance : le nom que chaque programme se donne, à côté de celui du processus, et un bouton vers son emplacement.
+- Espace disque : onglet « Types » (vidéos, images, archives, données de jeux…) ; les gros fichiers se cochent en un clic au lieu de deux.
+- `outils/essai-clics.ps1` : quinze contrôles par de vrais clics, hors de l'écran et avec des données d'essai, jusqu'à l'envoi d'un fichier d'essai à la Corbeille.
+
 ## Fait (v1.11, 15/12/2026)
 
 Améliorations choisies après les Suggestions, à la demande de Oceryon :

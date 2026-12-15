@@ -5,6 +5,9 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Suggestions;
 
+/// <summary>Ce que Windows, Steam et le disque disent d'un programme ; nul quand ils n'en savent rien.</summary>
+public sealed record UsageProgramme(DateTime? Ouverture, long? Taille);
+
 public sealed record JeuSteam(string Id, DateTime? DernierePartie, long Taille);
 
 /// <summary>
@@ -84,6 +87,47 @@ public static partial class DernierUsage
             return null;
         var dates = ouvertures.Where(o => Chemins.EstDans(o.Key, dossier)).Select(o => o.Value).ToList();
         return dates.Count == 0 ? null : dates.Max();
+    }
+
+    /// <summary>La plus récente des dates connues de Windows et de Steam.</summary>
+    internal static DateTime? Derniere(ProgrammeInstalle programme, IReadOnlyDictionary<string, DateTime> ouvertures, JeuSteam? jeu) =>
+        new[] { De(programme, ouvertures), jeu?.DernierePartie }.Max();
+
+    /// <summary>Taille donnée par Steam, sinon déclarée à Windows, sinon pesée dans le dossier du programme.</summary>
+    internal static long? Taille(ProgrammeInstalle programme, JeuSteam? jeu, CancellationToken jeton)
+    {
+        if (jeu is { Taille: > 0 })
+            return jeu.Taille;
+        if (programme.Taille is not null)
+            return programme.Taille;
+        if (programme.DossierInstallation is not { } dossier || !Path.IsPathFullyQualified(dossier) || Chemins.EmporteUnProtege(dossier))
+            return null;
+        long total = 0;
+        foreach (var f in Nettoyage.ExplorateurFichiers.Fichiers(new DirectoryInfo(dossier), "*", true, jeton))
+            try { total += f.Length; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return total > 0 ? total : null;
+    }
+
+    internal static JeuSteam? Jeu(ProgrammeInstalle programme, IReadOnlyDictionary<string, JeuSteam> jeux) =>
+        IdSteam(programme) is { } id ? jeux.GetValueOrDefault(id) : null;
+
+    /// <summary>L'usage de chaque programme, au fur et à mesure : peser un dossier prend du temps.</summary>
+    public static IEnumerable<(ProgrammeInstalle Programme, UsageProgramme Usage)> Lire(IReadOnlyList<ProgrammeInstalle> programmes, RegistryKey utilisateur,
+        CancellationToken jeton)
+    {
+        var ouvertures = new Dictionary<string, DateTime>(Ouvertures(utilisateur), StringComparer.OrdinalIgnoreCase);
+        // Ce qui tourne en ce moment sert, même lancé d'une façon que Windows ne note pas.
+        foreach (var p in System.Diagnostics.Process.GetProcesses())
+            using (p)
+                if (Processus.Chemin(p) is { } c)
+                    ouvertures[c] = DateTime.Now;
+        var jeux = JeuxSteam(utilisateur);
+        foreach (var p in programmes)
+        {
+            var jeu = Jeu(p, jeux);
+            yield return (p, new UsageProgramme(Derniere(p, ouvertures, jeu), Taille(p, jeu, jeton)));
+        }
     }
 
     // --- Steam ---
