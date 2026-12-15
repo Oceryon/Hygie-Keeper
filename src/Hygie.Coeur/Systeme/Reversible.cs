@@ -92,6 +92,30 @@ public static class Sauvegardes
         return chemin;
     }
 
+    /// <summary>Exporte ensemble des clés entières (valeur nulle) et des valeurs seules, dans un même fichier.</summary>
+    public static string Exporter(IEnumerable<(RegistryKey Racine, string SousCle, string? Valeur)> entrees, string prefixe)
+    {
+        var chemin = NouveauFichier(prefixe, ".reg");
+        var texte = new StringBuilder("Windows Registry Editor Version 5.00\r\n");
+        foreach (var groupe in entrees.GroupBy(e => (e.Racine.Name, e.SousCle)))
+        {
+            using var cle = groupe.First().Racine.OpenSubKey(groupe.Key.SousCle);
+            if (cle is null)
+                continue;
+            if (groupe.Any(e => e.Valeur is null))
+            {
+                EcrireCle(texte, cle);
+                continue;
+            }
+            texte.Append("\r\n[").Append(cle.Name).Append("]\r\n");
+            var noms = cle.GetValueNames();
+            foreach (var valeur in groupe.Select(e => e.Valeur!).Where(noms.Contains))
+                texte.Append(LigneValeur(cle, valeur)).Append("\r\n");
+        }
+        File.WriteAllText(chemin, texte.ToString(), Encoding.Unicode);
+        return chemin;
+    }
+
     private static void EcrireCle(StringBuilder texte, RegistryKey cle)
     {
         texte.Append("\r\n[").Append(cle.Name).Append("]\r\n");

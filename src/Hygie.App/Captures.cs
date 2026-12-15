@@ -47,6 +47,8 @@ internal static class Captures
         {
             page = section.Titre;
             modele.SectionCourante = section;
+            // Analyse sans effet sur le poste : la page vide ne montrerait rien.
+            (section as RegistreVM)?.AnalyserCommande.Execute(null);
             await Task.Delay(attente);
             Enregistrer(fenetre, Path.Combine(dossier, $"{++numero:00} {page}.png"));
             if (Descendant<TabControl>(fenetre) is { } onglets)

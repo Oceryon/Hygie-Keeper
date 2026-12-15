@@ -3,7 +3,7 @@ namespace Hygie.Coeur.Nettoyage;
 /// <summary>
 /// Liste des catégories proposées. Volontairement absents, parce qu'ils nuisent ou ne servent à
 /// rien sur Windows 11 : le dossier Prefetch (Windows s'en sert pour lancer les programmes plus
-/// vite), le cache des polices, le registre (voir FEUILLE-DE-ROUTE.md).
+/// vite) et le cache des polices. Le registre a sa propre page (NettoyageRegistre).
 /// </summary>
 public static class CatalogueNettoyage
 {

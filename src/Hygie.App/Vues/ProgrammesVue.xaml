@@ -6,61 +6,86 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Programmes" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
             <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui. Les applications du Microsoft Store se désinstallent depuis les Paramètres." />
-            <DockPanel Margin="0,0,0,12">
-                <Button DockPanel.Dock="Left" Content="Désinstaller" Style="{StaticResource BoutonPrincipal}" Command="{Binding DesinstallerCommande}" />
-                <Button DockPanel.Dock="Left" Content="Chercher les restes" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
-                        Command="{Binding ChercherRestesCommande}" ToolTip="Pour une entrée dont le désinstallateur a disparu" />
-                <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
-                <TextBox DockPanel.Dock="Right" Width="240" Padding="6,5" VerticalContentAlignment="Center"
-                         Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filtrer par nom ou éditeur" />
-                <TextBlock DockPanel.Dock="Right" Text="Filtrer :" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TexteDiscret}" />
-                <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-            </DockPanel>
+                       Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui." />
         </StackPanel>
 
-        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1"
-                CornerRadius="8" Padding="14" Margin="0,12,0,0" MaxHeight="260"
-                Visibility="{Binding MessageRestes, Converter={StaticResource SiTexte}}">
-            <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <Button DockPanel.Dock="Right" Content="Retirer la sélection" Style="{StaticResource BoutonPrincipal}" Padding="12,5"
-                            Command="{Binding SupprimerRestesCommande}" />
-                    <TextBlock Text="{Binding MessageRestes}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
-                               Foreground="{DynamicResource Texte}" />
-                </DockPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Restes}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="0,4">
-                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" VerticalAlignment="Top" Margin="0,2,10,0" />
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Chemin}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
-                                                   TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
-                                    </StackPanel>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
+        <TabControl Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
+            <TabItem Header="Programmes">
+                <DockPanel Margin="8">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Left" Content="Désinstaller" Style="{StaticResource BoutonPrincipal}" Command="{Binding DesinstallerCommande}" />
+                        <Button DockPanel.Dock="Left" Content="Chercher les restes" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
+                                Command="{Binding ChercherRestesCommande}" ToolTip="Pour une entrée dont le désinstallateur a disparu" />
+                        <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
+                        <TextBox DockPanel.Dock="Right" Width="240" Padding="6,5" VerticalContentAlignment="Center"
+                                 Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filtrer par nom ou éditeur" />
+                        <TextBlock DockPanel.Dock="Right" Text="Filtrer :" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource TexteDiscret}" />
+                        <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    </DockPanel>
 
-        <DataGrid ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" AutoGenerateColumns="False"
-                  IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="None"
-                  Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" RowBackground="{DynamicResource Carte}"
-                  AlternatingRowBackground="{DynamicResource CarteAlternee}" CanUserResizeRows="False" RowHeight="30">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" />
-                <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" />
-                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110" />
-                <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" />
-                <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" />
-                <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="80" />
-                <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="170" />
-            </DataGrid.Columns>
-        </DataGrid>
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1"
+                            CornerRadius="8" Padding="14" Margin="0,12,0,0" MaxHeight="260"
+                            Visibility="{Binding MessageRestes, Converter={StaticResource SiTexte}}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right" Content="Retirer la sélection" Style="{StaticResource BoutonPrincipal}" Padding="12,5"
+                                        Command="{Binding SupprimerRestesCommande}" />
+                                <TextBlock Text="{Binding MessageRestes}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Texte}" />
+                            </DockPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Restes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,4">
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Chemin}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
+                                                               TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                    <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+
+                    <DataGrid ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" AutoGenerateColumns="False"
+                              IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="None"
+                              Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" RowBackground="{DynamicResource Carte}"
+                              AlternatingRowBackground="{DynamicResource CarteAlternee}" CanUserResizeRows="False" RowHeight="30">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" />
+                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" />
+                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110" />
+                            <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" />
+                            <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="80" />
+                            <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="170" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Microsoft Store">
+                <DockPanel Margin="8">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Left" Content="Désinstaller" Style="{StaticResource BoutonPrincipal}" Command="{Binding Store.DesinstallerCommande}" />
+                        <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding Store.ActualiserCommande}" />
+                        <TextBlock Text="{Binding Store.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding Store.Applications}" SelectedItem="{Binding Store.Selection}" Style="{StaticResource Tableau}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" />
+                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" />
+                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="130" />
+                            <DataGridTextColumn Header="Installée le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </UserControl>
