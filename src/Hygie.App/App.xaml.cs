@@ -10,8 +10,6 @@ namespace Hygie.App;
 
 public partial class App : Application
 {
-    public const string ArgumentPage = "--page";
-
     private InstanceUnique? _instance;
     private ZoneNotification? _zone;
     private FenetrePrincipale? _fenetre;
@@ -22,7 +20,8 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        bool Demande(string argument) => e.Args.Contains(argument, StringComparer.OrdinalIgnoreCase);
+        var arguments = OuvertureAdministrateur.Recevoir(e.Args, out bool parTache);
+        bool Demande(string argument) => arguments.Contains(argument, StringComparer.OrdinalIgnoreCase);
 
         // L'application vit tant qu'on ne la quitte pas : la fenêtre peut se ranger dans la zone de notification.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -30,7 +29,18 @@ public partial class App : Application
         if (Demande(Installation.ArgumentDesinstaller))
         {
             base.OnStartup(e);
+            // Dans Program Files, rien ne s'efface sans ces droits : demandés avant la question, pas au milieu.
+            if (OuvertureAdministrateur.DossierSur(Environment.ProcessPath!) && !Privileges.EstAdministrateur())
+            {
+                Shutdown(Elevation.Executer(string.Join(' ', e.Args)) ?? 2);
+                return;
+            }
             Shutdown(Desinstallation.Executer(Demande(Installation.ArgumentSilencieux)));
+            return;
+        }
+        if (Demande(OuvertureAdministrateur.ArgumentActiver) || Demande(OuvertureAdministrateur.ArgumentRetirer))
+        {
+            Shutdown(ReglerAdministrateur(Demande(OuvertureAdministrateur.ArgumentActiver), arguments.FirstOrDefault(a => a.StartsWith("S-1-", StringComparison.Ordinal))));
             return;
         }
         if (!Produit.DonneesDEssai)
@@ -39,7 +49,10 @@ public partial class App : Application
         {
             // Lancé par le script d'installation : la reprise de NettoyeurPC est faite, reste à se déclarer à Windows.
             if (Demande(Installation.ArgumentInscrire))
+            {
                 Installation.Inscrire(Environment.ProcessPath!);
+                Installation.Rattacher(Environment.ProcessPath!);
+            }
             Shutdown(0);
             return;
         }
@@ -56,19 +69,26 @@ public partial class App : Application
             MettreAJourSansFenetre();
             return;
         }
-        int captures = Array.FindIndex(e.Args, a => a.Equals(Captures.Argument, StringComparison.OrdinalIgnoreCase));
-        if (captures >= 0 && captures + 1 < e.Args.Length)
+        int captures = Array.FindIndex(arguments, a => a.Equals(Captures.Argument, StringComparison.OrdinalIgnoreCase));
+        if (captures >= 0 && captures + 1 < arguments.Length)
         {
             base.OnStartup(e);
             OuvrirSuivi("captures");
             SuiviFenetre.Brancher(this);
             Ronde.Demarrer();
-            _ = Captures.ProduireAsync(this, e.Args[captures + 1], e.Args);
+            _ = Captures.ProduireAsync(this, arguments[captures + 1], arguments);
             return;
         }
 
-        _instance = InstanceUnique.Prendre(e.Args);
+        _instance = InstanceUnique.Prendre(arguments);
         if (_instance is null)
+        {
+            Shutdown(0);
+            return;
+        }
+        // L'Hygie ouverte par la tâche attend que celle-ci ait rendu la place.
+        if (!parTache && !Produit.DonneesDEssai && !Privileges.EstAdministrateur()
+            && OuvertureAdministrateur.Ouvrir(Environment.ProcessPath!, [OuvertureAdministrateur.ArgumentApres, $"{Environment.ProcessId}", .. arguments]))
         {
             Shutdown(0);
             return;
@@ -91,8 +111,26 @@ public partial class App : Application
         // StartupUri à null, ce qui faisait planter les modes sans fenêtre (--migrer, --nettoyage-auto).
         if (!Demande(Installation.ArgumentZone) || _zone is null)
         {
-            int page = Array.IndexOf(e.Args, ArgumentPage);
-            Ouvrir(page >= 0 && page + 1 < e.Args.Length ? e.Args[page + 1] : null);
+            int page = Array.IndexOf(arguments, OuvertureAdministrateur.ArgumentPage);
+            Ouvrir(page >= 0 && page + 1 < arguments.Length ? arguments[page + 1] : null);
+        }
+    }
+
+    /// <summary>Lancé en administrateur par les Réglages ou l'installation, pour ce seul geste.</summary>
+    private static int ReglerAdministrateur(bool activer, string? compte)
+    {
+        try
+        {
+            if (activer)
+                OuvertureAdministrateur.Activer(Environment.ProcessPath!, compte);
+            else
+                OuvertureAdministrateur.Retirer();
+            return 0;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or IOException)
+        {
+            Journaliser(ex);
+            return 1;
         }
     }
 

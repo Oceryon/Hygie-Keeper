@@ -1,31 +1,41 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Security.Principal;
 using System.Windows;
 using Hygie.App.VuesModeles;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.App;
 
 public static class Elevation
 {
-    /// <summary>Relance l'application en administrateur (fenêtre UAC) sur la même page, puis ferme l'instance actuelle.</summary>
+    /// <summary>Relance l'application en administrateur sur la même page, puis ferme l'instance actuelle. Windows demande l'accord, sauf ouverture en administrateur déjà activée.</summary>
     public static void Relancer()
     {
-        var exe = Environment.ProcessPath;
-        if (exe is null)
-            return;
         var page = (Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM)?.SectionCourante.Titre ?? "";
-        try
-        {
-            Process.Start(new ProcessStartInfo(exe, $"{InstanceUnique.ArgumentApres} {Environment.ProcessId} {App.ArgumentPage} \"{page}\"")
-            {
-                UseShellExecute = true,
-                Verb = "runas",
-            });
+        string[] arguments = [OuvertureAdministrateur.ArgumentApres, $"{Environment.ProcessId}", OuvertureAdministrateur.ArgumentPage, page];
+        if (OuvertureAdministrateur.Ouvrir(Environment.ProcessPath!, arguments) || Demander($"{arguments[0]} {arguments[1]} {arguments[2]} \"{page}\"") is not null)
             ((App)Application.Current).Quitter();
-        }
-        catch (Win32Exception)
-        {
-            // Élévation refusée dans la fenêtre UAC : on reste tel quel.
-        }
+    }
+
+    /// <summary>Active ou retire l'ouverture en administrateur ; faux si l'utilisateur ou Windows l'a refusé.</summary>
+    public static bool Regler(bool activer)
+    {
+        var argument = activer ? OuvertureAdministrateur.ArgumentActiver : OuvertureAdministrateur.ArgumentRetirer;
+        return Executer($"{argument} {WindowsIdentity.GetCurrent().User}") == 0;
+    }
+
+    /// <summary>Lance cet exécutable en administrateur et attend sa fin ; nul si l'accord est refusé.</summary>
+    public static int? Executer(string arguments)
+    {
+        using var processus = Demander(arguments);
+        processus?.WaitForExit();
+        return processus?.ExitCode;
+    }
+
+    private static Process? Demander(string arguments)
+    {
+        try { return Process.Start(new ProcessStartInfo(Environment.ProcessPath!, arguments) { UseShellExecute = true, Verb = "runas" }); }
+        catch (Win32Exception) { return null; }  // refusé dans la fenêtre de Windows : on reste tel quel
     }
 }

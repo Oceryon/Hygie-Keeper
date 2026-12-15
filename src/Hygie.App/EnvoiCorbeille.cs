@@ -37,7 +37,7 @@ internal static class EnvoiCorbeille
     public static void Montrer(string chemin)
     {
         if (File.Exists(chemin) || Directory.Exists(chemin))
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{chemin}\"") { UseShellExecute = true });
+            Lancement.Ouvrir("explorer.exe", $"/select,\"{chemin}\"");
     }
 
     private static string Liste(IReadOnlyList<string> chemins) =>

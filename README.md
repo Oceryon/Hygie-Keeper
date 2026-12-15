@@ -19,7 +19,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 - Espace disque : dossiers les plus lourds, types de fichiers, plus gros fichiers, doublons par SHA-256, même photo en plusieurs définitions.
 - Supervision : 44 veilleurs notent ce qui se passe et ce qui change sur le PC (ressources, démarrage, services, protections, caméra et micro, pannes, appareils, fichiers) ; chacun se coupe, se règle et notifie ou non. Un onglet montre en direct le processeur, la mémoire, les programmes actifs et la santé des disques.
 - Historique : détail de chaque nettoyage, recherche d'un fichier supprimé, sauvegardes restaurables en un clic.
-- Réglages : nettoyage planifié chaque semaine, exclusions, suivi détaillé, icône près de l'horloge, démarrage avec Windows, désinstallation.
+- Réglages : nettoyage planifié chaque semaine, exclusions, suivi détaillé, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, désinstallation.
 - Dossiers protégés : masquage et verrou NTFS par mot de passe, chiffrement par Windows (EFS) en option ; limites dans [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
 
 ## Installer
@@ -28,13 +28,25 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 powershell -NoProfile -File outils\installer.ps1
 ```
 
-Publie l'application dans `%LocalAppData%\Programs\Hygie` et crée le raccourci du menu Démarrer et déclare l'application à Windows : elle se désinstalle depuis « Applications installées ». La même commande met à jour une installation (application quittée, icône de la zone de notification comprise).
+Publie l'application dans `C:\Program Files\Hygie` (Windows demande l'accord une fois), crée le raccourci du menu Démarrer et déclare l'application à Windows : elle se désinstalle depuis « Applications installées ». La même commande met à jour une installation (application quittée, icône de la zone de notification comprise).
 
 ## Ce que voit la supervision
 
 Elle ne voit que pendant que l'application tourne, fenêtre ouverte ou rangée près de l'horloge. Au retour, elle compare avec ses derniers repères et signale ce qui a changé entre-temps.
 
 Son journal reste dans `%LocalAppData%\Hygie\supervision`, 90 jours par défaut ; rien n'est envoyé. Elle ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Elle signale, elle ne bloque rien : ce n'est pas un antivirus.
+
+## Ouverture en administrateur
+
+Installée, l'application s'ouvre en administrateur sans que Windows le demande à chaque fois. Cela se coupe dans les Réglages, et les mises à jour gardent ce choix.
+
+Le principe : une tâche du Planificateur sans déclencheur, « Hygie - administrateur », créée avec l'accord donné à la première installation. Hygie lancée normalement lui demande de l'ouvrir, puis se retire. Les précautions :
+
+- l'application est dans Program Files et la tâche n'est modifiable que par un administrateur : sinon, n'importe quel programme en ferait sa porte d'entrée ;
+- la tâche ne laisse passer que trois demandes : ouvrir une page, se ranger dans la zone, attendre la fin d'une autre Hygie ;
+- les dossiers, fichiers et sites ouverts depuis Hygie le sont par le Bureau, avec des droits ordinaires.
+
+Ce que cela coûte : un logiciel malveillant déjà actif dans ta session peut viser un programme ouvert en administrateur plus facilement que la fenêtre d'accord de Windows. Un lecteur réseau monté dans l'Explorateur peut aussi être invisible d'Hygie.
 
 ## Développer
 
@@ -60,7 +72,7 @@ Pour essayer l'application sans toucher à ses vraies données, donner un autre 
 $env:HYGIE_DONNEES = "$env:TEMP\hygie-essai"; .\src\Hygie.App\bin\Release\net10.0-windows10.0.19041.0\Hygie.exe --captures "$env:TEMP\captures" --sombre
 ```
 
-L'application démarre sans droits administrateur. Les catégories système (Windows Update, Windows\Temp, vidages mémoire) sont alors grisées ; le bouton « Relancer en administrateur » les débloque.
+Compilée et lancée depuis le dépôt, l'application démarre sans droits administrateur. Les catégories système (Windows Update, Windows\Temp, vidages mémoire) sont alors grisées ; le bouton « Relancer en administrateur » les débloque.
 
 ## Organisation
 

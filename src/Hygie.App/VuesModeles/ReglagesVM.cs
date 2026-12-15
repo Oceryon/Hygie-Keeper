@@ -10,6 +10,8 @@ namespace Hygie.App.VuesModeles;
 public sealed class ReglagesVM : Section
 {
     private Preferences _preferences = Preferences.Lire();
+    private bool _administrateur;
+    private string _message = "";
 
     public override string Titre => "Réglages";
     public override string Icone => "";
@@ -23,11 +25,11 @@ public sealed class ReglagesVM : Section
     public ICommand OuvrirDonneesCommande { get; } = new Commande(() =>
     {
         Directory.CreateDirectory(Produit.Donnees);
-        Process.Start(new ProcessStartInfo(Produit.Donnees) { UseShellExecute = true });
+        Lancement.Ouvrir(Produit.Donnees);
     });
 
     public ICommand OuvrirDepotCommande { get; } = new Commande(() =>
-        Process.Start(new ProcessStartInfo("https://codeberg.org/oceryon/hygie") { UseShellExecute = true }));
+        Lancement.Ouvrir("https://codeberg.org/oceryon/hygie"));
 
     // Dans un processus à part : celui-ci doit se fermer pour que son dossier puisse partir.
     public ICommand DesinstallerCommande { get; } = new Commande(() =>
@@ -62,6 +64,36 @@ public sealed class ReglagesVM : Section
         }
     }
 
+    public bool PeutOuvrirEnAdministrateur { get; } = OuvertureAdministrateur.DossierSur(Environment.ProcessPath!);
+
+    public string EtatAdministrateur => (Privileges.EstAdministrateur() ? "Hygie est ouverte en administrateur." : "Hygie est ouverte sans ces droits.")
+        + (PeutOuvrirEnAdministrateur ? "" : " Réglage réservé à une installation dans Program Files : ailleurs, n'importe quel programme pourrait remplacer Hygie et recevoir ses droits.");
+
+    public bool OuvrirEnAdministrateur
+    {
+        get => _administrateur;
+        set
+        {
+            if (value != _administrateur && !Elevation.Regler(value))
+                Message = value ? "Windows n'a pas donné son accord, rien n'a changé." : "Le réglage n'a pas pu être retiré, rien n'a changé.";
+            else
+                Message = value ? "C'est fait : dès la prochaine ouverture, sans question." : "";
+            LireAdministrateur();
+        }
+    }
+
+    public string Message
+    {
+        get => _message;
+        private set => Changer(ref _message, value);
+    }
+
+    private void LireAdministrateur()
+    {
+        _administrateur = OuvertureAdministrateur.Active(Environment.ProcessPath!);
+        Signaler(nameof(OuvrirEnAdministrateur));
+    }
+
     public bool SuiviDetaille
     {
         get => _preferences.SuiviDetaille;
@@ -76,12 +108,12 @@ public sealed class ReglagesVM : Section
     }
 
     public ICommand OuvrirSuiviCommande { get; } = new Commande(() =>
-        Process.Start(new ProcessStartInfo(Suivi.Fichier!) { UseShellExecute = true }), () => Suivi.Fichier is not null);
+        Lancement.Ouvrir(Suivi.Fichier!), () => Suivi.Fichier is not null);
 
     public ICommand OuvrirDossierSuiviCommande { get; } = new Commande(() =>
     {
         Directory.CreateDirectory(Suivi.Dossier);
-        Process.Start(new ProcessStartInfo(Suivi.Dossier) { UseShellExecute = true });
+        Lancement.Ouvrir(Suivi.Dossier);
     });
 
     public override void Activer()
@@ -89,6 +121,7 @@ public sealed class ReglagesVM : Section
         _preferences = Preferences.Lire();
         Planification.LirePlanification();
         Exclusions.ChargerExclusions();
+        LireAdministrateur();
         Signaler("");
     }
 

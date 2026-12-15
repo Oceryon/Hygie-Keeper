@@ -112,7 +112,7 @@ public sealed class ElementDemarrageVM : ObservableObject
     private void OuvrirEmplacement()
     {
         if (_element.Executable is { } exe && File.Exists(exe))
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{exe}\"") { UseShellExecute = true });
+            Lancement.Ouvrir("explorer.exe", $"/select,\"{exe}\"");
     }
 }
 
@@ -175,7 +175,7 @@ public sealed class DemarrageVM : Section
     public ICommand OuvrirSauvegardesCommande { get; } = new Commande(() =>
     {
         Directory.CreateDirectory(Sauvegardes.Dossier);
-        Process.Start(new ProcessStartInfo(Sauvegardes.Dossier) { UseShellExecute = true });
+        Lancement.Ouvrir(Sauvegardes.Dossier);
     });
     public ICollectionView VueElements { get; }
 

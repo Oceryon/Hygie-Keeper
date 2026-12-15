@@ -9,6 +9,15 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.15, 15/12/2026)
+
+Ouverture en administrateur, demandée par Oceryon pour ne plus rencontrer de limitation :
+
+- Une tâche du Planificateur, créée une seule fois avec l'accord de l'utilisateur, ouvre Hygie avec ces droits sans question, démarrage avec Windows compris. Exiger l'administrateur dans l'exécutable aurait posé la question à chaque ouverture et bloqué le démarrage avec Windows.
+- Installation dans Program Files au lieu du profil : c'est la condition pour que cette tâche ne serve pas de porte d'entrée à un autre programme. L'ancienne installation est retirée ; démarrage avec Windows et tâches planifiées suivent.
+- Le nettoyage planifié passe en administrateur si l'ouverture l'est au moment où on l'enregistre. Les mises à jour hebdomadaires restent sans ces droits, car certains installateurs les refusent ; depuis la page Mises à jour, ceux-là sont relancés avec des droits ordinaires, dans leur propre fenêtre.
+- Dossiers, fichiers et sites ouverts depuis Hygie gardent des droits ordinaires.
+
 ## Fait (v1.14, 15/12/2026)
 
 Supervision, demandée par Oceryon : des yeux pour l'application qui tourne en fond, chaque type de surveillance réglable.

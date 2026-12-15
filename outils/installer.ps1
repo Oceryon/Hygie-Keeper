@@ -1,22 +1,51 @@
-﻿# Publie Hygie dans %LocalAppData%\Programs\Hygie et (re)crée son raccourci du menu Démarrer.
+﻿# Publie Hygie dans Program Files et (re)crée son raccourci du menu Démarrer.
 # Sert aussi à mettre à jour une installation existante : ferme d'abord l'application.
+# Windows demande ton accord une fois, pour la seule copie dans Program Files : Hygie peut s'ouvrir en administrateur,
+# donc aucun programme sans ces droits ne doit pouvoir remplacer ses fichiers.
 # Usage : powershell -NoProfile -File outils\installer.ps1
+param([string]$Copier, [string]$Compte)
 $ErrorActionPreference = 'Stop'
 $depot = Split-Path $PSScriptRoot
-$cible = Join-Path $env:LOCALAPPDATA 'Programs\Hygie'
+$cible = Join-Path $env:ProgramFiles 'Hygie'
+
+# Second temps, en administrateur : ce script s'est relancé lui-même. Sa fenêtre se ferme aussitôt, d'où le fichier.
+if ($Copier) {
+    $compteRendu = "$Copier.txt"
+    try {
+        $premiere = -not (Test-Path (Join-Path $cible 'Hygie.exe'))
+        # En miroir : les fichiers que la nouvelle version n'utilise plus disparaissent.
+        robocopy $Copier $cible /MIR /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "Copie incomplète dans $cible (code robocopy $LASTEXITCODE) : relance ce script." }
+        # L'ouverture en administrateur s'active à la première installation ; ensuite, le choix fait dans les Réglages est gardé.
+        if ($premiere) {
+            $p = Start-Process (Join-Path $cible 'Hygie.exe') '--activer-administrateur', $Compte -PassThru -Wait
+            if ($p.ExitCode -ne 0) { [IO.File]::WriteAllText($compteRendu, "Hygie est installée, mais s'ouvrira sans droits d'administrateur : détail dans %LocalAppData%\Hygie\erreurs.log.") }
+        }
+        exit 0
+    }
+    catch { [IO.File]::WriteAllText($compteRendu, $_.Exception.Message); exit 1 }
+}
 
 if (Get-Process Hygie, NettoyeurPC -ErrorAction SilentlyContinue) {
     throw "L'application est ouverte : quitte-la avant de la mettre à jour (clic droit sur son icône près de l'horloge, « Quitter »)."
 }
 
-# Publié à part puis recopié en miroir : les fichiers que la nouvelle version n'utilise plus disparaissent,
-# et une publication ratée laisse l'installation en place intacte.
-$neuf = "$cible.neuf"
+# Publié à part : une publication ratée laisse l'installation en place intacte.
+$neuf = Join-Path $env:LOCALAPPDATA 'Programs\Hygie.neuf'
 if (Test-Path $neuf) { Remove-Item -Recurse -Force $neuf }
+if (Test-Path "$neuf.txt") { Remove-Item -Force "$neuf.txt" }
 dotnet publish (Join-Path $depot 'src\Hygie.App') -c Release -o $neuf --nologo
 if ($LASTEXITCODE -ne 0) { throw "Échec de la publication (code $LASTEXITCODE) : l'installation en place n'a pas changé." }
-robocopy $neuf $cible /MIR /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
-if ($LASTEXITCODE -ge 8) { throw "Copie incomplète dans $cible (code robocopy $LASTEXITCODE) : relance ce script." }
+
+Write-Host "Windows va demander ton accord pour copier Hygie dans $cible."
+$moi = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+try {
+    $copie = Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Copier `"$neuf`" -Compte $moi"
+}
+catch { throw "Accord refusé : l'installation en place n'a pas changé." }
+$dit = if (Test-Path "$neuf.txt") { Get-Content -Raw -Encoding UTF8 "$neuf.txt"; Remove-Item -Force "$neuf.txt" }
+if ($copie.ExitCode -ne 0) { throw "Copie impossible : $dit" }
+if ($dit) { Write-Warning $dit }
 Remove-Item -Recurse -Force $neuf
 
 $raccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'Hygie Cleaner.lnk'
@@ -34,8 +63,11 @@ if (Test-Path $ancienNom) { Remove-Item -Force $ancienNom }
 # dans « Applications installées » de Windows, d'où il se désinstalle.
 & (Join-Path $cible 'Hygie.exe') --inscrire | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Hygie est copié dans $cible, mais ne s'est pas déclaré à Windows (code $LASTEXITCODE) : relance ce script." }
-$ancienne = Join-Path $env:LOCALAPPDATA 'Programs\NettoyeurPC'
-if (Test-Path $ancienne) { Remove-Item -Recurse -Force $ancienne; Write-Host "Ancienne installation retirée : $ancienne" }
+# Avant la version 1.15, Hygie s'installait dans le profil.
+foreach ($nom in 'NettoyeurPC', 'Hygie') {
+    $ancienne = Join-Path $env:LOCALAPPDATA "Programs\$nom"
+    if (Test-Path (Join-Path $ancienne "$nom.exe")) { Remove-Item -Recurse -Force $ancienne; Write-Host "Ancienne installation retirée : $ancienne" }
+}
 $ancienRaccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'NettoyeurPC.lnk'
 if (Test-Path $ancienRaccourci) { Remove-Item -Force $ancienRaccourci }
 

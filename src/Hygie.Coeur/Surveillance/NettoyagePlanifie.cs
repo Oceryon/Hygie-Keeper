@@ -14,7 +14,8 @@ public sealed record Planification(DayOfWeek Jour, int Heure, string Executable,
 }
 
 /// <summary>
-/// Nettoyage hebdomadaire par une tâche du Planificateur, au nom de l'utilisateur et sans élévation :
+/// Nettoyage hebdomadaire par une tâche du Planificateur, au nom de l'utilisateur, et avec les droits
+/// d'administrateur seulement si Hygie s'ouvre toujours ainsi :
 /// Hygie.exe --nettoyage-auto. Rattrapée au prochain démarrage si le PC était éteint, jamais
 /// lancée sur batterie.
 /// </summary>
@@ -66,16 +67,17 @@ public static class NettoyagePlanifie
     }
 
     /// <param name="limite">Durée maximale, au format ISO 8601. Windows tue le passage qui la dépasse.</param>
+    /// <param name="eleve">Passage en administrateur : à ne demander que pour un exécutable que rien ne peut remplacer.</param>
     public static void Enregistrer(string executable, DayOfWeek jour, int heure, string nom = NomParDefaut,
         string argument = Argument, string description = "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).",
-        string limite = "PT1H")
+        string limite = "PT1H", bool eleve = false)
     {
         dynamic service = Service();
         dynamic definition = service.NewTask(0);
         definition.RegistrationInfo.Author = "Hygie";
         definition.RegistrationInfo.Description = description;
         definition.Principal.LogonType = JetonInteractif;
-        definition.Principal.RunLevel = 0;
+        definition.Principal.RunLevel = eleve ? 1 : 0;
         definition.Settings.StartWhenAvailable = true;
         definition.Settings.DisallowStartIfOnBatteries = true;
         // Commencé, un passage finit même si le portable est débranché : interrompre un installateur abîme le logiciel.
@@ -95,6 +97,24 @@ public static class NettoyagePlanifie
         Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {jour} à {heure} h, {executable} {argument}");
         try { Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null); }
         catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
+    }
+
+    /// <summary>L'application a changé de dossier : la tâche la suit, sans rien perdre de ses autres réglages.</summary>
+    public static void Rattacher(string nom, string executable)
+    {
+        try
+        {
+            dynamic dossier = Dossier();
+            dynamic definition = dossier.GetTask(nom).Definition;
+            dynamic action = definition.Actions.Item(1);
+            if ((int)action.Type != ActionExecutable || string.Equals((string)action.Path, executable, StringComparison.OrdinalIgnoreCase)
+                || !Path.GetFileName((string)action.Path).Equals("Hygie.exe", StringComparison.OrdinalIgnoreCase))
+                return;
+            action.Path = executable;
+            dossier.RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
+            Systeme.Suivi.Noter("planificateur", $"« {nom} » suit l'application : {executable}");
+        }
+        catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("planificateur", e); }
     }
 
     /// <summary>Une tâche enregistrée par Hygie lancé en administrateur ne se change ni ne se retire sans ces droits.</summary>

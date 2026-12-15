@@ -299,7 +299,7 @@ public sealed class SupervisionVM : Section
         OuvrirDossierCommande = new Commande(() =>
         {
             Directory.CreateDirectory(Ronde.Journal.Dossier);
-            Process.Start(new ProcessStartInfo(Ronde.Journal.Dossier) { UseShellExecute = true });
+            Lancement.Ouvrir(Ronde.Journal.Dossier);
         });
         OrigineCommande = new Commande(RemettreOrigine, () => _preferences.Veilleurs.Count > 0);
         AjouterDossierCommande = new Commande(AjouterDossier);

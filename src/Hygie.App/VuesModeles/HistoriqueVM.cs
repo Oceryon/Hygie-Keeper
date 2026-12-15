@@ -97,13 +97,13 @@ public sealed class HistoriqueVM : Section
     {
         ChercherCommande = new CommandeAsynchrone(ChercherAsync, () => Recherche.Trim().Length >= 2);
         OuvrirJournalCommande = new Commande(
-            () => Process.Start(new ProcessStartInfo(Passage!.Journal.Chemin) { UseShellExecute = true }), () => Passage is not null);
+            () => Lancement.Ouvrir(Passage!.Journal.Chemin), () => Passage is not null);
         RestaurerCommande = new CommandeAsynchrone(RestaurerAsync, () => Sauvegarde is not null);
         RetirerSauvegardeCommande = new Commande(RetirerSauvegarde, () => Sauvegarde is not null);
         OuvrirSauvegardesCommande = new Commande(() =>
         {
             Directory.CreateDirectory(Sauvegardes.Dossier);
-            Process.Start(new ProcessStartInfo(Sauvegardes.Dossier) { UseShellExecute = true });
+            Lancement.Ouvrir(Sauvegardes.Dossier);
         });
     }
 

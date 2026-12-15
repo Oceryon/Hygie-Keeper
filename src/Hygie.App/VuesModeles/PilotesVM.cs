@@ -46,7 +46,7 @@ public sealed class PiloteGraphiqueVM(PiloteGraphique pilote)
     }.OfType<string>());
 
     public ICommand OuvrirPageCommande { get; } = new Commande(() =>
-        Process.Start(new ProcessStartInfo(pilote.PageOfficielle!) { UseShellExecute = true }));
+        Lancement.Ouvrir(pilote.PageOfficielle!));
 }
 
 public sealed class PilotesVM : ObservableObject

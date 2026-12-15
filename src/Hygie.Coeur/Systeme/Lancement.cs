@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
 namespace Hygie.Coeur.Systeme;
 
 /// <summary>
@@ -15,6 +18,30 @@ public static class Lancement
         int fenetre = 0;
         dynamic bureau = shell.Windows().FindWindowSW(0, Type.Missing, Bureau, ref fenetre, AvecObjet)
             ?? throw new InvalidOperationException("Le Bureau de Windows ne répond pas.");
-        bureau.Document.Application.ShellExecute(executable, arguments, Path.GetDirectoryName(executable) ?? "", "open", 1);
+        var dossier = Path.IsPathFullyQualified(executable) ? Path.GetDirectoryName(executable) ?? "" : "";
+        bureau.Document.Application.ShellExecute(executable, arguments, dossier, "open", 1);
     }
+
+    /// <summary>Ouvre un dossier, un fichier ou une adresse : le navigateur ou le bloc-notes n'ont pas à devenir administrateurs.</summary>
+    public static void Ouvrir(string cible, string arguments = "")
+    {
+        if (Privileges.EstAdministrateur())
+            try
+            {
+                CederPremierPlan();
+                Ordinaire(cible, arguments);
+                return;
+            }
+            catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            {
+                Suivi.NoterErreur("lancement ordinaire", e);
+            }
+        Process.Start(new ProcessStartInfo(cible, arguments) { UseShellExecute = true })?.Dispose();
+    }
+
+    /// <summary>Laisse la fenêtre qui va s'ouvrir passer devant : lancée par un autre processus, elle clignoterait seulement.</summary>
+    internal static void CederPremierPlan() => AllowSetForegroundWindow(-1);
+
+    [DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int processus);
 }

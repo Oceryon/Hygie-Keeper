@@ -94,7 +94,8 @@ public sealed class PlanificationVM : ObservableObject
     {
         try
         {
-            NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure);
+            NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure,
+                eleve: Privileges.EstAdministrateur() && OuvertureAdministrateur.Active(Environment.ProcessPath!));
         }
         catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
         LirePlanification();

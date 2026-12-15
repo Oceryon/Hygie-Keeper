@@ -23,6 +23,19 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Droits d'administrateur" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
+            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel>
+                    <CheckBox IsChecked="{Binding OuvrirEnAdministrateur}" IsEnabled="{Binding PeutOuvrirEnAdministrateur}"
+                              Content="Toujours ouvrir Hygie en administrateur, sans que Windows le demande à chaque fois" />
+                    <TextBlock TextWrapping="Wrap" Margin="26,6,0,0" Foreground="{DynamicResource TexteDiscret}"
+                               Text="Windows demande ton accord une seule fois, ici. Les dossiers, fichiers et sites ouverts depuis Hygie gardent des droits ordinaires." />
+                    <TextBlock Text="{Binding EtatAdministrateur, Mode=OneWay}" TextWrapping="Wrap" Margin="26,6,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="26,6,0,0" Foreground="{DynamicResource Texte}"
+                               Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+                </StackPanel>
+            </Border>
+
             <StackPanel DataContext="{Binding Planification}">
                 <TextBlock Text="Nettoyage planifié" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
                 <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
