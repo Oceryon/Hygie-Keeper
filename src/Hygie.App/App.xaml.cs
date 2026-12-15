@@ -62,6 +62,7 @@ public partial class App : Application
             base.OnStartup(e);
             OuvrirSuivi("captures");
             SuiviFenetre.Brancher(this);
+            Ronde.Demarrer();
             _ = Captures.ProduireAsync(this, e.Args[captures + 1], e.Args);
             return;
         }
@@ -83,6 +84,7 @@ public partial class App : Application
         base.OnStartup(e);
         Theme.Suivre(this);
         _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()));
+        Ronde.Demarrer();
         AppliquerZone();
 
         // La fenêtre s'ouvre ici et pas par StartupUri dans App.xaml : WPF refuse de remettre
@@ -102,7 +104,7 @@ public partial class App : Application
     }
 
     /// <summary>Montre la fenêtre, en la créant au besoin (lancement direct dans la zone), sur la page demandée.</summary>
-    private void Ouvrir(string? page = null)
+    public void Ouvrir(string? page = null)
     {
         if (_fenetre is null)
         {
@@ -157,7 +159,7 @@ public partial class App : Application
     {
         bool voulue = Preferences.Lire().IconeZone;
         if (voulue && _zone is null)
-            _zone = new ZoneNotification(() => Ouvrir(), Quitter);
+            _zone = new ZoneNotification(Ouvrir, Quitter);
         else if (!voulue)
         {
             _zone?.Dispose();
@@ -168,6 +170,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _zone?.Dispose();
+        Ronde.Arreter();
         _instance?.Dispose();
         Suivi.Fermer($"code {e.ApplicationExitCode}");
         base.OnExit(e);

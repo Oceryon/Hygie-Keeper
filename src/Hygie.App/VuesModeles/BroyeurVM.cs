@@ -119,6 +119,9 @@ public sealed class BroyeurVM : Section
         catch (InvalidOperationException e) { Resume = e.Message; }
         finally
         {
+            // Un téléchargement broyé a pu être noté à son arrivée ; interrompu ou pas, son nom s'en va aussi.
+            try { await Task.Run(() => Ronde.Journal.Retirer(liste)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Resume += " Le journal de supervision n'a pas pu être purgé de leurs noms."; }
             EnCours = false;
             _annulation = null;
             CommandManager.InvalidateRequerySuggested();

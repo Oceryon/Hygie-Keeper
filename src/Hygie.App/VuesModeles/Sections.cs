@@ -78,7 +78,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new ProgrammesVM { Groupe = "Logiciels" },
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
-            new SurveillanceVM { Groupe = "Le PC" },
+            new SupervisionVM { Groupe = "Le PC" },
             new NettoyageVM("Confidentialité", "\uEA18", "Confidentialité",
                 "Traces d'utilisation de Windows et des navigateurs. Jamais les mots de passe ; cookies décochés (ils déconnectent des sites) ; navigateur fermé obligatoire pour ses bases.",
                 Hygie.Coeur.Confidentialite.CatalogueConfidentialite.Toutes()) { Groupe = "Vie privée" },

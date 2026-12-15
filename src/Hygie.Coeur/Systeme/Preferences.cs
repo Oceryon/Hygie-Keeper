@@ -42,6 +42,23 @@ public sealed class Preferences
     /// <summary>Suivi détaillé de l'application, gardé trente jours sur ce PC.</summary>
     public bool SuiviDetaille { get; set; } = true;
 
+    /// <summary>Les veilleurs tournent tant que l'application tourne.</summary>
+    public bool SupervisionActive { get; set; } = true;
+
+    public bool NotificationsSupervision { get; set; } = true;
+
+    /// <summary>Durée de conservation du journal de supervision, en jours.</summary>
+    public int JoursSupervision { get; set; } = 90;
+
+    /// <summary>Veilleurs dont le réglage s'écarte de celui d'origine, par identifiant.</summary>
+    public Dictionary<string, Supervision.ReglageVeilleur> Veilleurs { get; set; } = [];
+
+    /// <summary>Dossiers dont l'utilisateur veut voir tout ce qui bouge.</summary>
+    public List<string> DossiersSurveilles { get; set; } = [];
+
+    /// <summary>Dernier moment où les événements ont été regardés : les suivants sont nouveaux.</summary>
+    public DateTime? EvenementsVus { get; set; }
+
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
     public static Preferences Lire()

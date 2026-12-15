@@ -1,0 +1,209 @@
+using System.Diagnostics.Eventing.Reader;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Hygie.Coeur.Surveillance;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.Coeur.Supervision;
+
+/// <summary>Comment chaque observation se dit, et les petites mesures que plusieurs veilleurs partagent.</summary>
+public static partial class CatalogueSupervision
+{
+    private static string Ou(string valeur) => valeur.Length == 0 ? "rien" : valeur;
+
+    private static string Passage(Changement c) => c.Nature switch
+    {
+        NatureChangement.Apparu => $"Maintenant : {Ou(c.Apres)}.",
+        NatureChangement.Disparu => $"Avant : {Ou(c.Avant)}.",
+        _ => $"Avant : {Ou(c.Avant)}. Maintenant : {Ou(c.Apres)}.",
+    };
+
+    private static string Majuscule(string mot) => char.ToUpper(mot[0], CultureInfo.GetCultureInfo("fr-FR")) + mot[1..];
+
+    // --- Programmes ---
+
+    private static readonly IdentitesProgrammes Identites = new();
+
+    private static string NomDe(Contexte c, int id) => c.Mesures.Processus().FirstOrDefault(p => p.Id == id)?.Nom ?? "";
+
+    private static IdentiteProgramme Identite(Contexte c, string nom) =>
+        Identites.Lire(new EtatProgramme(nom, 0, 0, 1, c.Mesures.Processus().FirstOrDefault(p => p.Nom.Equals(nom, StringComparison.OrdinalIgnoreCase))?.Id ?? 0));
+
+    private static string Nom(Contexte c, string nom) =>
+        Identite(c, nom).Description is var description && description.Equals(nom, StringComparison.OrdinalIgnoreCase) ? nom : $"{description} ({nom})";
+
+    private static string? Chemin(Contexte c, string nom) => Identite(c, nom).Chemin;
+
+    private static string PlusGros(Contexte c) => string.Join(", ", c.Mesures.Processus().GroupBy(p => p.Nom)
+        .Select(g => (Nom: g.Key, Taille: g.Sum(p => p.MemoireTravail))).OrderByDescending(g => g.Taille).Take(3)
+        .Select(g => $"{Nom(c, g.Nom)} {FormatTaille.Texte(g.Taille)}"));
+
+    private static Dictionary<string, double> HorsPremierPlan(Contexte c, IReadOnlyDictionary<string, double> parts)
+    {
+        var devant = NomDe(c, MesuresCommunes.PremierPlan());
+        // dwm dessine le bureau pour tout le monde : sa charge est celle de la fenêtre qu'on regarde.
+        return parts.Where(p => !p.Key.Equals(devant, StringComparison.OrdinalIgnoreCase) && !p.Key.Equals("dwm", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static Dictionary<string, double> ParNom(Contexte c, IReadOnlyDictionary<int, double> parts)
+    {
+        var noms = c.Mesures.Processus().ToDictionary(p => p.Id, p => p.Nom);
+        return parts.Where(p => noms.ContainsKey(p.Key)).GroupBy(p => noms[p.Key], StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => Math.Min(100, g.Sum(p => p.Value)));
+    }
+
+    private static IEnumerable<(string, Vu)> Connexions(Contexte c, Func<Connexion, bool> retenir, Func<string, IEnumerable<Connexion>, Vu> decrire)
+    {
+        // Le processus 0 porte les connexions déjà fermées.
+        var parProgramme = TableConnexions.Lire().Where(x => x.Processus != 0 && retenir(x)).GroupBy(x => NomDe(c, x.Processus)).Where(g => g.Key.Length > 0);
+        return parProgramme.Select(g => (g.Key, decrire(g.Key, g)));
+    }
+
+    /// <summary>Part du processeur entier prise par chaque programme depuis la lecture précédente.</summary>
+    internal sealed class ChargeProcesseur
+    {
+        private Dictionary<(int, long), TimeSpan> _avant = [];
+        private long _instant;
+
+        public Dictionary<string, double> Lire(IReadOnlyList<ProcessusVu> processus, long instant)
+        {
+            double disponible = _instant == 0 ? 0 : (instant - _instant) * (double)Environment.ProcessorCount;
+            var parts = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            if (disponible > 0)
+                foreach (var p in processus)
+                    if (_avant.TryGetValue((p.Id, p.Creation), out var avant))
+                        parts[p.Nom] = parts.GetValueOrDefault(p.Nom) + 100 * (p.Cpu - avant).TotalMilliseconds / disponible;
+            _avant = processus.ToDictionary(p => (p.Id, p.Creation), p => p.Cpu);
+            _instant = instant;
+            return parts;
+        }
+    }
+
+    /// <summary>Exécutables lancés, chacun regardé une fois. Les numéros du chemin ne comptent pas : une mise à jour n'est pas un inconnu.</summary>
+    internal sealed partial class Lancements
+    {
+        private HashSet<(int, long)> _regardes = [];
+
+        public IEnumerable<(string, Vu)> Lire(IReadOnlyList<ProcessusVu> processus)
+        {
+            var vus = new List<(string, Vu)>();
+            var neufs = processus.Where(p => !_regardes.Contains((p.Id, p.Creation))).ToList();
+            _regardes = processus.Select(p => (p.Id, p.Creation)).ToHashSet();
+            if (neufs.Count == 0)
+                return vus;
+            var protege = SondeDossiers.Protege();
+            foreach (var p in neufs)
+                if (Processus.Chemin(p.Id) is { } chemin && !protege(chemin))
+                    vus.Add((Cle(chemin), Decrire(p.Nom, chemin)));
+            return vus;
+        }
+
+        internal static string Cle(string chemin) => Nombres().Replace(chemin, "#");
+
+        internal static Vu Decrire(string nom, string chemin)
+        {
+            bool douteux = new[] { Path.GetTempPath(), Suggestions.Examen.DossierTelechargements(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") }
+                .Any(d => Chemins.EstDans(chemin, d.TrimEnd('\\')));
+            return new Vu(douteux ? Gravite.Attention : Gravite.Information, $"Premier lancement de {nom}",
+                douteux ? $"Depuis {Path.GetDirectoryName(chemin)} : un installateur, en général." : chemin, chemin);
+        }
+
+        [GeneratedRegex(@"\d+")]
+        private static partial Regex Nombres();
+    }
+
+    /// <summary>Bureau, Documents, Images… sans ceux qui sont rangés dans un autre.</summary>
+    internal static List<string> DossiersPersonnels()
+    {
+        var dossiers = new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.MyVideos }
+            .Select(Environment.GetFolderPath).Where(d => d.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return dossiers.Where(d => !dossiers.Any(autre => autre != d && Chemins.EstDans(d, autre))).ToList();
+    }
+
+    // --- Changements et journaux ---
+
+    internal static Vu Demarrage(Changement c)
+    {
+        var nom = Releves.Parties(c.Cle)[^1];
+        if (c.Nature == NatureChangement.Disparu)
+            return new(Gravite.Information, $"{nom} ne se lance plus au démarrage");
+        var apres = c.Apres.Split(Releves.Separateur, 2);
+        if (c.Nature == NatureChangement.Apparu)
+            return new(Gravite.Attention, $"{nom} se lance maintenant au démarrage", apres[^1]);
+        var avant = c.Avant.Split(Releves.Separateur, 2);
+        return avant[0] != apres[0]
+            ? new(Gravite.Information, $"{nom} au démarrage : {apres[0]}")
+            : new(Gravite.Attention, $"{nom} a changé de commande au démarrage", $"Avant : {avant[^1]}. Maintenant : {apres[^1]}.");
+    }
+
+    internal static Vu? Capteur(Changement c)
+    {
+        if (c.Nature == NatureChangement.Disparu)
+            return null;
+        var (objet, qui) = (Releves.Parties(c.Cle)[0], Releves.Parties(c.Apres)[^1]);
+        var chemin = qui.Contains('\\') ? qui : null;
+        var nom = chemin is null ? qui : Path.GetFileNameWithoutExtension(qui);
+        long[] avant = Instants(c.Avant), apres = Instants(c.Apres);
+        // Windows remet la fin à zéro tant que l'usage dure.
+        bool enCours = apres[1] < apres[0];
+        var debut = DateTime.FromFileTime(apres[0]);
+        var detail = enCours ? "En cours." : $"Pendant {SondeConnexion.Duree(TimeSpan.FromTicks(apres[1] - apres[0]))}.";
+        if (c.Nature == NatureChangement.Apparu)
+            return new(Gravite.Attention, $"{nom} utilise {objet} pour la première fois", detail, chemin, debut);
+        if (avant[0] != apres[0])
+            return new(Gravite.Information, $"{nom} utilise {objet}", detail, chemin, debut);
+        return enCours ? null : new(Gravite.Information, $"{nom} a fini d'utiliser {objet}", detail, chemin, DateTime.FromFileTime(apres[1]));
+    }
+
+    private static long[] Instants(string valeur) => valeur.Length == 0 ? [0, 0] : [.. Releves.Parties(valeur).Take(2).Select(v => long.Parse(v, CultureInfo.InvariantCulture))];
+
+    private static Vu? OuvertureADistance(EventRecord e) => SondeJournal.Propriete(e, 2) is { Length: > 0 } origine && origine != "LOCAL"
+        ? new(Gravite.Alerte, $"Session ouverte à distance par {SondeJournal.Propriete(e, 0)}", $"Depuis {origine}.") : null;
+
+    private static Vu Plantage(EventRecord e) => e.Id == 1000
+        ? new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} a planté", $"Dans {SondeJournal.Propriete(e, 3)}.", SondeJournal.Propriete(e, 10) is { Length: > 0 } chemin ? chemin : null)
+        : new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} ne répondait plus");
+
+    private static Vu? Defender(EventRecord e) => e.Id switch
+    {
+        1116 => new(Gravite.Alerte, $"Menace détectée : {SondeJournal.Propriete(e, 7)}", SondeJournal.Propriete(e, 21)),
+        1117 => new(Gravite.Attention, $"Menace traitée : {SondeJournal.Propriete(e, 7)}", SondeJournal.Message(e)),
+        // Tout réglage passe par 5007 ; seules les exclusions ouvrent une brèche.
+        5007 => SondeJournal.Propriete(e, 3) is var valeur && valeur.Contains(@"\Exclusions\", StringComparison.OrdinalIgnoreCase)
+            ? new(Gravite.Alerte, "L'antivirus ne regarde plus un emplacement", valeur) : null,
+        _ => new(Gravite.Alerte, "Protection de l'antivirus coupée", SondeJournal.Message(e)),
+    };
+
+    private static Vu ErreurGrave(EventRecord e) => e.ProviderName switch
+    {
+        "Microsoft-Windows-Kernel-Power" => new(Gravite.Alerte, "Le PC s'est éteint sans prévenir", "Coupure de courant, bouton maintenu, ou blocage complet."),
+        "Microsoft-Windows-WER-SystemErrorReporting" => new(Gravite.Alerte, "Écran bleu", $"Code {SondeJournal.Propriete(e, 0)}."),
+        "disk" => new(Gravite.Alerte, "Erreur de lecture ou d'écriture d'un disque", SondeJournal.Message(e)),
+        "Ntfs" or "Microsoft-Windows-Ntfs" => new(Gravite.Alerte, "Structure d'un volume endommagée", SondeJournal.Message(e)),
+        "Microsoft-Windows-WHEA-Logger" => new(Gravite.Alerte, "Erreur matérielle", SondeJournal.Message(e)),
+        "Display" => new(Gravite.Attention, "Le pilote graphique a cessé de répondre, puis repris", SondeJournal.Message(e)),
+        _ => new(Gravite.Information, $"Service arrêté brutalement : {SondeJournal.Propriete(e, 0)}"),
+    };
+
+    private static Vu? MiseAJour(EventRecord e) => e.Id == 19
+        ? DecrireMiseAJour(SondeJournal.Propriete(e, 0), null)
+        : DecrireMiseAJour(SondeJournal.Propriete(e, 1), int.TryParse(SondeJournal.Propriete(e, 0), NumberStyles.Integer, CultureInfo.InvariantCulture, out int code) ? code : 0);
+
+    internal static Vu? DecrireMiseAJour(string nom, int? echec)
+    {
+        const int ApplicationOuverte = unchecked((int)0x80073D02);
+        // « 9NMPJ99VJBWV-Microsoft.YourPhone » : le Store préfixe le nom de son identifiant.
+        nom = IdentifiantStore().Replace(nom, "");
+        return echec switch
+        {
+            null when nom.Contains("KB2267602", StringComparison.Ordinal) => null,
+            null => new(Gravite.Information, $"Mise à jour posée : {nom}"),
+            ApplicationOuverte => new(Gravite.Information, $"Mise à jour remise à plus tard : {nom}", "L'application était ouverte ; Windows réessaiera."),
+            _ => new(Gravite.Attention, $"Mise à jour échouée : {nom}", $"Code 0x{echec:X8}. Windows réessaie de lui-même ; à regarder si cela se répète."),
+        };
+    }
+
+    [GeneratedRegex("^9[A-Z0-9]{11}-")]
+    private static partial Regex IdentifiantStore();
+}

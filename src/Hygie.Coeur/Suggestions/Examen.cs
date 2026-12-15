@@ -369,7 +369,7 @@ public static class Examen
 
     // --- Windows ---
 
-    private static bool RedemarrageAttendu()
+    internal static bool RedemarrageAttendu()
     {
         using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
         using var miseAJour = machine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");

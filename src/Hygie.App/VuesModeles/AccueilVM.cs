@@ -34,6 +34,8 @@ public sealed class AccueilVM : Section
     private string _planification = "";
     private string _resumeSuggestions = "";
     private string _messageOutils = "";
+    private string _resumeSupervision = "";
+    private bool _affichee;
 
     public override string Titre => "Accueil";
     public override string Icone => "";
@@ -63,6 +65,17 @@ public sealed class AccueilVM : Section
         private set => Changer(ref _resumeSuggestions, value);
     }
 
+    public ICommand VoirSupervisionCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<SupervisionVM>());
+
+    /// <summary>Les trois derniers événements à regarder depuis la dernière visite de la page Supervision.</summary>
+    public ObservableCollection<string> Evenements { get; } = [];
+
+    public string ResumeSupervision
+    {
+        get => _resumeSupervision;
+        private set => Changer(ref _resumeSupervision, value);
+    }
+
     public ObservableCollection<LecteurVM> Lecteurs { get; } = [];
     public ObservableCollection<PassageVM> Passages { get; } = [];
 
@@ -90,6 +103,11 @@ public sealed class AccueilVM : Section
 
     public AccueilVM()
     {
+        Ronde.Change += () =>
+        {
+            if (_affichee)
+                ChargerSupervision();
+        };
         VerifierCommande = new CommandeAsynchrone(VerifierAsync, () => !Verifie);
         PointDeRestaurationCommande = new Commande(() => MessageOutils = OutilsWindows.CreerPointDeRestauration("Hygie")
             ? "Point de restauration demandé : la fenêtre PowerShell dit s'il a été créé (Windows n'en fait qu'un par 24 h, et seulement si la Protection du système est active)."
@@ -102,8 +120,12 @@ public sealed class AccueilVM : Section
             : "Élévation refusée : DISM n'a pas été lancé.");
     }
 
+    public override void Desactiver() => _affichee = false;
+
     public override void Activer()
     {
+        _affichee = true;
+        ChargerSupervision();
         ChargerLecteurs();
         ChargerHistorique();
         ChargerSuggestions();
@@ -144,6 +166,30 @@ public sealed class AccueilVM : Section
             };
         }
         finally { Verifie = false; }
+    }
+
+    private void ChargerSupervision()
+    {
+        Evenements.Clear();
+        var preferences = Preferences.Lire();
+        if (!preferences.SupervisionActive)
+        {
+            ResumeSupervision = "En pause : rien n'est regardé, rien n'est noté.";
+            return;
+        }
+        try
+        {
+            var nouveaux = Ronde.Nouveaux();
+            foreach (var e in nouveaux.Take(3))
+                Evenements.Add($"{e.Date:dd/MM HH:mm} · {e.Titre}");
+            ResumeSupervision = nouveaux.Count switch
+            {
+                0 => "Rien à regarder depuis ta dernière visite.",
+                <= 3 => "Depuis ta dernière visite.",
+                _ => $"Les trois derniers sur {nouveaux.Count}, depuis ta dernière visite.",
+            };
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ResumeSupervision = $"Journal illisible pour l'instant : {e.Message}"; }
     }
 
     private void ChargerSuggestions()

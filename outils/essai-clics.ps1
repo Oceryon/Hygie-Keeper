@@ -148,6 +148,44 @@ try {
 
     Stop-Essai
 
+    # --- Supervision ---
+    $surveille = (New-Item -ItemType Directory -Force (Join-Path $base 'surveille')).FullName
+    $j = Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json
+    $j.DossiersSurveilles = @($surveille)
+    [IO.File]::WriteAllText($prefs, ($j | ConvertTo-Json -Depth 9))
+    $f = Start-Page 'Supervision' 400
+    $coche = [System.Windows.Automation.ControlType]::CheckBox
+    $toggle = [System.Windows.Automation.TogglePattern]::Pattern
+    # Les veilleurs s'éveillent l'un après l'autre : celui des dossiers est parmi les derniers.
+    foreach ($i in 1..100) { Start-Sleep 1; if (Test-Path "$donnees\supervision\reperes\marche.json") { break } }
+    Start-Sleep 10
+    [IO.File]::WriteAllText("$surveille\essai-vu.txt", 'x')
+    $vu = $false
+    foreach ($i in 1..30) { Start-Sleep 1; if ((Get-Textes $f) -contains 'essai-vu.txt créé') { $vu = $true; break } }
+    Write-Verdict "Un fichier créé dans un dossier surveillé s'affiche tout seul, en $i s" $vu
+    (Find-Element $f 'Veilleurs' ([System.Windows.Automation.ControlType]::TabItem)).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
+    $case = (Find-Element $f 'Programme qui accapare le processeur' $coche).GetCurrentPattern($toggle)
+    $case.Toggle(); Start-Sleep 1
+    $v = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Veilleurs
+    Write-Verdict "Veilleur coupé, réglage gardé : $($v | ConvertTo-Json -Compress)" ($v.processeur.Actif -eq $false)
+    $case.Toggle(); Start-Sleep 1
+    $v = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Veilleurs
+    Write-Verdict 'Remis comme à l''origine : plus rien à retenir' (@($v.PSObject.Properties).Count -eq 0)
+    Invoke-Bouton (Find-Element $f 'Tout couper : Ressources du PC')
+    Start-Sleep 7
+    $v = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Veilleurs
+    Write-Verdict '« Tout couper » arrête les huit veilleurs du premier thème' (@($v.PSObject.Properties | Where-Object { -not $_.Value.Actif }).Count -eq 8)
+    Invoke-Bouton (Find-Element $f 'Tout activer : Ressources du PC')
+    $case = (Find-Element $f 'Supervision active' $coche).GetCurrentPattern($toggle)
+    $case.Toggle(); Start-Sleep 1
+    Write-Verdict 'Supervision en pause : la page le dit' ([bool](@(Get-Textes $f) -match 'Supervision en pause'))
+    Start-Sleep 6
+    [IO.File]::WriteAllText("$surveille\essai-tu.txt", 'x'); Start-Sleep 12
+    $lignes = Get-ChildItem "$donnees\supervision" -Filter 'journal-*.jsonl' | Get-Content -Encoding UTF8
+    Write-Verdict 'En pause, rien ne se note' (($lignes -match 'essai-vu') -and -not ($lignes -match 'essai-tu'))
+    $case.Toggle(); Start-Sleep 1
+    Stop-Essai
+
     # --- Suivi détaillé ---
     $f = Start-Page 'Réglages' 60
     Start-Sleep 3

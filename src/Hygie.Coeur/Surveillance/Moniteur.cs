@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
@@ -51,27 +50,12 @@ public sealed class Moniteur
         var temps = new Dictionary<int, TimeSpan>();
         var mesures = new List<(string Nom, double Cpu, long Memoire, int Id)>();
 
-        foreach (var p in Process.GetProcesses())
+        foreach (var p in Supervision.TableProcessus.Lire())
         {
-            using (p)
-            {
-                long memoire;
-                try { memoire = p.WorkingSet64; }
-                catch (InvalidOperationException) { continue; }
-                double cpu = 0;
-                try
-                {
-                    var t = p.TotalProcessorTime;
-                    temps[p.Id] = t;
-                    if (ecouleMs > 0 && _tempsPrecedents.TryGetValue(p.Id, out var avant))
-                        cpu = Math.Max(0, (t - avant).TotalMilliseconds / ecouleMs / Environment.ProcessorCount * 100);
-                }
-                catch (Exception e) when (e is Win32Exception or InvalidOperationException or NotSupportedException)
-                {
-                    // Processus protégé (antivirus, système) : mémoire seulement.
-                }
-                mesures.Add((p.ProcessName, cpu, memoire, p.Id));
-            }
+            temps[p.Id] = p.Cpu;
+            double cpu = ecouleMs > 0 && _tempsPrecedents.TryGetValue(p.Id, out var avant)
+                ? Math.Max(0, (p.Cpu - avant).TotalMilliseconds / ecouleMs / Environment.ProcessorCount * 100) : 0;
+            mesures.Add((p.Nom, cpu, p.MemoireTravail, p.Id));
         }
         _tempsPrecedents = temps;
         _instantPrecedent = instant;
@@ -92,9 +76,22 @@ public sealed class Moniteur
             _systemePrecedent = (repos, total);
         }
 
-        var etatMemoire = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
-        GlobalMemoryStatusEx(ref etatMemoire);
-        return new EtatSysteme(Math.Clamp(cpuSysteme, 0, 100), (long)(etatMemoire.ullTotalPhys - etatMemoire.ullAvailPhys), (long)etatMemoire.ullTotalPhys, programmes);
+        var (totale, libre) = Memoire();
+        return new EtatSysteme(Math.Clamp(cpuSysteme, 0, 100), totale - libre, totale, programmes);
+    }
+
+    private static (long Totale, long Libre) Memoire()
+    {
+        var etat = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
+        GlobalMemoryStatusEx(ref etat);
+        return ((long)etat.ullTotalPhys, (long)etat.ullAvailPhys);
+    }
+
+    /// <summary>Part occupée de la mémoire, en pourcentage.</summary>
+    public static double MemoirePart()
+    {
+        var (totale, libre) = Memoire();
+        return totale == 0 ? 0 : 100.0 * (totale - libre) / totale;
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

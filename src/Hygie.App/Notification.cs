@@ -17,7 +17,8 @@ public static class Notification
     public const string Identifiant = "Hygie";
 
     /// <summary>Affiche titre et texte ; une notification ratée ne doit jamais faire échouer un nettoyage.</summary>
-    public static bool Afficher(string titre, string texte)
+    /// <param name="page">Page à ouvrir si on clique la notification, tant que l'application tourne.</param>
+    public static bool Afficher(string titre, string texte, string? page = null)
     {
         Hygie.Coeur.Systeme.Suivi.Noter("notification", $"{titre} : {texte}");
         // Un essai automatique ne dérange pas la personne devant l'écran.
@@ -30,7 +31,10 @@ public static class Notification
             xml.LoadXml("<toast><visual><binding template=\"ToastGeneric\">"
                 + $"<text>{SecurityElement.Escape(titre)}</text><text>{SecurityElement.Escape(texte)}</text>"
                 + "</binding></visual></toast>");
-            ToastNotificationManager.CreateToastNotifier(Identifiant).Show(new ToastNotification(xml));
+            var notification = new ToastNotification(xml);
+            if (page is not null)
+                notification.Activated += (_, _) => System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => (System.Windows.Application.Current as App)?.Ouvrir(page));
+            ToastNotificationManager.CreateToastNotifier(Identifiant).Show(notification);
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or ArgumentException)
