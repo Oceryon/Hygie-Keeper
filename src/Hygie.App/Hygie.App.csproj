@@ -3,11 +3,19 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
+    <!-- Pour NotifyIcon seulement (ZoneNotification.cs). -->
+    <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>Hygie.App</RootNamespace>
     <AssemblyName>Hygie</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Ressources\Hygie.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Sans ces retraits, Application, MessageBox ou Brush deviennent ambigus entre WPF et Windows Forms. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Ressources\Hygie.ico" />

@@ -36,6 +36,9 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         }
     }
 
+    /// <summary>Va à la page de ce titre ; ne fait rien si elle n'existe pas.</summary>
+    public void Aller(string titre) => SectionCourante = Sections.FirstOrDefault(s => s.Titre == titre) ?? SectionCourante;
+
     public FenetrePrincipaleVM()
     {
         // Icônes : glyphes de la police Segoe Fluent Icons, présente sur Windows 11.
@@ -54,6 +57,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new SurveillanceVM(),
             new ProtectionVM(),
             new HistoriqueVM(),
+            new ReglagesVM(),
         ];
         _sectionCourante = Sections[0];
         _sectionCourante.Activer();

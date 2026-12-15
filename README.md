@@ -1,4 +1,4 @@
-# Hygie
+# Hygie Cleaner
 
 Outil de nettoyage et d'entretien de Windows 11, écrit sur mesure pour remplacer Wise Care 365, CCleaner et Wise Folder Hider. Code original : aucun logiciel existant n'a été décompilé ; les fonctions s'appuient sur les API Windows documentées.
 
@@ -15,6 +15,8 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 - Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
 - Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par SHA-256.
 - Surveillance : processeur, mémoire, programmes actifs, santé des disques ; nettoyage planifié chaque semaine.
+- Historique : détail de chaque nettoyage, recherche d'un fichier supprimé, sauvegardes restaurables en un clic.
+- Réglages : icône près de l'horloge, démarrage avec Windows, alerte de disque presque plein, désinstallation.
 - Dossiers protégés : masquage et verrou NTFS par mot de passe (ce n'est pas du chiffrement : voir [docs/etude-chiffrement.md](docs/etude-chiffrement.md)).
 
 ## Installer
@@ -23,7 +25,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 powershell -NoProfile -File outils\installer.ps1
 ```
 
-Publie l'application dans `%LocalAppData%\Programs\Hygie` et crée le raccourci du menu Démarrer. La même commande met à jour une installation (application fermée).
+Publie l'application dans `%LocalAppData%\Programs\Hygie` et crée le raccourci du menu Démarrer et déclare l'application à Windows : elle se désinstalle depuis « Applications installées ». La même commande met à jour une installation (application quittée, icône de la zone de notification comprise).
 
 ## Développer
 
@@ -35,6 +37,12 @@ dotnet run --project src/Hygie.App
 
 ```powershell
 dotnet test
+```
+
+Pour essayer l'application sans toucher à ses vraies données, donner un autre dossier à la variable `HYGIE_DONNEES`. Pour voir toutes les pages d'un coup, en PNG, avec un rapport des erreurs de liaison :
+
+```powershell
+$env:HYGIE_DONNEES = "$env:TEMP\hygie-essai"; .\src\Hygie.App\bin\Release\net10.0-windows10.0.19041.0\Hygie.exe --captures "$env:TEMP\captures" --sombre
 ```
 
 L'application démarre sans droits administrateur. Les catégories système (Windows Update, Windows\Temp, vidages mémoire) sont alors grisées ; le bouton « Relancer en administrateur » les débloque.

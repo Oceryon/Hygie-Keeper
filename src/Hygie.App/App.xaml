@@ -112,6 +112,10 @@
             <vues:HistoriqueVue />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:ReglagesVM}">
+            <vues:ReglagesVue />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:AccueilVM}">
             <vues:AccueilVue />
         </DataTemplate>

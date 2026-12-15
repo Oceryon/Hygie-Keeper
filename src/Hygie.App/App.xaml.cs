@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using Hygie.App.VuesModeles;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
@@ -9,20 +10,40 @@ namespace Hygie.App;
 
 public partial class App : Application
 {
+    public const string ArgumentPage = "--page";
+
+    private InstanceUnique? _instance;
+    private ZoneNotification? _zone;
+    private FenetrePrincipale? _fenetre;
+    private bool _quitte;
+
     /// <summary>Détail complet des erreurs imprévues, pour pouvoir les diagnostiquer après coup.</summary>
     public static string FichierErreurs { get; } = Path.Combine(Produit.Donnees, "erreurs.log");
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        bool Demande(string argument) => e.Args.Contains(argument, StringComparer.OrdinalIgnoreCase);
+
+        // L'application vit tant qu'on ne la quitte pas : la fenêtre peut se ranger dans la zone de notification.
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+        if (Demande(Installation.ArgumentDesinstaller))
+        {
+            base.OnStartup(e);
+            Shutdown(Desinstallation.Executer(Demande(Installation.ArgumentSilencieux)));
+            return;
+        }
         if (!Produit.DonneesDEssai)
             Migrer();
-        if (e.Args.Contains(Migration.Argument, StringComparer.OrdinalIgnoreCase))
+        if (Demande(Migration.Argument) || Demande(Installation.ArgumentInscrire))
         {
-            // Lancé par le script d'installation : la reprise de NettoyeurPC est faite, rien d'autre.
+            // Lancé par le script d'installation : la reprise de NettoyeurPC est faite, reste à se déclarer à Windows.
+            if (Demande(Installation.ArgumentInscrire))
+                Installation.Inscrire(Environment.ProcessPath!);
             Shutdown(0);
             return;
         }
-        if (e.Args.Contains(NettoyagePlanifie.Argument, StringComparer.OrdinalIgnoreCase))
+        if (Demande(NettoyagePlanifie.Argument))
         {
             // Lancé par la tâche planifiée : pas de fenêtre, pas de question, un journal et l'historique.
             Shutdown(NettoyerSansFenetre());
@@ -35,12 +56,95 @@ public partial class App : Application
             _ = Captures.ProduireAsync(this, e.Args[captures + 1], e.Args);
             return;
         }
+
+        _instance = InstanceUnique.Prendre(e.Args);
+        if (_instance is null)
+        {
+            Shutdown(0);
+            return;
+        }
         DispatcherUnhandledException += Erreur;
+        SessionEnding += (_, _) => _quitte = true;
         base.OnStartup(e);
         Theme.Suivre(this);
+        _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()));
+        AppliquerZone();
+
         // La fenêtre s'ouvre ici et pas par StartupUri dans App.xaml : WPF refuse de remettre
         // StartupUri à null, ce qui faisait planter les modes sans fenêtre (--migrer, --nettoyage-auto).
-        new FenetrePrincipale().Show();
+        if (!Demande(Installation.ArgumentZone) || _zone is null)
+        {
+            int page = Array.IndexOf(e.Args, ArgumentPage);
+            Ouvrir(page >= 0 && page + 1 < e.Args.Length ? e.Args[page + 1] : null);
+        }
+    }
+
+    /// <summary>Montre la fenêtre, en la créant au besoin (lancement direct dans la zone), sur la page demandée.</summary>
+    private void Ouvrir(string? page = null)
+    {
+        if (_fenetre is null)
+        {
+            _fenetre = new FenetrePrincipale();
+            MainWindow = _fenetre;
+            _fenetre.Closing += FermetureDemandee;
+            _fenetre.Show();
+        }
+        var modele = (FenetrePrincipaleVM)_fenetre.DataContext;
+        if (!_fenetre.IsVisible)
+        {
+            _fenetre.Show();
+            modele.SectionCourante.Activer();
+        }
+        if (_fenetre.WindowState == WindowState.Minimized)
+            _fenetre.WindowState = WindowState.Normal;
+        _fenetre.Activate();
+        if (page is not null)
+            modele.Aller(page);
+    }
+
+    private void FermetureDemandee(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (_quitte)
+            return;
+        if (_zone is not null && Preferences.Lire().CroixRange)
+        {
+            e.Cancel = true;
+            // Referme les dossiers protégés et arrête les mesures, comme un changement de page.
+            ((FenetrePrincipaleVM)_fenetre!.DataContext).SectionCourante.Desactiver();
+            _fenetre.Hide();
+            return;
+        }
+        // Pas d'arrêt pendant la fermeture elle-même : WPF refuse de refermer une fenêtre qui se ferme.
+        _quitte = true;
+        Dispatcher.BeginInvoke(() => Shutdown());
+    }
+
+    public void Quitter()
+    {
+        if (_quitte)
+            return;
+        _quitte = true;
+        Shutdown();
+    }
+
+    /// <summary>Ajoute ou retire l'icône de la zone selon le réglage.</summary>
+    public void AppliquerZone()
+    {
+        bool voulue = Preferences.Lire().IconeZone;
+        if (voulue && _zone is null)
+            _zone = new ZoneNotification(() => Ouvrir(), Quitter);
+        else if (!voulue)
+        {
+            _zone?.Dispose();
+            _zone = null;
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _zone?.Dispose();
+        _instance?.Dispose();
+        base.OnExit(e);
     }
 
     private static int NettoyerSansFenetre()
@@ -99,8 +203,10 @@ public partial class App : Application
     private static void Erreur(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         Journaliser(e.Exception);
-        MessageBox.Show($"{e.Exception.Message}\n\nDétail dans {FichierErreurs}", "Erreur inattendue",
-            MessageBoxButton.OK, MessageBoxImage.Error);
+        // Un essai automatique n'a personne devant l'écran : le journal suffit.
+        if (!Produit.DonneesDEssai)
+            MessageBox.Show($"{e.Exception.Message}\n\nDétail dans {FichierErreurs}", "Erreur inattendue",
+                MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }
