@@ -25,3 +25,7 @@ Décembre 2026. Question posée par la feuille de route : faut-il ajouter aux do
 Ne pas écrire de chiffrement maison dans Hygie. Le bénéfice (un seul outil) ne compense pas le risque de perte définitive de données, qui serait le pire défaut possible pour un utilitaire censé protéger. La page Dossiers protégés le dit et oriente vers BitLocker ou VeraCrypt pour les données vraiment sensibles.
 
 Si le besoin se confirme, l'option la moins risquée serait d'ajouter une case « chiffrer avec EFS » : Windows fait le travail, Hygie ne fait que l'activer, et l'application devrait alors proposer l'export du certificat (`cipher /x`) dès la première utilisation.
+
+## Suite donnée (v1.8, 15/12/2026)
+
+L'option EFS est en place, avec la condition posée ci-dessus rendue plus stricte : la sauvegarde de la clé n'est pas proposée mais exigée, et relue avant de chiffrer quoi que ce soit. Elle passe par l'API de Windows plutôt que par `cipher /x`, qui ne sait demander le mot de passe que dans un terminal. Rien de maison : Windows chiffre, Hygie le demande.

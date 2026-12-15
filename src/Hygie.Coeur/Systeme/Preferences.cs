@@ -24,6 +24,9 @@ public sealed class Preferences
     /// <summary>Programmes que la session de jeu ferme, puis rouvre : chemins complets des exécutables.</summary>
     public List<string> ProgrammesSession { get; set; } = [];
 
+    /// <summary>Empreintes des certificats EFS dont la sauvegarde a été écrite et relue.</summary>
+    public List<string> CertificatsExportes { get; set; } = [];
+
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
     public static Preferences Lire()

@@ -1,0 +1,20 @@
+<Window x:Class="Hygie.App.FenetreCertificat"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sauvegarder la clé de chiffrement" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Fond}">
+    <StackPanel Margin="24,20">
+        <TextBlock Text="Avant de chiffrer, garde une copie de la clé" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+        <TextBlock TextWrapping="Wrap" Margin="0,8,0,14" Foreground="{DynamicResource Texte}"
+                   Text="Windows chiffre avec une clé liée à ton compte. Si Windows est réinstallé ou ton profil perdu, seule cette copie rouvre les fichiers. Mets-la ailleurs que sur ce PC (clé USB, autre ordinateur), et retiens son mot de passe : sans lui, la copie ne sert à rien, et Hygie ne le garde pas." />
+        <TextBlock Text="Mot de passe de la copie (8 caractères au moins)" FontWeight="SemiBold" Margin="0,0,0,6" Foreground="{DynamicResource Texte}" />
+        <PasswordBox x:Name="Saisie" Padding="6,5" />
+        <TextBlock Text="Encore une fois" Margin="0,10,0,6" Foreground="{DynamicResource Texte}" />
+        <PasswordBox x:Name="Confirmation" Padding="6,5" />
+        <TextBlock x:Name="Erreur" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Alerte}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Ne pas chiffrer" IsCancel="True" Style="{StaticResource BoutonBase}" />
+            <Button Content="Choisir l'emplacement…" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Click="Exporter" />
+        </StackPanel>
+    </StackPanel>
+</Window>

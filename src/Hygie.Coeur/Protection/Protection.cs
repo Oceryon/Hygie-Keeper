@@ -6,7 +6,7 @@ using Hygie.Coeur.Confidentialite;
 
 namespace Hygie.Coeur.Protection;
 
-public sealed record DossierProtege(string Chemin, bool Masque, bool Verrouille);
+public sealed record DossierProtege(string Chemin, bool Masque, bool Verrouille, bool Chiffre = false);
 
 /// <summary>Contenu de protection.json : l'empreinte du mot de passe, jamais le mot de passe.</summary>
 public sealed record EtatProtection(string Sel, string Empreinte, int Iterations, List<DossierProtege> Dossiers);
@@ -41,8 +41,10 @@ public static class MotDePasse
 /// permet de déverrouiller, et c'est aussi la limite assumée. Un administrateur, ou toi depuis les
 /// propriétés du dossier, peut lever le verrou ; ce n'est pas du chiffrement.
 /// </summary>
-public sealed class GestionnaireProtection(string fichierEtat)
+public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? efs = null)
 {
+    private readonly ChiffrementEfs _efs = efs ?? new();
+
     private const FileSystemRights DroitsRefuses =
         FileSystemRights.ListDirectory | FileSystemRights.ReadData | FileSystemRights.Traverse | FileSystemRights.ExecuteFile
         | FileSystemRights.CreateFiles | FileSystemRights.CreateDirectories | FileSystemRights.AppendData | FileSystemRights.WriteData
@@ -106,7 +108,10 @@ public sealed class GestionnaireProtection(string fichierEtat)
         return Charger()!;
     }
 
-    public void Proteger(string chemin, bool masquer, bool verrouiller)
+    /// <summary>Fichiers que le dernier chiffrement ou déchiffrement a laissés tels quels (ouverts, refusés).</summary>
+    public IReadOnlyList<string> Laisses { get; private set; } = [];
+
+    public void Proteger(string chemin, bool masquer, bool verrouiller, bool chiffrer = false)
     {
         var etat = EtatOuvert();
         chemin = Path.TrimEndingDirectorySeparator(Path.GetFullPath(chemin));
@@ -117,11 +122,13 @@ public sealed class GestionnaireProtection(string fichierEtat)
         if (etat.Dossiers.Any(d => string.Equals(d.Chemin, chemin, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"{chemin} est déjà protégé.");
 
+        // Avant le masquage : Windows refuse de chiffrer un dossier portant l'attribut Système.
+        Laisses = chiffrer ? _efs.Chiffrer(chemin).Laisses : [];
         if (masquer)
             Masquer(chemin, true);
         if (verrouiller)
             Verrouiller(chemin, true);
-        etat.Dossiers.Add(new DossierProtege(chemin, masquer, verrouiller));
+        etat.Dossiers.Add(new DossierProtege(chemin, masquer, verrouiller, chiffrer));
         Enregistrer();
     }
 
@@ -135,6 +142,9 @@ public sealed class GestionnaireProtection(string fichierEtat)
     {
         var etat = EtatOuvert();
         Appliquer(dossier, false);
+        Laisses = dossier.Chiffre ? _efs.Dechiffrer(dossier.Chemin).Laisses : [];
+        if (Laisses.Count > 0)
+            throw new IOException($"{Laisses.Count} élément(s) encore chiffré(s), sans doute ouvert(s) : {Laisses[0]}. Le dossier est ouvert et reste dans la liste ; ferme les fichiers, puis recommence.");
         etat.Dossiers.RemoveAll(d => string.Equals(d.Chemin, dossier.Chemin, StringComparison.OrdinalIgnoreCase));
         Enregistrer();
     }
@@ -144,6 +154,8 @@ public sealed class GestionnaireProtection(string fichierEtat)
         EtatOuvert();
         if (!Directory.Exists(dossier.Chemin))
             throw new DirectoryNotFoundException(dossier.Chemin);
+        // Un fichier déplacé (et non copié) dans le dossier pendant qu'il était ouvert n'est pas chiffré.
+        Laisses = dossier.Chiffre && proteger ? _efs.Chiffrer(dossier.Chemin).Laisses : [];
         // Ordre : le verrou d'abord levé (sinon on ne peut pas changer les attributs), en dernier posé.
         if (dossier.Verrouille && !proteger)
             Verrouiller(dossier.Chemin, false);

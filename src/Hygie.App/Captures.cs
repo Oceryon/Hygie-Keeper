@@ -8,7 +8,7 @@ using Hygie.App.VuesModeles;
 namespace Hygie.App;
 
 /// <summary>
-/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes] [--pages titre,titre]</c>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes] [--pages titre,titre] [--photos dossier]</c>
 /// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
 /// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
 /// </summary>
@@ -51,6 +51,12 @@ internal static class Captures
             modele.SectionCourante = section;
             // Analyse sans effet sur le poste : la page vide ne montrerait rien.
             (section as RegistreVM)?.AnalyserCommande.Execute(null);
+            int d = Array.IndexOf(arguments, "--photos");
+            if (d >= 0 && section is EspaceVM espace)
+            {
+                espace.Racine = arguments[d + 1];
+                espace.ChercherPhotosCommande.Execute(null);
+            }
             await Task.Delay(attente);
             Enregistrer(fenetre, Path.Combine(dossier, $"{++numero:00} {page}.png"));
             if (Descendant<TabControl>(fenetre) is { } onglets)
