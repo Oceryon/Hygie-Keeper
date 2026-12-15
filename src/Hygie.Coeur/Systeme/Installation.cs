@@ -72,8 +72,9 @@ public static class Installation
     /// </summary>
     public static string? Empechement()
     {
-        var dossiers = new GestionnaireProtection(GestionnaireProtection.FichierParDefaut).Dossiers;
-        return dossiers.Count == 0 ? null
+        var protection = new GestionnaireProtection(GestionnaireProtection.FichierParDefaut);
+        var dossiers = protection.Dossiers;
+        return dossiers.Count == 0 ? protection.Avarie
             : $"{dossiers.Count} dossier(s) sont encore protégés par Hygie. Retire d'abord leur protection (page Dossiers protégés) :\n"
               + string.Join("\n", dossiers.Select(d => d.Chemin));
     }

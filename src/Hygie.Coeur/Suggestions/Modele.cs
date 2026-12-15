@@ -24,7 +24,7 @@ public sealed record Suggestion(string Id, string Titre, string Raison, int Impo
 
     /// <summary>Vrai quand les éléments peuvent partir à la Corbeille depuis la page.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool Jetable => Id is Examen.Installateurs or Examen.VieuxTelechargements;
+    public bool Jetable => Id is Examen.Installateurs or Examen.VieuxTelechargements or Examen.RaccourcisCasses;
 
     /// <summary>Le plus pressé, puis ce qui pèse le plus.</summary>
     public static IEnumerable<Suggestion> Ordonner(IEnumerable<Suggestion> suggestions) =>

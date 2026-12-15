@@ -180,6 +180,9 @@ public partial class App : Application
             var bilan = NettoyageAutomatique.Executer(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), journal, CancellationToken.None);
             journal.Ecrire($"# bilan : {bilan.Octets} octets, {bilan.Elements} éléments, {bilan.Ignores} laissés");
             Historique.Ajouter("Nettoyage planifié", bilan.Octets, bilan.Elements);
+            // Un relevé par semaine, pour que la page Suggestions sache ce qui a grossi même si on l'ouvre rarement.
+            try { Hygie.Coeur.Suggestions.RelevesEspace.Relever(DateTime.Now, CancellationToken.None); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Journaliser(ex); }
             var laisses = bilan.Ignores == 0 ? "" : $", {bilan.Ignores} laissés (en cours d'utilisation)";
             Notification.Afficher("Nettoyage terminé",
                 $"{FormatTaille.Texte(bilan.Octets)} libérés, {bilan.Elements} éléments supprimés{laisses}.");

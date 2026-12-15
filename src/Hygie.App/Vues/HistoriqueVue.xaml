@@ -5,7 +5,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Historique" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
             <TextBlock FontSize="15" Margin="0,6,0,14" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="Ce qu'Hygie a supprimé, fichier par fichier, et les sauvegardes prises avant chaque retrait dans le registre ou le Planificateur de tâches." />
+                       Text="Ce qu'Hygie a supprimé ou envoyé à la Corbeille, fichier par fichier, et les sauvegardes prises avant chaque retrait dans le registre ou le Planificateur de tâches." />
         </StackPanel>
         <TabControl Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
             <TabItem Header="Passages">

@@ -146,7 +146,7 @@ public sealed class ProgrammesTests : IDisposable
 
         var restes = new RechercheRestes(_inventaire, [Base("pf")]).Chercher(casse);
         var entree = Assert.Single(restes);
-        var (retires, sauvegardes) = RechercheRestes.Supprimer(restes);
+        var (retires, sauvegardes) = RechercheRestes.Supprimer(restes, Base("journaux"));
 
         Assert.Equal(1, retires);
         Assert.Empty(_inventaire.Lister());

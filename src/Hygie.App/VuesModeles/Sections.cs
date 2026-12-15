@@ -6,6 +6,9 @@ public abstract class Section : ObservableObject
     public abstract string Titre { get; }
     public abstract string Icone { get; }
 
+    /// <summary>Thème du menu, posé par la fenêtre ; vide pour les pages du haut.</summary>
+    public string Groupe { get; init; } = "";
+
     /// <summary>Appelé quand la page s'affiche (rafraîchir, démarrer un minuteur).</summary>
     public virtual void Activer() { }
 
@@ -21,6 +24,9 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     private Section _sectionCourante;
 
     public IReadOnlyList<Section> Sections { get; }
+
+    /// <summary>Les mêmes pages, réunies par thème.</summary>
+    public System.Windows.Data.ListCollectionView Menu { get; }
 
     public Section SectionCourante
     {
@@ -56,22 +62,24 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         [
             new AccueilVM(),
             new SuggestionsVM(),
-            new NettoyageVM(),
-            new RegistreVM(),
-            new DemarrageVM(),
-            new ProgrammesVM(),
-            new MisesAJourVM(),
-            new OptimisationVM(),
+            new NettoyageVM { Groupe = "Ménage" },
+            new RegistreVM { Groupe = "Ménage" },
+            new EspaceVM { Groupe = "Ménage" },
+            new DemarrageVM { Groupe = "Logiciels" },
+            new ProgrammesVM { Groupe = "Logiciels" },
+            new MisesAJourVM { Groupe = "Logiciels" },
+            new OptimisationVM { Groupe = "Le PC" },
+            new SurveillanceVM { Groupe = "Le PC" },
             new NettoyageVM("Confidentialité", "\uEA18", "Confidentialité",
                 "Traces d'utilisation de Windows et des navigateurs. Jamais les mots de passe ; cookies décochés (ils déconnectent des sites) ; navigateur fermé obligatoire pour ses bases.",
-                Hygie.Coeur.Confidentialite.CatalogueConfidentialite.Toutes()),
-            new BroyeurVM(),
-            new EspaceVM(),
-            new SurveillanceVM(),
-            new ProtectionVM(),
-            new HistoriqueVM(),
-            new ReglagesVM(),
+                Hygie.Coeur.Confidentialite.CatalogueConfidentialite.Toutes()) { Groupe = "Vie privée" },
+            new BroyeurVM { Groupe = "Vie privée" },
+            new ProtectionVM { Groupe = "Vie privée" },
+            new HistoriqueVM { Groupe = "Hygie" },
+            new ReglagesVM { Groupe = "Hygie" },
         ];
+        Menu = new System.Windows.Data.ListCollectionView(Sections.ToList());
+        Menu.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(Section.Groupe)));
         _sectionCourante = Sections[0];
         _sectionCourante.Activer();
     }

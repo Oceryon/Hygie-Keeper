@@ -16,7 +16,8 @@ public sealed class JournalNettoyage : IDisposable
     private JournalNettoyage(string chemin)
     {
         Chemin = chemin;
-        _ecrivain = new StreamWriter(chemin, append: false, System.Text.Encoding.UTF8);
+        // À la suite : deux passages dans la même seconde partagent leur fichier au lieu de s'effacer.
+        _ecrivain = new StreamWriter(chemin, append: true, System.Text.Encoding.UTF8);
         _ecrivain.WriteLine($"# Nettoyage du {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
         _ecrivain.WriteLine("# état\toctets\tchemin");
     }
@@ -25,8 +26,37 @@ public sealed class JournalNettoyage : IDisposable
     {
         dossier ??= Dossier;
         Directory.CreateDirectory(dossier);
+        Oublier(dossier, DateTime.Now);
         return new JournalNettoyage(Path.Combine(dossier, $"nettoyage-{DateTime.Now:yyyyMMdd-HHmmss}.log"));
     }
+
+    /// <summary>Un an suffit pour demander « où est passé mon fichier ? ».</summary>
+    internal static readonly TimeSpan Conservation = TimeSpan.FromDays(365);
+
+    internal static void Oublier(string dossier, DateTime maintenant)
+    {
+        foreach (var fichier in Directory.EnumerateFiles(dossier, "nettoyage-*.log"))
+            if (maintenant - LectureJournaux.DateDe(fichier) > Conservation)
+                ExplorateurFichiers.SupprimerFichier(fichier);
+    }
+
+    /// <summary>Note ce qui est parti à la Corbeille ; un journal impossible à écrire ne gêne pas l'envoi, déjà fait.</summary>
+    public static void NoterCorbeille(string origine, IEnumerable<(string Chemin, long Taille)> partis, string? dossier = null)
+    {
+        var liste = partis.ToList();
+        if (liste.Count == 0)
+            return;
+        try
+        {
+            using var journal = Ouvrir(dossier);
+            journal.Ecrire($"# origine : {origine}, vers la Corbeille");
+            foreach (var (chemin, taille) in liste)
+                journal.Ecrire($"{VersCorbeille}\t{taille}\t{chemin}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    internal const string VersCorbeille = "corbeille";
 
     public void Ecrire(string ligne)
     {

@@ -102,14 +102,19 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
         return restes;
     }
 
-    public static (int Retires, List<string> Sauvegardes) Supprimer(IEnumerable<Reste> restes)
+    public static (int Retires, List<string> Sauvegardes) Supprimer(IEnumerable<Reste> restes, string? journaux = null)
     {
         int retires = 0;
         var sauvegardes = new List<string>();
         var liste = restes.ToList();
-        var dossiers = liste.Where(r => r.Type == TypeReste.Dossier).Select(r => r.Chemin).ToList();
-        if (dossiers.Count > 0 && Corbeille.Envoyer(dossiers))
-            retires += dossiers.Count(d => !Directory.Exists(d));
+        var dossiers = liste.Where(r => r.Type == TypeReste.Dossier).ToList();
+        if (dossiers.Count > 0)
+        {
+            Corbeille.Envoyer(dossiers.Select(d => d.Chemin));
+            var partis = dossiers.Where(d => !Directory.Exists(d.Chemin)).ToList();
+            retires += partis.Count;
+            Nettoyage.JournalNettoyage.NoterCorbeille("Restes de programmes", partis.Select(d => (d.Chemin, d.Taille)), journaux);
+        }
         foreach (var cle in liste.Where(r => r.Type == TypeReste.CleRegistre && r.Racine is not null))
         {
             sauvegardes.Add(Sauvegardes.ExporterCle(cle.Racine!, cle.SousCle!, "restes-" + cle.SousCle!.Split('\\')[^1]));

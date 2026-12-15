@@ -31,7 +31,7 @@ public static class LectureJournaux
         return Directory.Exists(dossier) ? Directory.EnumerateFiles(dossier, "nettoyage-*.log") : [];
     }
 
-    private static DateTime DateDe(string fichier) =>
+    internal static DateTime DateDe(string fichier) =>
         DateTime.TryParseExact(Path.GetFileNameWithoutExtension(fichier).Replace("nettoyage-", ""), "yyyyMMdd-HHmmss",
             CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : File.GetLastWriteTime(fichier);
 
@@ -44,6 +44,8 @@ public static class LectureJournaux
         {
             // « vidée » : la Corbeille ; « effacé » : une valeur d'historique du registre.
             if (l.Etat is "supprimé" or "vidée" or "effacé") { supprimes++; octets += l.Octets; }
+            // Parti, mais récupérable : la place n'est rendue qu'une fois la Corbeille vidée.
+            else if (l.Etat == JournalNettoyage.VersCorbeille) supprimes++;
             else ignores++;
         }
         return new ResumeJournal(fichier, date, Origine(fichier), supprimes, ignores, octets);

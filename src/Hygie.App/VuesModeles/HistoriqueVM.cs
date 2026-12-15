@@ -144,7 +144,7 @@ public sealed class HistoriqueVM : Section
         var lignes = await Task.Run(() => LectureJournaux.Chercher(texte));
         Passage = null;
         Afficher(lignes, lignes.Count == 0
-            ? $"« {texte} » n'apparaît dans aucun journal : Hygie ne l'a pas supprimé en nettoyant."
+            ? $"« {texte} » n'apparaît dans aucun journal : Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille."
             : $"{lignes.Count:N0} fichier(s) dont le chemin contient « {texte} »{(lignes.Count == 500 ? " (500 premiers)" : "")}.");
     }
 

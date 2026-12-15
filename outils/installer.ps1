@@ -9,8 +9,15 @@ if (Get-Process Hygie, NettoyeurPC -ErrorAction SilentlyContinue) {
     throw "L'application est ouverte : quitte-la avant de la mettre à jour (clic droit sur son icône près de l'horloge, « Quitter »)."
 }
 
-dotnet publish (Join-Path $depot 'src\Hygie.App') -c Release -o $cible --nologo
-if ($LASTEXITCODE -ne 0) { throw "Échec de la publication (code $LASTEXITCODE)." }
+# Publié à part puis recopié en miroir : les fichiers que la nouvelle version n'utilise plus disparaissent,
+# et une publication ratée laisse l'installation en place intacte.
+$neuf = "$cible.neuf"
+if (Test-Path $neuf) { Remove-Item -Recurse -Force $neuf }
+dotnet publish (Join-Path $depot 'src\Hygie.App') -c Release -o $neuf --nologo
+if ($LASTEXITCODE -ne 0) { throw "Échec de la publication (code $LASTEXITCODE) : l'installation en place n'a pas changé." }
+robocopy $neuf $cible /MIR /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "Copie incomplète dans $cible (code robocopy $LASTEXITCODE) : relance ce script." }
+Remove-Item -Recurse -Force $neuf
 
 $raccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'Hygie Cleaner.lnk'
 $shell = New-Object -ComObject WScript.Shell

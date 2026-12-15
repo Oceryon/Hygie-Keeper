@@ -57,6 +57,15 @@ public static class RelevesEspace
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return []; }
     }
 
+    /// <summary>Pèse les dossiers et garde le relevé ; rend ceux d'avant et les tailles du moment.</summary>
+    public static (IReadOnlyList<Releve> Avant, Dictionary<string, long> Tailles) Relever(DateTime maintenant, CancellationToken jeton)
+    {
+        var avant = Lire();
+        var tailles = Mesurer(Racines(), jeton);
+        Enregistrer(Ajouter(avant, new Releve(maintenant, tailles)));
+        return (avant, tailles);
+    }
+
     /// <summary>Garde le relevé s'il s'éloigne assez du dernier, et oublie ceux de plus de deux mois.</summary>
     internal static List<Releve> Ajouter(IReadOnlyList<Releve> releves, Releve nouveau)
     {

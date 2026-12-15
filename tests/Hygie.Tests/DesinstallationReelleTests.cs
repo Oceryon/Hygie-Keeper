@@ -76,7 +76,7 @@ public sealed class DesinstallationReelleTests : IDisposable
             new[] { _dossier, _reglages, $@"HKEY_CURRENT_USER\Software\{_nom}" }.Order(),
             restes.Select(r => r.Chemin).Order());
 
-        var (retires, sauvegardes) = RechercheRestes.Supprimer(restes);
+        var (retires, sauvegardes) = RechercheRestes.Supprimer(restes, Path.Combine(Path.GetTempPath(), "Hygie.Tests", "journaux"));
         Assert.Equal(3, retires);
         Assert.False(Directory.Exists(_dossier));
         Assert.False(Directory.Exists(_reglages));

@@ -41,9 +41,21 @@ public static class MisesAJourPlanifiees
         catch (IOException) { return null; }
     }
 
+    internal const long TailleMaximale = 512 * 1024;
+
+    /// <summary>Trop long, le journal perd sa moitié la plus ancienne.</summary>
+    private static void Raccourcir()
+    {
+        if (!File.Exists(Journal) || new FileInfo(Journal).Length <= TailleMaximale)
+            return;
+        var lignes = File.ReadAllLines(Journal);
+        File.WriteAllLines(Journal, lignes.Skip(lignes.Length / 2));
+    }
+
     private static void Noter(string ligne)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Journal)!);
+        Raccourcir();
         File.AppendAllText(Journal, $"{DateTime.Now:dd/MM/yyyy HH:mm}\t{ligne}\n");
     }
 }
