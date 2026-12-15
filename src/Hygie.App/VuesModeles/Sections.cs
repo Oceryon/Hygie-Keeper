@@ -39,12 +39,23 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     /// <summary>Va à la page de ce titre ; ne fait rien si elle n'existe pas.</summary>
     public void Aller(string titre) => SectionCourante = Sections.FirstOrDefault(s => s.Titre == titre) ?? SectionCourante;
 
+    /// <summary>Va à la page de ce type et la rend, pour lui dire quoi montrer.</summary>
+    public T Aller<T>() where T : Section
+    {
+        var section = Sections.OfType<T>().First();
+        SectionCourante = section;
+        return section;
+    }
+
+    public static FenetrePrincipaleVM? Courante => System.Windows.Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM;
+
     public FenetrePrincipaleVM()
     {
         // Icônes : glyphes de la police Segoe Fluent Icons, présente sur Windows 11.
         Sections =
         [
             new AccueilVM(),
+            new SuggestionsVM(),
             new NettoyageVM(),
             new RegistreVM(),
             new DemarrageVM(),

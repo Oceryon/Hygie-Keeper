@@ -1,0 +1,138 @@
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
+using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.Coeur.Suggestions;
+
+public sealed record JeuSteam(string Id, DateTime? DernierePartie, long Taille);
+
+/// <summary>
+/// Quand un programme a-t-il servi ? Windows note la date de ce qu'on ouvre depuis le menu Démarrer, la
+/// barre des tâches, le Bureau ou l'Explorateur (UserAssist) ; Steam note celle de chaque jeu. Un programme
+/// dont on ne sait rien n'est jamais dit inutilisé : il a pu être lancé autrement.
+/// </summary>
+public static partial class DernierUsage
+{
+    internal const string CleUserAssist = @"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist";
+
+    /// <summary>Redistribuables communs à tous les jeux Steam : ce n'est pas un jeu.</summary>
+    private const string SteamCommun = "228980";
+
+    /// <summary>Dossiers connus que Windows écrit par leur identifiant au lieu de leur chemin.</summary>
+    private static readonly Dictionary<string, string> DossiersConnus = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["{6D809377-6AF0-444B-8957-A3773F02200E}"] = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        ["{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}"] = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+        ["{F38BF404-1D43-42F2-9305-67DE0B28FC23}"] = Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+        ["{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}"] = Environment.SystemDirectory,
+        ["{D65231B0-B2F1-4857-A4CE-A8E7C6EA7D27}"] = Environment.GetFolderPath(Environment.SpecialFolder.SystemX86),
+    };
+
+    /// <summary>Dernière ouverture de chaque exécutable connu de Windows, par chemin complet.</summary>
+    public static IReadOnlyDictionary<string, DateTime> Ouvertures(RegistryKey utilisateur)
+    {
+        var dates = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        using var racine = utilisateur.OpenSubKey(CleUserAssist);
+        foreach (var groupe in racine?.GetSubKeyNames() ?? [])
+        {
+            using var compte = racine!.OpenSubKey($@"{groupe}\Count");
+            foreach (var nom in compte?.GetValueNames() ?? [])
+                if (Chemin(Rot13(nom)) is { } chemin && Date(compte!.GetValue(nom) as byte[]) is { } date
+                    && (!dates.TryGetValue(chemin, out var connue) || date > connue))
+                    dates[chemin] = date;
+        }
+        return dates;
+    }
+
+    /// <summary>Windows décale les lettres de treize rangs dans ces noms.</summary>
+    internal static string Rot13(string texte) => string.Concat(texte.Select(c => c switch
+    {
+        >= 'a' and <= 'z' => (char)('a' + (c - 'a' + 13) % 26),
+        >= 'A' and <= 'Z' => (char)('A' + (c - 'A' + 13) % 26),
+        _ => c,
+    }));
+
+    /// <summary>Nul pour ce qui n'est pas un exécutable rangé dans un dossier (applications du Store, raccourcis).</summary>
+    internal static string? Chemin(string nom)
+    {
+        if (nom.StartsWith('{') && nom.IndexOf('}') is > 0 and var fin)
+        {
+            if (!DossiersConnus.TryGetValue(nom[..(fin + 1)], out var dossier))
+                return null;
+            nom = dossier + nom[(fin + 1)..];
+        }
+        return Path.IsPathFullyQualified(nom) && nom.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? nom : null;
+    }
+
+    /// <summary>Date FILETIME à l'octet 60 ; Windows y laisse zéro ou n'importe quoi quand il ne la connaît pas.</summary>
+    internal static DateTime? Date(byte[]? valeur)
+    {
+        if (valeur is not { Length: >= 68 })
+            return null;
+        long brut = BitConverter.ToInt64(valeur, 60);
+        if (brut <= 0 || brut > DateTime.MaxValue.ToFileTimeUtc())
+            return null;
+        var date = DateTime.FromFileTime(brut);
+        return date.Year >= 2010 && date <= DateTime.Now.AddDays(1) ? date : null;
+    }
+
+    /// <summary>Dernière ouverture d'un exécutable du dossier de ce programme ; nulle si Windows n'en sait rien.</summary>
+    internal static DateTime? De(ProgrammeInstalle programme, IReadOnlyDictionary<string, DateTime> ouvertures)
+    {
+        if (programme.DossierInstallation is not { } dossier || !Path.IsPathFullyQualified(dossier) || Chemins.EmporteUnProtege(dossier))
+            return null;
+        var dates = ouvertures.Where(o => Chemins.EstDans(o.Key, dossier)).Select(o => o.Value).ToList();
+        return dates.Count == 0 ? null : dates.Max();
+    }
+
+    // --- Steam ---
+
+    public static IReadOnlyDictionary<string, JeuSteam> JeuxSteam(RegistryKey utilisateur)
+    {
+        var jeux = new Dictionary<string, JeuSteam>();
+        using var cle = utilisateur.OpenSubKey(@"Software\Valve\Steam");
+        if (cle?.GetValue("SteamPath") is not string steam)
+            return jeux;
+        foreach (var bibliotheque in Bibliotheques(Path.GetFullPath(steam)))
+        {
+            var dossier = Path.Combine(bibliotheque, "steamapps");
+            if (!Directory.Exists(dossier))
+                continue;
+            foreach (var fichier in Directory.EnumerateFiles(dossier, "appmanifest_*.acf"))
+                if (LireJeu(File.ReadAllText(fichier)) is { } jeu && jeu.Id != SteamCommun)
+                    jeux[jeu.Id] = jeu;
+        }
+        return jeux;
+    }
+
+    private static IEnumerable<string> Bibliotheques(string steam)
+    {
+        var liste = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+        return File.Exists(liste)
+            ? CheminVdf().Matches(File.ReadAllText(liste)).Select(m => m.Groups[1].Value.Replace(@"\\", @"\"))
+                .Append(steam).Distinct(StringComparer.OrdinalIgnoreCase)
+            : [steam];
+    }
+
+    internal static JeuSteam? LireJeu(string manifeste)
+    {
+        string? Champ(string nom) =>
+            Regex.Match(manifeste, $"\"{nom}\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase) is { Success: true } m ? m.Groups[1].Value : null;
+        if (Champ("appid") is not { Length: > 0 } id)
+            return null;
+        // Zéro : installé mais jamais lancé, ou date perdue. Dans le doute, on ne dit rien.
+        DateTime? partie = long.TryParse(Champ("LastPlayed"), out var s) && s > 0 ? DateTimeOffset.FromUnixTimeSeconds(s).LocalDateTime : null;
+        return new JeuSteam(id, partie, long.TryParse(Champ("SizeOnDisk"), out var octets) ? octets : 0);
+    }
+
+    /// <summary>Identifiant Steam d'une entrée de désinstallation, ou nul.</summary>
+    internal static string? IdSteam(ProgrammeInstalle programme) =>
+        EntreeSteam().Match(programme.CleRegistre) is { Success: true } m ? m.Groups[1].Value : null;
+
+    [GeneratedRegex("\"path\"\\s+\"([^\"]+)\"")]
+    private static partial Regex CheminVdf();
+
+    [GeneratedRegex(@"\\Steam App (\d+)$")]
+    private static partial Regex EntreeSteam();
+}

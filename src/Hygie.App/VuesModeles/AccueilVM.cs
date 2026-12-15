@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Microsoft.Win32;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
+using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
 
@@ -23,7 +24,7 @@ public sealed class PointVerifieVM(PointVerifie point)
     public bool AVoir => !EstBon;
 
     public ICommand VoirCommande { get; } = new Commande(() =>
-        (System.Windows.Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM)?.Aller(point.Page));
+        FenetrePrincipaleVM.Courante?.Aller(point.Page));
 }
 
 public sealed class AccueilVM : Section
@@ -32,6 +33,7 @@ public sealed class AccueilVM : Section
     private bool _verifie;
     private string _bilan = "";
     private string _planification = "";
+    private string _resumeSuggestions = "";
     private string _messageOutils = "";
     private string? _exclusionSelectionnee;
 
@@ -51,6 +53,16 @@ public sealed class AccueilVM : Section
     {
         get => _verifie;
         private set => Changer(ref _verifie, value);
+    }
+
+    /// <summary>Les trois premières suggestions du dernier examen ; l'accueil n'en lance pas lui-même.</summary>
+    public ObservableCollection<string> Suggestions { get; } = [];
+    public ICommand VoirSuggestionsCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<SuggestionsVM>());
+
+    public string ResumeSuggestions
+    {
+        get => _resumeSuggestions;
+        private set => Changer(ref _resumeSuggestions, value);
     }
 
     public ObservableCollection<LecteurVM> Lecteurs { get; } = [];
@@ -124,6 +136,7 @@ public sealed class AccueilVM : Section
         ChargerLecteurs();
         ChargerHistorique();
         ChargerExclusions();
+        ChargerSuggestions();
         var p = NettoyagePlanifie.Lire();
         Planification = p is null
             ? "Aucun nettoyage planifié (page Surveillance pour en créer un)."
@@ -182,6 +195,25 @@ public sealed class AccueilVM : Section
             // Cette page s'ouvre avec l'application : une liste illisible ne doit pas l'en empêcher.
             MessageOutils = $"La liste des exclusions ne se lit pas : {e.Message.Trim()}";
         }
+    }
+
+    private void ChargerSuggestions()
+    {
+        Suggestions.Clear();
+        if (Examen.Dernier() is not { } dernier)
+        {
+            ResumeSuggestions = "Des décisions à prendre pour garder ce PC propre : vieux téléchargements, programmes oubliés, dossiers qui gonflent.";
+            return;
+        }
+        var restantes = Reponses.Filtrer(dernier.Suggestions, Preferences.Lire().SuggestionsEcartees, DateTime.Now);
+        foreach (var s in restantes.Take(3))
+            Suggestions.Add(s.Taille > 0 ? $"{s.Titre} · {FormatTaille.Texte(s.Taille)}" : s.Titre);
+        ResumeSuggestions = restantes.Count switch
+        {
+            0 => $"Rien à proposer, d'après l'examen du {dernier.Date:dd/MM/yyyy}.",
+            <= 3 => $"Examen du {dernier.Date:dd/MM/yyyy}.",
+            _ => $"Les trois premières sur {restantes.Count}, d'après l'examen du {dernier.Date:dd/MM/yyyy}.",
+        };
     }
 
     private void ChargerLecteurs()

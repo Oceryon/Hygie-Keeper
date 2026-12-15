@@ -7,6 +7,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 ## Ce qu'il fait
 
 - Accueil : « Tout vérifier » en un clic, sans rien modifier ; espace libre par lecteur, place libérée au fil des nettoyages, exclusions, outils de Windows (point de restauration, Nettoyage de disque, DISM).
+- Suggestions : ce que toi seul peux trancher, d'après ce qui est vu sur le PC (vieux téléchargements, programmes délaissés, dossiers qui grossissent, redémarrage, automatismes) ; cinq au plus, chacune se traite, se repousse d'un mois ou ne revient plus ; un conseil à la fois.
 - Nettoyage : 27 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
 - Registre : entrées qui pointent vers un programme disparu, par familles, avec sauvegarde. Du rangement, pas de la vitesse.
 - Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
@@ -73,6 +74,8 @@ Un nettoyeur qui se trompe détruit des données ; ces règles sont testées.
 7. Les chemins listés dans les exclusions ne sont jamais supprimés, vérifiés à l'analyse et de nouveau au nettoyage.
 8. Ailleurs que dans le Nettoyage, rien n'est définitif sans le dire : Corbeille pour les fichiers, export .reg ou .xml avant toute suppression dans le registre ou le Planificateur (`%LocalAppData%\Hygie\sauvegardes\`). Seul le Broyeur détruit, après une confirmation qui le dit.
 9. Le nettoyage planifié est plus prudent que le manuel : catégories cochées par défaut seulement, et toute catégorie dont un logiciel est ouvert est sautée.
+
+10. Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
 
 Les erreurs imprévues sont détaillées dans `%LocalAppData%\Hygie\erreurs.log`.
 

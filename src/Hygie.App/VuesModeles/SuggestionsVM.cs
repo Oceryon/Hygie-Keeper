@@ -1,0 +1,279 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Input;
+using Hygie.Coeur.Suggestions;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.App.VuesModeles;
+
+public sealed class ElementSuggestionVM : ObservableObject
+{
+    private bool _estCoche;
+
+    public ElementSuggestionVM(ElementSuggestion element, SuggestionVM parent)
+    {
+        Element = element;
+        bool fichiers = parent.EstJetable;
+        bool tropGros = fichiers && Corbeille.Prevoir([(element.Cible, element.Taille)]).Refuses.Count > 0;
+        EstJetable = fichiers && !tropGros;
+        Detail = element.Detail + (tropGros ? " · ne tient pas dans la Corbeille : à supprimer toi-même dans l'Explorateur" : "");
+        (Libelle, var action) = element.Type switch
+        {
+            TypeElement.Programme => ("Voir", new Action(() => FenetrePrincipaleVM.Courante!.Aller<ProgrammesVM>().Filtre = element.Cible)),
+            TypeElement.Dossier when !fichiers => ("Analyser", () => FenetrePrincipaleVM.Courante!.Aller<EspaceVM>().Examiner(element.Cible)),
+            TypeElement.Fichier or TypeElement.Dossier => ("Montrer", () => EnvoiCorbeille.Montrer(element.Cible)),
+            _ => ("", () => { }),
+        };
+        ActionCommande = new Commande(action);
+        GarderCommande = new Commande(() => parent.Page.Ecarter(() => Reponses.Jamais(element.Id)));
+    }
+
+    public ElementSuggestion Element { get; }
+    public string Nom => Element.Nom;
+    public string Detail { get; }
+    public string Taille => Element.Taille > 0 ? FormatTaille.Texte(Element.Taille) : "";
+    public string Libelle { get; }
+    public bool EstJetable { get; }
+    public bool PeutGarder => Element.Id.Length > 0;
+    public ICommand ActionCommande { get; }
+    public ICommand GarderCommande { get; }
+
+    public bool EstCoche
+    {
+        get => _estCoche;
+        set => Changer(ref _estCoche, value);
+    }
+}
+
+public sealed class SuggestionVM : ObservableObject
+{
+    private readonly Suggestion _suggestion;
+    private bool _estOuverte;
+
+    public SuggestionVM(Suggestion suggestion, SuggestionsVM page, bool ouverte)
+    {
+        _suggestion = suggestion;
+        _estOuverte = ouverte;
+        Page = page;
+        Elements = suggestion.Elements.Select(e => new ElementSuggestionVM(e, this)).ToList();
+        AgirCommande = new Commande(Agir);
+        BasculerCommande = new Commande(() => EstOuverte = !EstOuverte);
+        PlusTardCommande = new Commande(() => page.Ecarter(() => Reponses.PlusTard(suggestion.Id, DateTime.Now)));
+        JamaisCommande = new Commande(() => page.Ecarter(() => Reponses.Jamais(suggestion.Id)));
+        CorbeilleCommande = new Commande(Jeter, () => Elements.Any(e => e.EstCoche));
+    }
+
+    public SuggestionsVM Page { get; }
+    public string Id => _suggestion.Id;
+    public string Titre => _suggestion.Titre;
+    public string Raison => _suggestion.Raison;
+    public string Compte => Elements.Count == 0 ? "" : $"{Elements.Count} élément{(Elements.Count > 1 ? "s" : "")}"
+        + (_suggestion.Taille > 0 ? $" · {FormatTaille.Texte(_suggestion.Taille)}" : "");
+    public bool EstJetable => _suggestion.Jetable;
+    public bool PeutJeter => Elements.Any(e => e.EstJetable);
+    public bool ADesElements => Elements.Count > 0;
+    public string LibelleSuite => _suggestion.Suite?.Libelle ?? "";
+    public string LibelleListe => EstOuverte ? "Replier" : "Voir la liste";
+    public IReadOnlyList<ElementSuggestionVM> Elements { get; }
+
+    public ICommand AgirCommande { get; }
+    public ICommand BasculerCommande { get; }
+    public ICommand PlusTardCommande { get; }
+    public ICommand JamaisCommande { get; }
+    public ICommand CorbeilleCommande { get; }
+
+    public bool EstOuverte
+    {
+        get => _estOuverte;
+        private set
+        {
+            if (Changer(ref _estOuverte, value))
+                Signaler(nameof(LibelleListe));
+        }
+    }
+
+    private void Agir()
+    {
+        if (_suggestion.Suite is not { } suite)
+            return;
+        switch (suite.Type)
+        {
+            case TypeSuite.Page:
+                FenetrePrincipaleVM.Courante?.Aller(suite.Cible);
+                break;
+            case TypeSuite.SauvegardeWindows:
+                Process.Start(new ProcessStartInfo("control.exe", "/name Microsoft.FileHistory") { UseShellExecute = true });
+                break;
+            default:
+                Process.Start(new ProcessStartInfo(suite.Cible) { UseShellExecute = true });
+                break;
+        }
+    }
+
+    private void Jeter()
+    {
+        var choisis = Elements.Where(e => e.EstCoche).Select(e => (e.Element.Cible, e.Element.Taille)).ToList();
+        if (EnvoiCorbeille.Demander(Titre, choisis) is { } partis)
+            Page.ApresEnvoi(partis);
+    }
+}
+
+/// <summary>
+/// Ce que l'utilisateur est seul à pouvoir trancher. Cinq suggestions au plus, sans note ni compteur de
+/// « problèmes » ; chacune se traite, se repousse d'un mois ou ne revient plus.
+/// </summary>
+public sealed class SuggestionsVM : Section
+{
+    private const int Affichees = 5;
+
+    private ResultatExamen? _examen;
+    private bool _enCours;
+    private string _resume = "";
+    private string _notes = "";
+    private string _erreur = "";
+    private Conseil? _conseil;
+    private int _decalage;
+    private bool _aDesEcartees;
+
+    public SuggestionsVM()
+    {
+        ExaminerCommande = new CommandeAsynchrone(ExaminerAsync, () => !EnCours);
+        ToutReproposerCommande = new Commande(() => Ecarter(Reponses.ToutReproposer));
+        ConseilSuivantCommande = new Commande(() =>
+        {
+            _decalage++;
+            ChoisirConseil();
+        });
+        ConseilComprisCommande = new Commande(() =>
+        {
+            if (_conseil is { } c)
+                Regler(() => Preferences.Modifier(p => p.ConseilsCompris.Add(c.Id)));
+            ChoisirConseil();
+        });
+    }
+
+    public override string Titre => "Suggestions";
+    public override string Icone => "";
+
+    public ObservableCollection<SuggestionVM> Suggestions { get; } = [];
+    public ICommand ExaminerCommande { get; }
+    public ICommand ToutReproposerCommande { get; }
+    public ICommand ConseilSuivantCommande { get; }
+    public ICommand ConseilComprisCommande { get; }
+
+    public bool EnCours
+    {
+        get => _enCours;
+        private set => Changer(ref _enCours, value);
+    }
+
+    public string Resume
+    {
+        get => _resume;
+        private set => Changer(ref _resume, value);
+    }
+
+    public string Notes
+    {
+        get => _notes;
+        private set => Changer(ref _notes, value);
+    }
+
+    public string Erreur
+    {
+        get => _erreur;
+        private set => Changer(ref _erreur, value);
+    }
+
+    public bool ADesEcartees
+    {
+        get => _aDesEcartees;
+        private set => Changer(ref _aDesEcartees, value);
+    }
+
+    public string ConseilTitre => _conseil?.Titre ?? "";
+    public string ConseilRaison => _conseil?.Raison ?? "";
+
+    public override void Activer()
+    {
+        ChoisirConseil();
+        if (EnCours)
+            return;
+        _examen ??= Examen.Dernier();
+        if (_examen is null || DateTime.Now - _examen.Date > TimeSpan.FromDays(1))
+            ExaminerCommande.Execute(null);
+        else
+            _ = ActualiserAsync();
+    }
+
+    private async Task ActualiserAsync()
+    {
+        var examen = _examen!;
+        var actualise = await Task.Run(() => Examen.Actualiser(examen));
+        // Un nouvel examen a pu finir entre-temps : il est plus juste.
+        if (ReferenceEquals(_examen, examen))
+            _examen = actualise;
+        Montrer();
+    }
+
+    private async Task ExaminerAsync()
+    {
+        EnCours = true;
+        Erreur = "";
+        Resume = "Examen de tes dossiers et de tes programmes… Rien n'est modifié.";
+        try { _examen = await Examen.ExecuterAsync(CancellationToken.None); }
+        finally { EnCours = false; }
+        Montrer();
+    }
+
+    private void Montrer()
+    {
+        if (_examen is null || EnCours)
+            return;
+        var ouvertes = Suggestions.Where(s => s.EstOuverte).Select(s => s.Id).ToHashSet();
+        var ecartees = Preferences.Lire().SuggestionsEcartees;
+        var restantes = Reponses.Filtrer(_examen.Suggestions, ecartees, DateTime.Now);
+        Suggestions.Clear();
+        foreach (var s in restantes.Take(Affichees))
+            Suggestions.Add(new SuggestionVM(s, this, ouvertes.Contains(s.Id)));
+        int autres = restantes.Count - Suggestions.Count;
+        Resume = (restantes.Count == 0 ? "Rien à proposer pour l'instant." : autres > 0 ? $"Les {Affichees} plus utiles ; {autres} autre(s) viendront ensuite." : "De la plus utile à la moins pressée.")
+            + $" Examiné le {_examen.Date:dd/MM/yyyy à HH:mm}.";
+        Notes = string.Join("\n", _examen.Notes);
+        ADesEcartees = ecartees.Keys.Any(id => Reponses.EstEcartee(ecartees, id, DateTime.Now));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    internal void Ecarter(Action reponse)
+    {
+        Regler(reponse);
+        Montrer();
+    }
+
+    private void Regler(Action changement)
+    {
+        try
+        {
+            changement();
+            Erreur = "";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Erreur = $"Ta réponse n'a pas pu être enregistrée : {e.Message.Trim()}";
+        }
+    }
+
+    internal void ApresEnvoi(int partis)
+    {
+        _ = ActualiserAsync().ContinueWith(_ => Resume = $"{partis} élément(s) envoyé(s) à la Corbeille. Vide-la pour récupérer réellement la place.",
+            TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    private void ChoisirConseil()
+    {
+        _conseil = Conseils.Choisir(Preferences.Lire().ConseilsCompris, DateTime.Now, _decalage);
+        Signaler(nameof(ConseilTitre));
+        Signaler(nameof(ConseilRaison));
+    }
+}

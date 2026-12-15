@@ -26,6 +26,52 @@ public static class Corbeille
         return SHFileOperation(ref operation) == 0 && !operation.fAnyOperationsAborted;
     }
 
+    /// <param name="Refuses">Ne tiennent pas dans la Corbeille de leur lecteur : Windows les effacerait pour de bon.</param>
+    /// <param name="ChasseAnciens">La Corbeille les reçoit, mais oublie ses plus vieux éléments pour leur faire place.</param>
+    public sealed record Place(IReadOnlyList<string> Acceptes, IReadOnlyList<string> Refuses, bool ChasseAnciens);
+
+    /// <summary>Ce que la Corbeille peut recevoir sans rien effacer de ce qu'on lui envoie ensemble.</summary>
+    public static Place Prevoir(IEnumerable<(string Chemin, long Taille)> elements) =>
+        Prevoir(elements, Capacite, racine => Nettoyage.CategorieCorbeille.Occupation(racine));
+
+    internal static Place Prevoir(IEnumerable<(string Chemin, long Taille)> elements, Func<string, long?> capacite, Func<string, long> occupation)
+    {
+        List<string> acceptes = [], refuses = [];
+        bool chasse = false;
+        foreach (var lecteur in elements.GroupBy(e => Path.GetPathRoot(e.Chemin) ?? "", StringComparer.OrdinalIgnoreCase))
+        {
+            long? place = capacite(lecteur.Key);
+            long total = 0;
+            foreach (var (chemin, taille) in lecteur)
+            {
+                if (place is { } p && total + taille > p)
+                {
+                    refuses.Add(chemin);
+                    continue;
+                }
+                total += taille;
+                acceptes.Add(chemin);
+            }
+            chasse |= total > 0 && place is { } c && occupation(lecteur.Key) + total > c;
+        }
+        return new Place(acceptes, refuses, chasse);
+    }
+
+    /// <summary>Contenance en octets de la Corbeille du lecteur ; zéro si elle est désactivée, nul si inconnue.</summary>
+    public static long? Capacite(string chemin)
+    {
+        var volume = new StringBuilder(64);
+        if (Path.GetPathRoot(Path.GetFullPath(chemin)) is not { Length: > 0 } racine || !GetVolumeNameForVolumeMountPoint(racine, volume, volume.Capacity))
+            return null;
+        var id = volume.ToString().Replace(@"\\?\Volume", "").TrimEnd('\\');
+        using var cle = Registry.CurrentUser.OpenSubKey($@"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\{id}");
+        return cle?.GetValue("NukeOnDelete") is 1 ? 0 : cle?.GetValue("MaxCapacity") is int mo ? (long)(uint)mo << 20 : null;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetVolumeNameForVolumeMountPointW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetVolumeNameForVolumeMountPoint(string point, StringBuilder volume, int taille);
+
     private const uint FO_DELETE = 3;
     private const ushort FOF_SILENT = 0x4;
     private const ushort FOF_NOCONFIRMATION = 0x10;
