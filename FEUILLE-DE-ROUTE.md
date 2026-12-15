@@ -9,6 +9,17 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.11, 15/12/2026)
+
+Améliorations choisies après les Suggestions, à la demande de Oceryon :
+
+- Historique : ce qui part à la Corbeille depuis Espace disque, Suggestions et les restes de programmes y figure aussi, sans compter comme place libérée. Journaux gardés un an.
+- Menu réuni par thèmes (Ménage, Logiciels, Le PC, Vie privée, Hygie), les quinze pages restant visibles sans défiler.
+- Suggestions : raccourcis du Bureau et du menu Démarrer dont le programme a disparu ; les tailles des dossiers sont aussi relevées à chaque nettoyage planifié.
+- Nettoyage : copies de paquets gardées par npm, pip et NuGet, décochées. Les paquets NuGet dépliés et les programmes de winget n'y sont pas : ils servent sur place.
+- Dossiers protégés : copie de la liste, reprise si le fichier est abîmé ; sans elle, la page le dit et donne la commande de secours au lieu de planter. Réglages de Windows : un fichier abîmé est mis de côté.
+- Journal des mises à jour borné à 512 Ko ; l'installateur retire les fichiers que la nouvelle version n'utilise plus, et une publication ratée ne touche plus à l'installation en place.
+
 ## Fait (v1.10, 15/12/2026)
 
 - Suggestions, demandées par Oceryon : une page pour les décisions que l'application ne peut pas prendre seule, et les trois premières sur l'Accueil. « Tout vérifier » garde les pannes. Constats : vieux téléchargements et installateurs déjà utilisés (liste à cocher, Corbeille), programmes et jeux Steam pas ouverts depuis six mois, dossiers qui ont pris plus de 1 Go et un cinquième depuis un relevé précédent, Bureau encombré, redémarrage attendu, démarrage chargé, nettoyage automatique absent, sauvegarde et point de restauration. Cinq au plus, sans note ni compteur ni notification ; réponses « Dans un mois », « Ne plus proposer » et « Garder » pour un seul programme.

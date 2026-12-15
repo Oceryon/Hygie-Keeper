@@ -97,8 +97,18 @@ public sealed class GestionnaireReglages(SourcesRegistre sources, string? fichie
         return k?.GetValue(nom);
     }
 
-    private Dictionary<string, List<ValeurAvant>> LireMemoire() =>
-        File.Exists(_fichier) ? JsonSerializer.Deserialize<Dictionary<string, List<ValeurAvant>>>(File.ReadAllText(_fichier)) ?? [] : [];
+    /// <summary>Un fichier abîmé est mis de côté : annuler un réglage rend alors la main à Windows, au lieu de planter.</summary>
+    private Dictionary<string, List<ValeurAvant>> LireMemoire()
+    {
+        if (!File.Exists(_fichier))
+            return [];
+        try { return JsonSerializer.Deserialize<Dictionary<string, List<ValeurAvant>>>(File.ReadAllText(_fichier)) ?? []; }
+        catch (JsonException)
+        {
+            File.Move(_fichier, _fichier + ".abime", overwrite: true);
+            return [];
+        }
+    }
 
     private void EcrireMemoire(Dictionary<string, List<ValeurAvant>> memoire)
     {

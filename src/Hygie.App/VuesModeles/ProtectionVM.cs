@@ -103,7 +103,12 @@ public sealed class ProtectionVM : Section
         FermerCommande = new Commande(() => { _gestionnaire.Fermer(); Rafraichir(); }, () => EstOuvert);
     }
 
-    public override void Activer() => Rafraichir();
+    public override void Activer()
+    {
+        Rafraichir();
+        if (_gestionnaire.Avarie is { } avarie)
+            Message = avarie;
+    }
 
     /// <summary>Quitter la page referme la session : il faudra redonner le mot de passe.</summary>
     public override void Desactiver()

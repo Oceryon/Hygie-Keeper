@@ -8,7 +8,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 
 - Accueil : « Tout vérifier » en un clic, sans rien modifier ; espace libre par lecteur, place libérée au fil des nettoyages, exclusions, outils de Windows (point de restauration, Nettoyage de disque, DISM).
 - Suggestions : ce que toi seul peux trancher, d'après ce qui est vu sur le PC (vieux téléchargements, programmes délaissés, dossiers qui grossissent, redémarrage, automatismes) ; cinq au plus, chacune se traite, se repousse d'un mois ou ne revient plus ; un conseil à la fois.
-- Nettoyage : 27 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
+- Nettoyage : 30 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
 - Registre : entrées qui pointent vers un programme disparu, par familles, avec sauvegarde. Du rangement, pas de la vitesse.
 - Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
 - Programmes : désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg) ; applications du Microsoft Store.

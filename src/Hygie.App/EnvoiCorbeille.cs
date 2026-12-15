@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Systeme;
 
 namespace Hygie.App;
@@ -28,7 +29,9 @@ internal static class EnvoiCorbeille
                 place.ChasseAnciens ? MessageBoxImage.Warning : MessageBoxImage.Question) != MessageBoxResult.OK)
             return null;
         Corbeille.Envoyer(place.Acceptes);
-        return place.Acceptes.Count(c => !File.Exists(c) && !Directory.Exists(c));
+        var partis = choisis.Where(c => place.Acceptes.Contains(c.Chemin) && !File.Exists(c.Chemin) && !Directory.Exists(c.Chemin)).ToList();
+        JournalNettoyage.NoterCorbeille(titre, partis);
+        return partis.Count;
     }
 
     public static void Montrer(string chemin)

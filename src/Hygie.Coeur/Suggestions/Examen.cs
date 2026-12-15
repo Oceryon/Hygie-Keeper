@@ -33,6 +33,7 @@ public static class Examen
 
     internal const string Installateurs = "installateurs";
     internal const string VieuxTelechargements = "telechargements";
+    internal const string RaccourcisCasses = "raccourcis";
 
     private static readonly string[] ExtensionsInstallateur = [".exe", ".msi", ".msix", ".msixbundle", ".appx", ".appxbundle"];
 
@@ -53,6 +54,7 @@ public static class Examen
         var examens = new (string Sujet, Func<IEnumerable<Suggestion>> Examiner)[]
         {
             ("Téléchargements", () => Telechargements(DossierTelechargements(), maintenant, Programmes().Select(p => p.Nom).ToList(), jeton)),
+            ("Raccourcis", () => Raccourcis(LireRaccourcis(LieuxDesRaccourcis(), jeton))),
             ("Bureau", () => Bureau(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory))),
             ("Programmes", () => Inutilises(Programmes(), DernierUsage.Ouvertures(Registry.CurrentUser), DernierUsage.JeuxSteam(Registry.CurrentUser), EnService(), maintenant)),
             ("Dossiers qui grossissent", () => Grossissements(maintenant, notes, jeton)),
@@ -251,6 +253,45 @@ public static class Examen
         return mots;
     }
 
+    // --- Raccourcis ---
+
+    /// <summary>Bureau et menu Démarrer. Ceux de tous les utilisateurs ne se retirent qu'en administrateur : on ne les montre qu'alors.</summary>
+    private static IEnumerable<string> LieuxDesRaccourcis()
+    {
+        List<Environment.SpecialFolder> lieux = [Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.Programs];
+        if (Privileges.EstAdministrateur())
+            lieux.AddRange([Environment.SpecialFolder.CommonDesktopDirectory, Environment.SpecialFolder.CommonPrograms]);
+        return lieux.Select(Environment.GetFolderPath).Where(Path.IsPathFullyQualified);
+    }
+
+    internal static List<(FileInfo Fichier, string Cible)> LireRaccourcis(IEnumerable<string> dossiers, CancellationToken jeton)
+    {
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
+        var liste = new List<(FileInfo, string)>();
+        foreach (var f in dossiers.SelectMany(d => ExplorateurFichiers.Fichiers(new DirectoryInfo(d), "*.lnk", true, jeton)))
+        {
+            // CreateShortcut lit un raccourci existant ; rien n'est écrit sans Save.
+            string? cible = null;
+            try { cible = (string?)shell.CreateShortcut(f.FullName).TargetPath; }
+            catch (COMException) { }
+            if (!string.IsNullOrWhiteSpace(cible))
+                liste.Add((f, cible));
+        }
+        return liste;
+    }
+
+    internal static IEnumerable<Suggestion> Raccourcis(IEnumerable<(FileInfo Fichier, string Cible)> raccourcis)
+    {
+        // L'outil de Windows rend parfois « Program Files (x86) » pour un programme 64 bits : on cherche des deux côtés.
+        static bool Absente(string cible) => Registre.NettoyageRegistre.CibleAbsente(cible)
+            && !File.Exists(cible.Replace(@"\Program Files (x86)\", @"\Program Files\", StringComparison.OrdinalIgnoreCase));
+        var casses = raccourcis.Where(r => !Exclusions.Contient(r.Fichier.FullName) && Absente(r.Cible))
+            .Select(r => new ElementSuggestion(TypeElement.Fichier, Path.GetFileNameWithoutExtension(r.Fichier.Name), $"Visait {r.Cible}", r.Fichier.Length, r.Fichier.FullName)).ToList();
+        if (casses.Count > 0)
+            yield return new Suggestion(RaccourcisCasses, "Raccourcis qui n'ouvrent plus rien",
+                "Le programme visé a disparu, son raccourci est resté sur le Bureau ou dans le menu Démarrer.", 1, null, casses);
+    }
+
     // --- Bureau ---
 
     internal static IEnumerable<Suggestion> Bureau(string dossier)
@@ -310,9 +351,7 @@ public static class Examen
 
     private static IEnumerable<Suggestion> Grossissements(DateTime maintenant, List<string> notes, CancellationToken jeton)
     {
-        var releves = RelevesEspace.Lire();
-        var tailles = RelevesEspace.Mesurer(RelevesEspace.Racines(), jeton);
-        RelevesEspace.Enregistrer(RelevesEspace.Ajouter(releves, new Releve(maintenant, tailles)));
+        var (releves, tailles) = RelevesEspace.Relever(maintenant, jeton);
         if (RelevesEspace.Reference(releves, maintenant) is { } reference)
             return Grossissements(reference, tailles);
         var premier = releves.Where(r => maintenant - r.Date < RelevesEspace.EcartMinimal).Select(r => r.Date).Append(maintenant).Min();

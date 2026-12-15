@@ -98,6 +98,12 @@ public static class CatalogueNettoyage
         Application("ea", "EA app (pages web)", Path.Combine(Local, "Electronic Arts", "EA Desktop", "CEF", "BrowserCache", "EADesktop"), CachesWeb, "EADesktop", "EACefSubProcess"),
         Application("ubisoft", "Ubisoft Connect (pages web)", Path.Combine(DossierUbisoft(), "cache", "http2"), CachesWeb, "upc", "UbisoftConnect", "UplayWebCore"),
 
+        // --- Développement : décochés, car chaque paquet est ensuite à retélécharger. Les paquets NuGet dépliés
+        // (.nuget\packages) et les programmes de winget ne sont pas des caches : ils servent sur place. ---
+        Paquets("npm", "npm - paquets téléchargés", "npm", Path.Combine(Local, "npm-cache", "_cacache"), Path.Combine(Local, "npm-cache", "_logs")),
+        Paquets("pip", "pip - paquets téléchargés", "pip", Path.Combine(Local, "pip", "Cache")),
+        Paquets("nuget", "NuGet - réponses du serveur", "NuGet", Path.Combine(Local, "NuGet", "v3-cache"), Path.Combine(Local, "NuGet", "plugins-cache")),
+
         // --- Pilotes graphiques : décochés, car les jeux recompilent ensuite leurs shaders (saccades passagères). ---
         new CategorieDossiers("shaders-directx", "Cache de shaders DirectX",
             "Shaders compilés par Windows. Les jeux les recompilent au prochain lancement.",
@@ -131,6 +137,10 @@ public static class CatalogueNettoyage
     private static CategorieDossiers Application(string id, string nom, string dossier, string[] caches, params string[] processus) =>
         new(id, nom, "Fichiers de cache, recréés au prochain lancement.", "Applications",
             () => caches.Select(c => new CibleDossier(Path.Combine(dossier, c))), processusBloquants: processus);
+
+    private static CategorieDossiers Paquets(string id, string nom, string outil, params string[] dossiers) =>
+        new(id, nom, $"Copies gardées par {outil}, qui les retélécharge au besoin. Celles de moins de 24 heures restent.", "Développement",
+            () => dossiers.Select(d => new CibleDossier(d, AgeMinimal: UnJour)), cocheeParDefaut: false);
 
     /// <summary>Dossiers jetables d'un navigateur embarqué ; cookies et stockage local restent, sinon il faudrait se reconnecter.</summary>
     private static readonly string[] CachesWeb = ["Cache", "Code Cache", "GPUCache", "DawnCache"];

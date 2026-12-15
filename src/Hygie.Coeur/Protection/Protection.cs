@@ -65,19 +65,48 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
     /// <summary>Commande à donner en cas d'oubli du mot de passe : retire la règle posée par Hygie.</summary>
     public static string CommandeDeSecours(string chemin) => $"icacls \"{chemin}\" /remove:d *{ToutLeMonde.Value}";
 
+    /// <summary>Copie tenue à jour avec protection.json : perdre la liste laisserait des dossiers verrouillés sans maître.</summary>
+    private string Copie => fichierEtat + ".copie";
+
+    /// <summary>Ce qu'il faut dire quand protection.json ne se lit plus ; nul d'ordinaire.</summary>
+    public string? Avarie { get; private set; }
+
     private EtatProtection? Charger()
     {
-        if (_etat is null && File.Exists(fichierEtat))
-            _etat = JsonSerializer.Deserialize<EtatProtection>(File.ReadAllText(fichierEtat));
-        return _etat;
+        if (_etat is not null || !File.Exists(fichierEtat))
+            return _etat;
+        if (LireEtat(fichierEtat) is { } etat)
+            return _etat = etat;
+        if (LireEtat(Copie) is { } copie)
+        {
+            Avarie = "Le fichier des dossiers protégés était abîmé : Hygie a repris sa copie. Vérifie que la liste est complète.";
+            return _etat = copie;
+        }
+        Avarie = "Le fichier des dossiers protégés est abîmé et sa copie aussi : Hygie ne sait plus lesquels l'étaient. "
+            + $"Pour en rouvrir un, dans un terminal : {CommandeDeSecours("chemin du dossier")}. Choisir un nouveau mot de passe repart d'une liste vide.";
+        return null;
+    }
+
+    private static EtatProtection? LireEtat(string fichier)
+    {
+        if (!File.Exists(fichier))
+            return null;
+        try { return JsonSerializer.Deserialize<EtatProtection>(File.ReadAllText(fichier)) is { Sel: not null, Empreinte: not null, Dossiers: not null } e ? e : null; }
+        catch (JsonException) { return null; }
     }
 
     private void Enregistrer()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(fichierEtat)!);
-        var temporaire = fichierEtat + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(_etat, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temporaire, fichierEtat, overwrite: true);
+        if (Avarie is not null && File.Exists(fichierEtat))
+            File.Move(fichierEtat, fichierEtat + ".abime", overwrite: true);
+        var contenu = JsonSerializer.Serialize(_etat, new JsonSerializerOptions { WriteIndented = true });
+        foreach (var fichier in new[] { fichierEtat, Copie })
+        {
+            File.WriteAllText(fichier + ".tmp", contenu);
+            File.Move(fichier + ".tmp", fichier, overwrite: true);
+        }
+        Avarie = null;
     }
 
     public void DefinirMotDePasse(string motDePasse)
