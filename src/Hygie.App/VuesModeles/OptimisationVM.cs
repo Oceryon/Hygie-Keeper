@@ -1,0 +1,299 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Input;
+using Hygie.Coeur.Optimisation;
+using Hygie.Coeur.Registre;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.App.VuesModeles;
+
+public sealed class ReglageVM(Reglage reglage, GestionnaireReglages gestionnaire, bool estAdmin) : ObservableObject
+{
+    private string _etat = "";
+
+    public string Groupe => reglage.Groupe;
+    public string Nom => reglage.Nom;
+    public string Description => string.Join(" ", new[] { reglage.Description, reglage.Effet }.Where(t => t.Length > 0));
+    public bool ADescription => Description.Length > 0;
+    public bool Modifiable => estAdmin || !reglage.NecessiteAdmin;
+
+    public string Etat
+    {
+        get => _etat;
+        private set => Changer(ref _etat, value);
+    }
+
+    public bool EstApplique
+    {
+        get => gestionnaire.EstApplique(reglage);
+        set
+        {
+            try
+            {
+                if (value)
+                    gestionnaire.Appliquer(reglage);
+                else
+                    gestionnaire.Annuler(reglage);
+                Rafraichir();
+            }
+            catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+            {
+                Rafraichir();
+                Etat = $"Refusé par Windows : {e.Message.Trim()}";
+            }
+        }
+    }
+
+    public void Rafraichir()
+    {
+        Etat = !Modifiable ? "Administrateur"
+            : gestionnaire.EstMemorise(reglage) ? "Réglé par Hygie"
+            : EstApplique ? "Déjà en place" : "";
+        Signaler(nameof(EstApplique));
+    }
+}
+
+public sealed class ConstatVM(Constat constat)
+{
+    public string Sujet => constat.Sujet;
+    public string Detail => constat.Detail;
+    public string Conseil => constat.Conseil;
+    public bool AConseil => constat.Conseil.Length > 0;
+    public bool EstAlerte => constat.Niveau == Niveau.Alerte;
+    public bool EstBon => constat.Niveau == Niveau.Bon;
+}
+
+public sealed class ProgrammeSessionVM(string chemin)
+{
+    public string Chemin => chemin;
+    public string Nom => Path.GetFileNameWithoutExtension(chemin);
+}
+
+public sealed class OptimisationVM : Section
+{
+    private readonly GestionnaireReglages _gestionnaire = new(SourcesRegistre.Systeme());
+    private readonly SessionDeJeu _session = new(SourcesRegistre.Systeme());
+    private readonly List<ReglageVM> _reglages;
+    private ModeAlimentation? _mode;
+    private ProgrammeSessionVM? _programmeOuvert;
+    private bool _occupe;
+    private bool _arreterOneDrive = true;
+    private bool _suspendreMisesAJour = true;
+    private string _etatDiagnostic = "";
+    private string _etatSession = "";
+
+    public override string Titre => "Optimisation";
+    public override string Icone => "\uE9F5";
+
+    public bool EstAdmin { get; } = Privileges.EstAdministrateur();
+    public bool AOneDrive { get; } = SessionDeJeu.TrouverOneDrive() is not null;
+    public ObservableCollection<ConstatVM> Constats { get; } = [];
+    public ObservableCollection<ModeAlimentation> Modes { get; } = [];
+    public ObservableCollection<ProgrammeSessionVM> ProgrammesSession { get; } = [];
+    public ObservableCollection<ProgrammeSessionVM> ProgrammesOuverts { get; } = [];
+    public ICollectionView ReglagesWindows { get; }
+    public IReadOnlyList<ReglageVM> ReglagesJeux { get; }
+
+    public ICommand ExaminerCommande { get; }
+    public ICommand TrimCommande { get; }
+    public ICommand RelancerEnAdminCommande { get; }
+    public ICommand SessionCommande { get; }
+    public ICommand ParcourirCommande { get; }
+    public ICommand RetirerProgrammeCommande { get; }
+
+    public ModeAlimentation? Mode
+    {
+        get => _mode;
+        set
+        {
+            if (value is null || value == _mode)
+                return;
+            if (Alimentation.Activer(value.Id))
+                Changer(ref _mode, value);
+            else
+                EtatDiagnostic = "Windows a refusé le changement de mode d'alimentation.";
+            Signaler(nameof(Mode));
+        }
+    }
+
+    /// <summary>Choisir un programme dans la liste l'ajoute, puis la liste se vide.</summary>
+    public ProgrammeSessionVM? ProgrammeOuvert
+    {
+        get => _programmeOuvert;
+        set
+        {
+            if (value is not null)
+                Ajouter(value.Chemin);
+            _programmeOuvert = null;
+            Application.Current.Dispatcher.BeginInvoke(() => Signaler(nameof(ProgrammeOuvert)));
+        }
+    }
+
+    public bool ArreterOneDrive
+    {
+        get => _arreterOneDrive && AOneDrive;
+        set => Changer(ref _arreterOneDrive, value);
+    }
+
+    public bool SuspendreMisesAJour
+    {
+        get => _suspendreMisesAJour && EstAdmin;
+        set => Changer(ref _suspendreMisesAJour, value);
+    }
+
+    public string EtatDiagnostic
+    {
+        get => _etatDiagnostic;
+        private set => Changer(ref _etatDiagnostic, value);
+    }
+
+    public string EtatSession
+    {
+        get => _etatSession;
+        private set => Changer(ref _etatSession, value);
+    }
+
+    public bool SessionEnCours => _session.EnCours() is not null;
+    public string TexteBoutonSession => SessionEnCours ? "Terminer la session" : "Commencer la session";
+
+    public OptimisationVM()
+    {
+        _reglages = CatalogueReglages.Tous.Select(r => new ReglageVM(r, _gestionnaire, EstAdmin)).ToList();
+        ReglagesWindows = new ListCollectionView(_reglages.Where(r => r.Groupe != CatalogueReglages.Jeux).ToList());
+        ReglagesWindows.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ReglageVM.Groupe)));
+        ReglagesJeux = _reglages.Where(r => r.Groupe == CatalogueReglages.Jeux).ToList();
+
+        ExaminerCommande = new CommandeAsynchrone(ExaminerAsync, () => !_occupe);
+        TrimCommande = new CommandeAsynchrone(TrimAsync, () => !_occupe);
+        RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
+        SessionCommande = new CommandeAsynchrone(BasculerSessionAsync, () => !_occupe);
+        ParcourirCommande = new Commande(() =>
+        {
+            var dialogue = new Microsoft.Win32.OpenFileDialog { Filter = "Programmes|*.exe", Title = "Programme à fermer pendant le jeu" };
+            if (dialogue.ShowDialog() == true)
+                Ajouter(dialogue.FileName);
+        });
+        RetirerProgrammeCommande = new Commande(o =>
+        {
+            Preferences.Modifier(p => p.ProgrammesSession.Remove(((ProgrammeSessionVM)o!).Chemin));
+            LireSession();
+        });
+    }
+
+    public override void Activer()
+    {
+        foreach (var r in _reglages)
+            r.Rafraichir();
+        Modes.Clear();
+        foreach (var m in Alimentation.Lister())
+            Modes.Add(m);
+        var actif = Alimentation.Actif();
+        _mode = Modes.FirstOrDefault(m => m.Id == actif);
+        Signaler(nameof(Mode));
+        LireSession();
+        _ = ExaminerAsync();
+    }
+
+    private async Task ExaminerAsync()
+    {
+        if (_occupe)
+            return;
+        _occupe = true;
+        try
+        {
+            var constats = await Task.Run(() => Diagnostic.Examiner(DateTime.Now));
+            Constats.Clear();
+            foreach (var c in constats)
+                Constats.Add(new ConstatVM(c));
+        }
+        finally
+        {
+            _occupe = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    /// <summary>« defrag /L » n'envoie que le TRIM : aucune défragmentation. Windows demande l'autorisation une fois.</summary>
+    private async Task TrimAsync()
+    {
+        var lecteurs = await Task.Run(Diagnostic.LecteursSsd);
+        if (lecteurs.Count == 0)
+        {
+            EtatDiagnostic = "Aucun SSD trouvé.";
+            return;
+        }
+        _occupe = true;
+        EtatDiagnostic = "TRIM en cours…";
+        try
+        {
+            using var defrag = Process.Start(new ProcessStartInfo("defrag.exe", string.Join(" ", lecteurs) + " /L")
+            {
+                UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden,
+            })!;
+            await defrag.WaitForExitAsync();
+            EtatDiagnostic = defrag.ExitCode == 0 ? $"TRIM relancé sur {string.Join(", ", lecteurs)}." : $"Windows a répondu par le code {defrag.ExitCode}.";
+        }
+        catch (Win32Exception e)
+        {
+            EtatDiagnostic = e.NativeErrorCode == 1223 ? "TRIM annulé." : e.Message;
+        }
+        finally { _occupe = false; }
+        await ExaminerAsync();
+    }
+
+    private void Ajouter(string chemin)
+    {
+        if (Path.GetFileNameWithoutExtension(chemin).Equals("Hygie", StringComparison.OrdinalIgnoreCase))
+            return;
+        Preferences.Modifier(p =>
+        {
+            if (!p.ProgrammesSession.Contains(chemin, StringComparer.OrdinalIgnoreCase))
+                p.ProgrammesSession.Add(chemin);
+        });
+        LireSession();
+    }
+
+    private void LireSession()
+    {
+        var choisis = Preferences.Lire().ProgrammesSession;
+        ProgrammesSession.Clear();
+        foreach (var c in choisis)
+            ProgrammesSession.Add(new ProgrammeSessionVM(c));
+        ProgrammesOuverts.Clear();
+        foreach (var c in SessionDeJeu.Ouverts().Except(choisis, StringComparer.OrdinalIgnoreCase))
+            ProgrammesOuverts.Add(new ProgrammeSessionVM(c));
+        if (_session.EnCours() is { } e)
+            EtatSession = $"Session en cours depuis le {e.Debut:dd/MM à HH:mm}.";
+        Signaler(nameof(SessionEnCours));
+        Signaler(nameof(TexteBoutonSession));
+    }
+
+    private async Task BasculerSessionAsync()
+    {
+        bool terminer = SessionEnCours;
+        var programmes = ProgrammesSession.Select(p => p.Chemin).ToList();
+        if (!terminer && programmes.Count > 0
+            && MessageBox.Show("Ces programmes seront priés de se fermer, puis rouverts à la fin :\n\n" + string.Join("\n", ProgrammesSession.Select(p => "• " + p.Nom))
+                + "\n\nEnregistre ton travail d'abord.", "Session de jeu", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        _occupe = true;
+        bool oneDrive = ArreterOneDrive, misesAJour = SuspendreMisesAJour;
+        EtatSession = terminer ? "Rétablissement…" : "Préparation…";
+        try
+        {
+            var remarques = await Task.Run(() => terminer ? _session.Terminer() : _session.Commencer(programmes, oneDrive, misesAJour));
+            LireSession();
+            EtatSession = (terminer ? "Session terminée" : "Session commencée")
+                + (remarques.Count > 0 ? ". " + string.Join(" ", remarques) : terminer ? ", tout est rétabli." : ". Bon jeu !");
+        }
+        catch (Exception e) when (e is InvalidOperationException or IOException or Win32Exception)
+        {
+            EtatSession = e.Message;
+        }
+        finally { _occupe = false; }
+    }
+}

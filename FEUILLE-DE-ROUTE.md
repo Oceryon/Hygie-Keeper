@@ -9,6 +9,13 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.7, 15/12/2026)
+
+- Optimisation, volet Diagnostic : mémoire sous sa vitesse de vente (lue dans la référence des barrettes, car Windows ne donne que la vitesse standard) avec la marche à suivre dans le BIOS ; pilote graphique de plus de trois mois ; TRIM des SSD et date du dernier passage, relancé par `defrag /L` ; mode d'alimentation. Aucune note globale.
+- Optimisation, volet Windows : publicités et suggestions, données de diagnostic, effets visuels, Assistant de stockage. L'état d'avant est écrit dans `reglages.json` avant toute modification ; décocher le remet, valeurs absentes comprises (testé sur tout le catalogue).
+- Optimisation, volet Jeux : session de jeu (programmes choisis priés de se fermer, OneDrive, pause de Windows Update de 12 heures au plus, rétablissement) ; Mode Jeu, planification graphique accélérée, enregistrement de la Game Bar. Les programmes sont rouverts par le Bureau, donc sans droits administrateur.
+- Nettoyage : caches web d'Epic Games, EA app et Ubisoft Connect ; cookies et connexion gardés.
+
 ## Fait (v1.6, 15/12/2026)
 
 - Mises à jour, volet Logiciels : source de chaque paquet (winget ou Microsoft Store), logiciels suivis et mis à jour chaque semaine par une tâche planifiée, avec trace (`mises-a-jour.log`) et notification. Les applications empaquetées du Store se mettent à jour par le Store lui-même : un bouton ouvre sa page.
@@ -54,12 +61,6 @@
 ## À réaliser (retenu par Oceryon le 14/12/2026)
 
 Toutes les propositions soumises le 14/12/2026 ont été acceptées, une par une. Les entrées détaillées plus bas (registre, zone de notification, EFS, Store, impact au démarrage) en font partie.
-
-Optimisations retenues le 14/12/2026 (toutes acceptées), chaque réglage réversible depuis Hygie :
-
-- Diagnostic : mémoire sous sa vitesse nominale (profil XMP/EXPO désactivé, repéré par la référence des barrettes ; constaté sur le poste : Corsair CMK32GX4M2E3200C16, 3200 MT/s prévus, 2133 en service), avec la marche à suivre dans le BIOS ; date du pilote graphique, alerte au-delà de trois mois ; TRIM des SSD vérifié et relancé à la demande ; mode d'alimentation affiché et modifiable.
-- Windows : moins de publicités et de suggestions (menu Démarrer, écran de verrouillage, Explorateur, Bing dans la recherche) ; télémétrie au minimum autorisé ; effets visuels allégés ; réglage de l'Assistant de stockage.
-- Jeux : profil « session de jeu » (pause de OneDrive et des mises à jour Windows, fermeture des programmes de fond choisis, rétablissement en fin de session) ; planification GPU accélérée par le matériel et Mode Jeu ; enregistrement en arrière-plan de la Xbox Game Bar désactivable ; caches web d'Epic Games, EA app et Ubisoft Connect dans le Nettoyage.
 
 - Quasi-doublons de photos dans l'Espace disque : empreinte visuelle (dHash), meilleure définition gardée.
 - « Tout vérifier » sur l'Accueil : nettoyage possible, entrées orphelines, mises à jour en attente, santé des disques, puis une liste d'actions.
