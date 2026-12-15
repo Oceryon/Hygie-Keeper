@@ -14,6 +14,8 @@ public static class NettoyagePlanifie
 {
     public const string NomParDefaut = "Hygie - nettoyage planifié";
     public const string Argument = "--nettoyage-auto";
+    public const string NomMisesAJour = "Hygie - mises à jour planifiées";
+    public const string ArgumentMisesAJour = "--mises-a-jour-auto";
 
     private const int TriggerHebdomadaire = 3;
     private const int ActionExecutable = 0;
@@ -36,12 +38,13 @@ public static class NettoyagePlanifie
         return new Planification(jour, debut.Hour, (string)action.Path, Date((DateTime)tache.LastRunTime), Date((DateTime)tache.NextRunTime));
     }
 
-    public static void Enregistrer(string executable, DayOfWeek jour, int heure, string nom = NomParDefaut)
+    public static void Enregistrer(string executable, DayOfWeek jour, int heure, string nom = NomParDefaut,
+        string argument = Argument, string description = "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).")
     {
         dynamic service = Service();
         dynamic definition = service.NewTask(0);
         definition.RegistrationInfo.Author = "Hygie";
-        definition.RegistrationInfo.Description = "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).";
+        definition.RegistrationInfo.Description = description;
         definition.Principal.LogonType = JetonInteractif;
         definition.Principal.RunLevel = 0;
         definition.Settings.StartWhenAvailable = true;
@@ -56,7 +59,7 @@ public static class NettoyagePlanifie
 
         dynamic action = definition.Actions.Create(ActionExecutable);
         action.Path = executable;
-        action.Arguments = Argument;
+        action.Arguments = argument;
 
         Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
     }

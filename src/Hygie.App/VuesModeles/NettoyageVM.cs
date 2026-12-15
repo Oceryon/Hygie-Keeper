@@ -199,6 +199,7 @@ public sealed class NettoyageVM : Section
 
         using var annulation = Demarrer();
         using var journal = JournalNettoyage.Ouvrir();
+        journal.Ecrire($"# origine : {Titre}");
         long libere = 0;
         int ignores = 0;
         try

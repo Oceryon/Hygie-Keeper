@@ -4,21 +4,21 @@
     <DockPanel Margin="32,28,32,20">
 
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Mises à jour" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Mises à jour" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
                        Text="Logiciels dont winget, le gestionnaire de paquets de Windows, connaît une version plus récente. La mise à jour passe par winget, depuis la source officielle de chaque paquet. Ferme un logiciel avant de le mettre à jour." />
             <DockPanel Margin="0,0,0,12">
                 <Button DockPanel.Dock="Left" Content="Mettre à jour la sélection" Style="{StaticResource BoutonPrincipal}" Command="{Binding MettreAJourCommande}" />
                 <Button DockPanel.Dock="Left" Content="Tout cocher" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ToutCocherCommande}" />
                 <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
-                <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{StaticResource Texte}" />
+                <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
             </DockPanel>
         </StackPanel>
 
         <DataGrid ItemsSource="{Binding Paquets}" AutoGenerateColumns="False" CanUserAddRows="False"
                   SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="None"
-                  Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}" RowBackground="{StaticResource Carte}"
-                  AlternatingRowBackground="#F8FAFD" CanUserResizeRows="False" RowHeight="30">
+                  Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" RowBackground="{DynamicResource Carte}"
+                  AlternatingRowBackground="{DynamicResource CarteAlternee}" CanUserResizeRows="False" RowHeight="30">
             <DataGrid.Columns>
                 <DataGridTemplateColumn Width="36">
                     <DataGridTemplateColumn.CellTemplate>

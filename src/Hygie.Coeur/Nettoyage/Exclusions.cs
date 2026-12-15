@@ -8,8 +8,7 @@ public static class Exclusions
 {
     private static readonly Lock Verrou = new();
     private static List<string>? _cache;
-    private static string _fichier = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hygie", "exclusions.txt");
+    private static string _fichier = Path.Combine(Systeme.Produit.Donnees, "exclusions.txt");
 
     public static string Fichier
     {

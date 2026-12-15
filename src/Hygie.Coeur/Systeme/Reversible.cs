@@ -56,8 +56,7 @@ public static class Corbeille
 /// </summary>
 public static class Sauvegardes
 {
-    public static string Dossier { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hygie", "sauvegardes");
+    public static string Dossier { get; set; } = Path.Combine(Produit.Donnees, "sauvegardes");
 
     public static string NouveauFichier(string prefixe, string extension)
     {

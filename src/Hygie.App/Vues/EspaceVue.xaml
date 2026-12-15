@@ -4,8 +4,8 @@
              x:Name="Racine">
     <DockPanel Margin="32,28,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Espace disque" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Espace disque" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
                        Text="Où va la place : dossiers les plus lourds, plus gros fichiers, doublons. Ce que tu retires part à la Corbeille." />
             <DockPanel Margin="0,0,0,10">
                 <Button DockPanel.Dock="Left" Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
@@ -17,10 +17,10 @@
                 <Button DockPanel.Dock="Right" Content="Analyser" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding AnalyserCommande}" />
                 <TextBox Text="{Binding Racine, UpdateSourceTrigger=PropertyChanged}" Margin="10,0,0,0" Padding="6,5" VerticalContentAlignment="Center" />
             </DockPanel>
-            <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{StaticResource Texte}" />
+            <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource Texte}" />
         </StackPanel>
 
-        <TabControl Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}">
+        <TabControl Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
             <TabItem Header="Dossiers">
                 <ListBox ItemsSource="{Binding Dossiers}" BorderThickness="0" HorizontalContentAlignment="Stretch">
                     <ListBox.ItemTemplate>
@@ -36,11 +36,11 @@
                                     <ColumnDefinition Width="90" />
                                     <ColumnDefinition Width="120" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Texte}" />
+                                <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
                                 <ProgressBar Grid.Column="1" Value="{Binding Part, Mode=OneWay}" Height="8" Margin="10,0"
-                                             Foreground="{StaticResource Accent}" Background="{StaticResource Fond}" BorderThickness="0" />
-                                <TextBlock Grid.Column="2" Text="{Binding Taille}" TextAlignment="Right" Foreground="{StaticResource Texte}" />
-                                <TextBlock Grid.Column="3" Text="{Binding Fichiers}" TextAlignment="Right" Foreground="{StaticResource TexteDiscret}" />
+                                             Foreground="{DynamicResource Accent}" Background="{DynamicResource Fond}" BorderThickness="0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Taille}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="3" Text="{Binding Fichiers}" TextAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -54,7 +54,7 @@
                         <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding CorbeilleGrosCommande}" />
                     </StackPanel>
                     <DataGrid ItemsSource="{Binding GrosFichiers}" SelectedItem="{Binding GrosSelectionne}" AutoGenerateColumns="False"
-                              HeadersVisibility="Column" GridLinesVisibility="None" CanUserAddRows="False" Background="{StaticResource Carte}"
+                              HeadersVisibility="Column" GridLinesVisibility="None" CanUserAddRows="False" Background="{DynamicResource Carte}"
                               BorderThickness="0" RowHeight="28">
                         <DataGrid.Columns>
                             <DataGridCheckBoxColumn Binding="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" Width="34" />
@@ -72,14 +72,14 @@
                         <Button Content="Cocher tout sauf le premier" Style="{StaticResource BoutonBase}" Command="{Binding CocherSaufUnCommande}" />
                         <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding CorbeilleDoublonsCommande}" />
                         <TextBlock Text="Fichiers d'au moins 1 Mo, identiques au contenu près (SHA-256)." VerticalAlignment="Center" Margin="14,0"
-                                   Foreground="{StaticResource TexteDiscret}" />
+                                   Foreground="{DynamicResource TexteDiscret}" />
                     </StackPanel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Doublons}" Margin="8,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="0,6">
-                                        <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
+                                        <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                         <ItemsControl ItemsSource="{Binding Fichiers}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -88,7 +88,7 @@
                                                         <Button DockPanel.Dock="Right" Content="Montrer" Padding="8,1" Margin="8,0,0,0"
                                                                 Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}" />
                                                         <TextBlock Text="{Binding Chemin}" TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas"
-                                                                   FontSize="12.5" Foreground="{StaticResource Texte}" />
+                                                                   FontSize="12.5" Foreground="{DynamicResource Texte}" />
                                                     </DockPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>

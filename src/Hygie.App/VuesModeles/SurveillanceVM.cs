@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Globalization;
 using System.Management;
 using System.Runtime.InteropServices;
@@ -213,24 +212,14 @@ public sealed class SurveillanceVM : Section
     /// </summary>
     private async Task LancerMaintenantAsync()
     {
-        if (MessageBox.Show("Lancer maintenant le nettoyage planifié ?\n\nLes catégories du Nettoyage cochées par défaut, "
-                + "sans aperçu, en sautant celles dont un logiciel est ouvert. Une notification annoncera la fin.",
-                "Surveillance", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+        if (!PassageAutomatique.Confirmer())
             return;
 
         NettoyageEnCours = true;
         EtatPlanification = "Nettoyage en cours…";
         try
         {
-            int code;
-            if (EstPlanifie)
-                code = await AttendreTacheAsync();
-            else
-            {
-                using var processus = Process.Start(Environment.ProcessPath!, NettoyagePlanifie.Argument);
-                await processus.WaitForExitAsync();
-                code = processus.ExitCode;
-            }
+            int code = await PassageAutomatique.ExecuterAsync();
             LirePlanification();
             if (code != 0)
                 EtatPlanification = $"Le passage a échoué (code {code}) : détail dans {App.FichierErreurs}. " + EtatPlanification;
@@ -240,22 +229,6 @@ public sealed class SurveillanceVM : Section
             EtatPlanification = $"Lancement impossible : {e.Message}";
         }
         finally { NettoyageEnCours = false; }
-    }
-
-    private static async Task<int> AttendreTacheAsync()
-    {
-        NettoyagePlanifie.Lancer();
-        var debut = DateTime.Now;
-        bool vue = false;
-        while (true)
-        {
-            await Task.Delay(1500);
-            var (etat, dernierCode) = NettoyagePlanifie.Etat();
-            if (etat == NettoyagePlanifie.TacheEnCours)
-                vue = true;
-            else if (vue || DateTime.Now - debut > TimeSpan.FromSeconds(30))
-                return dernierCode;
-        }
     }
 
     private void Deplanifier()

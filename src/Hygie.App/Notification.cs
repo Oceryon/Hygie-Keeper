@@ -38,7 +38,7 @@ public static class Notification
     private static void Declarer()
     {
         using var cle = Registry.CurrentUser.CreateSubKey($@"Software\Classes\AppUserModelId\{Identifiant}");
-        cle.SetValue("DisplayName", "Hygie");
+        cle.SetValue("DisplayName", Hygie.Coeur.Systeme.Produit.Nom);
         var icone = Path.Combine(AppContext.BaseDirectory, "Ressources", "Hygie.ico");
         if (File.Exists(icone))
             cle.SetValue("IconUri", icone);

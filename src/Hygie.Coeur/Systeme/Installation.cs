@@ -1,0 +1,141 @@
+using System.Diagnostics;
+using Microsoft.Win32;
+using Hygie.Coeur.Demarrage;
+using Hygie.Coeur.Protection;
+using Hygie.Coeur.Surveillance;
+
+namespace Hygie.Coeur.Systeme;
+
+/// <summary>
+/// Présence d'Hygie dans Windows : entrée d'« Applications installées », lancement à l'ouverture de
+/// session, et désinstallation qui ne laisse rien derrière elle (une application qui traque les restes
+/// des autres n'en laisse pas).
+/// </summary>
+public static class Installation
+{
+    public const string ArgumentInscrire = "--inscrire";
+    public const string ArgumentDesinstaller = "--desinstaller";
+    public const string ArgumentSilencieux = "--silencieux";
+    public const string ArgumentZone = "--zone";
+
+    private const string Nom = "Hygie";
+    private const string CleDesinstallation = Programmes.InventaireProgrammes.Desinstallation + @"\" + Nom;
+    private const string CleNotification = @"Software\Classes\AppUserModelId\" + Nom;
+    private const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string RunApprouve = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
+    /// <summary>Déclare l'installation à Windows, pour l'utilisateur courant.</summary>
+    public static void Inscrire(string executable, RegistryKey? racine = null)
+    {
+        var dossier = Path.GetDirectoryName(executable)!;
+        using var cle = (racine ?? Registry.CurrentUser).CreateSubKey(CleDesinstallation);
+        cle.SetValue("DisplayName", Produit.Nom);
+        cle.SetValue("DisplayVersion", Produit.Version);
+        cle.SetValue("DisplayIcon", executable);
+        cle.SetValue("Publisher", "Oceryon");
+        cle.SetValue("URLInfoAbout", "https://codeberg.org/oceryon/hygie");
+        cle.SetValue("InstallLocation", dossier);
+        cle.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+        cle.SetValue("UninstallString", $"\"{executable}\" {ArgumentDesinstaller}");
+        cle.SetValue("QuietUninstallString", $"\"{executable}\" {ArgumentDesinstaller} {ArgumentSilencieux}");
+        cle.SetValue("EstimatedSize", (int)(new DirectoryInfo(dossier).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) / 1024), RegistryValueKind.DWord);
+        cle.SetValue("NoModify", 1, RegistryValueKind.DWord);
+        cle.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+    }
+
+    /// <summary>Vrai si Hygie se lance avec Windows et n'a pas été désactivé dans le Gestionnaire des tâches.</summary>
+    public static bool LanceAvecWindows(RegistryKey? racine = null)
+    {
+        racine ??= Registry.CurrentUser;
+        using var run = racine.OpenSubKey(Run);
+        using var approuve = racine.OpenSubKey(RunApprouve);
+        return run?.GetValue(Nom) is string && Approbation.EstActif(approuve?.GetValue(Nom) as byte[]);
+    }
+
+    public static void LancerAvecWindows(bool oui, string executable, RegistryKey? racine = null)
+    {
+        racine ??= Registry.CurrentUser;
+        using (var run = racine.CreateSubKey(Run))
+        {
+            if (oui)
+                run.SetValue(Nom, $"\"{executable}\" {ArgumentZone}");
+            else
+                run.DeleteValue(Nom, throwOnMissingValue: false);
+        }
+        using var approuve = racine.OpenSubKey(RunApprouve, writable: true);
+        approuve?.DeleteValue(Nom, throwOnMissingValue: false);
+    }
+
+    /// <summary>
+    /// Ce qui interdit de désinstaller : des dossiers encore protégés. Sans Hygie ni son fichier
+    /// protection.json, leur verrou ne se lèverait plus que par une commande.
+    /// </summary>
+    public static string? Empechement()
+    {
+        var dossiers = new GestionnaireProtection(GestionnaireProtection.FichierParDefaut).Dossiers;
+        return dossiers.Count == 0 ? null
+            : $"{dossiers.Count} dossier(s) sont encore protégés par Hygie. Retire d'abord leur protection (page Dossiers protégés) :\n"
+              + string.Join("\n", dossiers.Select(d => d.Chemin));
+    }
+
+    /// <summary>Retire tout ce qu'Hygie a inscrit dans Windows ; les données partent à la Corbeille si demandé.</summary>
+    public static void RetirerInscriptions(bool donnees, RegistryKey? racine = null)
+    {
+        bool reel = racine is null;
+        racine ??= Registry.CurrentUser;
+        LancerAvecWindows(false, "", racine);
+        racine.DeleteSubKeyTree(CleNotification, throwOnMissingSubKey: false);
+        racine.DeleteSubKeyTree(CleDesinstallation, throwOnMissingSubKey: false);
+        if (!reel)
+            return;
+        NettoyagePlanifie.Supprimer();
+        NettoyagePlanifie.Supprimer(NettoyagePlanifie.NomMisesAJour);
+        foreach (var raccourci in new[] { Produit.Nom, Nom }
+            .Select(n => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), n + ".lnk")))
+            File.Delete(raccourci);
+        if (donnees && Directory.Exists(Produit.Donnees))
+            Corbeille.Envoyer([Produit.Donnees]);
+    }
+
+    /// <summary>
+    /// Un exécutable ne peut pas s'effacer lui-même : un interpréteur de commandes supprime le dossier
+    /// juste après la fermeture. Refusé si le dossier n'est pas, sans doute possible, celui d'Hygie.
+    /// </summary>
+    public static bool SupprimerDossier(string executable)
+    {
+        var dossier = Path.GetDirectoryName(Path.GetFullPath(executable))!;
+        if (!EstDossierDInstallation(dossier))
+            return false;
+        Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+            $"/d /c \"ping -n 4 127.0.0.1 >nul & rmdir /s /q \"{dossier}\"\"")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WorkingDirectory = Environment.SystemDirectory,
+        })?.Dispose();
+        return true;
+    }
+
+    internal static bool EstDossierDInstallation(string dossier) =>
+        string.Equals(dossier, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Nom),
+            StringComparison.OrdinalIgnoreCase)
+        && File.Exists(Path.Combine(dossier, "Hygie.exe")) && File.Exists(Path.Combine(dossier, "Hygie.Coeur.dll"));
+
+    /// <summary>Ferme les autres instances de ce même exécutable (celle de la zone de notification).</summary>
+    public static void FermerAutresInstances(string executable)
+    {
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(executable)))
+            using (p)
+            {
+                try
+                {
+                    if (p.Id != Environment.ProcessId && string.Equals(p.MainModule?.FileName, executable, StringComparison.OrdinalIgnoreCase))
+                    {
+                        p.Kill();
+                        p.WaitForExit(5000);
+                    }
+                }
+                catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { }
+            }
+    }
+}

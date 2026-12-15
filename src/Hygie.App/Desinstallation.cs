@@ -1,0 +1,40 @@
+using System.Windows;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.App;
+
+/// <summary>Désinstallation lancée par « Applications installées » de Windows ou depuis la page Réglages.</summary>
+internal static class Desinstallation
+{
+    /// <summary>Rend 0 si l'application est partie, 1 si la désinstallation est impossible, 2 si elle est annulée.</summary>
+    public static int Executer(bool silencieux)
+    {
+        var executable = Environment.ProcessPath!;
+        if (Installation.Empechement() is { } raison)
+        {
+            if (!silencieux)
+                MessageBox.Show(raison, "Désinstaller " + Produit.Nom, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return 1;
+        }
+        bool donnees = false;
+        if (!silencieux)
+        {
+            var reponse = MessageBox.Show(
+                "Désinstaller Hygie Cleaner ?\n\nL'application, ses tâches planifiées, son raccourci et ses inscriptions dans Windows sont retirés. "
+                + "Les réglages de Windows changés depuis Hygie restent en place : rétablis-les d'abord dans la page Optimisation si tu ne les veux plus.\n\n"
+                + "Retirer aussi les données (historique, journaux, sauvegardes, réglages) ?\n"
+                + "Oui : elles partent à la Corbeille.\nNon : elles sont gardées.",
+                "Désinstaller " + Produit.Nom, MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.No);
+            if (reponse == MessageBoxResult.Cancel)
+                return 2;
+            donnees = reponse == MessageBoxResult.Yes;
+        }
+        Installation.FermerAutresInstances(executable);
+        Installation.RetirerInscriptions(donnees);
+        bool dossier = Installation.SupprimerDossier(executable);
+        if (!silencieux)
+            MessageBox.Show(dossier ? "Hygie Cleaner est désinstallé." : $"Les inscriptions sont retirées. Le dossier de l'application est laissé en place :\n{executable}",
+                Produit.Nom, MessageBoxButton.OK, MessageBoxImage.Information);
+        return 0;
+    }
+}
