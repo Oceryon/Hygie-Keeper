@@ -69,6 +69,7 @@ public static partial class Restauration
     /// <summary>Remet en place. Rend faux si l'élévation, nécessaire hors de HKEY_CURRENT_USER, est refusée.</summary>
     public static async Task<bool> RestaurerAsync(FichierSauvegarde sauvegarde)
     {
+        Suivi.Noter("restauration", sauvegarde.Nom);
         if (sauvegarde.Type == TypeSauvegarde.Tache)
         {
             await Task.Run(() => RestaurerTache(sauvegarde));

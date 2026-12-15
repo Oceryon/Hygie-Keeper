@@ -1,3 +1,5 @@
+using Hygie.Coeur.Systeme;
+
 namespace Hygie.App.VuesModeles;
 
 /// <summary>Une entrée du menu de gauche.</summary>
@@ -22,6 +24,7 @@ public abstract class Section : ObservableObject
 public sealed class FenetrePrincipaleVM : ObservableObject
 {
     private Section _sectionCourante;
+    private IDisposable? _silence;
 
     public IReadOnlyList<Section> Sections { get; }
 
@@ -36,8 +39,14 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             var ancienne = _sectionCourante;
             if (Changer(ref _sectionCourante, value))
             {
+                long depart = System.Diagnostics.Stopwatch.GetTimestamp();
+                SuiviFenetre.Action = value.Titre;
                 ancienne.Desactiver();
+                _silence?.Dispose();
+                // Ces deux pages manient des fichiers qu'on veut faire disparaître : leur nom n'entre pas dans le suivi.
+                _silence = value is BroyeurVM or ProtectionVM ? Suivi.Taire() : null;
                 value.Activer();
+                Suivi.NoterDuree("page", value.Titre, depart, 0.5);
             }
         }
     }

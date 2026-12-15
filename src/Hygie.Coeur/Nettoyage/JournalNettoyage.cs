@@ -20,6 +20,7 @@ public sealed class JournalNettoyage : IDisposable
         _ecrivain = new StreamWriter(chemin, append: true, System.Text.Encoding.UTF8);
         _ecrivain.WriteLine($"# Nettoyage du {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
         _ecrivain.WriteLine("# état\toctets\tchemin");
+        Systeme.Suivi.Noter("journal", chemin);
     }
 
     public static JournalNettoyage Ouvrir(string? dossier = null)

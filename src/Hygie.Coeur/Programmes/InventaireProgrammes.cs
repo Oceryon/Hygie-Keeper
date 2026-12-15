@@ -138,7 +138,9 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
         var (executable, arguments) = Decouper(programme.CommandeDesinstallation);
         using var processus = Process.Start(new ProcessStartInfo(executable, arguments) { UseShellExecute = true })
             ?? throw new InvalidOperationException("Le désinstallateur n'a pas démarré.");
+        long depart = System.Diagnostics.Stopwatch.GetTimestamp();
         await processus.WaitForExitAsync();
+        Systeme.Suivi.NoterDuree("désinstallation", $"{programme.Nom} ({executable} {arguments}) : code {processus.ExitCode}", depart, double.MaxValue);
         return processus.ExitCode;
     }
 

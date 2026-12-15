@@ -46,11 +46,13 @@ public partial class App : Application
         if (Demande(NettoyagePlanifie.Argument))
         {
             // Lancé par la tâche planifiée : pas de fenêtre, pas de question, un journal et l'historique.
+            OuvrirSuivi("nettoyage-planifie");
             Shutdown(NettoyerSansFenetre());
             return;
         }
         if (Demande(NettoyagePlanifie.ArgumentMisesAJour))
         {
+            OuvrirSuivi("mises-a-jour");
             MettreAJourSansFenetre();
             return;
         }
@@ -58,6 +60,8 @@ public partial class App : Application
         if (captures >= 0 && captures + 1 < e.Args.Length)
         {
             base.OnStartup(e);
+            OuvrirSuivi("captures");
+            SuiviFenetre.Brancher(this);
             _ = Captures.ProduireAsync(this, e.Args[captures + 1], e.Args);
             return;
         }
@@ -69,7 +73,13 @@ public partial class App : Application
             return;
         }
         DispatcherUnhandledException += Erreur;
-        SessionEnding += (_, _) => _quitte = true;
+        OuvrirSuivi("fenetre");
+        SuiviFenetre.Brancher(this);
+        SessionEnding += (_, a) =>
+        {
+            _quitte = true;
+            Suivi.Noter("session", $"Windows se ferme : {a.ReasonSessionEnding}");
+        };
         base.OnStartup(e);
         Theme.Suivre(this);
         _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()));
@@ -84,15 +94,24 @@ public partial class App : Application
         }
     }
 
+    /// <summary>Ouvre le suivi détaillé, si le réglage le demande.</summary>
+    public static void OuvrirSuivi(string mode)
+    {
+        if (Preferences.Lire().SuiviDetaille)
+            Suivi.Ouvrir(mode);
+    }
+
     /// <summary>Montre la fenêtre, en la créant au besoin (lancement direct dans la zone), sur la page demandée.</summary>
     private void Ouvrir(string? page = null)
     {
         if (_fenetre is null)
         {
+            long depart = System.Diagnostics.Stopwatch.GetTimestamp();
             _fenetre = new FenetrePrincipale();
             MainWindow = _fenetre;
             _fenetre.Closing += FermetureDemandee;
             _fenetre.Show();
+            Suivi.NoterDuree("fenêtre", "construite et affichée", depart, 2);
         }
         var modele = (FenetrePrincipaleVM)_fenetre.DataContext;
         if (!_fenetre.IsVisible)
@@ -117,6 +136,7 @@ public partial class App : Application
             // Referme les dossiers protégés et arrête les mesures, comme un changement de page.
             ((FenetrePrincipaleVM)_fenetre!.DataContext).SectionCourante.Desactiver();
             _fenetre.Hide();
+            Suivi.Noter("fenêtre", "rangée dans la zone");
             return;
         }
         // Pas d'arrêt pendant la fermeture elle-même : WPF refuse de refermer une fenêtre qui se ferme.
@@ -149,6 +169,7 @@ public partial class App : Application
     {
         _zone?.Dispose();
         _instance?.Dispose();
+        Suivi.Fermer($"code {e.ApplicationExitCode}");
         base.OnExit(e);
     }
 
@@ -182,8 +203,10 @@ public partial class App : Application
             journal.Ecrire($"# bilan : {bilan.Octets} octets, {bilan.Elements} éléments, {bilan.Ignores} laissés");
             Historique.Ajouter("Nettoyage planifié", bilan.Octets, bilan.Elements);
             // Un relevé par semaine, pour que la page Suggestions sache ce qui a grossi même si on l'ouvre rarement.
+            long depart = System.Diagnostics.Stopwatch.GetTimestamp();
             try { Hygie.Coeur.Suggestions.RelevesEspace.Relever(DateTime.Now, CancellationToken.None); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Journaliser(ex); }
+            Suivi.NoterDuree("relevé", "taille des dossiers", depart, 60);
             var laisses = bilan.Ignores == 0 ? "" : $", {bilan.Ignores} laissés (en cours d'utilisation)";
             Notification.Afficher("Nettoyage terminé",
                 $"{FormatTaille.Texte(bilan.Octets)} libérés, {bilan.Elements} éléments supprimés{laisses}.");
@@ -218,6 +241,7 @@ public partial class App : Application
 
     internal static void Journaliser(Exception ex)
     {
+        Suivi.NoterErreur("erreur inattendue", ex);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FichierErreurs)!);

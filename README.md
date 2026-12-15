@@ -19,7 +19,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 - Espace disque : dossiers les plus lourds, types de fichiers, plus gros fichiers, doublons par SHA-256, même photo en plusieurs définitions.
 - Surveillance : processeur, mémoire, programmes actifs, santé des disques.
 - Historique : détail de chaque nettoyage, recherche d'un fichier supprimé, sauvegardes restaurables en un clic.
-- Réglages : nettoyage planifié chaque semaine, exclusions, icône près de l'horloge, démarrage avec Windows, alerte de disque presque plein, désinstallation.
+- Réglages : nettoyage planifié chaque semaine, exclusions, suivi détaillé, icône près de l'horloge, démarrage avec Windows, alerte de disque presque plein, désinstallation.
 - Dossiers protégés : masquage et verrou NTFS par mot de passe, chiffrement par Windows (EFS) en option ; limites dans [docs/etude-chiffrement.md](docs/etude-chiffrement.md).
 
 ## Installer
@@ -43,6 +43,8 @@ dotnet test
 ```
 
 Un essai désinstalle pour de vrai un faux programme inscrit dans le profil ; il ne tourne que si la variable `HYGIE_ESSAI_REEL` vaut 1.
+
+`pwsh -NoProfile -File outils\lire-suivi.ps1` résume le suivi détaillé des sept derniers jours (`%LocalAppData%\Hygie\suivi`, réglable dans l'application) : erreurs, gels, lenteurs, mémoire. Il reste sur le PC ; relis-le avant de le joindre à un signalement, des noms de fichiers peuvent y figurer.
 
 `pwsh -NoProfile -File outils\essai-clics.ps1` clique pour de vrai dans une fenêtre hors de l'écran, avec des données d'essai.
 

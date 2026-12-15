@@ -71,7 +71,7 @@ public static class Examen
 
         var trouvees = await Task.WhenAll(examens.Select(x => Task.Run(() =>
         {
-            try { return x.Examiner().ToList(); }
+            try { return Suivi.Mesurer("examen", x.Sujet, () => x.Examiner().ToList(), l => $"{l.Count} suggestion(s)", 15); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException or ManagementException
                 or COMException or InvalidOperationException or System.ComponentModel.Win32Exception or EventLogException)
             {

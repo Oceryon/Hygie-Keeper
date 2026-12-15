@@ -21,6 +21,8 @@ public static class Broyeur
 
     public static BilanBroyage Broyer(IEnumerable<string> chemins, IProgress<string>? progression, CancellationToken jeton)
     {
+        // Un fichier broyé ne doit laisser son nom nulle part, même si l'on change de page pendant le broyage.
+        using var silence = Suivi.Taire();
         int broyes = 0, echecs = 0, partages = 0;
         long octets = 0;
         foreach (var chemin in chemins)
@@ -52,6 +54,7 @@ public static class Broyeur
             if (Directory.Exists(chemin))
                 SupprimerArborescenceVide(new DirectoryInfo(chemin));
         }
+        Suivi.Noter("broyeur", $"{broyes} broyés, {echecs} échecs, {partages} laissés intacts");
         return new BilanBroyage(broyes, echecs, octets, partages);
     }
 

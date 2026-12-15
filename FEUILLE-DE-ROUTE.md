@@ -9,6 +9,16 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.13, 15/12/2026)
+
+Suivi détaillé, demandé par Oceryon pour surveiller les premiers temps :
+
+- Un fichier par lancement et par jour dans `%LocalAppData%\Hygie\suivi` : pages, clics, questions et réponses, durées, réglages changés, sauvegardes, winget, Corbeille, gels de la fenêtre, mémoire toutes les dix minutes.
+- Les erreurs que l'application absorbe sans rien dire y sont aussi, avec la méthode d'où elles viennent ; une même erreur s'écrit une fois, puis se compte.
+- Les pages Broyeur et Dossiers protégés n'y laissent aucun nom de fichier.
+- En marche par défaut, se coupe dans les Réglages. Cinq mégaoctets par fichier au plus, trente jours de garde, rien n'est envoyé.
+- `outils/lire-suivi.ps1` résume : erreurs, gels, lenteurs, évolution de la mémoire.
+
 ## Fait (v1.12, 15/12/2026)
 
 Deuxième lot d'améliorations demandé par Oceryon :

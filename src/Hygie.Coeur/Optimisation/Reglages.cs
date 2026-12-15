@@ -62,12 +62,14 @@ public sealed class GestionnaireReglages(SourcesRegistre sources, string? fichie
         foreach (var v in reglage.Valeurs.Where(v => !v.Convient(Lire(v.Machine, v.Cle, v.Nom))))
         {
             using var cle = Racine(v.Machine).CreateSubKey(v.Cle);
+            Systeme.Suivi.Noter("réglage de Windows", $"{reglage.Id} : {v.Cle}\\{v.Nom} = {cle.GetValue(v.Nom) ?? "absente"} -> {v.Voulue}");
             cle.SetValue(v.Nom, v.Voulue, v.Genre);
         }
     }
 
     public void Annuler(Reglage reglage)
     {
+        Systeme.Suivi.Noter("réglage de Windows", $"{reglage.Id} : retour à l'état d'avant");
         var memoire = LireMemoire();
         var avant = memoire.GetValueOrDefault(reglage.Id)
             ?? reglage.Valeurs.Select(v => new ValeurAvant(v.Machine, v.Cle, v.Nom, null, false)).ToList();

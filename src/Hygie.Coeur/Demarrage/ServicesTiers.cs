@@ -103,6 +103,7 @@ public static class ServicesTiers
 
     public static void ChangerDemarrage(string nom, TypeDemarrageService demarrage)
     {
+        Systeme.Suivi.Noter("service", $"{nom} : démarrage {demarrage}");
         var gestionnaire = OpenSCManager(null, null, SC_MANAGER_CONNECT);
         if (gestionnaire == IntPtr.Zero)
             throw new Win32Exception();

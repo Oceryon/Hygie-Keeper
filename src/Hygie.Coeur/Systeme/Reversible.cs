@@ -23,7 +23,9 @@ public static class Corbeille
             pFrom = string.Join('\0', liste) + "\0\0",
             fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI | FOF_WANTNUKEWARNING,
         };
-        return SHFileOperation(ref operation) == 0 && !operation.fAnyOperationsAborted;
+        int code = SHFileOperation(ref operation);
+        Suivi.Noter("corbeille", $"{liste.Count} élément(s), code {code}{(operation.fAnyOperationsAborted ? ", interrompu" : "")} : {string.Join(" ; ", liste.Take(50))}");
+        return code == 0 && !operation.fAnyOperationsAborted;
     }
 
     /// <param name="Refuses">Ne tiennent pas dans la Corbeille de leur lecteur : Windows les effacerait pour de bon.</param>
@@ -108,6 +110,7 @@ public static class Sauvegardes
     {
         Directory.CreateDirectory(Dossier);
         var nom = string.Concat($"{prefixe}-{DateTime.Now:yyyyMMdd-HHmmss-fff}".Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+        Suivi.Noter("sauvegarde", nom + extension);
         return Path.Combine(Dossier, nom + extension);
     }
 
