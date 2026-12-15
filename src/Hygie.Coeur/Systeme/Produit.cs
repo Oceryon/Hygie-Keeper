@@ -1,0 +1,23 @@
+namespace Hygie.Coeur.Systeme;
+
+/// <summary>
+/// Nom montré à l'utilisateur (fenêtre, menu Démarrer, notifications). Le projet, l'exécutable, le
+/// dossier de données et les tâches planifiées gardent « Hygie », pour ne rien avoir à migrer.
+/// </summary>
+public static class Produit
+{
+    public const string Nom = "Hygie Cleaner";
+
+    /// <summary>Déplace le dossier de données, pour essayer l'application sans toucher aux vraies données.</summary>
+    public const string VariableDonnees = "HYGIE_DONNEES";
+
+    public static bool DonneesDEssai { get; } = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(VariableDonnees));
+
+    /// <summary>%LocalAppData%\Hygie, sauf essai.</summary>
+    public static string Donnees { get; } = DonneesDEssai
+        ? Path.GetFullPath(Environment.GetEnvironmentVariable(VariableDonnees)!)
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hygie");
+
+    public static string Version { get; } =
+        System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "";
+}

@@ -3,11 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,28,32,20">
-            <TextBlock Text="Accueil" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,18" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Accueil" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+            <TextBlock FontSize="15" Margin="0,6,0,18" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
                        Text="L'essentiel d'un coup d'œil, et les réglages communs à tous les modules." />
 
-            <TextBlock Text="Lecteurs" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{StaticResource Texte}" />
+            <TextBlock Text="Lecteurs" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
             <ItemsControl ItemsSource="{Binding Lecteurs}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -16,34 +16,34 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}" BorderThickness="1" CornerRadius="8"
+                        <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8"
                                 Padding="14,10" Margin="0,0,10,10" Width="300">
                             <StackPanel>
-                                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
-                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" Height="8" Margin="0,6" BorderThickness="0" Background="{StaticResource Fond}">
+                                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" Height="8" Margin="0,6" BorderThickness="0" Background="{DynamicResource Fond}">
                                     <ProgressBar.Style>
                                         <Style TargetType="ProgressBar">
-                                            <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Alerte}" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource Alerte}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </ProgressBar.Style>
                                 </ProgressBar>
-                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TexteDiscret}" />
+                                <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TexteDiscret}" />
                             </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Text="Place libérée" FontSize="17" FontWeight="SemiBold" Margin="0,10,0,8" Foreground="{StaticResource Texte}" />
-            <Border Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10">
+            <TextBlock Text="Place libérée" FontSize="17" FontWeight="SemiBold" Margin="0,10,0,8" Foreground="{DynamicResource Texte}" />
+            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10">
                 <StackPanel>
-                    <TextBlock Text="{Binding Bilan}" TextWrapping="Wrap" Foreground="{StaticResource Texte}" />
-                    <TextBlock Text="{Binding Planification}" TextWrapping="Wrap" Margin="0,4,0,6" Foreground="{StaticResource TexteDiscret}" />
+                    <TextBlock Text="{Binding Bilan}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    <TextBlock Text="{Binding Planification}" TextWrapping="Wrap" Margin="0,4,0,6" Foreground="{DynamicResource TexteDiscret}" />
                     <ItemsControl ItemsSource="{Binding Passages}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -53,9 +53,9 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="100" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Date}" Foreground="{StaticResource TexteDiscret}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Origine}" Foreground="{StaticResource Texte}" />
-                                    <TextBlock Grid.Column="2" Text="{Binding Libere}" TextAlignment="Right" Foreground="{StaticResource Texte}" />
+                                    <TextBlock Text="{Binding Date}" Foreground="{DynamicResource TexteDiscret}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Origine}" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Libere}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -63,10 +63,10 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Exclusions du nettoyage" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4" Foreground="{StaticResource Texte}" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource TexteDiscret}"
+            <TextBlock Text="Exclusions du nettoyage" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4" Foreground="{DynamicResource Texte}" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TexteDiscret}"
                        Text="Ce qui est listé ici n'est jamais supprimé, ni par le Nettoyage, ni par la Confidentialité, ni par le nettoyage planifié. Un dossier protège tout son contenu." />
-            <Border Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="10">
+            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="10">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                         <Button Content="Exclure un dossier…" Style="{StaticResource BoutonBase}" Command="{Binding ExclureDossierCommande}" />
@@ -78,8 +78,8 @@
                 </DockPanel>
             </Border>
 
-            <TextBlock Text="Outils de Windows" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4" Foreground="{StaticResource Texte}" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource TexteDiscret}"
+            <TextBlock Text="Outils de Windows" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4" Foreground="{DynamicResource Texte}" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TexteDiscret}"
                        Text="Pour ce qu'Hygie ne refait pas exprès : les fichiers système et le magasin de composants sont mieux traités par Windows lui-même." />
             <WrapPanel>
                 <Button Content="Créer un point de restauration" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding PointDeRestaurationCommande}"
@@ -87,7 +87,7 @@
                 <Button Content="Nettoyage de disque de Windows" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding NettoyageDeDisqueCommande}" />
                 <Button Content="Nettoyer les composants (DISM)" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding NettoyageComposantsCommande}" />
             </WrapPanel>
-            <TextBlock Text="{Binding MessageOutils}" TextWrapping="Wrap" Foreground="{StaticResource Texte}"
+            <TextBlock Text="{Binding MessageOutils}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}"
                        Visibility="{Binding MessageOutils, Converter={StaticResource SiTexte}}" />
         </StackPanel>
     </ScrollViewer>

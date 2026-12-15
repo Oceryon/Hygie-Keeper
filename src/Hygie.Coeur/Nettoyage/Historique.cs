@@ -10,8 +10,7 @@ public sealed record EntreeHistorique(DateTime Date, string Origine, long Octets
 /// </summary>
 public static class Historique
 {
-    public static string Fichier { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hygie", "historique.tsv");
+    public static string Fichier { get; set; } = Path.Combine(Systeme.Produit.Donnees, "historique.tsv");
 
     public static void Ajouter(string origine, long octets, int elements)
     {

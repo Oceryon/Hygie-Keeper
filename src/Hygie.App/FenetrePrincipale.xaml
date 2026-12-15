@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Hygie.App.VuesModeles"
-        Title="Hygie" Icon="Ressources/Hygie.ico" Width="1100" Height="720" MinWidth="860" MinHeight="520"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource Fond}"
+        Title="Hygie Cleaner" Icon="Ressources/Hygie.ico" Width="1100" Height="720" MinWidth="860" MinHeight="520"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Fond}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
     <Window.DataContext>
         <vm:FenetrePrincipaleVM />
@@ -14,8 +14,8 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <DockPanel Background="{StaticResource Menu}">
-            <TextBlock DockPanel.Dock="Top" Text="Hygie" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="22,24,0,24" />
+        <DockPanel Background="{DynamicResource Menu}">
+            <TextBlock DockPanel.Dock="Top" Text="Hygie Cleaner" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="22,24,0,24" />
             <ListBox ItemsSource="{Binding Sections}" SelectedItem="{Binding SectionCourante}"
                      Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemContainerStyle>
@@ -37,10 +37,10 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Cadre" Property="Background" Value="{StaticResource MenuSurvol}" />
+                                            <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource MenuSurvol}" />
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Cadre" Property="Background" Value="{StaticResource Accent}" />
+                                            <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource Accent}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>

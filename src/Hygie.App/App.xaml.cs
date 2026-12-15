@@ -10,12 +10,12 @@ namespace Hygie.App;
 public partial class App : Application
 {
     /// <summary>Détail complet des erreurs imprévues, pour pouvoir les diagnostiquer après coup.</summary>
-    public static string FichierErreurs { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hygie", "erreurs.log");
+    public static string FichierErreurs { get; } = Path.Combine(Produit.Donnees, "erreurs.log");
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        Migrer();
+        if (!Produit.DonneesDEssai)
+            Migrer();
         if (e.Args.Contains(Migration.Argument, StringComparer.OrdinalIgnoreCase))
         {
             // Lancé par le script d'installation : la reprise de NettoyeurPC est faite, rien d'autre.
@@ -28,8 +28,16 @@ public partial class App : Application
             Shutdown(NettoyerSansFenetre());
             return;
         }
+        int captures = Array.FindIndex(e.Args, a => a.Equals(Captures.Argument, StringComparison.OrdinalIgnoreCase));
+        if (captures >= 0 && captures + 1 < e.Args.Length)
+        {
+            base.OnStartup(e);
+            _ = Captures.ProduireAsync(this, e.Args[captures + 1], e.Args);
+            return;
+        }
         DispatcherUnhandledException += Erreur;
         base.OnStartup(e);
+        Theme.Suivre(this);
         // La fenêtre s'ouvre ici et pas par StartupUri dans App.xaml : WPF refuse de remettre
         // StartupUri à null, ce qui faisait planter les modes sans fenêtre (--migrer, --nettoyage-auto).
         new FenetrePrincipale().Show();
@@ -76,7 +84,7 @@ public partial class App : Application
         }
     }
 
-    private static void Journaliser(Exception ex)
+    internal static void Journaliser(Exception ex)
     {
         try
         {

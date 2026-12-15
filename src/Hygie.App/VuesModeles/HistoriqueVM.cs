@@ -1,0 +1,188 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Input;
+using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.App.VuesModeles;
+
+public sealed class PassageJournalVM(ResumeJournal journal)
+{
+    public ResumeJournal Journal => journal;
+    public DateTime Date => journal.Date;
+    public string Origine => journal.Origine;
+    public string Libere => FormatTaille.Texte(journal.Octets);
+    public long Octets => journal.Octets;
+    public string Elements => journal.Ignores == 0 ? $"{journal.Supprimes:N0} supprimés" : $"{journal.Supprimes:N0} supprimés, {journal.Ignores:N0} laissés";
+}
+
+public sealed class LigneJournalVM(LigneJournal ligne)
+{
+    public string Passage => ligne.Passage.ToString("dd/MM/yyyy HH:mm");
+    public string Etat => ligne.Etat;
+    public string Taille => FormatTaille.Texte(ligne.Octets);
+    public long Octets => ligne.Octets;
+    public string Chemin => ligne.Chemin;
+}
+
+public sealed class SauvegardeVM(FichierSauvegarde sauvegarde)
+{
+    public FichierSauvegarde Sauvegarde => sauvegarde;
+    public DateTime Date => sauvegarde.Date;
+    public string Nom => sauvegarde.Nom;
+    public string Genre => sauvegarde.Type == TypeSauvegarde.Registre ? "Registre" : "Tâche planifiée";
+    public string Contenu => sauvegarde.Contenu;
+    public string Droits => sauvegarde.NecessiteAdmin ? "Administrateur" : "";
+}
+
+/// <summary>Ce qu'Hygie a fait : les passages de nettoyage, fichier par fichier, et les sauvegardes à restaurer.</summary>
+public sealed class HistoriqueVM : Section
+{
+    private PassageJournalVM? _passage;
+    private SauvegardeVM? _sauvegarde;
+    private string _recherche = "";
+    private string _resume = "";
+    private string _messageSauvegardes = "";
+
+    public override string Titre => "Historique";
+    public override string Icone => "";
+
+    public ObservableCollection<PassageJournalVM> Passages { get; } = [];
+    public ObservableCollection<LigneJournalVM> Lignes { get; } = [];
+    public ObservableCollection<SauvegardeVM> ListeSauvegardes { get; } = [];
+
+    public ICommand ChercherCommande { get; }
+    public ICommand OuvrirJournalCommande { get; }
+    public ICommand RestaurerCommande { get; }
+    public ICommand RetirerSauvegardeCommande { get; }
+    public ICommand OuvrirSauvegardesCommande { get; }
+
+    public PassageJournalVM? Passage
+    {
+        get => _passage;
+        set
+        {
+            if (Changer(ref _passage, value) && value is not null)
+                _ = DetaillerAsync(value);
+        }
+    }
+
+    public SauvegardeVM? Sauvegarde
+    {
+        get => _sauvegarde;
+        set => Changer(ref _sauvegarde, value);
+    }
+
+    public string Recherche
+    {
+        get => _recherche;
+        set => Changer(ref _recherche, value);
+    }
+
+    public string Resume
+    {
+        get => _resume;
+        private set => Changer(ref _resume, value);
+    }
+
+    public string MessageSauvegardes
+    {
+        get => _messageSauvegardes;
+        private set => Changer(ref _messageSauvegardes, value);
+    }
+
+    public HistoriqueVM()
+    {
+        ChercherCommande = new CommandeAsynchrone(ChercherAsync, () => Recherche.Trim().Length >= 2);
+        OuvrirJournalCommande = new Commande(
+            () => Process.Start(new ProcessStartInfo(Passage!.Journal.Chemin) { UseShellExecute = true }), () => Passage is not null);
+        RestaurerCommande = new CommandeAsynchrone(RestaurerAsync, () => Sauvegarde is not null);
+        RetirerSauvegardeCommande = new Commande(RetirerSauvegarde, () => Sauvegarde is not null);
+        OuvrirSauvegardesCommande = new Commande(() =>
+        {
+            Directory.CreateDirectory(Sauvegardes.Dossier);
+            Process.Start(new ProcessStartInfo(Sauvegardes.Dossier) { UseShellExecute = true });
+        });
+    }
+
+    public override void Activer() => _ = ChargerAsync();
+
+    private async Task ChargerAsync()
+    {
+        var passages = await Task.Run(() => LectureJournaux.Lister());
+        Passages.Clear();
+        Lignes.Clear();
+        foreach (var p in passages)
+            Passages.Add(new PassageJournalVM(p));
+        Resume = passages.Count == 0
+            ? "Aucun passage enregistré. Chaque nettoyage laisse ici la liste de ce qu'il a supprimé."
+            : $"{passages.Count} passage(s). Choisis-en un pour voir son détail, ou cherche un fichier dans tous.";
+        ChargerSauvegardes();
+    }
+
+    private void ChargerSauvegardes()
+    {
+        ListeSauvegardes.Clear();
+        foreach (var s in Restauration.Lister())
+            ListeSauvegardes.Add(new SauvegardeVM(s));
+        if (MessageSauvegardes.Length == 0 && ListeSauvegardes.Count == 0)
+            MessageSauvegardes = "Aucune sauvegarde : rien n'a encore été retiré du registre ni du Planificateur de tâches.";
+    }
+
+    private async Task DetaillerAsync(PassageJournalVM passage)
+    {
+        var lignes = await Task.Run(() => LectureJournaux.Lire(passage.Journal));
+        if (Passage == passage)
+            Afficher(lignes, lignes.Count < 5000 ? $"{lignes.Count:N0} ligne(s)." : "5 000 premières lignes ; « Ouvrir le journal » donne la suite.");
+    }
+
+    private async Task ChercherAsync()
+    {
+        var texte = Recherche.Trim();
+        var lignes = await Task.Run(() => LectureJournaux.Chercher(texte));
+        Passage = null;
+        Afficher(lignes, lignes.Count == 0
+            ? $"« {texte} » n'apparaît dans aucun journal : Hygie ne l'a pas supprimé en nettoyant."
+            : $"{lignes.Count:N0} fichier(s) dont le chemin contient « {texte} »{(lignes.Count == 500 ? " (500 premiers)" : "")}.");
+    }
+
+    private void Afficher(IReadOnlyList<LigneJournal> lignes, string resume)
+    {
+        Lignes.Clear();
+        foreach (var l in lignes)
+            Lignes.Add(new LigneJournalVM(l));
+        Resume = resume;
+    }
+
+    private async Task RestaurerAsync()
+    {
+        var s = Sauvegarde!.Sauvegarde;
+        if (MessageBox.Show($"Remettre en place cette sauvegarde ?\n\n{s.Contenu}\n\nCe qui existe aujourd'hui au même endroit prend les valeurs sauvegardées."
+                + (s.NecessiteAdmin && !Privileges.EstAdministrateur() ? "\n\nWindows demandera les droits administrateur." : ""),
+                "Historique", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        try
+        {
+            MessageSauvegardes = await Restauration.RestaurerAsync(s)
+                ? $"Restauré : {s.Contenu}"
+                : "Élévation refusée : rien n'a été restauré.";
+        }
+        catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException
+                                      or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException)
+        {
+            MessageSauvegardes = $"Restauration impossible : {e.Message}";
+        }
+    }
+
+    private void RetirerSauvegarde()
+    {
+        if (MessageBox.Show($"Envoyer cette sauvegarde à la Corbeille ?\n\n{Sauvegarde!.Nom}", "Historique",
+                MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        Corbeille.Envoyer([Sauvegarde.Sauvegarde.Chemin]);
+        MessageSauvegardes = "Sauvegarde envoyée à la Corbeille.";
+        ChargerSauvegardes();
+    }
+}

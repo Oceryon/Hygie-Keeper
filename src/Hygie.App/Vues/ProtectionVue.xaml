@@ -4,17 +4,17 @@
              x:Name="Racine">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,28,32,20" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Text="Dossiers protégés" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,14" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Dossiers protégés" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+            <TextBlock FontSize="15" Margin="0,6,0,14" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
                        Text="Masquer un dossier aux regards et le verrouiller par mot de passe." />
-            <Border Background="{StaticResource FondAlerte}" CornerRadius="6" Padding="14,10" Margin="0,0,0,16">
-                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Alerte}"
+            <Border Background="{DynamicResource FondAlerte}" CornerRadius="6" Padding="14,10" Margin="0,0,0,16">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
                            Text="Limite à connaître : le verrou est une règle d'autorisation de Windows, pas du chiffrement. Il arrête les autres comptes et les curieux, pas un administrateur ni quelqu'un qui démarre le disque sur un autre système. Pour des données vraiment sensibles : BitLocker, ou un conteneur chiffré (VeraCrypt)." />
             </Border>
 
             <!-- Premier usage : choisir le mot de passe -->
             <StackPanel Visibility="{Binding DemandeCreation, Converter={StaticResource SiVrai}}">
-                <TextBlock Text="Choisis un mot de passe (8 caractères au moins)" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{StaticResource Texte}" />
+                <TextBlock Text="Choisis un mot de passe (8 caractères au moins)" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
                 <PasswordBox x:Name="Nouveau" Width="280" HorizontalAlignment="Left" Padding="6,5" />
                 <PasswordBox x:Name="Confirmation" Width="280" HorizontalAlignment="Left" Padding="6,5" Margin="0,8,0,0" />
                 <Button Content="Enregistrer le mot de passe" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,10,0,0"
@@ -23,7 +23,7 @@
 
             <!-- Protection fermée -->
             <StackPanel Visibility="{Binding DemandeOuverture, Converter={StaticResource SiVrai}}">
-                <TextBlock Text="Mot de passe" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{StaticResource Texte}" />
+                <TextBlock Text="Mot de passe" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
                 <StackPanel Orientation="Horizontal">
                     <PasswordBox x:Name="Saisie" Width="280" Padding="6,5" KeyDown="SaisieTouche" />
                     <Button Content="Ouvrir" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Click="Ouvrir" />
@@ -42,7 +42,7 @@
                 <ItemsControl ItemsSource="{Binding Dossiers}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{StaticResource Carte}" BorderBrush="{StaticResource Bordure}" BorderThickness="1" CornerRadius="8"
+                            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8"
                                     Padding="14,10" Margin="0,0,0,8">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -56,15 +56,15 @@
                                                 Command="{Binding DataContext.RetirerCommande, ElementName=Racine}" CommandParameter="{Binding}" />
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Chemin}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource Texte}" />
-                                        <TextBlock Text="{Binding Etat}" Foreground="{StaticResource TexteDiscret}" />
+                                        <TextBlock Text="{Binding Chemin}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{Binding Etat}" Foreground="{DynamicResource TexteDiscret}" />
                                     </StackPanel>
                                 </DockPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TexteDiscret}"
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TexteDiscret}"
                            Text="Changer de mot de passe : protection ouverte, saisis le nouveau ci-dessous." />
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                     <PasswordBox x:Name="Changement" Width="200" Padding="6,4" />
@@ -73,7 +73,7 @@
                 </StackPanel>
             </StackPanel>
 
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,14,0,0" Foreground="{StaticResource Texte}"
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,14,0,0" Foreground="{DynamicResource Texte}"
                        Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
         </StackPanel>
     </ScrollViewer>

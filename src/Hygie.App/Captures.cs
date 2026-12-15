@@ -1,0 +1,90 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Hygie.App.VuesModeles;
+
+namespace Hygie.App;
+
+/// <summary>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes]</c>
+/// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
+/// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
+/// </summary>
+internal static class Captures
+{
+    public const string Argument = "--captures";
+
+    public static async Task ProduireAsync(Application application, string dossier, string[] arguments)
+    {
+        Directory.CreateDirectory(dossier);
+        int erreurs = 0;
+        var page = "ouverture";
+        using var rapport = new StreamWriter(Path.Combine(dossier, "rapport.txt")) { AutoFlush = true };
+        application.DispatcherUnhandledException += (_, e) =>
+        {
+            erreurs++;
+            rapport.WriteLine($"ERREUR {page} : {e.Exception}");
+            e.Handled = true;
+        };
+        System.Diagnostics.PresentationTraceSources.DataBindingSource.Listeners.Add(
+            new System.Diagnostics.TextWriterTraceListener(rapport));
+        System.Diagnostics.PresentationTraceSources.DataBindingSource.Switch.Level = System.Diagnostics.SourceLevels.Error;
+
+        Theme.Appliquer(application, arguments.Contains("--sombre") ? true : arguments.Contains("--clair") ? false : null);
+        int i = Array.IndexOf(arguments, "--attente");
+        var attente = TimeSpan.FromSeconds(i >= 0 && int.TryParse(arguments[i + 1], out var s) ? s : 4);
+        var fenetre = new FenetrePrincipale
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -8000, Top = 0, Width = 1200, Height = 1000, ShowInTaskbar = false, ShowActivated = false,
+        };
+        fenetre.Show();
+        var modele = (FenetrePrincipaleVM)fenetre.DataContext;
+        int numero = 0;
+        foreach (var section in modele.Sections)
+        {
+            page = section.Titre;
+            modele.SectionCourante = section;
+            await Task.Delay(attente);
+            Enregistrer(fenetre, Path.Combine(dossier, $"{++numero:00} {page}.png"));
+            if (Descendant<TabControl>(fenetre) is { } onglets)
+                for (int o = 1; o < onglets.Items.Count; o++)
+                {
+                    onglets.SelectedIndex = o;
+                    await Task.Delay(attente);
+                    Enregistrer(fenetre, Path.Combine(dossier, $"{numero:00} {page} {o + 1}.png"));
+                }
+            rapport.WriteLine($"page {page}");
+        }
+        rapport.WriteLine($"{numero} pages, {erreurs} erreur(s)");
+        application.Shutdown(erreurs == 0 ? 0 : 1);
+    }
+
+    private static void Enregistrer(Window fenetre, string fichier)
+    {
+        var contenu = (FrameworkElement)fenetre.Content;
+        var image = new RenderTargetBitmap((int)contenu.ActualWidth, (int)contenu.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        var fond = new DrawingVisual();
+        using (var dessin = fond.RenderOpen())
+            dessin.DrawRectangle(fenetre.Background, null, new Rect(0, 0, contenu.ActualWidth, contenu.ActualHeight));
+        image.Render(fond);
+        image.Render(contenu);
+        var encodeur = new PngBitmapEncoder();
+        encodeur.Frames.Add(BitmapFrame.Create(image));
+        using var flux = File.Create(fichier);
+        encodeur.Save(flux);
+    }
+
+    private static T? Descendant<T>(DependencyObject racine) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(racine); i++)
+        {
+            var enfant = VisualTreeHelper.GetChild(racine, i);
+            if (enfant as T is { } trouve || (trouve = Descendant<T>(enfant)!) is not null)
+                return trouve;
+        }
+        return null;
+    }
+}

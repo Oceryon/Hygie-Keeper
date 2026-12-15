@@ -51,8 +51,7 @@ public sealed class GestionnaireProtection(string fichierEtat)
 
     private static readonly SecurityIdentifier ToutLeMonde = new(WellKnownSidType.WorldSid, null);
 
-    public static string FichierParDefaut { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hygie", "protection.json");
+    public static string FichierParDefaut { get; } = Path.Combine(Systeme.Produit.Donnees, "protection.json");
 
     private EtatProtection? _etat;
     private bool _ouvert;

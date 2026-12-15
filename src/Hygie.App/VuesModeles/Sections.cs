@@ -11,6 +11,9 @@ public abstract class Section : ObservableObject
 
     /// <summary>Appelé quand on la quitte.</summary>
     public virtual void Desactiver() { }
+
+    /// <summary>Nom lu par les lecteurs d'écran dans le menu.</summary>
+    public override string ToString() => Titre;
 }
 
 public sealed class FenetrePrincipaleVM : ObservableObject
@@ -50,6 +53,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new EspaceVM(),
             new SurveillanceVM(),
             new ProtectionVM(),
+            new HistoriqueVM(),
         ];
         _sectionCourante = Sections[0];
         _sectionCourante.Activer();

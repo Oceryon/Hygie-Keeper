@@ -16,6 +16,8 @@
         <SolidColorBrush x:Key="Bordure" Color="#E1E6EF" />
         <SolidColorBrush x:Key="Alerte" Color="#B4530A" />
         <SolidColorBrush x:Key="FondAlerte" Color="#FFF4E5" />
+        <SolidColorBrush x:Key="CarteAlternee" Color="#F8FAFD" />
+        <SolidColorBrush x:Key="Reussite" Color="#1B7F4B" />
 
         <FontFamily x:Key="Icones">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
@@ -27,9 +29,9 @@
             <Setter Property="Padding" Value="18,8" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Foreground" Value="{StaticResource Texte}" />
-            <Setter Property="Background" Value="{StaticResource Carte}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Bordure}" />
+            <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+            <Setter Property="Background" Value="{DynamicResource Carte}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Bordure}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -52,9 +54,26 @@
 
         <Style x:Key="BoutonPrincipal" TargetType="Button" BasedOn="{StaticResource BoutonBase}">
             <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="{StaticResource Accent}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentFonce}" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFonce}" />
             <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <!-- Tableau en lecture seule, commun aux pages. -->
+        <Style x:Key="Tableau" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="None" />
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="RowHeight" Value="28" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource Carte}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Bordure}" />
+            <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+            <Setter Property="RowBackground" Value="{DynamicResource Carte}" />
+            <Setter Property="AlternatingRowBackground" Value="{DynamicResource CarteAlternee}" />
         </Style>
 
         <DataTemplate DataType="{x:Type vm:NettoyageVM}">
@@ -87,6 +106,10 @@
 
         <DataTemplate DataType="{x:Type vm:ProtectionVM}">
             <vues:ProtectionVue />
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:HistoriqueVM}">
+            <vues:HistoriqueVue />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:AccueilVM}">

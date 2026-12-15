@@ -11,8 +11,7 @@ public sealed class JournalNettoyage : IDisposable
 
     public string Chemin { get; }
 
-    public static string Dossier { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hygie", "journaux");
+    public static string Dossier { get; } = Path.Combine(Systeme.Produit.Donnees, "journaux");
 
     private JournalNettoyage(string chemin)
     {
