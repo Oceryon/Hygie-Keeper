@@ -68,9 +68,12 @@ public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExec
     {
         _enCours = true;
         CommandManager.InvalidateRequerySuggested();
+        var action = SuiviFenetre.Action;
+        long depart = System.Diagnostics.Stopwatch.GetTimestamp();
         try { await executer(); }
         finally
         {
+            Hygie.Coeur.Systeme.Suivi.NoterDuree("commande", $"après « {action} », terminée", depart);
             _enCours = false;
             CommandManager.InvalidateRequerySuggested();
         }

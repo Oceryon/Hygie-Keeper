@@ -92,6 +92,7 @@ public static class NettoyagePlanifie
         action.Path = executable;
         action.Arguments = argument;
 
+        Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {jour} à {heure} h, {executable} {argument}");
         try { Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null); }
         catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
     }
@@ -114,6 +115,7 @@ public static class NettoyagePlanifie
 
     public static void Supprimer(string nom = NomParDefaut)
     {
+        Systeme.Suivi.Noter("planificateur", $"retire « {nom} »");
         try { Dossier().DeleteTask(nom, 0); }
         catch (FileNotFoundException) { }
         catch (COMException e) when ((uint)e.HResult == 0x80070002) { }

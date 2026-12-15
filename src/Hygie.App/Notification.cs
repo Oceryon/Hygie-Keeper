@@ -19,6 +19,7 @@ public static class Notification
     /// <summary>Affiche titre et texte ; une notification ratée ne doit jamais faire échouer un nettoyage.</summary>
     public static bool Afficher(string titre, string texte)
     {
+        Hygie.Coeur.Systeme.Suivi.Noter("notification", $"{titre} : {texte}");
         // Un essai automatique ne dérange pas la personne devant l'écran.
         if (Hygie.Coeur.Systeme.Produit.DonneesDEssai)
             return true;

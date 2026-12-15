@@ -29,6 +29,7 @@ internal sealed class ZoneNotification : IDisposable
         menu.Items.AddRange([ouvrirMenu, _nettoyer, new Formulaires.ToolStripSeparator(), _dernier, _prochain,
             new Formulaires.ToolStripSeparator(), new Formulaires.ToolStripMenuItem("Quitter", null, (_, _) => quitter())]);
         menu.Opening += (_, _) => Rafraichir();
+        menu.ItemClicked += (_, e) => Suivi.Noter("clic", $"zone de notification : « {e.ClickedItem?.Text} »");
 
         // Le fichier copié à côté de l'exécutable, comme pour les notifications : la ressource embarquée du
         // même nom n'est pas lisible par GetResourceStream, qui la prend pour ce fichier et rend nul.

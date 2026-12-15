@@ -64,6 +64,19 @@
                            Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
             </StackPanel>
 
+            <TextBlock Text="Suivi détaillé" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
+            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel>
+                    <CheckBox IsChecked="{Binding SuiviDetaille}" Content="Noter tout ce que fait Hygie, pour comprendre un problème après coup" />
+                    <TextBlock TextWrapping="Wrap" Margin="26,6,0,10" Foreground="{DynamicResource TexteDiscret}"
+                               Text="Pages, clics, durées, mémoire et erreurs, y compris celles qu'Hygie passe sous silence. Des noms de fichiers peuvent y figurer, jamais depuis les pages Broyeur et Dossiers protégés. Gardé trente jours sur ce PC, envoyé nulle part." />
+                    <WrapPanel Margin="26,0,0,0">
+                        <Button Content="Lire le suivi en cours" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding OuvrirSuiviCommande}" />
+                        <Button Content="Ouvrir son dossier" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirDossierSuiviCommande}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="À propos" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
             <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
                 <StackPanel>

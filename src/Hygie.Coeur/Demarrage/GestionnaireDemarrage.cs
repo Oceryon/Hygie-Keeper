@@ -78,6 +78,7 @@ public sealed class GestionnaireDemarrage(SourcesDemarrage sources)
         var source = Sources().FirstOrDefault(s => s.Origine == element.Origine)
             ?? throw new ArgumentException("Cet élément ne relève pas du registre ni des dossiers Démarrage.", nameof(element));
         using var cle = source.Racine.CreateSubKey(source.CleApprobation, writable: true);
+        Systeme.Suivi.Noter("démarrage", $"{element.Nom} : {(actif ? "activé" : "désactivé")}");
         cle.SetValue(element.Cle, Approbation.Valeur(actif, DateTime.UtcNow), RegistryValueKind.Binary);
     }
 

@@ -12,6 +12,15 @@ public sealed record BilanAutomatique(long Octets, int Elements, int Ignores, IR
 /// </summary>
 public static class NettoyageAutomatique
 {
+    /// <summary>Analyse une catégorie, en gardant sa durée et son résultat dans le suivi.</summary>
+    public static ResultatAnalyse Analyser(ICategorieNettoyage c, CancellationToken jeton) =>
+        Suivi.Mesurer("analyse", c.Id, () => c.Analyser(jeton), a => $"{a.Nombre} éléments, {a.Taille} octets");
+
+    /// <summary>Nettoie une catégorie, de même.</summary>
+    public static ResultatNettoyage Nettoyer(ICategorieNettoyage c, ResultatAnalyse analyse, JournalNettoyage? journal, CancellationToken jeton) =>
+        Suivi.Mesurer("nettoyage", c.Id, () => c.Nettoyer(analyse, journal, jeton),
+            b => $"{b.Supprimes} supprimés, {b.OctetsLiberes} octets libérés, {b.Ignores} laissés{(b.Interrompu ? ", interrompu" : "")}", 30);
+
     public static BilanAutomatique Executer(IEnumerable<ICategorieNettoyage> categories, bool estAdmin,
         JournalNettoyage? journal, CancellationToken jeton, IReadOnlyDictionary<string, bool>? cases = null)
     {
@@ -26,14 +35,15 @@ public static class NettoyageAutomatique
             var ouverts = Processus.EnCours(c.ProcessusBloquants);
             if (ouverts.Count > 0)
             {
+                Suivi.Noter("nettoyage", $"{c.Id} sauté : {string.Join(", ", ouverts)} ouvert");
                 sautees.Add($"{c.Nom} ({string.Join(", ", ouverts)} ouvert)");
                 journal?.Ecrire($"# sauté : {c.Nom}, {string.Join(", ", ouverts)} ouvert");
                 continue;
             }
-            var analyse = c.Analyser(jeton);
+            var analyse = Analyser(c, jeton);
             if (analyse.Nombre == 0)
                 continue;
-            var bilan = c.Nettoyer(analyse, journal, jeton);
+            var bilan = Nettoyer(c, analyse, journal, jeton);
             octets += bilan.OctetsLiberes;
             elements += bilan.Supprimes;
             ignores += bilan.Ignores;

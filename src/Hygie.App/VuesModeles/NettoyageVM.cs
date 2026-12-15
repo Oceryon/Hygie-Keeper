@@ -171,7 +171,7 @@ public sealed class NettoyageVM : Section
                 var c = selection[i];
                 c.Statut = "Analyse…";
                 Resume = $"Analyse : {c.Nom}";
-                c.Analyse = await Task.Run(() => c.Categorie.Analyser(annulation.Token));
+                c.Analyse = await Task.Run(() => NettoyageAutomatique.Analyser(c.Categorie, annulation.Token));
                 c.Statut = "";
                 Progression = 100.0 * (i + 1) / selection.Count;
             }
@@ -240,7 +240,7 @@ public sealed class NettoyageVM : Section
                 var analyse = c.Analyse!;
                 c.Statut = "Nettoyage…";
                 Resume = $"Nettoyage : {c.Nom}";
-                var bilan = await Task.Run(() => c.Categorie.Nettoyer(analyse, journal, annulation.Token));
+                var bilan = await Task.Run(() => NettoyageAutomatique.Nettoyer(c.Categorie, analyse, journal, annulation.Token));
                 libere += bilan.OctetsLiberes;
                 supprimes += bilan.Supprimes;
                 ignores += bilan.Ignores;

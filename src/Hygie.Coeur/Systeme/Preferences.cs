@@ -39,6 +39,9 @@ public sealed class Preferences
     /// <summary>Cases du Nettoyage qui s'écartent de celles d'origine, par identifiant de catégorie.</summary>
     public Dictionary<string, bool> CasesNettoyage { get; set; } = [];
 
+    /// <summary>Suivi détaillé de l'application, gardé trente jours sur ce PC.</summary>
+    public bool SuiviDetaille { get; set; } = true;
+
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
     public static Preferences Lire()
@@ -66,11 +69,16 @@ public sealed class Preferences
             File.Move(Fichier, Fichier + ".abime", overwrite: true);
             p = new();
         }
+        var avant = Suivi.Actif ? JsonSerializer.SerializeToNode(p)!.AsObject() : null;
         changement(p);
         Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
         var temporaire = Fichier + ".tmp";
         File.WriteAllText(temporaire, JsonSerializer.Serialize(p, Options));
         File.Move(temporaire, Fichier, overwrite: true);
+        if (avant is not null)
+            foreach (var (nom, valeur) in JsonSerializer.SerializeToNode(p)!.AsObject())
+                if (valeur?.ToJsonString() != avant[nom]?.ToJsonString())
+                    Suivi.Noter("réglage", $"{nom} : {avant[nom]?.ToJsonString()} -> {valeur?.ToJsonString()}");
         return p;
     }
 }

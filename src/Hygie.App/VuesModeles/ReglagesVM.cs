@@ -78,6 +78,28 @@ public sealed class ReglagesVM : Section
         }
     }
 
+    public bool SuiviDetaille
+    {
+        get => _preferences.SuiviDetaille;
+        set
+        {
+            Regler(p => p.SuiviDetaille = value);
+            if (value)
+                Suivi.Ouvrir("fenetre");
+            else
+                Suivi.Fermer("arrêté dans les Réglages");
+        }
+    }
+
+    public ICommand OuvrirSuiviCommande { get; } = new Commande(() =>
+        Process.Start(new ProcessStartInfo(Suivi.Fichier!) { UseShellExecute = true }), () => Suivi.Fichier is not null);
+
+    public ICommand OuvrirDossierSuiviCommande { get; } = new Commande(() =>
+    {
+        Directory.CreateDirectory(Suivi.Dossier);
+        Process.Start(new ProcessStartInfo(Suivi.Dossier) { UseShellExecute = true });
+    });
+
     public override void Activer()
     {
         _preferences = Preferences.Lire();

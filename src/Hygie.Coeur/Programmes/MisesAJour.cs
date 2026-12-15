@@ -104,11 +104,16 @@ public static partial class MisesAJour
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
+        long depart = Stopwatch.GetTimestamp();
         using var processus = Process.Start(info) ?? throw new InvalidOperationException("winget n'a pas pu être lancé.");
         var sortie = processus.StandardOutput.ReadToEndAsync(jeton);
         var erreurs = processus.StandardError.ReadToEndAsync(jeton);
         await processus.WaitForExitAsync(jeton);
-        return (processus.ExitCode, await sortie + await erreurs);
+        var texte = await sortie + await erreurs;
+        Systeme.Suivi.NoterDuree("winget", $"{arguments} : code 0x{processus.ExitCode:X8}, {DerniereLigne(texte)}", depart, 60);
+        if (processus.ExitCode != 0)
+            Systeme.Suivi.Noter("winget", $"sortie complète : {(texte.Length > 4000 ? texte[^4000..] : texte)}");
+        return (processus.ExitCode, texte);
     }
 
     /// <summary>winget est un alias d'exécution d'application, rangé dans WindowsApps.</summary>

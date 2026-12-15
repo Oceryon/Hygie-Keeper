@@ -20,8 +20,8 @@ $prefs = Join-Path $donnees 'preferences.json'
 function Start-Page([string]$page, [int]$attente) {
     $script:p = Start-Process $exe -ArgumentList '--captures', "`"$base\captures`"", '--pages', "`"$page`"", '--attente', $attente -PassThru
     $cond = New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)
-    foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $f = $AE::RootElement.FindFirst('Children', $cond); if ($f) { return $f } }
-    throw 'Fenêtre introuvable'
+    foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $f = $AE::RootElement.FindFirst('Children', $cond); if ($f) { return $f }; if ($script:p.HasExited) { break } }
+    throw "Fenêtre introuvable pour « $page » : $(Get-Content "$base\captures\rapport.txt" -Encoding UTF8 -ErrorAction SilentlyContinue)"
 }
 function Find-Element($racine, [string]$nom, $type = [System.Windows.Automation.ControlType]::Button, [int]$secondes = 60, [int]$rang = 0) {
     $c = New-Object System.Windows.Automation.AndCondition(
@@ -54,6 +54,8 @@ function Remove-DeLaCorbeille([string]$chemin) {
     }
     $false
 }
+# Le fichier de suivi de la session en cours, encore ouvert par Hygie.
+function Get-Suivi { Get-ChildItem (Join-Path $donnees 'suivi') -Filter "hygie-*-$($script:p.Id).log" | Get-Content -Encoding UTF8 }
 function Stop-Essai { if (-not $script:p.HasExited) { Stop-Process -Id $script:p.Id }; $script:p.WaitForExit() }
 
 try {
@@ -139,7 +141,27 @@ try {
     Write-Verdict 'Le fichier coché est parti, l''autre est resté' ((-not (Test-Path "$medias\essai-hygie-clic.mkv")) -and (Test-Path "$medias\garde.jpg"))
     $journal = Get-ChildItem "$donnees\journaux" -Filter *.log | Select-Object -First 1 | Get-Content -Encoding UTF8
     Write-Verdict 'Le fichier était bien dans la Corbeille' (Remove-DeLaCorbeille "$medias\essai-hygie-clic.mkv")
+    $s = Get-Suivi
+    Write-Verdict 'Suivi : la question et sa réponse' ([bool]($s -match "`tquestion`t.*essai-hygie-clic") -and [bool]($s -match "`tréponse`t.*: OK"))
+    Write-Verdict 'Suivi : l''envoi à la Corbeille et son code' ([bool]($s -match "`tcorbeille`t1 élément.*code 0 "))
     Write-Verdict 'Le départ est noté dans l''historique' (($journal -join "`n") -like '*corbeille*essai-hygie-clic.mkv*')
+
+    Stop-Essai
+
+    # --- Suivi détaillé ---
+    $f = Start-Page 'Réglages' 60
+    Start-Sleep 3
+    $case = Find-Element $f 'Noter tout ce que fait Hygie, pour comprendre un problème après coup' ([System.Windows.Automation.ControlType]::CheckBox)
+    $case = $case.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    $case.Toggle(); Start-Sleep 1
+    Write-Verdict 'Suivi décoché : le fichier se ferme, le réglage est gardé' (@(Get-Suivi)[-1] -match 'fin : arrêté dans les Réglages' -and (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SuiviDetaille -eq $false)
+    $case.Toggle(); Start-Sleep 1
+    Write-Verdict 'Suivi recoché : il reprend' (@(Get-Suivi)[-1] -notmatch 'fin :')
+    Stop-Essai
+
+    $f = Start-Page 'Broyeur' 8
+    $script:p.WaitForExit()
+    Write-Verdict 'Fermeture normale : le suivi a sa ligne de fin' (@(Get-Suivi)[-1] -match 'fin : code 0')
 }
 finally {
     Stop-Essai

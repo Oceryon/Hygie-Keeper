@@ -39,12 +39,14 @@ public static class VerificationGenerale
         Task.WhenAll(verifications.Select(async v =>
         {
             IReadOnlyList<PointVerifie> points;
+            long depart = System.Diagnostics.Stopwatch.GetTimestamp();
             try { points = await Task.Run(() => v.Examiner(jeton), jeton); }
             catch (Exception e) when (e is ManagementException or COMException or IOException or UnauthorizedAccessException
                 or InvalidOperationException or System.ComponentModel.Win32Exception or System.Security.SecurityException)
             {
                 points = [new PointVerifie(v.Sujet, $"Non vérifié : {e.Message.Trim()}", Niveau.Information, v.Page)];
             }
+            Suivi.NoterDuree("vérification", $"{v.Sujet} : {string.Join(" ; ", points.Select(p => p.Detail))}", depart, 15);
             recu(points);
         }));
 
