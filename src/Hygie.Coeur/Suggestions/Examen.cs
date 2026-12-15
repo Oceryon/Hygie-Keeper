@@ -328,7 +328,7 @@ public static class Examen
             // Jamais vu servir : on n'en sait rien, donc on n'en dit rien. Réinstallé depuis peu : il sert encore.
             if (DernierUsage.Derniere(p, ouvertures, jeu) is not { } vue || maintenant - vue < Anciennete || maintenant - p.DateInstallation < Anciennete)
                 continue;
-            if (p.DossierInstallation is { } dossier && Path.IsPathFullyQualified(dossier) && enService.Any(c => Chemins.EstDans(c, dossier)))
+            if (DernierUsage.Dossier(p) is { } dossier && enService.Any(c => Chemins.EstDans(c, dossier)))
                 continue;
             long taille = DernierUsage.Taille(p, jeu, CancellationToken.None) ?? 0;
             if (taille < ProgrammeMinimal)

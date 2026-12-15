@@ -83,10 +83,25 @@ public static partial class DernierUsage
     /// <summary>Dernière ouverture d'un exécutable du dossier de ce programme ; nulle si Windows n'en sait rien.</summary>
     internal static DateTime? De(ProgrammeInstalle programme, IReadOnlyDictionary<string, DateTime> ouvertures)
     {
-        if (programme.DossierInstallation is not { } dossier || !Path.IsPathFullyQualified(dossier) || Chemins.EmporteUnProtege(dossier))
-            return null;
-        var dates = ouvertures.Where(o => Chemins.EstDans(o.Key, dossier)).Select(o => o.Value).ToList();
+        var dates = Dossier(programme) is { } dossier ? ouvertures.Where(o => Chemins.EstDans(o.Key, dossier)).Select(o => o.Value).ToList() : [];
+        // Discord se déclare dans un dossier et tourne depuis un autre (15/12/2026) : reste son nom, à l'identique.
+        if (dates.Count == 0)
+            dates = ouvertures.Where(o => string.Equals(Path.GetFileNameWithoutExtension(o.Key), programme.Nom, StringComparison.OrdinalIgnoreCase)).Select(o => o.Value).ToList();
         return dates.Count == 0 ? null : dates.Max();
+    }
+
+    /// <summary>
+    /// Dossier déclaré, sinon celui de l'icône, pour y chercher ce qui a servi. Pas celui d'un installateur gardé
+    /// en réserve (Package Cache) ni de Windows : il ne contient pas le programme.
+    /// </summary>
+    internal static string? Dossier(ProgrammeInstalle programme)
+    {
+        var dossier = programme.DossierInstallation;
+        if (dossier is null && programme.Icone is { } icone && Path.IsPathFullyQualified(icone) && icone.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            && !icone.Contains(@"\Package Cache\", StringComparison.OrdinalIgnoreCase)
+            && !Chemins.EstDans(icone, Environment.GetFolderPath(Environment.SpecialFolder.Windows)))
+            dossier = Path.GetDirectoryName(icone);
+        return dossier is not null && Path.IsPathFullyQualified(dossier) && !Chemins.EmporteUnProtege(dossier) ? dossier : null;
     }
 
     /// <summary>La plus récente des dates connues de Windows et de Steam.</summary>

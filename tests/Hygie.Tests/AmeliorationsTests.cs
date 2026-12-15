@@ -258,7 +258,25 @@ public sealed class AmeliorationsTests : IDisposable
 
         Assert.Equal(new DateTime(2026, 5, 1), DernierUsage.Derniere(Programme(dossier), ouvertures, null));
         Assert.Equal(new DateTime(2026, 6, 1), DernierUsage.Derniere(Programme(dossier), ouvertures, new JeuSteam("1", new(2026, 6, 1), 0)));
-        Assert.Null(DernierUsage.Derniere(Programme(null), ouvertures, null));
+        Assert.Null(DernierUsage.Derniere(Programme(null) with { Nom = "Autre" }, ouvertures, null));
+    }
+
+    [Theory]
+    [InlineData(@"outil\bin\app.exe", true)]
+    [InlineData(@"outil\icone.ico", false)]
+    [InlineData(@"Package Cache\{1}\setup.exe", false)]
+    public void Un_dossier_non_declare_se_lit_dans_l_icone_du_programme(string icone, bool attendu)
+    {
+        var p = Programme(null) with { Icone = Chemin(icone) };
+        var ouvertures = new Dictionary<string, DateTime> { [Chemin(icone)] = new(2026, 5, 1) };
+        Assert.Equal(attendu ? new DateTime(2026, 5, 1) : null, DernierUsage.De(p, ouvertures));
+    }
+
+    [Fact]
+    public void Un_programme_lance_d_ailleurs_se_reconnait_a_son_nom_exact()
+    {
+        var ouvertures = new Dictionary<string, DateTime> { [@"C:\Ailleurs\outil.exe"] = new(2026, 5, 1), [@"C:\Ailleurs\outilleur.exe"] = new(2026, 6, 1) };
+        Assert.Equal(new DateTime(2026, 5, 1), DernierUsage.De(Programme(Chemin("declare")), ouvertures));
     }
 
     [Fact]

@@ -23,6 +23,9 @@ public sealed record ProgrammeInstalle(
     PorteeInstallation Portee,
     string CleRegistre)
 {
+    /// <summary>Fichier de l'icône, souvent le programme lui-même.</summary>
+    public string? Icone { get; init; }
+
     /// <summary>Faux quand l'entrée survit à un programme disparu (désinstallateur introuvable).</summary>
     public bool DesinstallateurPresent
     {
@@ -119,7 +122,10 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
             string.IsNullOrEmpty(dossier) ? null : dossier,
             commande.Trim(),
             portee,
-            chemin);
+            chemin)
+        {
+            Icone = (cle.GetValue("DisplayIcon") as string)?.Split(',')[0].Trim().Trim('"'),
+        };
     }
 
     /// <summary>
