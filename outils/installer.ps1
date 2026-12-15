@@ -42,7 +42,8 @@ $moi = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 try {
     $copie = Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Copier `"$neuf`" -Compte $moi"
 }
-catch { throw "Accord refusé : l'installation en place n'a pas changé." }
+# Refus et absence de réponse donnent la même erreur ; la demande peut n'être qu'une icône de la barre des tâches.
+catch { throw "Accord refusé, ou resté sans réponse : Windows n'attend que deux minutes, et sa demande peut n'être qu'un bouclier qui clignote dans la barre des tâches. L'installation en place n'a pas changé. $($_.Exception.Message)" }
 $dit = if (Test-Path "$neuf.txt") { Get-Content -Raw -Encoding UTF8 "$neuf.txt"; Remove-Item -Force "$neuf.txt" }
 if ($copie.ExitCode -ne 0) { throw "Copie impossible : $dit" }
 if ($dit) { Write-Warning $dit }
