@@ -101,6 +101,11 @@ public partial class App : Application
         SuiviFenetre.Brancher(this);
         SessionEnding += (_, a) =>
         {
+            if (RetenueArret.EnCours)
+            {
+                a.Cancel = true;
+                return;
+            }
             _quitte = true;
             Suivi.Noter("session", $"Windows se ferme : {a.ReasonSessionEnding}");
         };

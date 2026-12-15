@@ -9,6 +9,16 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.16, 15/12/2026)
+
+Tiré du suivi de la première vraie soirée d'usage :
+
+- Supervision : un programme qui porte sa version dans son nom (7-Zip, Python, LibreOffice…) se dit « mis à jour » en une ligne, au lieu d'« installé » puis « désinstallé ». Les installateurs lancés pendant les mises à jour demandées à Hygie n'attirent plus l'attention, et Hygie ne signale plus son propre démarrage ni ses propres tâches.
+- Mises à jour : « Ne plus proposer » pour les logiciels que winget ne sait pas traiter, « Arrêter après celle-ci », notification à la fin si la fenêtre n'est pas devant, échecs expliqués avec ce qu'il faut faire.
+- Éteindre le PC pendant une installation : Windows affiche la raison et laisse choisir, au lieu de couper l'installateur.
+- Nettoyage de Steam : les caches seulement. Son dossier « htmlcache » est un profil entier de navigateur, cookies compris.
+- Les cases à cocher des listes portent un nom, pour les lecteurs d'écran comme pour le suivi détaillé.
+
 ## Fait (v1.15.1, 15/12/2026)
 
 Corrections après le premier démarrage en administrateur :

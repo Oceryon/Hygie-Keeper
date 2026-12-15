@@ -38,7 +38,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel Margin="0,4">
-                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" AutomationProperties.Name="{Binding Chemin, Mode=OneWay}" VerticalAlignment="Top" Margin="0,2,10,0" />
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Chemin}" FontFamily="Cascadia Mono, Consolas" FontSize="12.5"
                                                                TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />

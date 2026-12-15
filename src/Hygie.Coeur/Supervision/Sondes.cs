@@ -13,9 +13,11 @@ public sealed record Changement(NatureChangement Nature, string Cle, string Avan
 /// </summary>
 /// <param name="auDepart">Ce qui mérite d'être dit dès le premier passage (un pare-feu déjà coupé).</param>
 /// <param name="memeValeur">Deux valeurs différentes qui disent la même chose, comme un chemin dont seul le numéro de version bouge.</param>
+/// <param name="rapprocher">Relit un changement à la lumière des deux états : le transforme, ou le tait en rendant nul.</param>
 /// <param name="confirmer">Une disparition n'est dite qu'à la seconde lecture : une mise à jour retire puis remet.</param>
 public sealed class SondeEtat(Contexte contexte, Func<IReadOnlyDictionary<string, string>> lire, Func<Changement, Vu?> decrire,
-    Func<string, string, Vu?>? auDepart = null, Func<string, string, bool>? memeValeur = null, bool confirmer = true) : Sonde
+    Func<string, string, Vu?>? auDepart = null, Func<string, string, bool>? memeValeur = null, bool confirmer = true,
+    Func<Changement, IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, string>, Changement?>? rapprocher = null) : Sonde
 {
     internal const string Fermee = "Arrivé pendant qu'Hygie ne tournait pas.";
 
@@ -53,6 +55,7 @@ public sealed class SondeEtat(Contexte contexte, Func<IReadOnlyDictionary<string
                 changements.Add(new(NatureChangement.Disparu, cle, avant, ""));
         if (changements.Count == 0)
             return [];
+        var aDire = rapprocher is null ? changements : changements.Select(c => rapprocher(c, _avant, actuel)).OfType<Changement>().ToList();
         foreach (var c in changements)
             if (c.Nature == NatureChangement.Disparu)
             {
@@ -62,7 +65,7 @@ public sealed class SondeEtat(Contexte contexte, Func<IReadOnlyDictionary<string
             else
                 _avant[c.Cle] = c.Apres;
         contexte.Garder(_avant);
-        return changements.Select(decrire).OfType<Vu>()
+        return aDire.Select(decrire).OfType<Vu>()
             .Select(v => reprise ? v with { Detail = $"{v.Detail} {Fermee}".Trim() } : v).ToList();
     }
 }
