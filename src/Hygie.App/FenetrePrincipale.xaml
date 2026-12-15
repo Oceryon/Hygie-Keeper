@@ -15,7 +15,11 @@
         </Grid.ColumnDefinitions>
 
         <DockPanel Background="{DynamicResource Menu}">
-            <TextBlock DockPanel.Dock="Top" Text="Hygie Cleaner" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="22,20,0,12" />
+            <TextBlock DockPanel.Dock="Top" Text="Hygie Cleaner" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="22,20,0,0" />
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,2,0,12" ToolTip="{Binding DetailDroits}">
+                <TextBlock Text="&#xEA18;" FontFamily="{StaticResource Icones}" FontSize="12" Foreground="#8FA0BF" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding Droits}" FontSize="12" Foreground="#8FA0BF" />
+            </StackPanel>
             <ListBox ItemsSource="{Binding Menu}" SelectedItem="{Binding SectionCourante}" IsSynchronizedWithCurrentItem="False"
                      Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.GroupStyle>

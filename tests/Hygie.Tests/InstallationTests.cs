@@ -108,7 +108,38 @@ public sealed class InstallationTests : IDisposable
     public void Un_installateur_qui_refuse_l_administrateur_se_reconnait()
     {
         Assert.True(new ResultatMiseAJour(false, unchecked((int)0x8A150056), "").RefuseAdministrateur);
+        // Celui que rencontre tout logiciel installé pour un seul compte : six échecs sur le vrai poste, le 15/12/2026.
+        Assert.True(new ResultatMiseAJour(false, unchecked((int)0x8A15007D), "").RefuseAdministrateur);
         Assert.False(new ResultatMiseAJour(false, unchecked((int)0x8A15002B), "").RefuseAdministrateur);
+    }
+
+    /// <summary>Passe par le vrai Bureau : absent d'une session sans écran.</summary>
+    [EssaiReel]
+    public async Task Une_commande_aux_droits_ordinaires_rend_son_code_et_sa_sortie()
+    {
+        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        var (code, sortie) = await Lancement.OrdinaireAsync(cmd, "/c \"echo bonjour & exit 7\"", TimeSpan.FromSeconds(20));
+        Assert.Equal((7, "bonjour"), (code, sortie.Trim()));
+        // Le vrai winget, sur un paquet qui n'existe pas.
+        (code, sortie) = await Lancement.OrdinaireAsync(MisesAJour.Executable(), "upgrade --id \"Pas.Un.Paquet\" --exact --disable-interactivity --accept-source-agreements", TimeSpan.FromMinutes(1));
+        Assert.Equal(0x8A150014, (uint)code);
+        Assert.NotEmpty(sortie.Trim());
+        await Assert.ThrowsAsync<TimeoutException>(() => Lancement.OrdinaireAsync(cmd, "/c \"ping -n 4 127.0.0.1\"", TimeSpan.FromSeconds(1)));
+    }
+
+    [Theory]
+    [InlineData("%TEMP%")]
+    [InlineData("a!errorlevel!")]
+    [InlineData("a\r\nb")]
+    public async Task Une_commande_que_cmd_changerait_est_refusee(string argument) =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Lancement.OrdinaireAsync("rien.exe", argument, TimeSpan.FromSeconds(1)));
+
+    [Fact]
+    public void Winget_se_lance_depuis_un_dossier_que_personne_ne_peut_modifier()
+    {
+        var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
+        if (File.Exists(alias))
+            Assert.True(OuvertureAdministrateur.DossierSur(MisesAJour.Executable()));
     }
 
     /// <summary>Une vraie tâche jetable, sans déclencheur proche, retirée à la fin.</summary>

@@ -45,6 +45,9 @@ public static class OuvertureAdministrateur
         catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException) { return false; }
     }
 
+    /// <summary>Hygie est administrateur et s'ouvre toujours ainsi : ses passages planifiés peuvent l'être aussi.</summary>
+    public static bool Accordee => Privileges.EstAdministrateur() && Active(Environment.ProcessPath!);
+
     /// <summary>Crée la tâche. À appeler en administrateur.</summary>
     /// <param name="compte">Compte attendu : si Windows a demandé le mot de passe d'un autre, la tâche serait pour lui.</param>
     public static void Activer(string executable, string? compte = null)
@@ -69,13 +72,20 @@ public static class OuvertureAdministrateur
         action.Path = executable;
         action.Arguments = $"{ArgumentTache} $(Arg0)";
         Suivi.Noter("planificateur", $"enregistre « {Nom} » : {executable}");
-        // Administrateurs et système : tout. L'utilisateur sans ces droits : lire et lancer, jamais modifier.
-        Dossier(service).RegisterTaskDefinition(Nom, definition, CreerOuMettreAJour, null, null, JetonInteractif,
-            $"D:P(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;{moi})");
+        Dossier(service).RegisterTaskDefinition(Nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, Verrou());
+        Surveillance.NettoyagePlanifie.Accorder(executable, eleve: true);
     }
 
-    public static void Retirer()
+    /// <summary>
+    /// Droits sur une tâche. Administrateurs et système : tout. L'utilisateur sans ces droits : lire et lancer, et la
+    /// modifier seulement si elle ne donne aucun droit.
+    /// </summary>
+    internal static string Verrou(bool modifiable = false) =>
+        $"D:P(A;;FA;;;BA)(A;;FA;;;SY)(A;;{(modifiable ? "FA" : "GRGX")};;;{WindowsIdentity.GetCurrent().User})";
+
+    public static void Retirer(string executable)
     {
+        Surveillance.NettoyagePlanifie.Accorder(executable, eleve: false);
         Suivi.Noter("planificateur", $"retire « {Nom} »");
         try { Dossier().DeleteTask(Nom, 0); }
         catch (FileNotFoundException) { }

@@ -44,7 +44,9 @@ Le principe : une tâche du Planificateur sans déclencheur, « Hygie - administ
 
 - l'application est dans Program Files et la tâche n'est modifiable que par un administrateur : sinon, n'importe quel programme en ferait sa porte d'entrée ;
 - la tâche ne laisse passer que trois demandes : ouvrir une page, se ranger dans la zone, attendre la fin d'une autre Hygie ;
-- les dossiers, fichiers et sites ouverts depuis Hygie le sont par le Bureau, avec des droits ordinaires.
+- les dossiers, fichiers et sites ouverts depuis Hygie le sont par le Bureau, avec des droits ordinaires ; de même les mises à jour que winget refuse en administrateur, celles des logiciels installés pour ton seul compte.
+
+Les passages hebdomadaires (nettoyage, mises à jour) prennent les mêmes droits que l'ouverture.
 
 Ce que cela coûte : un logiciel malveillant déjà actif dans ta session peut viser un programme ouvert en administrateur plus facilement que la fenêtre d'accord de Windows. Un lecteur réseau monté dans l'Explorateur peut aussi être invisible d'Hygie.
 

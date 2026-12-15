@@ -93,6 +93,9 @@ public partial class App : Application
             Shutdown(0);
             return;
         }
+        // Planifiés avant la v1.15.1, les passages hebdomadaires n'ont pas encore ces droits : Windows en demanderait à chaque logiciel.
+        if (!Produit.DonneesDEssai && OuvertureAdministrateur.Accordee)
+            _ = Task.Run(() => NettoyagePlanifie.Accorder(Environment.ProcessPath!, eleve: true));
         DispatcherUnhandledException += Erreur;
         OuvrirSuivi("fenetre");
         SuiviFenetre.Brancher(this);
@@ -124,7 +127,7 @@ public partial class App : Application
             if (activer)
                 OuvertureAdministrateur.Activer(Environment.ProcessPath!, compte);
             else
-                OuvertureAdministrateur.Retirer();
+                OuvertureAdministrateur.Retirer(Environment.ProcessPath!);
             return 0;
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException or IOException)

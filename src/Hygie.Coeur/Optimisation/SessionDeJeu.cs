@@ -73,8 +73,10 @@ public sealed partial class SessionDeJeu(SourcesRegistre sources, string? fichie
         }
         if (oneDrive && TrouverOneDrive() is { } chemin1 && Processus.EnCours(["OneDrive"]).Count > 0)
         {
-            using var arret = Process.Start(new ProcessStartInfo(chemin1, "/shutdown") { UseShellExecute = false });
-            arret?.WaitForExit(15000);
+            // Avec des droits ordinaires : OneDrive refuse de se lancer en administrateur.
+            Lancement.Ordinaire(chemin1, "/shutdown");
+            for (int i = 0; i < 30 && Processus.EnCours(["OneDrive"]).Count > 0; i++)
+                Thread.Sleep(500);
             etat.OneDrive = chemin1;
             Ecrire(etat);
         }

@@ -105,7 +105,7 @@ public sealed class MisesAJourPlanifieesVM : ObservableObject
             NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure, NettoyagePlanifie.NomMisesAJour,
                 NettoyagePlanifie.ArgumentMisesAJour, "Mise à jour hebdomadaire, par winget, des logiciels choisis dans Hygie.",
                 // Plusieurs gros installateurs à la suite dépassent l'heure ; en couper un abîmerait le logiciel.
-                limite: "PT6H");
+                limite: "PT6H", eleve: OuvertureAdministrateur.Accordee);
         }
         catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
         Lire();
