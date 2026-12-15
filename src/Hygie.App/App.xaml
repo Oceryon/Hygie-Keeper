@@ -116,6 +116,10 @@
             <vues:ReglagesVue />
         </DataTemplate>
 
+        <DataTemplate DataType="{x:Type vm:RegistreVM}">
+            <vues:RegistreVue />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:AccueilVM}">
             <vues:AccueilVue />
         </DataTemplate>

@@ -46,6 +46,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         [
             new AccueilVM(),
             new NettoyageVM(),
+            new RegistreVM(),
             new DemarrageVM(),
             new ProgrammesVM(),
             new MisesAJourVM(),

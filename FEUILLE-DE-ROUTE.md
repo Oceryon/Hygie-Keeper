@@ -9,6 +9,13 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.5, 15/12/2026)
+
+- Page Registre : entrées vers un fichier ou un type vérifiablement absent, par familles (App Paths, « Ouvrir avec », extensions, MUICache, programmes récents et compatibilité). Absence affirmée seulement sur un disque fixe présent, dans un dossier lisible, hors du dossier de Windows. Jamais les classes COM, les bibliothèques de types ni `HKLM\SYSTEM`. Sauvegarde .reg avant, restauration depuis l'Historique, testée à l'identique. Extensions décochées par défaut. Aucun score ni promesse de vitesse.
+- Applications du Microsoft Store dans la page Programmes : liste, taille, désinstallation pour l'utilisateur courant (API de déploiement de Windows).
+- Durée du démarrage et programmes lents, lus dans le journal Diagnostics-Performance de Windows (administrateur seulement).
+- Désinstallation éprouvée pour de vrai par un faux programme jetable (`HYGIE_ESSAI_REEL=1`, puis `dotnet test`) : désinstallateur lancé, restes trouvés, retirés, clé restaurée.
+
 ## Fait (v1.4, 15/12/2026)
 
 - Nom affiché « Hygie Cleaner » (fenêtre, menu Démarrer, notifications) ; le projet, l'exécutable et le dossier de données gardent « Hygie ».
@@ -54,14 +61,10 @@ Optimisations retenues le 14/12/2026 (toutes acceptées), chaque réglage réver
 - Windows : moins de publicités et de suggestions (menu Démarrer, écran de verrouillage, Explorateur, Bing dans la recherche) ; télémétrie au minimum autorisé ; effets visuels allégés ; réglage de l'Assistant de stockage.
 - Jeux : profil « session de jeu » (pause de OneDrive et des mises à jour Windows, fermeture des programmes de fond choisis, rétablissement en fin de session) ; planification GPU accélérée par le matériel et Mode Jeu ; enregistrement en arrière-plan de la Xbox Game Bar désactivable ; caches web d'Epic Games, EA app et Ubisoft Connect dans le Nettoyage.
 
-- Test réel de la désinstallation : faux programme jetable inscrit dans le profil, désinstallé par Hygie, restes retirés et vérifiés.
 - Quasi-doublons de photos dans l'Espace disque : empreinte visuelle (dHash), meilleure définition gardée.
 - « Tout vérifier » sur l'Accueil : nettoyage possible, entrées orphelines, mises à jour en attente, santé des disques, puis une liste d'actions.
 - Mises à jour winget planifiées : chaque semaine, pour une liste de logiciels choisis, avec notification.
-- Nettoyage du registre (demandé par Oceryon le 14/12/2026, après avoir été écarté au départ : voir « Écarté volontairement »). Le gain de performance reste nul sur Windows 10/11 ; l'intérêt est l'ordre, retirer ce qui pointe vers rien. Garde-fous à tenir : seulement des entrées dont la cible est vérifiablement absente (fichier, dossier ou clé), par familles nommées (extensions de fichiers sans programme associé, chemins d'applications `App Paths`, listes récentes et MUICache vers des fichiers disparus, entrées de désinstallation et de démarrage orphelines, déjà couvertes ailleurs) ; jamais les classes COM ni les bibliothèques de types en masse, jamais `HKLM\SYSTEM` ; aperçu coché par famille, sauvegarde .reg avant toute suppression et restauration en un clic depuis l'application ; aucun « score » ni promesse de vitesse.
 - Option « chiffrer avec EFS » dans les Dossiers protégés, avec export du certificat dès la première utilisation (voir l'étude).
-- Applications du Microsoft Store (MSIX) dans la page Programmes.
-- Impact de chaque programme sur la durée du démarrage, si une source fiable existe (journal Diagnostics-Performance, lisible seulement en administrateur).
 
 ## Feuille de route initiale (réalisée)
 

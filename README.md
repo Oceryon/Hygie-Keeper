@@ -8,8 +8,9 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 
 - Accueil : espace libre par lecteur, place libérée au fil des nettoyages, exclusions, outils de Windows (point de restauration, Nettoyage de disque, DISM).
 - Nettoyage : 24 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
+- Registre : entrées qui pointent vers un programme disparu, par familles, avec sauvegarde. Du rangement, pas de la vitesse.
 - Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
-- Programmes : désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg).
+- Programmes : désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg) ; applications du Microsoft Store.
 - Mises à jour : logiciels dont winget connaît une version plus récente, mis à jour par winget à la demande.
 - Confidentialité : traces de Windows et des navigateurs ; jamais les mots de passe.
 - Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
@@ -38,6 +39,8 @@ dotnet run --project src/Hygie.App
 ```powershell
 dotnet test
 ```
+
+Un essai désinstalle pour de vrai un faux programme inscrit dans le profil ; il ne tourne que si la variable `HYGIE_ESSAI_REEL` vaut 1.
 
 Pour essayer l'application sans toucher à ses vraies données, donner un autre dossier à la variable `HYGIE_DONNEES`. Pour voir toutes les pages d'un coup, en PNG, avec un rapport des erreurs de liaison :
 
