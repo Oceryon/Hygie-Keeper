@@ -76,7 +76,7 @@ public sealed class RegistreVM : Section
     private bool _occupe;
 
     public override string Titre => "Registre";
-    public override string Icone => "\uE74C";
+    public override string Icone => "\uE90F";
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ICommand AnalyserCommande { get; }

@@ -49,6 +49,11 @@ public partial class App : Application
             Shutdown(NettoyerSansFenetre());
             return;
         }
+        if (Demande(NettoyagePlanifie.ArgumentMisesAJour))
+        {
+            MettreAJourSansFenetre();
+            return;
+        }
         int captures = Array.FindIndex(e.Args, a => a.Equals(Captures.Argument, StringComparison.OrdinalIgnoreCase));
         if (captures >= 0 && captures + 1 < e.Args.Length)
         {
@@ -145,6 +150,25 @@ public partial class App : Application
         _zone?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>Lancé par la tâche hebdomadaire des mises à jour : winget, un journal, une notification.</summary>
+    private async void MettreAJourSansFenetre()
+    {
+        int code = 0;
+        try
+        {
+            var suivis = Preferences.Lire().PaquetsPlanifies;
+            var bilan = await Task.Run(() => Hygie.Coeur.Programmes.MisesAJourPlanifiees.ExecuterAsync(suivis));
+            Notification.Afficher("Mises à jour de la semaine", bilan.Texte);
+        }
+        catch (Exception ex)
+        {
+            Journaliser(ex);
+            Notification.Afficher("Mises à jour interrompues", ex.Message);
+            code = 1;
+        }
+        Shutdown(code);
     }
 
     private static int NettoyerSansFenetre()

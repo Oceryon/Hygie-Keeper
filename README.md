@@ -11,7 +11,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 - Registre : entrées qui pointent vers un programme disparu, par familles, avec sauvegarde. Du rangement, pas de la vitesse.
 - Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
 - Programmes : désinstallation par le désinstallateur du logiciel, puis retrait prudent des restes (Corbeille, sauvegarde .reg) ; applications du Microsoft Store.
-- Mises à jour : logiciels dont winget connaît une version plus récente, mis à jour par winget à la demande.
+- Mises à jour : logiciels par winget, à la demande ou chaque semaine pour ceux que tu choisis ; pilotes proposés par Windows Update, avec point de restauration.
 - Confidentialité : traces de Windows et des navigateurs ; jamais les mots de passe.
 - Broyeur : destruction de fichiers, avec la limite des SSD dite à l'écran.
 - Espace disque : dossiers les plus lourds, plus gros fichiers, doublons par SHA-256.

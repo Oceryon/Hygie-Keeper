@@ -27,6 +27,7 @@
 
         <Style x:Key="BoutonBase" TargetType="Button">
             <Setter Property="Padding" Value="18,8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Foreground" Value="{DynamicResource Texte}" />
