@@ -43,6 +43,22 @@ public static class Installation
         cle.SetValue("NoRepair", 1, RegistryValueKind.DWord);
     }
 
+    /// <summary>
+    /// Fait suivre le démarrage avec Windows et les tâches planifiées quand l'application a changé de dossier,
+    /// sans rien activer qui ne l'était pas.
+    /// </summary>
+    public static void Rattacher(string executable, RegistryKey? racine = null)
+    {
+        bool reel = racine is null;
+        using (var run = (racine ?? Registry.CurrentUser).OpenSubKey(Run, writable: true))
+            if (run?.GetValue(Nom) is string)
+                run.SetValue(Nom, $"\"{executable}\" {ArgumentZone}");
+        if (!reel)
+            return;
+        NettoyagePlanifie.Rattacher(NettoyagePlanifie.NomParDefaut, executable);
+        NettoyagePlanifie.Rattacher(NettoyagePlanifie.NomMisesAJour, executable);
+    }
+
     /// <summary>Vrai si Hygie se lance avec Windows et n'a pas été désactivé dans le Gestionnaire des tâches.</summary>
     public static bool LanceAvecWindows(RegistryKey? racine = null)
     {
@@ -93,6 +109,7 @@ public static class Installation
             {
                 NettoyagePlanifie.Supprimer();
                 NettoyagePlanifie.Supprimer(NettoyagePlanifie.NomMisesAJour);
+                OuvertureAdministrateur.Retirer();
             };
         retirerTaches?.Invoke();
         LancerAvecWindows(false, "", racine);
@@ -136,8 +153,9 @@ public static class Installation
         })?.Dispose();
 
     public static bool EstDossierDInstallation(string dossier) =>
-        string.Equals(dossier, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Nom),
-            StringComparison.OrdinalIgnoreCase)
+        new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Nom),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Nom) }
+            .Contains(dossier, StringComparer.OrdinalIgnoreCase)
         && File.Exists(Path.Combine(dossier, "Hygie.exe")) && File.Exists(Path.Combine(dossier, "Hygie.Coeur.dll"));
 
     /// <summary>Ferme les autres instances de ce même exécutable (celle de la zone de notification).</summary>

@@ -165,7 +165,7 @@ public sealed class EspaceVM : Section
         {
             var chemin = (o as FichierVM ?? GrosSelectionne)?.Chemin;
             if (chemin is not null && File.Exists(chemin))
-                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{chemin}\"") { UseShellExecute = true });
+                Lancement.Ouvrir("explorer.exe", $"/select,\"{chemin}\"");
         });
         CorbeilleGrosCommande = new Commande(() => EnvoyerALaCorbeille(GrosFichiers.Where(f => f.EstCoche).ToList(), GrosFichiers),
             () => !EnCours && GrosFichiers.Any(f => f.EstCoche));

@@ -11,7 +11,11 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
     public bool IdComplet => !Id.EndsWith('…');
 }
 
-public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message);
+public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
+{
+    /// <summary>L'installateur refuse de tourner en administrateur.</summary>
+    public bool RefuseAdministrateur => (uint)Code == 0x8A150056;  // INSTALLER_PROHIBITS_ELEVATION
+}
 
 /// <summary>
 /// Mises à jour par winget, le gestionnaire de paquets de Windows. winget n'a pas de sortie JSON pour
@@ -45,10 +49,14 @@ public static partial class MisesAJour
     /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>
     public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
     {
-        var (code, sortie) = await ExecuterAsync(
-            $"upgrade --id \"{id}\" --exact --silent --accept-package-agreements {Commune}", jeton);
+        var (code, sortie) = await ExecuterAsync(Commande(id), jeton);
         return new ResultatMiseAJour(code == 0, code, DerniereLigne(sortie));
     }
+
+    /// <summary>La même, avec des droits ordinaires et dans sa propre fenêtre : sa réussite s'y lit, pas ici.</summary>
+    public static void MettreAJourSansDroits(string id) => Systeme.Lancement.Ordinaire(Executable(), Commande(id));
+
+    private static string Commande(string id) => $"upgrade --id \"{id}\" --exact --silent --accept-package-agreements {Commune}";
 
     /// <summary>Lit tous les tableaux d'une sortie de « winget upgrade ».</summary>
     public static IReadOnlyList<MiseAJour> Analyser(string sortie)

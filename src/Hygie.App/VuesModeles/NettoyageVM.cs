@@ -294,6 +294,6 @@ public sealed class NettoyageVM : Section
     private static void OuvrirJournaux()
     {
         Directory.CreateDirectory(JournalNettoyage.Dossier);
-        Process.Start(new ProcessStartInfo(JournalNettoyage.Dossier) { UseShellExecute = true });
+        Lancement.Ouvrir(JournalNettoyage.Dossier);
     }
 }

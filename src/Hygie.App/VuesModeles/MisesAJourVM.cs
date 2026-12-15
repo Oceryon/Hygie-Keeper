@@ -1,3 +1,4 @@
+using Hygie.Coeur.Systeme;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
@@ -47,7 +48,7 @@ public sealed class MisesAJourVM : Section
 
     /// <summary>Le Store met à jour lui-même ses applications empaquetées : on ouvre sa page plutôt que de la refaire.</summary>
     public ICommand OuvrirStoreCommande { get; } = new Commande(() =>
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-windows-store://downloadsandupdates") { UseShellExecute = true }));
+        Lancement.Ouvrir("ms-windows-store://downloadsandupdates"));
 
     public ICommand SuivreCommande { get; }
     public ICommand ActualiserCommande { get; }
@@ -146,10 +147,15 @@ public sealed class MisesAJourVM : Section
                         p.Etat = $"Fait : {p.Disponible}";
                         p.EstCoche = false;
                     }
+                    else if (resultat.RefuseAdministrateur)
+                    {
+                        MisesAJour.MettreAJourSansDroits(p.Id);
+                        p.Etat = "Refuse l'administrateur : relancée avec des droits ordinaires, dans sa propre fenêtre.";
+                    }
                     else
                         p.Etat = $"Échec (0x{resultat.Code:X8}) : {resultat.Message}";
                 }
-                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
+                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException)
                 {
                     p.Etat = $"Échec : {e.Message}";
                 }

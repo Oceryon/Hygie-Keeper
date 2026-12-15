@@ -1,3 +1,4 @@
+using Hygie.Coeur.Systeme;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
@@ -222,7 +223,7 @@ public sealed class ProtectionVM : Section
             await Task.Run(() => action(d));
             Message = Laisses().TrimStart();
             if (montrer)
-                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{d.Chemin}\"") { UseShellExecute = true });
+                Lancement.Ouvrir("explorer.exe", $"\"{d.Chemin}\"");
         }
         catch (Exception e) when (EstPrevue(e))
         {

@@ -9,6 +9,10 @@
     <AssemblyName>Hygie</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Ressources\Hygie.ico</ApplicationIcon>
+    <!-- Hygie peut s'ouvrir en administrateur : une variable d'environnement, que tout programme sait poser,
+         ne doit lui faire charger ni un autre .NET que celui de Program Files ni du code de départ. -->
+    <AppHostDotNetSearch>Global</AppHostDotNetSearch>
+    <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
 
   <ItemGroup>

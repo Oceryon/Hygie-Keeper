@@ -12,9 +12,6 @@ namespace Hygie.App;
 /// </summary>
 internal sealed class InstanceUnique : IDisposable
 {
-    /// <summary>Suivi d'un numéro de processus : attendre sa fin avant de prendre la place (relance en administrateur).</summary>
-    public const string ArgumentApres = "--apres";
-
     private static readonly string Nom = @"Local\Hygie" + (Produit.DonneesDEssai ? ".Essai" : "");
 
     private readonly Mutex _verrou;
@@ -26,7 +23,7 @@ internal sealed class InstanceUnique : IDisposable
     /// <summary>Rend nul si une autre instance existe déjà : elle a été prévenue.</summary>
     public static InstanceUnique? Prendre(string[] arguments)
     {
-        int i = Array.IndexOf(arguments, ArgumentApres);
+        int i = Array.IndexOf(arguments, OuvertureAdministrateur.ArgumentApres);
         if (i >= 0 && i + 1 < arguments.Length && int.TryParse(arguments[i + 1], out int precedent))
             Attendre(precedent);
 

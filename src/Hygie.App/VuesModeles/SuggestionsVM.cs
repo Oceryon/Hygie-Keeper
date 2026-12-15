@@ -103,10 +103,10 @@ public sealed class SuggestionVM : ObservableObject
                 FenetrePrincipaleVM.Courante?.Aller(suite.Cible);
                 break;
             case TypeSuite.SauvegardeWindows:
-                Process.Start(new ProcessStartInfo("control.exe", "/name Microsoft.FileHistory") { UseShellExecute = true });
+                Lancement.Ouvrir("control.exe", "/name Microsoft.FileHistory");
                 break;
             default:
-                Process.Start(new ProcessStartInfo(suite.Cible) { UseShellExecute = true });
+                Lancement.Ouvrir(suite.Cible);
                 break;
         }
     }

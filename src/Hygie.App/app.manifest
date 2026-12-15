@@ -4,8 +4,9 @@
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-        <!-- L'application démarre sans élévation ; un bouton la relance en administrateur
-             quand l'utilisateur veut les catégories système. -->
+        <!-- L'application démarre sans élévation ; un bouton, ou le réglage « Toujours ouvrir
+             en administrateur » et sa tâche planifiée, la relance avec ces droits. Les exiger ici
+             ferait poser la question à chaque ouverture et empêcherait le démarrage avec Windows. -->
         <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>
