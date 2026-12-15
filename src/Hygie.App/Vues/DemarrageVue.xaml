@@ -26,6 +26,8 @@
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
                            Foreground="{DynamicResource Texte}" />
             </DockPanel>
+            <TextBlock Text="{Binding Duree}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource TexteDiscret}"
+                       Visibility="{Binding Duree, Converter={StaticResource SiTexte}}" />
         </StackPanel>
 
         <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8">
@@ -61,6 +63,8 @@
                                                FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TexteDiscret}"
                                                ToolTip="{Binding Commande}" />
                                     <TextBlock Text="{Binding Emplacement}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
+                                    <TextBlock Text="{Binding Impact, Mode=OneWay}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
+                                               Visibility="{Binding Impact, Mode=OneWay, Converter={StaticResource SiTexte}}" />
                                     <TextBlock Text="Le fichier lancé n'existe plus : entrée orpheline, sans doute laissée par une désinstallation."
                                                FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding CibleIntrouvable, Converter={StaticResource SiVrai}}" />

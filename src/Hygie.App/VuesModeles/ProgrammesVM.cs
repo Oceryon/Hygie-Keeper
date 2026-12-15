@@ -55,6 +55,9 @@ public sealed class ProgrammesVM : Section
     public ICollectionView VueProgrammes { get; }
     public ObservableCollection<ResteVM> Restes { get; } = [];
 
+    /// <summary>Onglet des applications du Microsoft Store, chargé à la première visite de la page.</summary>
+    public StoreVM Store { get; } = new();
+
     public ICommand ActualiserCommande { get; }
     public ICommand DesinstallerCommande { get; }
     public ICommand ChercherRestesCommande { get; }
@@ -107,6 +110,8 @@ public sealed class ProgrammesVM : Section
         SupprimerRestesCommande = new CommandeAsynchrone(SupprimerRestesAsync, () => !Occupe && Restes.Any(r => r.EstCoche));
         _ = ChargerAsync();
     }
+
+    public override void Activer() => Store.ChargerUneFois();
 
     private async Task ChargerAsync()
     {

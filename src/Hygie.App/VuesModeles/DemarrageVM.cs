@@ -30,6 +30,7 @@ public sealed class ElementDemarrageVM : ObservableObject
     public string Editeur => _element.Editeur ?? "Éditeur inconnu";
     public string Commande => _element.Commande;
     public string Emplacement => _element.Emplacement;
+    public string Impact => _parent.Impact(_element.Executable);
     public string Groupe => _element.Groupe;
     public bool CibleIntrouvable => _element.CibleIntrouvable;
     public bool PeutModifier => !_enCours && (!_element.NecessiteAdmin || _parent.EstAdmin);
@@ -119,6 +120,50 @@ public sealed class DemarrageVM : Section
 {
     private bool _chargement;
     private string _resume = "";
+    private string _duree = "";
+    private IReadOnlyList<Ralentissement> _ralentissements = [];
+
+    /// <summary>Durée mesurée par Windows, en administrateur seulement.</summary>
+    public string Duree
+    {
+        get => _duree;
+        private set => Changer(ref _duree, value);
+    }
+
+    /// <summary>Retard noté par Windows pour cet exécutable, ou vide.</summary>
+    public string Impact(string? executable)
+    {
+        var r = executable is null ? null
+            : _ralentissements.FirstOrDefault(r => r.Fichier.Equals(Path.GetFileName(executable), StringComparison.OrdinalIgnoreCase));
+        return r is null ? "" : $"A retardé le démarrage de {r.RetardMoyen.TotalSeconds:N1} s en moyenne, {r.Fois} fois";
+    }
+
+    private async Task MesurerAsync()
+    {
+        if (!EstAdmin)
+        {
+            Duree = "Durée du démarrage et programmes lents : Windows ne les livre qu'en administrateur.";
+            return;
+        }
+        try
+        {
+            var bilan = await Task.Run(() => ImpactDemarrage.Lire());
+            _ralentissements = bilan.Ralentissements;
+            if (bilan.Durees.Count == 0)
+            {
+                Duree = "Windows n'a enregistré aucune durée de démarrage.";
+                return;
+            }
+            var lents = bilan.Ralentissements.Take(4).Select(r => $"{r.Nom} (+{r.RetardMoyen.TotalSeconds:N1} s, {r.Fois} fois)").ToList();
+            Duree = $"Dernier démarrage : {bilan.Durees[0].Total.TotalSeconds:N0} s, dont {bilan.Durees[0].JusquAuBureau.TotalSeconds:N0} s jusqu'au bureau ; "
+                + $"{bilan.Moyenne!.Value.TotalSeconds:N0} s en moyenne sur {bilan.Durees.Count}."
+                + (lents.Count == 0 ? " Aucun programme signalé comme lent par Windows." : $" Plus lents que d'habitude, selon Windows : {string.Join(", ", lents)}.");
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or System.Diagnostics.Eventing.Reader.EventLogException or System.Xml.XmlException)
+        {
+            Duree = $"Journal de performance illisible : {e.Message}";
+        }
+    }
 
     public override string Titre => "Démarrage";
     public override string Icone => "";
@@ -164,6 +209,7 @@ public sealed class DemarrageVM : Section
         Resume = "Lecture du démarrage…";
         try
         {
+            await MesurerAsync();
             var gestionnaire = Gestionnaire;
             var elements = await Task.Run(() =>
                 gestionnaire.Lister().Concat(TachesPlanifiees.Lister())
