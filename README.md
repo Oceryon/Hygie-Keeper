@@ -6,7 +6,7 @@ Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hy
 
 ## Ce qu'il fait
 
-- Accueil : espace libre par lecteur, place libérée au fil des nettoyages, exclusions, outils de Windows (point de restauration, Nettoyage de disque, DISM).
+- Accueil : « Tout vérifier » en un clic, sans rien modifier ; espace libre par lecteur, place libérée au fil des nettoyages, exclusions, outils de Windows (point de restauration, Nettoyage de disque, DISM).
 - Nettoyage : 27 catégories de fichiers temporaires et de caches, aperçu, confirmation, journal.
 - Registre : entrées qui pointent vers un programme disparu, par familles, avec sauvegarde. Du rangement, pas de la vitesse.
 - Démarrage : programmes, tâches et services tiers lancés avec Windows ; activation, désactivation, retrait des entrées orphelines avec sauvegarde.
