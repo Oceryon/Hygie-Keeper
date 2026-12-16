@@ -243,7 +243,8 @@ try {
 
     $f = Start-Page 'Broyeur' 8
     $script:p.WaitForExit()
-    Write-Verdict 'Fermeture normale : le suivi a sa ligne de fin' (@(Get-Suivi)[-1] -match 'fin : code 0')
+    $derniere = @(Get-Suivi)[-1]
+    Write-Verdict "Fermeture normale : le suivi a sa ligne de fin ($($derniere -replace '\s+', ' '))" ($derniere -match 'fin : code 0')
 }
 finally {
     Stop-Essai

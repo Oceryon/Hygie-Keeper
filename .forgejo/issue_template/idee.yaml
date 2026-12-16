@@ -1,0 +1,16 @@
+name: Proposer une idée
+about: Une fonction, un réglage, une amélioration
+title: ""
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Ce que tu cherches à faire, et comment tu t'y prends aujourd'hui.
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: L'idée
+      description: Facultatif. La feuille de route liste ce qui est écarté, avec les raisons.

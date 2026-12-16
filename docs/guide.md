@@ -1,0 +1,141 @@
+# Guide d'utilisation
+
+Le principe, partout le même : Hygie regarde, montre, puis attend ta décision. Analyser ne modifie jamais rien.
+
+## Se repérer
+
+- **Chercher** : Ctrl + K, puis quelques lettres. La recherche trouve les pages, les onglets, les réglages et les catégories, sans se soucier des accents ni de l'ordre des mots. Flèches et Entrée suffisent.
+- **Filtrer** la liste affichée : Ctrl + F.
+- **Relire** la page : F5.
+- **Revenir** à la page précédente : Alt + Gauche.
+- Le nombre à côté de Suggestions dit ce qui attend une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
+- Les droits d'Hygie s'affichent sous son nom. Avec des droits ordinaires, ce qui touche tout le PC est grisé, et « Relancer en administrateur » le débloque.
+
+## Par où commencer
+
+1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, nettoyage possible, démarrage, registre. « Voir » mène à la page où agir.
+2. **Suggestions** : réponds à chacune. « Dans un mois » la repousse, « Ne plus proposer » la fait taire.
+3. **Réglages**, onglet Nettoyage : choisis un jour et une heure, Hygie s'occupe du reste chaque semaine.
+
+## Les pages
+
+### Accueil
+
+![Accueil en thème clair](images/accueil-clair.png)
+
+L'état du PC reste affiché d'une ouverture à l'autre, avec sa date. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
+
+### Suggestions
+
+![Suggestions](images/suggestions.png)
+
+Cinq au plus, la plus utile en haut. Hygie propose, elle ne coche rien à ta place : les vieux téléchargements se choisissent un par un et partent à la Corbeille. Un programme dont Windows ne connaît pas la dernière ouverture n'est jamais dit inutilisé.
+
+### Nettoyage
+
+« Analyser » pèse chaque catégorie, « Nettoyer » demande confirmation. Les cases cochées d'avance ne portent que sur ce qui se recrée tout seul ; tes choix sont retenus. Un fichier ouvert est laissé en place et compté.
+
+Vider le cache d'un navigateur par habitude ne rend pas le PC plus rapide : il se remplit de nouveau dès les premières visites.
+
+### Registre
+
+Les entrées qui pointent vers un fichier vérifiablement absent. C'est du rangement : Windows ne sera pas plus rapide après. Une sauvegarde est prise avant chaque retrait et se restaure depuis l'Historique.
+
+### Espace disque
+
+![Carte du disque](images/espace-disque.png)
+
+Choisis un lecteur ou un dossier, puis « Analyser ». Sept onglets :
+
+- **Carte** : chaque dossier prend la surface de son poids. Un clic y entre, la flèche en haut en ressort, un clic droit l'ouvre dans l'Explorateur.
+- **Dossiers** et **Types** : la même chose en liste, et par genre de fichiers.
+- **Gros fichiers** : les cent plus lourds, à cocher pour la Corbeille.
+- **Doublons** : fichiers au contenu identique, vérifié par empreinte, à partir de 1 Mo.
+- **Photos proches** : la même photo redimensionnée ou recompressée, groupée autour de la meilleure version.
+- **Dossiers vides** : ceux qui ne contiennent rien, sous-dossiers compris.
+
+Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
+
+### Démarrage
+
+Décocher désactive sans supprimer, comme le Gestionnaire des tâches ; recocher suffit pour revenir en arrière. Pour un service, « Manuel » est le réglage sûr : il se lance quand un programme en a besoin. En administrateur, la page donne aussi la durée du dernier démarrage et les programmes que Windows a notés comme lents.
+
+### Programmes
+
+![Programmes](images/programmes.png)
+
+La colonne « Suggestion » dit quels programmes méritent un regard, et le survol dit sur quoi l'avis repose : désinstallateur disparu, version abandonnée par son éditeur, pas ouvert depuis plus de six mois, double emploi, deux versions présentes. Les composants (pilotes, bibliothèques) sont marqués et jamais dits inutiles.
+
+- « Je le garde » fait taire l'avis.
+- « Désinstaller » lance le désinstallateur du programme, puis propose de retirer ce qu'il laisse.
+- « Ouvert le » vide veut dire que Windows n'en sait rien, pas que le programme ne sert pas.
+- L'icône de disquette exporte la liste affichée pour un tableur.
+
+### Mises à jour
+
+**Logiciels** : ceux que winget connaît. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. « Arrêter après celle-ci » laisse finir l'installation en cours.
+
+**Pilotes** : ceux que Windows Update propose, avec un point de restauration avant. Le pilote graphique se prend de préférence chez le fabricant ; un bouton y mène.
+
+### Optimisation
+
+- **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, avec quoi faire.
+- **Fiche du PC** : de quoi est faite la machine, à copier pour demander de l'aide. Elle ne contient ni numéro de série, ni nom d'utilisateur, ni adresse.
+- **Windows** : publicités, données de diagnostic, effets visuels. Décocher remet l'état d'avant.
+- **Jeux** : réglages de jeu, et une session qui ferme les programmes choisis, puis rouvre tout à la fin.
+
+### Supervision
+
+![Journal de la supervision](images/supervision.png)
+
+44 veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
+
+- **Événements** : le journal, par jour, avec filtres. L'engrenage d'une ligne mène au réglage du veilleur.
+- **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques.
+- **Veilleurs** : chacun s'active, se règle et notifie ou non ; un thème entier se coupe d'un geste.
+
+![Réglages des veilleurs](images/veilleurs.png)
+
+Elle ne voit que pendant qu'Hygie tourne. « La laisser tourner en fond » règle d'un coup l'icône près de l'horloge et le démarrage avec Windows. Au retour d'une absence, elle compare avec ses derniers repères et dit ce qui a changé.
+
+Le premier passage prend ses repères en silence. Les premiers jours, elle apprend : une journée calme ne veut pas dire qu'elle est en panne.
+
+### Confidentialité
+
+Documents récents, listes de raccourcis, historiques et cookies. Les cookies sont décochés, parce qu'ils te déconnectent des sites. Les mots de passe enregistrés ne sont jamais proposés.
+
+### Broyeur
+
+Écrase puis supprime : aucune récupération. Sur un SSD, l'écrasement n'est pas garanti, et la page le dit ; la vraie protection y est le chiffrement du disque (BitLocker).
+
+### Dossiers protégés
+
+Masque un dossier et le verrouille par mot de passe. C'est une règle d'autorisation de Windows : elle arrête les curieux, pas un administrateur. « Chiffrer » ajoute le chiffrement de Windows, avec une sauvegarde de la clé obligatoire. Détails et limites : [étude du chiffrement](etude-chiffrement.md).
+
+Le mot de passe n'est pas retrouvable : note-le. En dernier recours, la page donne la commande qui lève le verrou d'un dossier.
+
+### Historique
+
+![Bilan de la place libérée](images/historique.png)
+
+Tout ce qu'Hygie a supprimé, fichier par fichier, avec une recherche ; le bilan par mois ; les sauvegardes du registre et du Planificateur, à restaurer en un clic.
+
+### Réglages
+
+Thème, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
+
+## Questions fréquentes
+
+**Un fichier a disparu, est-ce Hygie ?** Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
+
+**Le nettoyage planifié a-t-il tourné ?** Réglages, onglet Nettoyage, et le bas de l'Accueil. Il se rattrape au démarrage suivant si le PC était éteint, et ne se lance jamais sur batterie.
+
+**Protéger un dossier du nettoyage ?** Réglages, onglet Nettoyage, « Exclusions ».
+
+**Pourquoi la température du processeur n'est-elle pas affichée ?** Windows ne la donne pas sans un pilote spécial, et Hygie n'en installe pas.
+
+**Où sont mes données ?** Dans `%LocalAppData%\Hygie` : réglages, journaux, sauvegardes, supervision, suivi. Rien n'en sort.
+
+**Quelque chose s'est mal passé.** `%LocalAppData%\Hygie\erreurs.log` garde les erreurs imprévues. Pour le signaler : [tickets du projet](https://codeberg.org/oceryon/hygie/issues). Relis un journal avant de le joindre, des noms de fichiers peuvent y figurer.
+
+**Désinstaller.** Par « Applications installées » de Windows ou les Réglages d'Hygie. Tes données ne partent que si tu le demandes, et la désinstallation attend que les dossiers protégés soient libérés.

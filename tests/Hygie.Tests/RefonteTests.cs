@@ -401,4 +401,23 @@ public sealed class RefonteTests : IDisposable
     [Fact]
     public void Aucun_tiret_long_dans_les_sources() =>
         Assert.All(Sources("*.cs").Concat(Sources("*.xaml")), f => Assert.DoesNotContain('\u2014', File.ReadAllText(f)));
+
+    [Fact]
+    public void Aucun_lien_casse_dans_la_documentation()
+    {
+        int liens = 0;
+        foreach (var page in Directory.GetFiles(Racine(), "*.md").Concat(Directory.GetFiles(Path.Combine(Racine(), "docs"), "*.md")))
+            foreach (System.Text.RegularExpressions.Match lien in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(page), @"\]\(([^)]+)\)"))
+            {
+                var morceaux = lien.Groups[1].Value.Split('#');
+                if (morceaux[0].StartsWith("http"))
+                    continue;
+                var cible = morceaux[0].Length == 0 ? page : Path.Combine(Path.GetDirectoryName(page)!, morceaux[0]);
+                Assert.True(File.Exists(cible), $"{Path.GetFileName(page)} : {lien.Groups[1].Value}");
+                if (morceaux.Length > 1)
+                    Assert.Contains(File.ReadAllLines(cible), l => l.StartsWith('#') && l.TrimStart('#', ' ').ToLowerInvariant().Replace(' ', '-') == morceaux[1]);
+                liens++;
+            }
+        Assert.True(liens > 20, $"{liens} liens lus seulement");
+    }
 }
