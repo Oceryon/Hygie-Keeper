@@ -49,18 +49,21 @@ if ($copie.ExitCode -ne 0) { throw "Copie impossible : $dit" }
 if ($dit) { Write-Warning $dit }
 Remove-Item -Recurse -Force $neuf
 
-$raccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'Hygie Cleaner.lnk'
+$raccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'Hygie Keeper.lnk'
 $shell = New-Object -ComObject WScript.Shell
 $lien = $shell.CreateShortcut($raccourci)
 $lien.TargetPath = Join-Path $cible 'Hygie.exe'
 $lien.WorkingDirectory = $cible
 $lien.Description = 'Nettoyage et entretien du PC'
 $lien.Save()
-$ancienNom = Join-Path ([Environment]::GetFolderPath('Programs')) 'Hygie.lnk'
-if (Test-Path $ancienNom) { Remove-Item -Force $ancienNom }
+# Noms précédents : « Hygie » jusqu'à la version 1.3, « Hygie Cleaner » jusqu'à la version 1.16.
+foreach ($nom in 'Hygie', 'Hygie Cleaner') {
+    $ancienNom = Join-Path ([Environment]::GetFolderPath('Programs')) "$nom.lnk"
+    if (Test-Path $ancienNom) { Remove-Item -Force $ancienNom }
+}
 
 # Reprise de NettoyeurPC, l'ancien nom : données et nettoyage planifié par l'application elle-même,
-# puis retrait de l'ancienne installation et de son raccourci. --inscrire déclare aussi Hygie Cleaner
+# puis retrait de l'ancienne installation et de son raccourci. --inscrire déclare aussi Hygie Keeper
 # dans « Applications installées » de Windows, d'où il se désinstalle.
 & (Join-Path $cible 'Hygie.exe') --inscrire | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Hygie est copié dans $cible, mais ne s'est pas déclaré à Windows (code $LASTEXITCODE) : relance ce script." }
@@ -72,4 +75,4 @@ foreach ($nom in 'NettoyeurPC', 'Hygie') {
 $ancienRaccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'NettoyeurPC.lnk'
 if (Test-Path $ancienRaccourci) { Remove-Item -Force $ancienRaccourci }
 
-Write-Host "Hygie Cleaner installé dans $cible ; raccourci : $raccourci"
+Write-Host "Hygie Keeper installé dans $cible ; raccourci : $raccourci"

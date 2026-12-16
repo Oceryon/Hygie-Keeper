@@ -87,6 +87,9 @@ public static partial class CatalogueSupervision
         new("programmes", Changements, "Programmes installés", "Installations, désinstallations et mises à jour. Celles du Microsoft Store se suivent dans « Mises à jour de Windows ».",
             Courant, contexte => new SondeEtat(contexte, Releves.Programmes, c => c.Nature switch
             {
+                // Hygie a changé de nom : ni l'ancien ni le nouveau n'apprennent quoi que ce soit.
+                NatureChangement.Apparu when c.Cle == Produit.Nom && c.Apres == Produit.Version => null,
+                NatureChangement.Disparu when Produit.AnciensNoms.Contains(c.Cle) => null,
                 NatureChangement.Apparu => new(Gravite.Attention, $"Installé : {c.Cle}", c.Apres.Length == 0 ? "" : $"Version {c.Apres}."),
                 NatureChangement.Disparu => new(Gravite.Information, $"Désinstallé : {c.Cle}"),
                 _ => new(Gravite.Information, $"Mis à jour : {c.Cle}", Passage(c)),

@@ -4,7 +4,11 @@ using Hygie.Coeur.Nettoyage;
 
 namespace Hygie.Coeur.Programmes;
 
-public sealed record ApplicationStore(string Nom, string Editeur, string Version, DateTime? Date, string NomComplet, string? Dossier);
+public sealed record ApplicationStore(string Nom, string Editeur, string Version, DateTime? Date, string NomComplet, string? Dossier)
+{
+    /// <summary>Nom du paquet sans sa version : le premier et le dernier morceau du nom complet.</summary>
+    public string Famille => $"{NomComplet.Split('_')[0]}_{NomComplet.Split('_')[^1]}";
+}
 
 /// <summary>
 /// Applications empaquetées (Microsoft Store, MSIX) de l'utilisateur, par l'API de déploiement de Windows.

@@ -148,6 +148,34 @@ try {
 
     Stop-Essai
 
+    # --- Programmes : le tri survit à « Actualiser » et au changement de page ---
+    $f = Start-Page 'Programmes' 240
+    function Get-Colonne([int]$rang) {
+        $c = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::DataItem)
+        @($f.FindAll('Descendants', $c) | Select-Object -First 12 | ForEach-Object {
+            $e = $_.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition)
+            @($e | Where-Object { $_.Current.ClassName -eq 'DataGridCell' })[$rang].Current.Name })
+    }
+    function Test-Decroissant($dates) { $d = @($dates | Where-Object { $_ } | ForEach-Object { [datetime]::ParseExact($_, 'dd/MM/yyyy', $null) }); $d.Count -ge 5 -and -not (Compare-Object $d ($d | Sort-Object -Descending) -SyncWindow 0) }
+    # La liste se reconstruit pendant qu'on la lit : une lecture peut échouer, la suivante la trouve.
+    function Wait-Resume { foreach ($i in 1..90) { Start-Sleep 1; $lus = try { Get-Textes $f } catch { @() }; if (@($lus) -match 'programmes installés, ') { break } }; Start-Sleep 1 }
+    Wait-Resume
+    $entete = [System.Windows.Automation.ControlType]::HeaderItem
+    Invoke-Bouton (Find-Element $f 'Ouvert le' $entete); Invoke-Bouton (Find-Element $f 'Ouvert le' $entete)
+    Write-Verdict 'Programmes triés par dernière ouverture' (Test-Decroissant (Get-Colonne 5))
+    Invoke-Bouton (Find-Element $f 'Actualiser'); Start-Sleep 1; Wait-Resume
+    Write-Verdict 'Le tri survit à « Actualiser »' (Test-Decroissant (Get-Colonne 5))
+    $menu = [System.Windows.Automation.SelectionItemPattern]::Pattern
+    $liste = [System.Windows.Automation.ControlType]::ListItem
+    (Find-Element $f 'Réglages' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
+    (Find-Element $f 'Programmes' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
+    Write-Verdict 'Le tri survit au changement de page' (Test-Decroissant (Get-Colonne 5))
+    (Find-Element $f 'Seulement les suggestions' ([System.Windows.Automation.ControlType]::CheckBox)).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 1
+    $avis = @(Get-Colonne 6)
+    Write-Verdict "« Seulement les suggestions » ne laisse qu'elles ($($avis.Count) premières lignes lues)" (@($avis | Where-Object { -not $_ -or $_ -eq 'Composant' }).Count -eq 0)
+    if ($env:HYGIE_ESSAI_BAVARD) { $noms = Get-Colonne 0; 0..($avis.Count - 1) | ForEach-Object { "          $($noms[$_]) : $($avis[$_])" } }
+    Stop-Essai
+
     # --- Supervision ---
     $surveille = (New-Item -ItemType Directory -Force (Join-Path $base 'surveille')).FullName
     $j = Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json

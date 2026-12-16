@@ -9,6 +9,14 @@
 
 - Démarrage : clés Run (utilisateur, machine, machine 32 bits), dossiers Démarrage (utilisateur et commun) et tâches planifiées lancées à l'ouverture de session ou au démarrage, hors tâches de Microsoft. Activation et désactivation par la clé `StartupApproved`, comme le Gestionnaire des tâches (rien n'est supprimé), ou par l'état de la tâche. Éditeur lu dans l'exécutable, entrées orphelines signalées, bouton vers l'emplacement du fichier.
 
+## Fait (v1.17, 16/12/2026)
+
+- Nom affiché « Hygie Keeper » à la place de « Hygie Cleaner » : l'application garde et surveille autant qu'elle nettoie. L'exécutable, les données, les tâches et le dépôt gardent « Hygie », donc rien à migrer ; l'ancien raccourci est retiré à l'installation.
+- Programmes, colonne « Suggestion » (demandée par Oceryon) : désinstallateur introuvable, plus corrigé par son éditeur, pas ouvert depuis plus de six mois, double emploi avec Hygie, version plus ancienne d'un logiciel présent deux fois, aucune ouverture connue. Chaque avis dit sur quoi il repose ; les composants (pilotes, bibliothèques, services) sont marqués comme tels et jamais dits inutiles. « Je le garde » fait taire l'avis, ici et dans Suggestions. Case « Seulement les suggestions ». Même chose pour le Microsoft Store, sur la seule dernière ouverture.
+- Dernière ouverture : Windows note souvent le raccourci cliqué ou l'identifiant de l'application au lieu du programme. Hygie relie désormais les trois ; Edge, Office, VS Code ou LibreOffice restaient vides. La page Suggestions en profite.
+- Un logiciel mis à jour ne passe plus pour fraîchement installé : la date de création de son dossier compte aussi.
+- « Actualiser » garde le tri, la sélection et ce qui était affiché. Le tri de tous les tableaux survit au changement de page.
+
 ## Fait (v1.16.1, 15/12/2026)
 
 - Les logiciels qui ne déclarent pas leur version se mettent à jour : il manquait `--include-unknown` à la commande de mise à jour, alors que la liste l'avait. Une fois posés, ils ne reviennent plus dans la liste jusqu'à la version suivante.

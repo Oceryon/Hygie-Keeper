@@ -14,6 +14,8 @@ public sealed record JeuSteam(string Id, DateTime? DernierePartie, long Taille);
 /// Quand un programme a-t-il servi ? Windows note la date de ce qu'on ouvre depuis le menu Démarrer, la
 /// barre des tâches, le Bureau ou l'Explorateur (UserAssist) ; Steam note celle de chaque jeu. Un programme
 /// dont on ne sait rien n'est jamais dit inutilisé : il a pu être lancé autrement.
+/// Windows écrit tantôt le chemin du programme, tantôt celui du raccourci cliqué, tantôt l'identifiant de
+/// l'application : sans les deux derniers, Edge, Office, VS Code et LibreOffice passaient pour jamais ouverts (16/12/2026).
 /// </summary>
 public static partial class DernierUsage
 {
@@ -21,6 +23,9 @@ public static partial class DernierUsage
 
     /// <summary>Redistribuables communs à tous les jeux Steam : ce n'est pas un jeu.</summary>
     private const string SteamCommun = "228980";
+
+    internal static string Epingles { get; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch\User Pinned");
 
     /// <summary>Dossiers connus que Windows écrit par leur identifiant au lieu de leur chemin.</summary>
     private static readonly Dictionary<string, string> DossiersConnus = new(StringComparer.OrdinalIgnoreCase)
@@ -30,10 +35,31 @@ public static partial class DernierUsage
         ["{F38BF404-1D43-42F2-9305-67DE0B28FC23}"] = Environment.GetFolderPath(Environment.SpecialFolder.Windows),
         ["{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}"] = Environment.SystemDirectory,
         ["{D65231B0-B2F1-4857-A4CE-A8E7C6EA7D27}"] = Environment.GetFolderPath(Environment.SpecialFolder.SystemX86),
+        ["{0139D44E-6AFE-49F2-8690-3DAFCAE6FFB8}"] = Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
+        ["{A77F5D77-2E2B-44C3-A6A2-ABA601054A51}"] = Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+        ["{9E3995AB-1F9C-4F13-B827-48B24B6C7174}"] = Epingles,
     };
 
     /// <summary>Dernière ouverture de chaque exécutable connu de Windows, par chemin complet.</summary>
-    public static IReadOnlyDictionary<string, DateTime> Ouvertures(RegistryKey utilisateur)
+    public static IReadOnlyDictionary<string, DateTime> Ouvertures(RegistryKey utilisateur, IReadOnlyList<RaccourciWindows> raccourcis)
+    {
+        var parFichier = raccourcis.ToLookup(r => r.Fichier, r => r.Cible, StringComparer.OrdinalIgnoreCase);
+        // Plusieurs raccourcis portent le même identifiant ; ils visent le même programme, ou presque (Word et son mode sans échec).
+        var parId = raccourcis.Where(r => r.Id.Length > 0).ToLookup(r => r.Id, r => r.Cible, StringComparer.OrdinalIgnoreCase);
+        return Ouvertures(utilisateur, nom => Chemin(nom) is { } chemin
+            // Un raccourci disparu garde son propre nom, souvent celui du programme.
+            ? parFichier[chemin].FirstOrDefault() ?? chemin
+            : parId[nom].FirstOrDefault());
+    }
+
+    /// <summary>Dernière ouverture de chaque application du Store, par famille de paquet.</summary>
+    public static IReadOnlyDictionary<string, DateTime> OuverturesStore(RegistryKey utilisateur) => Ouvertures(utilisateur, Famille);
+
+    /// <summary>« Famille!Application » pour une application du Store ; nul pour le reste.</summary>
+    internal static string? Famille(string nom) =>
+        nom.IndexOf('!') is > 0 and var fin && !nom.Contains('\\') ? nom[..fin] : null;
+
+    private static Dictionary<string, DateTime> Ouvertures(RegistryKey utilisateur, Func<string, string?> identifier)
     {
         var dates = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
         using var racine = utilisateur.OpenSubKey(CleUserAssist);
@@ -41,7 +67,7 @@ public static partial class DernierUsage
         {
             using var compte = racine!.OpenSubKey($@"{groupe}\Count");
             foreach (var nom in compte?.GetValueNames() ?? [])
-                if (Chemin(Rot13(nom)) is { } chemin && Date(compte!.GetValue(nom) as byte[]) is { } date
+                if (identifier(Rot13(nom)) is { } chemin && Date(compte!.GetValue(nom) as byte[]) is { } date
                     && (!dates.TryGetValue(chemin, out var connue) || date > connue))
                     dates[chemin] = date;
         }
@@ -56,7 +82,7 @@ public static partial class DernierUsage
         _ => c,
     }));
 
-    /// <summary>Nul pour ce qui n'est pas un exécutable rangé dans un dossier (applications du Store, raccourcis).</summary>
+    /// <summary>Nul pour ce qui n'est ni un programme ni un raccourci rangé dans un dossier (identifiants d'applications).</summary>
     internal static string? Chemin(string nom)
     {
         if (nom.StartsWith('{') && nom.IndexOf('}') is > 0 and var fin)
@@ -65,7 +91,7 @@ public static partial class DernierUsage
                 return null;
             nom = dossier + nom[(fin + 1)..];
         }
-        return Path.IsPathFullyQualified(nom) && nom.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? nom : null;
+        return Path.IsPathFullyQualified(nom) && (nom.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || nom.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) ? nom : null;
     }
 
     /// <summary>Date FILETIME à l'octet 60 ; Windows y laisse zéro ou n'importe quoi quand il ne la connaît pas.</summary>
@@ -83,12 +109,21 @@ public static partial class DernierUsage
     /// <summary>Dernière ouverture d'un exécutable du dossier de ce programme ; nulle si Windows n'en sait rien.</summary>
     internal static DateTime? De(ProgrammeInstalle programme, IReadOnlyDictionary<string, DateTime> ouvertures)
     {
-        var dates = Dossier(programme) is { } dossier ? ouvertures.Where(o => Chemins.EstDans(o.Key, dossier)).Select(o => o.Value).ToList() : [];
+        var dossier = Dossier(programme);
+        var dates = ouvertures.Where(o => EstDe(o.Key, programme, dossier)).Select(o => o.Value).ToList();
         // Discord se déclare dans un dossier et tourne depuis un autre (15/12/2026) : reste son nom, à l'identique.
         if (dates.Count == 0)
             dates = ouvertures.Where(o => string.Equals(Path.GetFileNameWithoutExtension(o.Key), programme.Nom, StringComparison.OrdinalIgnoreCase)).Select(o => o.Value).ToList();
         return dates.Count == 0 ? null : dates.Max();
     }
+
+    /// <summary>
+    /// Ce fichier est-il de ce programme ? Un raccourci posé par Windows Installer vise une copie de l'icône, rangée sous
+    /// le code du produit, qui est aussi le nom de sa clé de désinstallation.
+    /// </summary>
+    internal static bool EstDe(string chemin, ProgrammeInstalle programme, string? dossier) =>
+        dossier is not null && Chemins.EstDans(chemin, dossier)
+        || CodeProduit().Match(programme.CleRegistre) is { Success: true } code && chemin.Contains($@"\Installer{code.Value}\", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Dossier déclaré, sinon celui de l'icône, pour y chercher ce qui a servi. Pas celui d'un installateur gardé
@@ -102,6 +137,16 @@ public static partial class DernierUsage
             && !Chemins.EstDans(icone, Environment.GetFolderPath(Environment.SpecialFolder.Windows)))
             dossier = Path.GetDirectoryName(icone);
         return dossier is not null && Path.IsPathFullyQualified(dossier) && !Chemins.EmporteUnProtege(dossier) ? dossier : null;
+    }
+
+    /// <summary>
+    /// Depuis quand le programme est là. Une mise à jour réécrit sa date d'installation : celle de son dossier, plus
+    /// ancienne, fait alors foi (41 logiciels mis à jour le 15/12/2026 passaient pour neufs le lendemain).
+    /// </summary>
+    internal static DateTime? Depuis(ProgrammeInstalle programme)
+    {
+        DateTime? dossier = Dossier(programme) is { } d && Directory.Exists(d) ? Directory.GetCreationTime(d) : null;
+        return programme.DateInstallation < dossier || dossier is null ? programme.DateInstallation : dossier;
     }
 
     /// <summary>La plus récente des dates connues de Windows et de Steam.</summary>
@@ -129,9 +174,9 @@ public static partial class DernierUsage
 
     /// <summary>L'usage de chaque programme, au fur et à mesure : peser un dossier prend du temps.</summary>
     public static IEnumerable<(ProgrammeInstalle Programme, UsageProgramme Usage)> Lire(IReadOnlyList<ProgrammeInstalle> programmes, RegistryKey utilisateur,
-        CancellationToken jeton)
+        IReadOnlyList<RaccourciWindows> raccourcis, CancellationToken jeton)
     {
-        var ouvertures = new Dictionary<string, DateTime>(Ouvertures(utilisateur), StringComparer.OrdinalIgnoreCase);
+        var ouvertures = new Dictionary<string, DateTime>(Ouvertures(utilisateur, raccourcis), StringComparer.OrdinalIgnoreCase);
         // Ce qui tourne en ce moment sert, même lancé d'une façon que Windows ne note pas.
         foreach (var p in System.Diagnostics.Process.GetProcesses())
             using (p)
@@ -191,6 +236,9 @@ public static partial class DernierUsage
 
     [GeneratedRegex("\"path\"\\s+\"([^\"]+)\"")]
     private static partial Regex CheminVdf();
+
+    [GeneratedRegex(@"\\\{[0-9A-F-]{36}\}$", RegexOptions.IgnoreCase)]
+    private static partial Regex CodeProduit();
 
     [GeneratedRegex(@"\\Steam App (\d+)$")]
     private static partial Regex EntreeSteam();

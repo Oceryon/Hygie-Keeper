@@ -39,7 +39,7 @@ public sealed class InstallationTests : IDisposable
         _racine.CreateSubKey(@"Software\Classes\AppUserModelId\Hygie").Dispose();
 
         var programme = Assert.Single(new InventaireProgrammes(new SourcesProgrammes(_racine, _racine)).Lister());
-        Assert.Equal("Hygie Cleaner", programme.Nom);
+        Assert.Equal(Produit.Nom, programme.Nom);
         Assert.Equal(4096, programme.Taille);
         Assert.EndsWith("--desinstaller", programme.CommandeDesinstallation);
         Assert.True(programme.DesinstallateurPresent);

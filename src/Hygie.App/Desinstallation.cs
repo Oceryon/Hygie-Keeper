@@ -22,7 +22,7 @@ internal static class Desinstallation
         if (!silencieux)
         {
             var reponse = MessageBox.Show(
-                "Désinstaller Hygie Cleaner ?\n\nL'application, ses tâches planifiées, son raccourci et ses inscriptions dans Windows sont retirés. "
+                $"Désinstaller {Produit.Nom} ?\n\nL'application, ses tâches planifiées, son raccourci et ses inscriptions dans Windows sont retirés. "
                 + "Les réglages de Windows changés depuis Hygie restent en place : rétablis-les d'abord dans la page Optimisation si tu ne les veux plus.\n\n"
                 + "Retirer aussi les données (historique, journaux, sauvegardes, réglages) ?\n"
                 + "Oui : elles partent à la Corbeille.\nNon : elles sont gardées.",
@@ -37,13 +37,13 @@ internal static class Desinstallation
         {
             App.Journaliser(e);
             if (!silencieux)
-                MessageBox.Show($"La désinstallation s'est arrêtée : {e.Message}\n\nHygie Cleaner reste installé, tu peux la relancer.",
+                MessageBox.Show($"La désinstallation s'est arrêtée : {e.Message}\n\n{Produit.Nom} reste installé, tu peux la relancer.",
                     "Désinstaller " + Produit.Nom, MessageBoxButton.OK, MessageBoxImage.Warning);
             return 1;
         }
         // Le message d'abord : tant qu'il est ouvert, l'exécutable est verrouillé et son dossier ne s'efface pas.
         if (!silencieux)
-            MessageBox.Show(Installation.EstDossierDInstallation(Path.GetDirectoryName(executable)!) ? "Hygie Cleaner est désinstallé."
+            MessageBox.Show(Installation.EstDossierDInstallation(Path.GetDirectoryName(executable)!) ? $"{Produit.Nom} est désinstallé."
                     : $"Les inscriptions sont retirées. Le dossier de l'application est laissé en place :\n{executable}",
                 Produit.Nom, MessageBoxButton.OK, MessageBoxImage.Information);
         Installation.SupprimerDossier(executable);
