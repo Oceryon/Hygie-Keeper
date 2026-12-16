@@ -8,7 +8,8 @@ namespace Hygie.Coeur.Supervision;
 
 /// <param name="Cpu">Temps de processeur consommé depuis le lancement.</param>
 /// <param name="Ecrit">Octets écrits depuis le lancement, sur disque ou ailleurs.</param>
-public sealed record ProcessusVu(int Id, string Nom, TimeSpan Cpu, long MemoirePrivee, long MemoireTravail, long Ecrit, long Creation);
+/// <param name="Parent">Celui qui l'a lancé, peut-être disparu depuis.</param>
+public sealed record ProcessusVu(int Id, string Nom, TimeSpan Cpu, long MemoirePrivee, long MemoireTravail, long Ecrit, long Creation, int Parent = 0);
 
 /// <summary>
 /// Tous les processus en un seul appel, protégés compris, sans ouvrir chacun d'eux : c'est ainsi que lit le
@@ -56,7 +57,7 @@ public static class TableProcessus
                 if (nom.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                     nom = nom[..^4];
                 liste.Add(new ProcessusVu(id, nom, new TimeSpan(Marshal.ReadInt64(p, 40) + Marshal.ReadInt64(p, 48)),
-                    Marshal.ReadInt64(p, 200), Marshal.ReadInt64(p, 144), Marshal.ReadInt64(p, 240), Marshal.ReadInt64(p, 32)));
+                    Marshal.ReadInt64(p, 200), Marshal.ReadInt64(p, 144), Marshal.ReadInt64(p, 240), Marshal.ReadInt64(p, 32), (int)Marshal.ReadInt64(p, 88)));
             }
             int suivant = Marshal.ReadInt32(p);
             if (suivant == 0)

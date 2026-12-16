@@ -87,7 +87,8 @@ public static partial class CatalogueSupervision
 
         public IEnumerable<(string, Vu)> Lire(IReadOnlyList<ProcessusVu> processus)
         {
-            bool misesAJour = Programmes.PassageMisesAJour.Recent;
+            var demande = Programmes.PassageMisesAJour.Recent ? "pendant les mises à jour demandées à Hygie"
+                : Programmes.InventaireProgrammes.DesinstallationRecente ? "pendant une désinstallation demandée à Hygie" : null;
             var vus = new List<(string, Vu)>();
             var neufs = processus.Where(p => !_regardes.Contains((p.Id, p.Creation))).ToList();
             _regardes = processus.Select(p => (p.Id, p.Creation)).ToHashSet();
@@ -96,7 +97,7 @@ public static partial class CatalogueSupervision
             var protege = SondeDossiers.Protege();
             foreach (var p in neufs)
                 if (Processus.Chemin(p.Id) is { } chemin && !protege(chemin))
-                    vus.Add((Cle(chemin), Decrire(p.Nom, chemin, misesAJour)));
+                    vus.Add((Cle(chemin), Decrire(p.Nom, chemin, demande)));
             return vus;
         }
 
@@ -122,12 +123,12 @@ public static partial class CatalogueSupervision
                 $"{string.Join(", ", passagers.Select(p => Path.GetFileName(p.Chemin)).Distinct())}. Des installateurs, en général.", passagers[0].Chemin));
         }
 
-        /// <param name="misesAJour">Hygie met des logiciels à jour : leurs installateurs partent tous d'un dossier temporaire.</param>
-        internal static Vu Decrire(string nom, string chemin, bool misesAJour = false)
+        /// <param name="demande">Ce qu'Hygie est en train de faire : installateurs et désinstallateurs partent d'un dossier temporaire.</param>
+        internal static Vu Decrire(string nom, string chemin, string? demande = null)
         {
             bool douteux = EstPassager(chemin);
-            return new Vu(douteux && !misesAJour ? Gravite.Attention : Gravite.Information, $"Premier lancement de {nom}",
-                !douteux ? chemin : $"Depuis {Path.GetDirectoryName(chemin)} : {(misesAJour ? "pendant les mises à jour demandées à Hygie" : "un installateur, en général")}.", chemin);
+            return new Vu(douteux && demande is null ? Gravite.Attention : Gravite.Information, $"Premier lancement de {nom}",
+                !douteux ? chemin : $"Depuis {Path.GetDirectoryName(chemin)} : {demande ?? "un installateur, en général"}.", chemin);
         }
 
         [GeneratedRegex(@"\d+")]

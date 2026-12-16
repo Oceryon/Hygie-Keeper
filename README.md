@@ -21,7 +21,7 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 | Registre | Entrées qui pointent vers un programme disparu, avec sauvegarde |
 | Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi |
 | Démarrage | Programmes, tâches et services lancés avec Windows |
-| Programmes | Dernière ouverture, taille, suggestion de désinstallation et sa raison, retrait des restes |
+| Programmes | Dernière ouverture, taille, suggestion de désinstallation et sa raison, plusieurs à la suite, retrait des restes, programmes sans désinstallateur, extensions de navigateur |
 | Mises à jour | Logiciels par winget, à la demande ou chaque semaine ; pilotes par Windows Update |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu |
 | Supervision | 46 veilleurs notent ce qui se passe et ce qui change ; bilan de la semaine et historique des coupures d'Internet |

@@ -9,6 +9,7 @@ public enum TypeReste
 {
     Dossier,
     CleRegistre,
+    Raccourci,
 }
 
 public sealed record Reste(TypeReste Type, string Chemin, long Taille, string Raison, RegistryKey? Racine = null, string? SousCle = null);
@@ -107,11 +108,11 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
         int retires = 0;
         var sauvegardes = new List<string>();
         var liste = restes.ToList();
-        var dossiers = liste.Where(r => r.Type == TypeReste.Dossier).ToList();
+        var dossiers = liste.Where(r => r.Type is TypeReste.Dossier or TypeReste.Raccourci).ToList();
         if (dossiers.Count > 0)
         {
             Corbeille.Envoyer(dossiers.Select(d => d.Chemin));
-            var partis = dossiers.Where(d => !Directory.Exists(d.Chemin)).ToList();
+            var partis = dossiers.Where(d => !Directory.Exists(d.Chemin) && !File.Exists(d.Chemin)).ToList();
             retires += partis.Count;
             Nettoyage.JournalNettoyage.NoterCorbeille("Restes de programmes", partis.Select(d => (d.Chemin, d.Taille)), journaux);
         }

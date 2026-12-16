@@ -139,6 +139,18 @@ internal static class Demonstration
     /// <summary>Au lundi et à maintenant, pour que le bilan de la semaine ait de quoi comparer.</summary>
     public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = BilanSemaine.Lundi(DateTime.Today).AddDays(-1) }, new(DateTime.Now, Pesee().Tailles)];
 
+    public static IReadOnlyList<ExtensionNavigateur> Extensions()
+    {
+        ExtensionNavigateur Une(string nom, string navigateur, int jours, string acces, bool active = true, OrigineExtension origine = OrigineExtension.Boutique) =>
+            new(navigateur, "Default", nom, nom, "1.0", active, DateTime.Today.AddDays(-jours), origine, acces, acces == "Toutes les pages");
+        return
+        [
+            Une("Bloqueur de publicités", "Navigateur Libre", 410, "Toutes les pages"), Une("Coffre à mots de passe", "Navigateur Libre", 395, "Toutes les pages"),
+            Une("Barre d'achats malins", "Navigateur Libre", 12, "Toutes les pages", origine: OrigineExtension.AutreProgramme),
+            Une("Traduction rapide", "Navigateur Libre", 120, "Aucune page"), Une("Cours en vidéo", "Second navigateur", 260, "cours.exemple et 2 autres sites", active: false),
+        ];
+    }
+
     private static IEnumerable<ProgrammeVM> Programmes()
     {
         var aujourdhui = DateTime.Today;

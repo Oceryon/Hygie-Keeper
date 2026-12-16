@@ -98,7 +98,7 @@ public sealed class PremierSoirTests : IDisposable
     {
         var chemin = Path.Combine(Path.GetTempPath(), "WinGet", "x.exe");
         Assert.Equal(Gravite.Attention, CatalogueSupervision.Lancements.Decrire("x", chemin).Gravite);
-        Assert.Equal(Gravite.Information, CatalogueSupervision.Lancements.Decrire("x", chemin, misesAJour: true).Gravite);
+        Assert.Equal(Gravite.Information, CatalogueSupervision.Lancements.Decrire("x", chemin, "pendant les mises à jour demandées à Hygie").Gravite);
         using (PassageMisesAJour.Commencer())
             Assert.True(PassageMisesAJour.EnCours);
     }

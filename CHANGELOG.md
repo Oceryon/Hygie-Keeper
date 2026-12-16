@@ -1,6 +1,27 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.20 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.21 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.21.0 (16/12/2026)
+
+La page Programmes va plus loin.
+
+### Ajouté
+
+- Chaque programme a son icône.
+- Des cases à cocher pour en désinstaller plusieurs à la suite. Chacun ouvre son propre désinstallateur, le suivant attend, et les restes de tous se trient à la fin.
+- « Programme absent de la liste… » : retirer un programme copié à la main, ou dont le désinstallateur a disparu, en partant de son dossier.
+- Onglet « Extensions » : celles de tous les navigateurs, qui les a posées et les pages qu'elles peuvent lire.
+
+### Changé
+
+- Hygie attend vraiment la fin d'une désinstallation, même quand le désinstallateur passe la main à un autre. Avant, elle pouvait conclure « toujours installé » au bout de dix secondes.
+- Un reste trop gros pour la Corbeille n'y est plus envoyé : la page le dit et le laisse en place.
+- La supervision ne s'étonne plus d'un désinstallateur lancé depuis Hygie.
+
+### Corrigé
+
+- Les tailles au-delà de cent mégaoctets étaient coupées quand la liste avait une barre de défilement.
 
 ## 1.20.0 (16/12/2026)
 
