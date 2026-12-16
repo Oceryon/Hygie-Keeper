@@ -76,6 +76,10 @@ public sealed class MiseAJourHygieTests : IDisposable
     }
 
     [Fact]
+    public void La_cle_livree_se_lit_et_refuse_une_signature_quelconque() =>
+        Assert.Throws<ErreurMiseAJour>(() => new MiseAJourHygie(_reseau).Lire([1, 2, 3], new byte[64]));
+
+    [Fact]
     public async Task Refuse_une_annonce_retouchee_apres_signature()
     {
         Publier("1.22.0");
