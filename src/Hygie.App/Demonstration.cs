@@ -97,6 +97,9 @@ internal static class Demonstration
                 accueil.Lecteurs.Add(new LecteurVM(@"D:\", "D: Données", "76 Go libres sur 931 Go", 92, true));
                 accueil.LecteurSysteme = accueil.Lecteurs[0];
                 break;
+            case MisesAJourVM:
+                VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
+                break;
             case ProgrammesVM programmes:
                 while (programmes.Occupe)
                     await Task.Delay(100);

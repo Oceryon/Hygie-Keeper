@@ -23,7 +23,10 @@ Seule la dernière version est corrigée.
 
 ## Vie privée
 
-Hygie n'envoie rien. Les seuls échanges avec Internet passent par winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour ou que tu as planifié des mises à jour.
+Hygie n'envoie rien de ce qu'elle voit sur ton PC. Ses échanges avec Internet :
+
+- winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour ou que tu as planifié des mises à jour ;
+- Codeberg, une fois par jour, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, Codeberg voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper ».
 
 Un veilleur interroge l'antenne Starlink de la maison, si elle existe, à l'adresse locale 192.168.100.1. Hygie lit seulement son état et ses dernières coupures : elle ne règle rien, et ne demande ni n'affiche sa position géographique. La question ne franchit pas plus de quatre routeurs ; sans réponse, elle n'est reposée qu'une fois par heure. Couper le veilleur « Antenne Starlink déplacée » arrête tout échange avec elle.
 
@@ -31,7 +34,7 @@ La supervision ne regarde jamais, quel que soit le réglage : les touches frapp�
 
 ## Ouverture en administrateur
 
-Le principe : une tâche du Planificateur sans déclencheur, « Hygie - administrateur », créée avec l'accord donné à la première installation. Hygie lancée normalement lui demande de l'ouvrir, puis se retire. Les précautions :
+Le principe : une tâche du Planificateur sans déclencheur, « Hygie - administrateur », créée avec l'accord donné à la première installation si tu laisses la case cochée. Hygie lancée normalement lui demande de l'ouvrir, puis se retire. Les précautions :
 
 - l'application est dans Program Files et la tâche n'est modifiable que par un administrateur : sinon, n'importe quel programme en ferait sa porte d'entrée ;
 - la tâche ne laisse passer que trois demandes : ouvrir une page, se ranger dans la zone, attendre la fin d'une autre Hygie ;
@@ -40,6 +43,18 @@ Le principe : une tâche du Planificateur sans déclencheur, « Hygie - administ
 Les passages hebdomadaires (nettoyage, mises à jour) prennent les mêmes droits que l'ouverture.
 
 Ce que cela coûte : un logiciel malveillant déjà actif dans ta session peut viser un programme ouvert en administrateur plus facilement que la fenêtre d'accord de Windows. Un lecteur réseau monté dans l'Explorateur peut aussi être invisible d'Hygie. Le réglage se coupe dans Réglages, onglet Application.
+
+## Mises à jour d'Hygie
+
+Hygie tourne souvent en administrateur : ce qu'elle installe doit venir de son auteur, pas seulement de la bonne page.
+
+- Chaque version est annoncée par un fichier signé (ECDSA P-256), qui donne l'empreinte de l'installateur. La clé secrète reste chez l'auteur, hors de Codeberg ; sa moitié publique est dans le code.
+- Signature absente ou fausse, empreinte différente, version plus ancienne : refus, et le fichier est supprimé. Un compte Codeberg piraté ne suffit pas.
+- En administrateur, l'installateur est posé dans Program Files et tenu ouvert entre son contrôle et son lancement : aucun programme sans ces droits ne peut le remplacer.
+- L'ancienne version n'est retirée qu'une fois la nouvelle complète à sa place.
+- Rien ne s'installe sans ton clic.
+
+Cette signature ne remplace pas celle que Windows attend. Au premier téléchargement, rien ne prouve l'auteur à part la page d'où vient le fichier.
 
 ## Limites à connaître
 

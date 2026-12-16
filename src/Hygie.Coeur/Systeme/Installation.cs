@@ -46,6 +46,19 @@ public static class Installation
         cle.SetValue("NoRepair", 1, RegistryValueKind.DWord);
     }
 
+    /// <summary>Pose le raccourci du menu Démarrer et retire ceux des anciens noms.</summary>
+    public static void PoserRaccourci(string executable, string? menu = null)
+    {
+        menu ??= Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+        dynamic lien = ((dynamic)Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!).CreateShortcut(Path.Combine(menu, Produit.Nom + ".lnk"));
+        lien.TargetPath = executable;
+        lien.WorkingDirectory = Path.GetDirectoryName(executable);
+        lien.Description = "Nettoyage et entretien du PC";
+        lien.Save();
+        foreach (var ancien in Produit.AnciensNoms)
+            File.Delete(Path.Combine(menu, ancien + ".lnk"));
+    }
+
     /// <summary>
     /// Fait suivre le démarrage avec Windows et les tâches planifiées quand l'application a changé de dossier,
     /// sans rien activer qui ne l'était pas.

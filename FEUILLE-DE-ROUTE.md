@@ -6,7 +6,7 @@ Ce qui est fait : [CHANGELOG.md](CHANGELOG.md).
 
 Rien n'est promis, et rien n'est commencé.
 
-- Version compilée à télécharger. Sans signature numérique, Windows avertirait au premier lancement, et la signature a un coût annuel.
+- Certificat reconnu par Windows pour l'installateur : plus d'avertissement au premier lancement, mais un coût annuel.
 - Interface en anglais : tous les textes sont aujourd'hui écrits dans les pages.
 
 ## Écarté volontairement

@@ -56,6 +56,14 @@ public sealed class Preferences
     /// <summary>Cases du Nettoyage qui s'écartent de celles d'origine, par identifiant de catégorie.</summary>
     public Dictionary<string, bool> CasesNettoyage { get; set; } = [];
 
+    /// <summary>Demander chaque jour à Codeberg si une nouvelle Hygie est publiée.</summary>
+    public bool ChercherVersions { get; set; } = true;
+
+    public DateTime? DerniereRechercheVersion { get; set; }
+
+    /// <summary>Dernière version d'Hygie annoncée par une notification : une seule suffit.</summary>
+    public string? VersionAnnoncee { get; set; }
+
     /// <summary>Suivi détaillé de l'application, gardé trente jours sur ce PC.</summary>
     public bool SuiviDetaille { get; set; } = true;
 

@@ -1,6 +1,26 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.21 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.22 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.22.0 (16/12/2026)
+
+Hygie s'installe d'un double-clic et se met à jour depuis sa propre fenêtre.
+
+### Ajouté
+
+- Un installateur à télécharger : plus besoin d'outils de développement. S'il manque .NET 10, il l'installe depuis Microsoft.
+- Page Mises à jour, onglet « Hygie Keeper » : chercher une nouvelle version, lire ce qui change, l'installer d'un clic. Hygie se ferme, change de version et se rouvre.
+- Une notification quand une nouvelle version sort, une seule fois. La recherche, une par jour, se coupe dans le même onglet.
+- Le même raccourci dans le menu de l'icône près de l'horloge, et sur le numéro de version, en bas à gauche.
+
+### Sûreté
+
+- Hygie refuse toute mise à jour que son auteur n'a pas signée, même si elle vient de la bonne page.
+- L'ancienne version reste entière tant que la nouvelle n'est pas complètement posée.
+
+### Changé
+
+- L'accord de Windows porte maintenant le nom de l'installateur, plus celui de PowerShell.
 
 ## 1.21.0 (16/12/2026)
 

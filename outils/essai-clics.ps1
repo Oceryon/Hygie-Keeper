@@ -240,6 +240,14 @@ try {
     (Find-Element $f 'Réglages' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
     Stop-Essai
 
+    # --- Nouvelle version d'Hygie : une vraie question à Codeberg ---
+    $f = Start-Page 'Mises à jour' 60
+    Select-Onglet 'Hygie Keeper'
+    Invoke-Bouton (Find-Element $f 'Chercher maintenant')
+    foreach ($i in 1..35) { Start-Sleep 1; $lus = @(Get-Textes $f); if ($lus -match 'Dernière recherche|Codeberg ne répond pas') { break } }
+    Write-Verdict "Nouvelle version cherchée : $(@($lus -match 'Dernière recherche')[0])" ([bool]($lus -match 'Dernière recherche'))
+    Stop-Essai
+
     # --- Suivi détaillé ---
     $f = Start-Page 'Réglages' 60
     Select-Onglet 'À propos'

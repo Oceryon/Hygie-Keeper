@@ -44,13 +44,14 @@ public sealed class MisesAJourVM : Section
 
     public override string Titre => "Mises à jour";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet == 0 ? ActualiserCommande : Pilotes.ChercherCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Logiciels", "Pilotes"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Pilotes.ChercherCommande, _ => VersionHygie.ChercherCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Logiciels", "Pilotes", "Hygie Keeper"];
 
     public ObservableCollection<MiseAJourVM> Paquets { get; } = [];
 
     public MisesAJourPlanifieesVM Planifiees { get; } = new();
     public PilotesVM Pilotes { get; } = new();
+    public VersionHygieVM VersionHygie { get; } = new();
 
     /// <summary>Le Store met à jour lui-même ses applications empaquetées : on ouvre sa page plutôt que de la refaire.</summary>
     public ICommand OuvrirStoreCommande { get; } = new Commande(() =>
@@ -99,6 +100,8 @@ public sealed class MisesAJourVM : Section
 
     public MisesAJourVM()
     {
+        VeilleVersion.Change += Compter;
+        Compter();
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
         SuivreCommande = new Commande(() =>
         {
@@ -145,6 +148,9 @@ public sealed class MisesAJourVM : Section
         Planifiees.Lire();
         LireEcartees();
     }
+
+    /// <summary>Le menu signale une nouvelle Hygie ; les autres logiciels se comptent dans la page.</summary>
+    private void Compter() => Compte = VeilleVersion.Disponible is null ? "" : "1";
 
     private void LireEcartees()
     {

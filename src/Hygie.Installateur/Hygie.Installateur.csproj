@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8 : présent sur tout Windows 10 et 11, donc l'installateur s'ouvre même sans .NET 10. -->
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Hygie.Installateur</RootNamespace>
+    <AssemblyName>Installer-Hygie-Keeper</AssemblyName>
+    <AssemblyTitle>Installation d'Hygie Keeper</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Hygie.App\Ressources\Hygie.ico</ApplicationIcon>
+    <DebugType>embedded</DebugType>
+    <!-- Archive zip de l'application publiée, donnée par outils/construire.ps1 (-p:Charge=...). Sans elle, il compile mais n'installe rien. -->
+    <Charge></Charge>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Resource Include="..\Hygie.App\Ressources\Hygie.ico" Link="Hygie.ico" />
+    <EmbeddedResource Include="$(Charge)" LogicalName="application.zip" Condition="'$(Charge)' != ''" />
+  </ItemGroup>
+
+</Project>

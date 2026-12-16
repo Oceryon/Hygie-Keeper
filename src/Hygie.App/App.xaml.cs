@@ -56,11 +56,12 @@ public partial class App : Application
             Migrer();
         if (Demande(Migration.Argument) || Demande(Installation.ArgumentInscrire))
         {
-            // Lancé par le script d'installation : la reprise de NettoyeurPC est faite, reste à se déclarer à Windows.
+            // Lancé par l'installateur : la reprise de NettoyeurPC est faite, reste à se déclarer à Windows.
             if (Demande(Installation.ArgumentInscrire))
             {
                 Installation.Inscrire(Environment.ProcessPath!);
                 Installation.Rattacher(Environment.ProcessPath!);
+                Installation.PoserRaccourci(Environment.ProcessPath!);
             }
             Shutdown(0);
             return;
@@ -126,6 +127,9 @@ public partial class App : Application
         Theme.Suivre(this);
         _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()), () => Dispatcher.BeginInvoke(QuitterSurDemande));
         Ronde.Demarrer();
+        // Un essai automatique ne demande rien à Codeberg.
+        if (!Produit.DonneesDEssai)
+            VeilleVersion.Demarrer();
         AppliquerZone();
 
         // La fenêtre s'ouvre ici et pas par StartupUri dans App.xaml : WPF refuse de remettre
@@ -256,6 +260,7 @@ public partial class App : Application
     {
         _zone?.Dispose();
         Ronde.Arreter();
+        VeilleVersion.Arreter();
         _instance?.Dispose();
         Suivi.Fermer($"code {e.ApplicationExitCode}");
         base.OnExit(e);

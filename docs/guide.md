@@ -81,6 +81,8 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 **Pilotes** : ceux que Windows Update propose, avec un point de restauration avant. Le pilote graphique se prend de préférence chez le fabricant ; un bouton y mène.
 
+**Hygie Keeper** : Hygie elle-même. Elle cherche une nouvelle version chaque jour et te prévient une fois. « Installer la version… » la télécharge, contrôle qu'elle vient bien de son auteur, puis Hygie se ferme et se rouvre. Si elle est en plein travail, elle te demande d'attendre. On y arrive aussi par le numéro de version, en bas à gauche, et par l'icône près de l'horloge.
+
 ### Optimisation
 
 - **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, avec quoi faire.
