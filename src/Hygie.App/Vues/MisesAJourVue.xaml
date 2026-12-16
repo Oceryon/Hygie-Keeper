@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Hygie.App"
              x:Name="Racine">
-    <DockPanel Margin="32,28,32,20">
+    <DockPanel Margin="32,26,32,20">
 
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Mises à jour" Style="{StaticResource TitrePage}" />
@@ -13,16 +13,17 @@
 
         <TabControl SelectedIndex="{Binding Onglet}">
             <TabItem Header="Logiciels">
-                <DockPanel Margin="8">
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                        <Button DockPanel.Dock="Left" Content="Mettre à jour la sélection" Style="{StaticResource BoutonPrincipal}" Command="{Binding MettreAJourCommande}" />
-                        <Button DockPanel.Dock="Left" Content="Tout cocher" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ToutCocherCommande}" />
-                        <Button DockPanel.Dock="Left" Content="Suivre chaque semaine" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding SuivreCommande}"
-                                ToolTip="Ajoute les logiciels cochés à la liste mise à jour toute seule, plus bas" />
-                        <Button DockPanel.Dock="Left" Content="Ne plus proposer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding EcarterCommande}"
-                                ToolTip="Retire les logiciels cochés de cette liste : utile pour ceux que winget ne sait pas mettre à jour" />
-                        <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
-                        <Border />
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Content="&#xE72C;" Style="{StaticResource BoutonIcone}" FontSize="16" VerticalAlignment="Top" Command="{Binding ActualiserCommande}" ToolTip="Interroger winget de nouveau (F5)" AutomationProperties.Name="Actualiser" />
+                        <WrapPanel>
+                            <Button Content="Mettre à jour la sélection" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Margin="0,0,10,10" Command="{Binding MettreAJourCommande}" />
+                            <Button Content="Tout cocher" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding ToutCocherCommande}" />
+                            <Button Content="Suivre chaque semaine" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding SuivreCommande}"
+                                    ToolTip="Ajoute les logiciels cochés à la liste mise à jour toute seule, plus bas" />
+                            <Button Content="Ne plus proposer" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding EcarterCommande}"
+                                    ToolTip="Retire les logiciels cochés de cette liste : utile pour ceux que winget ne sait pas mettre à jour" />
+                        </WrapPanel>
                     </DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="2,0,0,10">
                         <Button DockPanel.Dock="Right" Content="Réinstaller…" Style="{StaticResource BoutonPrincipal}" Padding="12,4" Command="{Binding ReinstallerCommande}"
@@ -37,7 +38,7 @@
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="Mises à jour du Microsoft Store" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirStoreCommande}"
                                         ToolTip="Le Store met à jour lui-même ses applications ; ce bouton ouvre sa page" />
-                                <StackPanel Orientation="Horizontal">
+                                <WrapPanel>
                                     <TextBlock Text="Chaque semaine, le" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
                                     <ComboBox ItemsSource="{Binding Planifiees.Jours}" SelectedItem="{Binding Planifiees.Jour}" DisplayMemberPath="Nom" Width="120" />
                                     <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
@@ -45,10 +46,10 @@
                                     <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,14,0" Foreground="{DynamicResource Texte}" />
                                     <Button Content="Enregistrer" Style="{StaticResource BoutonBase}" Command="{Binding Planifiees.PlanifierCommande}" />
                                     <Button Content="Arrêter" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding Planifiees.DeplanifierCommande}" />
-                                </StackPanel>
+                                </WrapPanel>
                             </DockPanel>
                             <!-- Quarante logiciels suivis ne doivent pas chasser la liste de l'écran. -->
-                            <ScrollViewer MaxHeight="92" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                            <ScrollViewer MaxHeight="92" VerticalScrollBarVisibility="Auto" Margin="0,10,0,4">
                             <ItemsControl ItemsSource="{Binding Planifiees.Suivis}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -57,7 +58,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource BoutonPetit}" Margin="0,0,6,6"
+                                        <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource Puce}" Margin="0,0,6,6"
                                                 Command="{Binding DataContext.Planifiees.RetirerCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="Ne plus suivre" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -74,7 +75,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource BoutonPetit}" Margin="0,0,6,6"
+                                            <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource Puce}" Margin="0,0,6,6"
                                                     Command="{Binding DataContext.ReproposerCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="Le proposer de nouveau" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -85,15 +86,7 @@
                         </StackPanel>
                     </Border>
 
-                    <DataGrid app:Tri.Cle="paquets" ItemsSource="{Binding Paquets}" Style="{StaticResource Tableau}" IsReadOnly="False" CanUserAddRows="False" RowHeight="NaN" MinRowHeight="36">
-                        <DataGrid.Resources>
-                            <Style x:Key="Cellule" TargetType="TextBlock">
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Setter Property="Margin" Value="4,0" />
-                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                            </Style>
-                        </DataGrid.Resources>
+                    <DataGrid app:Tri.Cle="paquets" ItemsSource="{Binding Paquets}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour en attente." IsReadOnly="False" CanUserAddRows="False" RowHeight="NaN" MinRowHeight="36">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="36">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -103,11 +96,11 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="1.6*" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Installée" Binding="{Binding Version}" Width="95" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible}" Width="100" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Identifiant winget" Binding="{Binding Id}" Width="1.3*" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="80" ElementStyle="{StaticResource Cellule}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="1.6*" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Installée" Binding="{Binding Version}" Width="95" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible}" Width="100" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Identifiant winget" Binding="{Binding Id}" Width="1.3*" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="80" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTemplateColumn Header="État" Width="2.4*" SortMemberPath="Etat">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -121,7 +114,7 @@
             </TabItem>
 
             <TabItem Header="Pilotes">
-                <DockPanel Margin="8">
+                <DockPanel>
                     <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Pilotes.Graphiques}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -153,11 +146,11 @@
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                         <Button DockPanel.Dock="Left" Content="Installer la sélection" Style="{StaticResource BoutonPrincipal}" Command="{Binding Pilotes.InstallerCommande}" />
                         <Button DockPanel.Dock="Left" Content="Chercher de nouveau" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding Pilotes.ChercherCommande}" />
-                        <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" Command="{Binding Pilotes.RelancerEnAdminCommande}"
+                        <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding Pilotes.RelancerEnAdminCommande}"
                                 Visibility="{Binding Pilotes.EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="Installer un pilote exige les droits administrateur" />
                         <TextBlock Text="{Binding Pilotes.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
-                    <DataGrid app:Tri.Cle="pilotes" ItemsSource="{Binding Pilotes.Pilotes}" Style="{StaticResource Tableau}" IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
+                    <DataGrid app:Tri.Cle="pilotes" ItemsSource="{Binding Pilotes.Pilotes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun pilote proposé par Windows Update." IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="36">
                                 <DataGridTemplateColumn.CellTemplate>

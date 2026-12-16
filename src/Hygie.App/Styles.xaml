@@ -371,7 +371,8 @@
                             <Button x:Name="Vider" DockPanel.Dock="Right" Style="{StaticResource BoutonIcone}" Content="&#xE894;" FontSize="11" Padding="6" Margin="0,0,5,0" Focusable="False"
                                     Command="{x:Static app:Habillage.Vider}" ToolTip="Vider" AutomationProperties.Name="Vider le champ" Visibility="Collapsed" />
                             <Grid>
-                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
+                                <!-- WPF donne déjà la marge intérieure à cet élément : la répéter ici doublerait la hauteur du champ. -->
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />
                                 <TextBlock x:Name="Invite" Text="{TemplateBinding app:Habillage.Invite}" Margin="{TemplateBinding Padding}" Padding="2,0,0,0" VerticalAlignment="Center"
                                            IsHitTestVisible="False" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" Visibility="Collapsed" />
                             </Grid>
@@ -416,7 +417,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
                     <Border x:Name="Cadre" Background="{DynamicResource Champ}" BorderBrush="{DynamicResource BordureForte}" BorderThickness="1" CornerRadius="8">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False" />
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -479,12 +480,11 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Foreground" Value="{DynamicResource Texte}" />
-        <Setter Property="FontSize" Value="14.5" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Grid Background="Transparent" Margin="0,0,24,0">
-                        <ContentPresenter x:Name="Contenu" ContentSource="Header" Margin="1,8,1,11" Opacity="0.7" />
+                        <ContentPresenter x:Name="Contenu" ContentSource="Header" Margin="1,8,1,11" Opacity="0.7" TextElement.FontSize="14.5" />
                         <Border x:Name="Trait" Height="3" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{DynamicResource Degrade}" Visibility="Hidden" />
                     </Grid>
                     <ControlTemplate.Triggers>

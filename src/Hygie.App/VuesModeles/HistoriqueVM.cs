@@ -46,11 +46,10 @@ public sealed class HistoriqueVM : Section
     private string _resume = "";
     private string _messageSauvegardes = "";
     private IReadOnlyList<BarreVM> _barres = [];
-    private string _bilan = "";
 
     public override string Titre => "Historique";
     public override string Icone => "";
-    public override IReadOnlyList<string> Onglets { get; } = ["Passages", "Sauvegardes"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Passages", "Bilan", "Sauvegardes"];
 
     public ObservableCollection<PassageJournalVM> Passages { get; } = [];
     public ObservableCollection<LigneJournalVM> Lignes { get; } = [];
@@ -112,7 +111,12 @@ public sealed class HistoriqueVM : Section
 
     /// <summary>Place libérée mois par mois, sur un an.</summary>
     public IReadOnlyList<BarreVM> Barres { get => _barres; private set => Changer(ref _barres, value); }
-    public string Bilan { get => _bilan; private set => Changer(ref _bilan, value); }
+    public string Total { get; private set; } = "";
+    public string Depuis { get; private set; } = "";
+    public string NombrePassages { get; private set; } = "";
+    public string DernierPassage { get; private set; } = "";
+    public string PlusGros { get; private set; } = "";
+    public string DatePlusGros { get; private set; } = "";
 
     public override ICommand Rafraichir => new Commande(Activer);
 
@@ -123,7 +127,15 @@ public sealed class HistoriqueVM : Section
         var (passages, historique) = await Task.Run(() => (LectureJournaux.Lister(), Historique.Lire()));
         var francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
         Barres = BarreVM.Depuis(Historique.ParMois(historique, 12, DateTime.Now), d => d.ToString("MMM", francais).TrimEnd('.'), d => d.ToString("MMMM yyyy", francais));
-        Bilan = historique.Count == 0 ? "" : $"{FormatTaille.Texte(historique.Sum(h => h.Octets))} libérés depuis le {historique[0].Date:d MMMM yyyy}";
+        Total = FormatTaille.Texte(historique.Sum(h => h.Octets));
+        NombrePassages = $"{historique.Count:N0}";
+        Depuis = historique.Count == 0 ? "rien encore" : $"depuis le {historique[0].Date.ToString("d MMMM yyyy", francais)}";
+        DernierPassage = historique.Count == 0 ? "aucun encore" : $"le dernier le {historique[^1].Date.ToString("d MMMM à HH:mm", francais)}";
+        var gros = historique.MaxBy(h => h.Octets);
+        PlusGros = FormatTaille.Texte(gros?.Octets ?? 0);
+        DatePlusGros = gros is null ? "aucun encore" : $"le {gros.Date.ToString("d MMMM yyyy", francais)}";
+        foreach (var nom in (string[])[nameof(Total), nameof(Depuis), nameof(NombrePassages), nameof(DernierPassage), nameof(PlusGros), nameof(DatePlusGros)])
+            Signaler(nom);
         Passages.Clear();
         Lignes.Clear();
         foreach (var p in passages)

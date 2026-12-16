@@ -121,6 +121,7 @@ public sealed class DemarrageVM : Section
     private bool _chargement;
     private string _resume = "";
     private string _duree = "";
+    private string _filtre = "";
     private IReadOnlyList<Ralentissement> _ralentissements = [];
 
     /// <summary>Durée mesurée par Windows, en administrateur seulement.</summary>
@@ -179,6 +180,20 @@ public sealed class DemarrageVM : Section
         Lancement.Ouvrir(Sauvegardes.Dossier);
     });
     public ICollectionView VueElements { get; }
+    public ICollectionView VueServices { get; }
+
+    /// <summary>Morceau de nom, d'éditeur ou de commande ; porte sur les programmes et sur les services.</summary>
+    public string Filtre
+    {
+        get => _filtre;
+        set
+        {
+            if (!Changer(ref _filtre, value))
+                return;
+            VueElements.Refresh();
+            VueServices.Refresh();
+        }
+    }
 
     public ICommand ActualiserCommande { get; }
     public ICommand RelancerEnAdminCommande { get; }
@@ -199,6 +214,9 @@ public sealed class DemarrageVM : Section
     {
         VueElements = CollectionViewSource.GetDefaultView(Elements);
         VueElements.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ElementDemarrageVM.Groupe)));
+        VueElements.Filter = o => o is ElementDemarrageVM e && RechercheTexte.Contient($"{e.Nom} {e.Editeur} {e.Commande}", _filtre);
+        VueServices = CollectionViewSource.GetDefaultView(Services);
+        VueServices.Filter = o => o is ServiceVM s && RechercheTexte.Contient($"{s.NomAffiche} {s.Details}", _filtre);
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Chargement);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
         _ = ChargerAsync();

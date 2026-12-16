@@ -1,7 +1,8 @@
 <UserControl x:Class="Hygie.App.Vues.RegistreVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <DockPanel Margin="32,28,32,20">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Registre" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
@@ -9,18 +10,27 @@
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" Command="{Binding RelancerEnAdminCommande}" />
+                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
                                Text="Sans droits administrateur, les entrées communes à tous les comptes sont montrées mais pas modifiables." />
                 </DockPanel>
             </Border>
             <DockPanel Margin="0,0,0,12">
-                <Button DockPanel.Dock="Left" Content="Analyser" Style="{StaticResource BoutonPrincipal}" Command="{Binding AnalyserCommande}" />
-                <Button DockPanel.Dock="Left" Content="Retirer la sélection" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding RetirerCommande}" />
+                <Button DockPanel.Dock="Left" Content="Analyser" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
+                <Button DockPanel.Dock="Left" Content="Retirer la sélection" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Margin="10,0,0,0" Command="{Binding RetirerCommande}" />
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
             </DockPanel>
         </StackPanel>
-        <Border Style="{StaticResource Cadre}">
+        <Border VerticalAlignment="Top">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource Cadre}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Resultats.Count}" Value="0">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
                 <ItemsControl ItemsSource="{Binding Resultats}">
                     <ItemsControl.ItemTemplate>
@@ -28,7 +38,7 @@
                             <StackPanel Margin="10,8">
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="32" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" />
-                                    <ToggleButton DockPanel.Dock="Right" Content="Détail" IsChecked="{Binding EstOuverte}" VerticalAlignment="Top" Padding="12,4" Margin="16,0,0,0" />
+                                    <ToggleButton DockPanel.Dock="Right" Content="Détail" Style="{StaticResource BoutonBascule}" IsChecked="{Binding EstOuverte}" VerticalAlignment="Top" Margin="16,0,0,0" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Compte, Mode=OneWay}" VerticalAlignment="Top" Margin="16,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                     <StackPanel>
                                         <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />

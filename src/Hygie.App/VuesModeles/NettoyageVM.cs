@@ -95,6 +95,10 @@ public sealed class NettoyageVM : Section
     public ICommand AnnulerCommande { get; }
     public ICommand RelancerEnAdminCommande { get; }
     public ICommand OuvrirJournauxCommande { get; }
+    public ICommand CasesOrigineCommande { get; }
+
+    /// <summary>Une case au moins n'est plus celle qu'Hygie propose.</summary>
+    public bool CasesChangees => Categories.Any(c => c.EstDisponible && c.EstCochee != c.Categorie.CocheeParDefaut);
 
     public bool EnCours
     {
@@ -120,7 +124,7 @@ public sealed class NettoyageVM : Section
         private set => Changer(ref _resume, value);
     }
 
-    public NettoyageVM() : this("Nettoyage", "\uE74D", "Nettoyage du disque",
+    public NettoyageVM() : this("Nettoyage", "\uEA99", "Nettoyage du disque",
         "Fichiers temporaires, caches et résidus de Windows et des logiciels installés.", CatalogueNettoyage.Toutes())
     {
     }
@@ -146,6 +150,17 @@ public sealed class NettoyageVM : Section
         AnnulerCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin && !EnCours);
         OuvrirJournauxCommande = new Commande(OuvrirJournaux);
+        CasesOrigineCommande = new Commande(() =>
+        {
+            foreach (var c in Categories.Where(c => c.EstDisponible))
+                c.EstCochee = c.Categorie.CocheeParDefaut;
+        }, () => !EnCours);
+        foreach (var c in Categories)
+            c.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(CategorieVM.EstCochee))
+                    Signaler(nameof(CasesChangees));
+            };
     }
 
     private IEnumerable<CategorieVM> Selection => Categories.Where(c => c.EstCochee && c.EstDisponible);

@@ -1,8 +1,9 @@
 <UserControl x:Class="Hygie.App.Vues.DemarrageVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
              xmlns:vm="clr-namespace:Hygie.App.VuesModeles">
-    <DockPanel Margin="32,28,32,20">
+    <DockPanel Margin="32,26,32,20">
 
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Démarrage" Style="{StaticResource TitrePage}" />
@@ -12,7 +13,7 @@
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}"
+                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0"
                             Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
                                Text="Sans droits administrateur, les programmes lancés pour tous les utilisateurs ne peuvent pas être modifiés." />
@@ -20,9 +21,11 @@
             </Border>
 
             <DockPanel Margin="0,0,0,12">
-                <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
-                <Button DockPanel.Dock="Right" Content="Sauvegardes" Style="{StaticResource BoutonBase}"
+                <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Command="{Binding ActualiserCommande}" />
+                <Button DockPanel.Dock="Right" Content="Sauvegardes" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;"
                         Command="{Binding OuvrirSauvegardesCommande}" ToolTip="Ouvre le dossier des sauvegardes prises avant chaque suppression" />
+                <TextBox DockPanel.Dock="Right" Width="220" Margin="0,0,10,0" app:Habillage.Invite="Filtrer" app:Habillage.Recherche="True" Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Filtrer par nom ou éditeur" />
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
                            Foreground="{DynamicResource Texte}" />
             </DockPanel>
@@ -85,7 +88,7 @@
                 <TextBlock Text="Services tiers (hors Microsoft)" Style="{StaticResource TitreGroupe}" />
                 <TextBlock Margin="10,2,10,4" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
                            Text="« Manuel » est le réglage sûr pour alléger le démarrage : le service se lance quand un programme en a besoin. Modification réservée à l'administrateur." />
-                <ItemsControl ItemsSource="{Binding Services}">
+                <ItemsControl ItemsSource="{Binding VueServices}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="10,6">

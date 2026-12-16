@@ -38,16 +38,18 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock FontFamily="{StaticResource Icones}" FontSize="28" Foreground="{DynamicResource Carte}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock FontFamily="{StaticResource Icones}" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="&#xE721;" />
+                                        <Setter Property="Foreground" Value="White" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding EstAlerte}" Value="True">
                                                 <Setter Property="Text" Value="&#xE7BA;" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding EstBon}" Value="True">
                                                 <Setter Property="Text" Value="&#xE73E;" />
+                                                <Setter Property="Foreground" Value="{DynamicResource Carte}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -219,6 +221,7 @@
                 <StackPanel>
                     <TextBlock Text="{Binding Bilan}" TextWrapping="Wrap" Style="{StaticResource TitreCarte}" />
                     <TextBlock Text="{Binding Planification}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
+                    <StackPanel Visibility="{Binding ADesPassages, Converter={StaticResource SiVrai}}">
                     <TextBlock Text="Par semaine, sur trois mois" Style="{StaticResource Petit}" Margin="0,16,0,0" />
                     <ItemsControl ItemsSource="{Binding Barres}" Style="{StaticResource Histogramme}" Margin="0,4,0,0" />
                     <ItemsControl ItemsSource="{Binding Passages}" Margin="0,16,0,0" Focusable="False">
@@ -237,6 +240,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

@@ -132,6 +132,7 @@ public sealed class AccueilVM : Section
     /// <summary>Place libérée par semaine.</summary>
     public IReadOnlyList<BarreVM> Barres { get => _barres; private set => Changer(ref _barres, value); }
     public string Bilan { get => _bilan; private set => Changer(ref _bilan, value); }
+    public bool ADesPassages => Passages.Count > 0;
     public string Planification { get => _planification; private set => Changer(ref _planification, value); }
 
     public ICommand PointDeRestaurationCommande { get; }
@@ -365,5 +366,6 @@ public sealed class AccueilVM : Section
         Passages.Clear();
         foreach (var h in historique.TakeLast(DerniersPassages).Reverse())
             Passages.Add(new PassageVM($"{h.Date:dd/MM HH:mm}", h.Origine, FormatTaille.Texte(h.Octets)));
+        Signaler(nameof(ADesPassages));
     }
 }

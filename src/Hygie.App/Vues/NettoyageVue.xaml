@@ -1,7 +1,8 @@
 <UserControl x:Class="Hygie.App.Vues.NettoyageVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <DockPanel Margin="32,28,32,20">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <DockPanel Margin="32,26,32,20">
 
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="{Binding Entete}" Style="{StaticResource TitrePage}" />
@@ -11,7 +12,7 @@
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}"
+                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0"
                             Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
                                Text="Sans droits administrateur, les catégories système (Windows Update, Windows\Temp…) sont grisées." />
@@ -20,16 +21,18 @@
 
             <DockPanel Margin="0,0,0,12">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="Analyser" Style="{StaticResource BoutonPrincipal}" Command="{Binding AnalyserCommande}" />
-                    <Button Content="Nettoyer" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding NettoyerCommande}" />
+                    <Button Content="Analyser" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
+                    <Button Content="Nettoyer" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xEA99;" Margin="10,0,0,0" Command="{Binding NettoyerCommande}" />
                     <Button Content="Annuler" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AnnulerCommande}"
                             Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
                 </StackPanel>
-                <Button DockPanel.Dock="Right" Content="Journaux" Style="{StaticResource BoutonBase}"
+                <Button DockPanel.Dock="Right" Content="Journaux" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8A5;"
                         Command="{Binding OuvrirJournauxCommande}" ToolTip="Ouvre le dossier où chaque nettoyage liste les fichiers supprimés" />
-                <Button DockPanel.Dock="Right" Content="Chaque semaine…" Style="{StaticResource BoutonBase}" Margin="0,0,8,0"
+                <Button DockPanel.Dock="Right" Content="Chaque semaine…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE787;" Margin="0,0,8,0"
                         Command="{Binding PlanifierCommande}" ToolTip="Règle le nettoyage planifié, dans la page Réglages"
                         Visibility="{Binding EstMenage, Converter={StaticResource SiVrai}}" />
+                <Button DockPanel.Dock="Right" Content="Cases d'origine" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding CasesOrigineCommande}"
+                        ToolTip="Recoche ce qu'Hygie propose par défaut" Visibility="{Binding CasesChangees, Converter={StaticResource SiVrai}}" />
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
                            Foreground="{DynamicResource Texte}" />
             </DockPanel>
@@ -54,19 +57,19 @@
                         <DataTemplate>
                             <Grid Margin="10,6" IsEnabled="{Binding EstDisponible}">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="32" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding EstCochee}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" VerticalAlignment="Top" Margin="0,3,0,0" />
-                                <StackPanel Grid.Column="1">
+                                <CheckBox IsChecked="{Binding EstCochee}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" VerticalContentAlignment="Top">
+                                <StackPanel Margin="4,0,0,0">
                                     <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                     <TextBlock Text="{Binding Description}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"
                                                Foreground="{DynamicResource TexteDiscret}" />
                                     <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding Note, Converter={StaticResource SiTexte}}" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="2" Margin="16,0,0,0" MinWidth="170" HorizontalAlignment="Right">
+                                </CheckBox>
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" MinWidth="170" HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding Volume}" HorizontalAlignment="Right" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Texte}" />
                                     <TextBlock Text="{Binding Statut}" HorizontalAlignment="Right" FontSize="12.5" TextWrapping="Wrap"

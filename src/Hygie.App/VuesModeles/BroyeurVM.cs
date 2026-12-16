@@ -17,9 +17,14 @@ public sealed class BroyeurVM : Section
     private CancellationTokenSource? _annulation;
 
     public override string Titre => "Broyeur";
-    public override string Icone => "";
+    public override string Icone => "\uE75C";
 
     public ObservableCollection<string> Elements { get; } = [];
+
+    /// <summary>Liste vide. Windows interdit de déposer dans une fenêtre ouverte en administrateur : ne pas le promettre alors.</summary>
+    public string Attente { get; } = Hygie.Coeur.Systeme.Privileges.EstAdministrateur()
+        ? "Ajoute des fichiers ou un dossier. Rien n'est touché avant « Broyer » et sa confirmation."
+        : "Ajoute des fichiers ou un dossier, ou dépose-les ici. Rien n'est touché avant « Broyer » et sa confirmation.";
     public ICommand AjouterFichiersCommande { get; }
     public ICommand AjouterDossierCommande { get; }
     public ICommand RetirerCommande { get; }
@@ -74,7 +79,7 @@ public sealed class BroyeurVM : Section
             Ajouter(dialogue.FolderName);
     }
 
-    private void Ajouter(string chemin)
+    public void Ajouter(string chemin)
     {
         if (!Broyeur.EstAutorise(chemin))
         {

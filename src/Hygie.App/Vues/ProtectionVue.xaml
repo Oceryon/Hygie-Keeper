@@ -1,9 +1,10 @@
 <UserControl x:Class="Hygie.App.Vues.ProtectionVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
              x:Name="Racine">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32,28,32,20" MaxWidth="900" HorizontalAlignment="Left">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left">
             <TextBlock Text="Dossiers protégés" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="Masquer un dossier aux regards et le verrouiller par mot de passe." />
@@ -14,18 +15,24 @@
 
             <!-- Premier usage : choisir le mot de passe -->
             <StackPanel Visibility="{Binding DemandeCreation, Converter={StaticResource SiVrai}}">
-                <TextBlock Text="Choisis un mot de passe (8 caractères au moins)" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
-                <PasswordBox x:Name="Nouveau" Width="280" HorizontalAlignment="Left" />
-                <PasswordBox x:Name="Confirmation" Width="280" HorizontalAlignment="Left" Margin="0,8,0,0" />
-                <Button Content="Enregistrer le mot de passe" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                        Click="Definir" />
+                <Border Style="{StaticResource CadrePlein}" HorizontalAlignment="Left" MinWidth="380">
+                    <StackPanel>
+                        <TextBlock Text="Choisis un mot de passe" Style="{StaticResource TitreCarte}" />
+                        <TextBlock Text="Il ouvre et referme tous tes dossiers protégés." Margin="0,3,0,14" Style="{StaticResource Discret}" />
+                        <Label Content="Mot de passe, 8 caractères au moins" Target="{Binding ElementName=Nouveau}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
+                        <PasswordBox x:Name="Nouveau" AutomationProperties.Name="Nouveau mot de passe" />
+                        <Label Content="Encore une fois" Target="{Binding ElementName=Confirmation}" Padding="0,12,0,5" Foreground="{DynamicResource Texte}" />
+                        <PasswordBox x:Name="Confirmation" AutomationProperties.Name="Confirmation du mot de passe" />
+                        <Button Content="Enregistrer le mot de passe" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="Definir" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <!-- Protection fermée -->
             <StackPanel Visibility="{Binding DemandeOuverture, Converter={StaticResource SiVrai}}">
-                <TextBlock Text="Mot de passe" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
+                <Label Content="Mot de passe" FontWeight="SemiBold" Target="{Binding ElementName=Saisie}" Padding="0,0,0,6" Foreground="{DynamicResource Texte}" />
                 <StackPanel Orientation="Horizontal">
-                    <PasswordBox x:Name="Saisie" Width="280" KeyDown="SaisieTouche" />
+                    <PasswordBox x:Name="Saisie" Width="280" KeyDown="SaisieTouche" AutomationProperties.Name="Mot de passe" />
                     <Button Content="Ouvrir" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Click="Ouvrir" />
                 </StackPanel>
             </StackPanel>
@@ -33,7 +40,7 @@
             <!-- Protection ouverte -->
             <StackPanel Visibility="{Binding EstOuvert, Converter={StaticResource SiVrai}}">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                    <Button Content="Protéger un dossier…" Style="{StaticResource BoutonPrincipal}" Command="{Binding AjouterCommande}" />
+                    <Button Content="Protéger un dossier…" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72E;" Command="{Binding AjouterCommande}" />
                     <CheckBox Content="Masquer" IsChecked="{Binding Masquer}" VerticalAlignment="Center" Margin="16,0,0,0" />
                     <CheckBox Content="Verrouiller" IsChecked="{Binding Verrouiller}" VerticalAlignment="Center" Margin="12,0,0,0" />
                     <CheckBox Content="Chiffrer" IsChecked="{Binding Chiffrer}" VerticalAlignment="Center" Margin="12,0,0,0"
@@ -66,13 +73,22 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TexteDiscret}"
-                           Text="Changer de mot de passe : protection ouverte, saisis le nouveau ci-dessous." />
-                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                    <PasswordBox x:Name="Changement" Width="200" />
-                    <PasswordBox x:Name="ChangementConfirmation" Width="200" Margin="8,0,0,0" />
-                    <Button Content="Changer" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Click="ChangerMotDePasse" />
-                </StackPanel>
+                <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Changer de mot de passe" Style="{StaticResource TitreCarte}" Margin="0,0,0,10" />
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,10,0">
+                                <Label Content="Nouveau" Target="{Binding ElementName=Changement}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
+                                <PasswordBox x:Name="Changement" Width="210" AutomationProperties.Name="Nouveau mot de passe" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,10,0">
+                                <Label Content="Encore une fois" Target="{Binding ElementName=ChangementConfirmation}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
+                                <PasswordBox x:Name="ChangementConfirmation" Width="210" AutomationProperties.Name="Confirmation du nouveau mot de passe" />
+                            </StackPanel>
+                            <Button Content="Changer" Style="{StaticResource BoutonBase}" VerticalAlignment="Bottom" Click="ChangerMotDePasse" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,14,0,0" Foreground="{DynamicResource Texte}"
