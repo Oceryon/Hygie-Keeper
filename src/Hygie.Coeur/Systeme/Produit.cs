@@ -6,7 +6,10 @@ namespace Hygie.Coeur.Systeme;
 /// </summary>
 public static class Produit
 {
-    public const string Nom = "Hygie Cleaner";
+    public const string Nom = "Hygie Keeper";
+
+    /// <summary>Noms qu'a portés le raccourci du menu Démarrer ; la désinstallation les retire aussi.</summary>
+    internal static IReadOnlyList<string> AnciensNoms { get; } = ["Hygie Cleaner", "Hygie"];
 
     /// <summary>Déplace le dossier de données, pour essayer l'application sans toucher aux vraies données.</summary>
     public const string VariableDonnees = "HYGIE_DONNEES";

@@ -1,8 +1,8 @@
-# Hygie Cleaner
+# Hygie Keeper
 
 Outil de nettoyage et d'entretien de Windows 11, écrit sur mesure pour remplacer Wise Care 365, CCleaner et Wise Folder Hider. Code original : aucun logiciel existant n'a été décompilé ; les fonctions s'appuient sur les API Windows documentées.
 
-Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hygiène. L'application s'est appelée NettoyeurPC jusqu'à sa version 1.0 : la version 1.1 reprend au premier lancement ses données (dossiers protégés compris) et son nettoyage planifié, et le script d'installation retire l'ancienne installation.
+Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hygiène ; en anglais, « keeper » est celui qui garde et entretient. L'application s'affichait « Hygie Cleaner » jusqu'à la version 1.16, et s'est appelée NettoyeurPC jusqu'à sa version 1.0 : la version 1.1 reprend au premier lancement ses données (dossiers protégés compris) et son nettoyage planifié, et le script d'installation retire l'ancienne installation.
 
 ## Ce qu'il fait
 

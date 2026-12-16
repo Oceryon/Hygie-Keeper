@@ -61,7 +61,7 @@ public sealed class AvisProgrammesTests
     [InlineData("Python 3.14.4", "")]
     [InlineData("Wise Care 365 Free", "Double emploi avec Hygie")]
     [InlineData("Wise Duplicate Finder", "")]
-    [InlineData("Hygie Cleaner", "")]
+    [InlineData("Hygie Keeper", "")]
     public void Les_noms_connus_se_reconnaissent_sans_deborder(string nom, string titre) =>
         Assert.Equal(titre, Un(Programme(nom), Contexte()).Titre);
 

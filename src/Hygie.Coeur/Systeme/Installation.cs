@@ -116,7 +116,7 @@ public static class Installation
         racine.DeleteSubKeyTree(CleNotification, throwOnMissingSubKey: false);
         if (reel)
         {
-            foreach (var raccourci in new[] { Produit.Nom, Nom }
+            foreach (var raccourci in Produit.AnciensNoms.Prepend(Produit.Nom)
                 .Select(n => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), n + ".lnk")))
                 File.Delete(raccourci);
             if (donnees && Directory.Exists(Produit.Donnees))
