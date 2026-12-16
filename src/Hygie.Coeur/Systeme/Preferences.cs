@@ -2,13 +2,24 @@ using System.Text.Json;
 
 namespace Hygie.Coeur.Systeme;
 
+public enum ChoixTheme { Windows, Clair, Sombre }
+
+/// <summary>Position et taille de la fenêtre, hors plein écran, en unités de WPF.</summary>
+public sealed record PlaceFenetre(double Gauche, double Haut, double Largeur, double Hauteur, bool Agrandie);
+
 /// <summary>
 /// Réglages de l'application, dans preferences.json. Un fichier illisible rend les valeurs d'origine à
 /// la lecture, mais n'est jamais écrasé par elles.
 /// </summary>
 public sealed class Preferences
 {
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
+
+    /// <summary>Clair, sombre, ou comme Windows.</summary>
+    public ChoixTheme Theme { get; set; }
+
+    /// <summary>Place de la fenêtre à la dernière fermeture ; nulle, elle s'ouvre au milieu de l'écran.</summary>
+    public PlaceFenetre? Fenetre { get; set; }
 
     /// <summary>Icône dans la zone de notification, tant que l'application tourne.</summary>
     public bool IconeZone { get; set; } = true;
@@ -67,17 +78,46 @@ public sealed class Preferences
 
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
+    // Une seule lecture ou écriture à la fois : la fenêtre, la supervision et un passage planifié (autre
+    // processus) règlent chacun leur part, et le dernier écrit ne doit pas effacer ce que l'autre vient d'écrire.
+    private static readonly Lock Verrou = new();
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(3);
+
     public static Preferences Lire()
     {
-        try { return Charger(); }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
+        lock (Verrou)
         {
-            return new();
+            try { return Insister(Charger); }
+            catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
+            {
+                return new();
+            }
         }
     }
 
-    private static Preferences Charger() =>
-        File.Exists(Fichier) ? JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Fichier)) ?? new() : new();
+    private static Preferences Charger()
+    {
+        if (!File.Exists(Fichier))
+            return new();
+        // Partage complet : être lu n'empêche pas une autre Hygie de remplacer le fichier.
+        using var flux = new FileStream(Fichier, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return JsonSerializer.Deserialize<Preferences>(flux, Options) ?? new();
+    }
+
+    /// <summary>Recommence tant que le fichier est pris par un autre, le temps qu'il le rende.</summary>
+    private static T Insister<T>(Func<T> geste)
+    {
+        long depart = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (true)
+        {
+            try { return geste(); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException
+                && e is not (FileNotFoundException or DirectoryNotFoundException) && System.Diagnostics.Stopwatch.GetElapsedTime(depart) < Patience)
+            {
+                Thread.Sleep(40);
+            }
+        }
+    }
 
     /// <summary>
     /// Relit, modifie, réécrit : deux pages qui règlent chacune leur option ne s'écrasent pas. Un fichier
@@ -85,23 +125,31 @@ public sealed class Preferences
     /// </summary>
     public static Preferences Modifier(Action<Preferences> changement)
     {
-        Preferences p;
-        try { p = Charger(); }
-        catch (JsonException)
+        lock (Verrou)
         {
-            File.Move(Fichier, Fichier + ".abime", overwrite: true);
-            p = new();
+            Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
+            using var autres = Insister(() => new FileStream(Fichier + ".verrou", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose));
+            Preferences p;
+            try { p = Insister(Charger); }
+            catch (JsonException)
+            {
+                File.Move(Fichier, Fichier + ".abime", overwrite: true);
+                p = new();
+            }
+            var avant = Suivi.Actif ? JsonSerializer.SerializeToNode(p, Options)!.AsObject() : null;
+            changement(p);
+            var temporaire = Fichier + ".tmp";
+            Insister(() =>
+            {
+                File.WriteAllText(temporaire, JsonSerializer.Serialize(p, Options));
+                File.Move(temporaire, Fichier, overwrite: true);
+                return true;
+            });
+            if (avant is not null)
+                foreach (var (nom, valeur) in JsonSerializer.SerializeToNode(p, Options)!.AsObject())
+                    if (valeur?.ToJsonString() != avant[nom]?.ToJsonString())
+                        Suivi.Noter("réglage", $"{nom} : {avant[nom]?.ToJsonString()} -> {valeur?.ToJsonString()}");
+            return p;
         }
-        var avant = Suivi.Actif ? JsonSerializer.SerializeToNode(p)!.AsObject() : null;
-        changement(p);
-        Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
-        var temporaire = Fichier + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(p, Options));
-        File.Move(temporaire, Fichier, overwrite: true);
-        if (avant is not null)
-            foreach (var (nom, valeur) in JsonSerializer.SerializeToNode(p)!.AsObject())
-                if (valeur?.ToJsonString() != avant[nom]?.ToJsonString())
-                    Suivi.Noter("réglage", $"{nom} : {avant[nom]?.ToJsonString()} -> {valeur?.ToJsonString()}");
-        return p;
     }
 }

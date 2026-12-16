@@ -158,6 +158,7 @@ public partial class App : Application
             _fenetre = new FenetrePrincipale();
             MainWindow = _fenetre;
             _fenetre.Closing += FermetureDemandee;
+            _fenetre.ReprendrePlace();
             _fenetre.Show();
             Suivi.NoterDuree("fenêtre", "construite et affichée", depart, 2);
         }

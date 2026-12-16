@@ -17,6 +17,16 @@ public static class Chemins
     public static bool EstDans(string chemin, string dossier) =>
         Prefixe(chemin).StartsWith(Prefixe(dossier), StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Chemin tapé ou collé : sans les guillemets de « Copier en tant que chemin », variables remplacées, et
+    /// « C: » compris comme la racine du lecteur (pour Windows, c'est le dossier courant de ce lecteur).
+    /// </summary>
+    public static string Saisi(string texte)
+    {
+        var net = Environment.ExpandEnvironmentVariables(texte.Trim().Trim('"').Trim());
+        return net is [var lettre, ':'] && char.IsAsciiLetter(lettre) ? net + Path.DirectorySeparatorChar : net;
+    }
+
     public static bool Egaux(string a, string b) =>
         string.Equals(Path.TrimEndingDirectorySeparator(a), Path.TrimEndingDirectorySeparator(b), StringComparison.OrdinalIgnoreCase);
 

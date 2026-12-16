@@ -68,13 +68,15 @@ public sealed class NettoyageVM : Section
 
     public override string Titre => _titre;
     public override string Icone => _icone;
+    public override ICommand Rafraichir => AnalyserCommande;
+    public override IEnumerable<(string, string, Action)> Contenu => Categories.Select(c => (c.Nom, $"{c.Groupe} {c.Description}", new Action(() => { })));
     public string Entete { get; }
     public string SousTitre { get; }
 
     /// <summary>Vrai pour la page Nettoyage, faux pour Confidentialité.</summary>
     public bool EstMenage { get; }
 
-    public ICommand PlanifierCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<ReglagesVM>());
+    public ICommand PlanifierCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller("Réglages › Nettoyage"));
 
     private static void Retenir(string categorie, bool? choix) => Preferences.Modifier(p =>
     {

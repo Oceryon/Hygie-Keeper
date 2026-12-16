@@ -45,9 +45,12 @@ public sealed class HistoriqueVM : Section
     private string _recherche = "";
     private string _resume = "";
     private string _messageSauvegardes = "";
+    private IReadOnlyList<BarreVM> _barres = [];
+    private string _bilan = "";
 
     public override string Titre => "Historique";
     public override string Icone => "";
+    public override IReadOnlyList<string> Onglets { get; } = ["Passages", "Sauvegardes"];
 
     public ObservableCollection<PassageJournalVM> Passages { get; } = [];
     public ObservableCollection<LigneJournalVM> Lignes { get; } = [];
@@ -107,11 +110,20 @@ public sealed class HistoriqueVM : Section
         });
     }
 
+    /// <summary>Place libérée mois par mois, sur un an.</summary>
+    public IReadOnlyList<BarreVM> Barres { get => _barres; private set => Changer(ref _barres, value); }
+    public string Bilan { get => _bilan; private set => Changer(ref _bilan, value); }
+
+    public override ICommand Rafraichir => new Commande(Activer);
+
     public override void Activer() => _ = ChargerAsync();
 
     private async Task ChargerAsync()
     {
-        var passages = await Task.Run(() => LectureJournaux.Lister());
+        var (passages, historique) = await Task.Run(() => (LectureJournaux.Lister(), Historique.Lire()));
+        var francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+        Barres = BarreVM.Depuis(Historique.ParMois(historique, 12, DateTime.Now), d => d.ToString("MMM", francais).TrimEnd('.'), d => d.ToString("MMMM yyyy", francais));
+        Bilan = historique.Count == 0 ? "" : $"{FormatTaille.Texte(historique.Sum(h => h.Octets))} libérés depuis le {historique[0].Date:d MMMM yyyy}";
         Passages.Clear();
         Lignes.Clear();
         foreach (var p in passages)
@@ -127,8 +139,6 @@ public sealed class HistoriqueVM : Section
         ListeSauvegardes.Clear();
         foreach (var s in Restauration.Lister())
             ListeSauvegardes.Add(new SauvegardeVM(s));
-        if (MessageSauvegardes.Length == 0 && ListeSauvegardes.Count == 0)
-            MessageSauvegardes = "Aucune sauvegarde : rien n'a encore été retiré du registre ni du Planificateur de tâches.";
     }
 
     private async Task DetaillerAsync(PassageJournalVM passage)

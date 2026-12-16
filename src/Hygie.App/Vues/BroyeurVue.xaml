@@ -3,10 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="32,28,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Broyeur de fichiers" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Broyeur de fichiers" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="Contenu écrasé par des données aléatoires, nom effacé, puis suppression. Pour ce qui ne doit être récupérable par personne." />
-            <Border Background="{DynamicResource FondAlerte}" CornerRadius="6" Padding="14,10" Margin="0,0,0,14"
+            <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding AvertissementSsd, Converter={StaticResource SiTexte}}">
                 <TextBlock Text="{Binding AvertissementSsd}" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" />
             </Border>
@@ -23,9 +23,9 @@
                            TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
             </DockPanel>
         </StackPanel>
-        <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8">
+        <Border Style="{StaticResource Cadre}">
             <ListBox ItemsSource="{Binding Elements}" SelectedItem="{Binding Selection}" BorderThickness="0" Margin="6"
-                     FontFamily="Cascadia Mono, Consolas" FontSize="13" />
+                     FontFamily="{StaticResource ChasseFixe}" FontSize="13" />
         </Border>
     </DockPanel>
 </UserControl>

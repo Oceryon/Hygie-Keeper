@@ -167,6 +167,7 @@ public sealed class DemarrageVM : Section
 
     public override string Titre => "Démarrage";
     public override string Icone => "";
+    public override ICommand Rafraichir => ActualiserCommande;
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public GestionnaireDemarrage Gestionnaire { get; } = new(SourcesDemarrage.Systeme());

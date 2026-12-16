@@ -5,15 +5,15 @@
     <DockPanel Margin="32,28,32,20">
 
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Démarrage" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Démarrage" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="Ce qui se lance avec Windows. Décocher désactive sans rien supprimer, comme le Gestionnaire des tâches : recocher suffit pour revenir en arrière." />
 
-            <Border Background="{DynamicResource FondAlerte}" CornerRadius="6" Padding="14,10" Margin="0,0,0,14"
+            <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}"
-                            Padding="12,5" Command="{Binding RelancerEnAdminCommande}" />
+                            Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
                                Text="Sans droits administrateur, les programmes lancés pour tous les utilisateurs ne peuvent pas être modifiés." />
                 </DockPanel>
@@ -21,7 +21,7 @@
 
             <DockPanel Margin="0,0,0,12">
                 <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
-                <Button DockPanel.Dock="Right" Content="Sauvegardes" Style="{StaticResource BoutonBase}" Padding="12,5"
+                <Button DockPanel.Dock="Right" Content="Sauvegardes" Style="{StaticResource BoutonBase}"
                         Command="{Binding OuvrirSauvegardesCommande}" ToolTip="Ouvre le dossier des sauvegardes prises avant chaque suppression" />
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
                            Foreground="{DynamicResource Texte}" />
@@ -30,7 +30,7 @@
                        Visibility="{Binding Duree, Converter={StaticResource SiTexte}}" />
         </StackPanel>
 
-        <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8">
+        <Border Style="{StaticResource Cadre}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
               <StackPanel>
                 <ItemsControl ItemsSource="{Binding VueElements}">
@@ -38,8 +38,7 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Margin="10,14,0,4"
-                                               Foreground="{DynamicResource Accent}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TitreGroupe}" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
@@ -60,7 +59,7 @@
                                         <TextBlock Text="{Binding Editeur, StringFormat='  ·  {0}'}" Foreground="{DynamicResource TexteDiscret}" />
                                     </StackPanel>
                                     <TextBlock Text="{Binding Commande}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
-                                               FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TexteDiscret}"
+                                               FontFamily="{StaticResource ChasseFixe}" Foreground="{DynamicResource TexteDiscret}"
                                                ToolTip="{Binding Commande}" />
                                     <TextBlock Text="{Binding Emplacement}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
                                     <TextBlock Text="{Binding Impact, Mode=OneWay}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
@@ -72,10 +71,10 @@
                                                Visibility="{Binding Note, Converter={StaticResource SiTexte}}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Top">
-                                    <Button Content="Supprimer" Style="{StaticResource BoutonBase}" Padding="10,4" FontSize="12.5" Margin="0,0,8,0"
+                                    <Button Content="Supprimer" Style="{StaticResource BoutonPetit}" Margin="0,0,8,0"
                                             Command="{Binding SupprimerCommande}" ToolTip="Retire cette entrée orpheline, après sauvegarde"
                                             Visibility="{Binding CibleIntrouvable, Converter={StaticResource SiVrai}}" />
-                                    <Button Content="Emplacement" Style="{StaticResource BoutonBase}" Padding="10,4" FontSize="12.5"
+                                    <Button Content="Emplacement" Style="{StaticResource BoutonPetit}"
                                             Command="{Binding OuvrirEmplacementCommande}" ToolTip="Ouvre l'Explorateur sur le fichier lancé" />
                                 </StackPanel>
                             </Grid>
@@ -83,8 +82,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock Text="Services tiers (hors Microsoft)" FontSize="13" FontWeight="SemiBold" Margin="10,18,0,0"
-                           Foreground="{DynamicResource Accent}" />
+                <TextBlock Text="Services tiers (hors Microsoft)" Style="{StaticResource TitreGroupe}" />
                 <TextBlock Margin="10,2,10,4" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
                            Text="« Manuel » est le réglage sûr pour alléger le démarrage : le service se lance quand un programme en a besoin. Modification réservée à l'administrateur." />
                 <ItemsControl ItemsSource="{Binding Services}">

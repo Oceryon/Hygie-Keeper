@@ -101,12 +101,12 @@ public sealed class ProtectionVM : Section
                     "Dossiers protégés", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
                 _ = AgirAsync(d, x => _gestionnaire.Retirer(x.Dossier), false);
         }, () => !Occupe);
-        FermerCommande = new Commande(() => { _gestionnaire.Fermer(); Rafraichir(); }, () => EstOuvert);
+        FermerCommande = new Commande(() => { _gestionnaire.Fermer(); Relire(); }, () => EstOuvert);
     }
 
     public override void Activer()
     {
-        Rafraichir();
+        Relire();
         if (_gestionnaire.Avarie is { } avarie)
             Message = avarie;
     }
@@ -115,10 +115,10 @@ public sealed class ProtectionVM : Section
     public override void Desactiver()
     {
         _gestionnaire.Fermer();
-        Rafraichir();
+        Relire();
     }
 
-    private void Rafraichir()
+    private void Relire()
     {
         Signaler(nameof(EstConfigure));
         Signaler(nameof(EstOuvert));
@@ -146,7 +146,7 @@ public sealed class ProtectionVM : Section
         }
         catch (ArgumentException e) { Message = e.Message; }
         finally { Occupe = false; }
-        Rafraichir();
+        Relire();
     }
 
     public async Task OuvrirAsync(string motDePasse)
@@ -157,7 +157,7 @@ public sealed class ProtectionVM : Section
             Message = await Task.Run(() => _gestionnaire.Ouvrir(motDePasse)) ? "" : "Mot de passe incorrect.";
         }
         finally { Occupe = false; }
-        Rafraichir();
+        Relire();
     }
 
     private async Task AjouterAsync()
@@ -183,7 +183,7 @@ public sealed class ProtectionVM : Section
         finally
         {
             Occupe = false;
-            Rafraichir();
+            Relire();
         }
     }
 
@@ -232,7 +232,7 @@ public sealed class ProtectionVM : Section
         finally
         {
             Occupe = false;
-            Rafraichir();
+            Relire();
         }
     }
 }

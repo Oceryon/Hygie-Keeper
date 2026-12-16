@@ -2,8 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:Hygie.App.VuesModeles"
+        xmlns:app="clr-namespace:Hygie.App"
         xmlns:systeme="clr-namespace:Hygie.Coeur.Systeme;assembly=Hygie.Coeur"
-        Title="{x:Static systeme:Produit.Nom}" Icon="Ressources/Hygie.ico" Width="1100" Height="780" MinWidth="860" MinHeight="520"
+        Title="{x:Static systeme:Produit.Nom}" Icon="Ressources/Hygie.ico" Width="1200" Height="820" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource Fond}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14">
     <Window.DataContext>
@@ -11,23 +12,68 @@
     </Window.DataContext>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="232" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <DockPanel Background="{DynamicResource Menu}">
-            <TextBlock DockPanel.Dock="Top" Text="{x:Static systeme:Produit.Nom}" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="22,20,0,0" />
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,2,0,12" ToolTip="{Binding DetailDroits}">
-                <TextBlock Text="&#xEA18;" FontFamily="{StaticResource Icones}" FontSize="12" Foreground="#8FA0BF" VerticalAlignment="Center" Margin="0,0,6,0" />
-                <TextBlock Text="{Binding Droits}" FontSize="12" Foreground="#8FA0BF" />
-            </StackPanel>
-            <ListBox ItemsSource="{Binding Menu}" SelectedItem="{Binding SectionCourante}" IsSynchronizedWithCurrentItem="False"
-                     Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <DockPanel DockPanel.Dock="Top" Margin="18,16,14,14">
+                <Image DockPanel.Dock="Left" Source="Ressources/Hygie.ico" Width="34" Height="34" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static systeme:Produit.Nom}" FontFamily="{StaticResource Titres}" FontSize="18" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="{Binding Droits}" FontSize="12" Foreground="{DynamicResource MenuDiscret}" ToolTip="{Binding DetailDroits}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Grid DockPanel.Dock="Top" Margin="12,0,12,8">
+                <TextBox x:Name="ChampRecherche" app:Habillage.Invite="Chercher (Ctrl+K)" app:Habillage.Recherche="True" MinHeight="34" FontSize="13"
+                         Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource MenuSurvol}" BorderBrush="Transparent"
+                         Foreground="{DynamicResource MenuTexte}" CaretBrush="White" AutomationProperties.Name="Chercher une page, un réglage ou une catégorie"
+                         PreviewKeyDown="ToucheRecherche">
+                    <TextBox.Resources>
+                        <SolidColorBrush x:Key="TexteDiscret" Color="#93A4C6" />
+                        <SolidColorBrush x:Key="CarteSurvol" Color="#2A3B62" />
+                    </TextBox.Resources>
+                </TextBox>
+                <Popup IsOpen="{Binding RechercheOuverte, Mode=OneWay}" PlacementTarget="{Binding ElementName=ChampRecherche}" Placement="Bottom" VerticalOffset="6"
+                       AllowsTransparency="True" StaysOpen="True">
+                    <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource BordureForte}" BorderThickness="1" CornerRadius="10" Padding="5" Margin="0,0,14,14" Width="400"
+                            TextElement.FontSize="14">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.35" />
+                        </Border.Effect>
+                        <StackPanel>
+                            <ListBox x:Name="ListeReponses" ItemsSource="{Binding Reponses}" SelectedItem="{Binding Choisie}" Background="Transparent" BorderThickness="0" Focusable="False"
+                                     ItemContainerStyle="{StaticResource LigneListe}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonUp="ReponseCliquee"
+                                     AutomationProperties.Name="Réponses">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Background="Transparent">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Icone}" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Texte}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{Binding Lieu}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Lieu, Converter={StaticResource SiTexte}}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Text="Rien de ce nom. Essaie un mot plus court." Margin="12,10" Foreground="{DynamicResource TexteDiscret}"
+                                       Visibility="{Binding SansReponse, Converter={StaticResource SiVrai}}" />
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
+
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version}" FontSize="11.5" Margin="20,6,0,12" Foreground="{DynamicResource MenuDiscret}" />
+
+            <ListBox x:Name="Menu" ItemsSource="{Binding Menu}" SelectedItem="{Binding SectionCourante}" IsSynchronizedWithCurrentItem="False"
+                     Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Pages">
                 <ListBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="#8FA0BF" Margin="22,10,0,3">
+                                <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MenuDiscret}" Margin="20,11,0,4">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Style.Triggers>
@@ -45,26 +91,31 @@
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
                         <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+                        <Setter Property="Margin" Value="10,1" />
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Cadre" Background="Transparent" Margin="10,1" CornerRadius="6" Padding="12,7">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="30" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Icone}" FontFamily="{StaticResource Icones}" FontSize="16"
-                                                       Foreground="#C9D3E6" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Titre}" Foreground="#E6ECF7" VerticalAlignment="Center" />
-                                        </Grid>
+                                    <Border x:Name="Cadre" Background="Transparent" CornerRadius="8" Padding="0,6,10,6">
+                                        <DockPanel>
+                                            <Border x:Name="Repere" DockPanel.Dock="Left" Width="3" Height="18" CornerRadius="1.5" Background="Transparent" Margin="0,0,9,0" />
+                                            <TextBlock x:Name="Glyphe" DockPanel.Dock="Left" Text="{Binding Icone}" FontFamily="{StaticResource Icones}" FontSize="16" Width="28"
+                                                       Foreground="{DynamicResource MenuDiscret}" VerticalAlignment="Center" />
+                                            <Border DockPanel.Dock="Right" Background="{DynamicResource AccentPlein}" CornerRadius="9" MinWidth="20" Padding="6,1" VerticalAlignment="Center"
+                                                    Visibility="{Binding Compte, Converter={StaticResource SiTexte}}">
+                                                <TextBlock Text="{Binding Compte}" FontSize="11.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Titre}" Foreground="{DynamicResource MenuTexte}" VerticalAlignment="Center" />
+                                        </DockPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource MenuSurvol}" />
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource Accent}" />
+                                            <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource MenuChoisi}" />
+                                            <Setter TargetName="Repere" Property="Background" Value="{DynamicResource Degrade}" />
+                                            <Setter TargetName="Glyphe" Property="Foreground" Value="White" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -75,6 +126,6 @@
             </ListBox>
         </DockPanel>
 
-        <ContentControl Grid.Column="1" Content="{Binding SectionCourante}" />
+        <ContentControl x:Name="Contenu" Grid.Column="1" Content="{Binding SectionCourante}" Focusable="False" />
     </Grid>
 </Window>

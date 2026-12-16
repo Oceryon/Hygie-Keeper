@@ -24,22 +24,22 @@
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" Command="{Binding RelancerEnAdminCommande}"
                         Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="Nécessaire pour les réglages marqués « Administrateur » et la pause de Windows Update" />
-                <TextBlock Text="Optimisation" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                <TextBlock Text="Optimisation" Style="{StaticResource TitrePage}" />
             </DockPanel>
-            <TextBlock FontSize="15" Margin="0,6,0,14" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="Ce qui bride le PC sans prévenir, et des réglages de Windows. Décocher un réglage remet l'état d'avant ; s'il était « Déjà en place » sans Hygie, Windows reprend sa valeur d'origine." />
         </StackPanel>
 
-        <TabControl Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
+        <TabControl SelectedIndex="{Binding Onglet}">
             <TabItem Header="Diagnostic">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12">
                         <ItemsControl ItemsSource="{Binding Constats}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                    <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Left" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,2,14,0" VerticalAlignment="Top">
+                                            <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="18" Margin="0,2,14,0" VerticalAlignment="Top">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Text" Value="&#xE946;" />
@@ -68,7 +68,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+                        <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
                             <DockPanel>
                                 <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" DisplayMemberPath="Nom" MinWidth="220" VerticalAlignment="Center" />
                                 <StackPanel Margin="0,0,16,0">
@@ -95,7 +95,7 @@
                             <GroupStyle>
                                 <GroupStyle.HeaderTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Margin="4,14,0,4" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TitreCarte}" Margin="4,14,0,4" />
                                     </DataTemplate>
                                 </GroupStyle.HeaderTemplate>
                             </GroupStyle>
@@ -107,9 +107,9 @@
             <TabItem Header="Jeux">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12">
-                        <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16,12">
+                        <Border Style="{StaticResource Cadre}" Padding="16,12">
                             <StackPanel>
-                                <TextBlock Text="Session de jeu" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Text="Session de jeu" Style="{StaticResource TitreCarte}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource TexteDiscret}"
                                            Text="Le temps de jouer : ferme les programmes choisis, met en pause ce qui travaille en fond, et remet tout à la fin. Un programme est prié de se fermer, jamais forcé." />
                                 <ItemsControl ItemsSource="{Binding ProgrammesSession}">
@@ -120,7 +120,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button Content="{Binding Nom}" ContentStringFormat="{}{0}  ×" Style="{StaticResource BoutonBase}" Padding="10,3" FontSize="12.5" Margin="0,0,6,6"
+                                            <Button Content="{Binding Nom}" ContentStringFormat="{}{0}  ×" Style="{StaticResource BoutonPetit}" Margin="0,0,6,6"
                                                     Command="{Binding DataContext.RetirerProgrammeCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="{Binding Chemin}" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -128,7 +128,7 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
                                     <TextBlock Text="Ajouter un programme ouvert :" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                                     <ComboBox ItemsSource="{Binding ProgrammesOuverts}" SelectedItem="{Binding ProgrammeOuvert}" DisplayMemberPath="Nom" MinWidth="200" Margin="10,0" />
-                                    <Button Content="Parcourir…" Style="{StaticResource BoutonBase}" Padding="12,5" Command="{Binding ParcourirCommande}" />
+                                    <Button Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
                                 </StackPanel>
                                 <CheckBox IsChecked="{Binding ArreterOneDrive}" Content="Arrêter OneDrive" Visibility="{Binding AOneDrive, Converter={StaticResource SiVrai}}" />
                                 <CheckBox IsChecked="{Binding SuspendreMisesAJour}" IsEnabled="{Binding EstAdmin}" Margin="0,4,0,10"

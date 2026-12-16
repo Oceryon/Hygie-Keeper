@@ -419,7 +419,7 @@ public static class Examen
         if (!nettoyagePlanifie && !assistantActif)
             yield return new Suggestion("automatisme", "Aucun nettoyage ne passe tout seul",
                 "Les fichiers temporaires s'accumulent jusqu'à ce que tu y penses. Un passage par semaine suffit, avec les seules catégories cochées par défaut.",
-                2, new Suite("Planifier", TypeSuite.Page, "Réglages"), []);
+                2, new Suite("Planifier", TypeSuite.Page, "Réglages › Nettoyage"), []);
     }
 
     private static bool HistoriqueDesFichiersActif() => File.Exists(Path.Combine(

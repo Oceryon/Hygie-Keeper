@@ -75,6 +75,8 @@ public sealed class ProgrammeSessionVM(string chemin)
 
 public sealed class OptimisationVM : Section
 {
+    private const int OngletWindows = 2, OngletJeux = 3;
+
     private readonly GestionnaireReglages _gestionnaire = new(SourcesRegistre.Systeme());
     private readonly SessionDeJeu _session = new(SourcesRegistre.Systeme());
     private readonly List<ReglageVM> _reglages;
@@ -85,9 +87,16 @@ public sealed class OptimisationVM : Section
     private bool _suspendreMisesAJour = true;
     private string _etatDiagnostic = "";
     private string _etatSession = "";
+    private string _etatFiche = "";
 
     public override string Titre => "Optimisation";
     public override string Icone => "\uE9F5";
+    public override ICommand Rafraichir => ExaminerCommande;
+    public override IReadOnlyList<string> Onglets { get; } = ["Diagnostic", "Fiche du PC", "Windows", "Jeux"];
+    public override IEnumerable<(string, string, Action)> Contenu =>
+        _reglages.Select(r => (r.Nom, $"{r.Groupe} {r.Description}", new Action(() => Onglet = r.Groupe == CatalogueReglages.Jeux ? OngletJeux : OngletWindows)))
+            .Append(("Mode d'alimentation", "haute performance batterie énergie", () => Onglet = 0))
+            .Append(("Session de jeu", "fermer programmes pause", () => Onglet = OngletJeux));
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public bool AOneDrive { get; } = SessionDeJeu.TrouverOneDrive() is not null;
@@ -104,6 +113,11 @@ public sealed class OptimisationVM : Section
     public ICommand SessionCommande { get; }
     public ICommand ParcourirCommande { get; }
     public ICommand RetirerProgrammeCommande { get; }
+
+    /// <summary>De quoi est fait le PC ; lu une fois, au premier passage sur la page.</summary>
+    public ObservableCollection<ThemeFiche> Fiche { get; } = [];
+    public ICommand CopierFicheCommande { get; }
+    public string EtatFiche { get => _etatFiche; private set => Changer(ref _etatFiche, value); }
 
     public ModeAlimentation? Mode
     {
@@ -177,6 +191,9 @@ public sealed class OptimisationVM : Section
             if (dialogue.ShowDialog() == true)
                 Ajouter(dialogue.FileName);
         });
+        CopierFicheCommande = new Commande(() => EtatFiche = PressePapiers.Copier(FichePc.EnTexte(Fiche))
+            ? "Copiée. Elle ne contient ni numéro de série, ni nom d'utilisateur, ni adresse."
+            : "Le presse-papiers est occupé par un autre programme : réessaie.", () => Fiche.Count > 0);
         RetirerProgrammeCommande = new Commande(o =>
         {
             Preferences.Modifier(p => p.ProgrammesSession.Remove(((ProgrammeSessionVM)o!).Chemin));
@@ -196,6 +213,19 @@ public sealed class OptimisationVM : Section
         Signaler(nameof(Mode));
         LireSession();
         _ = ExaminerAsync();
+        if (Fiche.Count == 0)
+            _ = LireFicheAsync();
+    }
+
+    private async Task LireFicheAsync()
+    {
+        EtatFiche = "Lecture…";
+        var fiche = await Task.Run(FichePc.Lire);
+        Fiche.Clear();
+        foreach (var theme in fiche)
+            Fiche.Add(theme);
+        EtatFiche = "";
+        CommandManager.InvalidateRequerySuggested();
     }
 
     private async Task ExaminerAsync()

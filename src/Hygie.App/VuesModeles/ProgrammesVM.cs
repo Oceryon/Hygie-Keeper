@@ -84,6 +84,8 @@ public sealed class ProgrammesVM : Section
 
     public override string Titre => "Programmes";
     public override string Icone => "";
+    public override ICommand Rafraichir => Onglet == 0 ? ActualiserCommande : Store.ActualiserCommande;
+    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Microsoft Store"];
 
     public ObservableCollection<ProgrammeVM> Programmes { get; } = [];
     public ICollectionView VueProgrammes { get; }
@@ -97,6 +99,9 @@ public sealed class ProgrammesVM : Section
     public ICommand ChercherRestesCommande { get; }
     public ICommand SupprimerRestesCommande { get; }
     public ICommand GarderCommande { get; }
+    public ICommand OuvrirDossierCommande { get; }
+    public ICommand CopierNomCommande { get; }
+    public ICommand ExporterCommande { get; }
 
     public ProgrammeVM? Selection
     {
@@ -131,6 +136,12 @@ public sealed class ProgrammesVM : Section
         private set => Changer(ref _resume, value);
     }
 
+    public ICommand FermerRestesCommande => new Commande(() =>
+    {
+        Restes.Clear();
+        MessageRestes = "";
+    });
+
     public string MessageRestes
     {
         get => _messageRestes;
@@ -146,16 +157,50 @@ public sealed class ProgrammesVM : Section
     public ProgrammesVM()
     {
         VueProgrammes = CollectionViewSource.GetDefaultView(Programmes);
-        VueProgrammes.Filter = o => o is ProgrammeVM p && (!_seulementSuggeres || EstSuggere(p)) && (_filtre.Length == 0
-            || p.Nom.Contains(_filtre, StringComparison.CurrentCultureIgnoreCase)
-            || p.Editeur.Contains(_filtre, StringComparison.CurrentCultureIgnoreCase));
+        VueProgrammes.Filter = o => o is ProgrammeVM p && (!_seulementSuggeres || EstSuggere(p)) && RechercheTexte.Contient($"{p.Nom} {p.Editeur}", _filtre);
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
         DesinstallerCommande = new CommandeAsynchrone(DesinstallerAsync, () => !Occupe && Selection is { Programme.DesinstallateurPresent: true });
         ChercherRestesCommande = new CommandeAsynchrone(() => ChercherRestesAsync(Selection!.Programme),
             () => !Occupe && Selection is { Programme.DesinstallateurPresent: false });
         SupprimerRestesCommande = new CommandeAsynchrone(SupprimerRestesAsync, () => !Occupe && Restes.Any(r => r.EstCoche));
         GarderCommande = new Commande(Garder, () => Selection is { } p && EstSuggere(p));
+        OuvrirDossierCommande = new Commande(() => Lancement.Ouvrir(Dossier(Selection)!), () => Dossier(Selection) is not null);
+        CopierNomCommande = new Commande(() => PressePapiers.Copier($"{Selection!.Nom} {Selection.Version}".Trim()), () => Selection is not null);
+        ExporterCommande = new Commande(Exporter, () => Programmes.Count > 0);
         _ = ChargerAsync();
+    }
+
+    private static string? Dossier(ProgrammeVM? p) => p?.Programme.DossierInstallation is { Length: > 0 } d && Directory.Exists(d) ? d : null;
+
+    /// <summary>Montre ce programme, quel que soit le filtre ou l'onglet laissé en place.</summary>
+    public void Montrer(string nom)
+    {
+        Onglet = 0;
+        SeulementSuggeres = false;
+        Filtre = nom;
+        Selection = VueProgrammes.Cast<ProgrammeVM>().FirstOrDefault();
+    }
+
+    /// <summary>La liste telle qu'elle est affichée, filtre et tri compris, dans un fichier pour tableur.</summary>
+    private void Exporter()
+    {
+        var dialogue = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Enregistrer la liste des programmes", Filter = "Tableau (*.csv)|*.csv", FileName = $"programmes-{DateTime.Now:yyyy-MM-dd}.csv",
+        };
+        if (dialogue.ShowDialog() != true)
+            return;
+        var lignes = VueProgrammes.Cast<ProgrammeVM>().ToList();
+        try
+        {
+            ExportCsv.Ecrire(dialogue.FileName, ["Nom", "Éditeur", "Version", "Installé le", "Taille", "Ouvert le", "Suggestion"],
+                lignes.Select(p => (IReadOnlyList<string>)[p.Nom, p.Editeur, p.Version, $"{p.Date:dd/MM/yyyy}", p.Taille, $"{p.Ouverture:dd/MM/yyyy}", p.Avis.Titre]));
+            Resume = $"{lignes.Count} ligne(s) enregistrée(s) dans {dialogue.FileName}.";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Resume = $"La liste n'a pas pu être enregistrée : {e.Message.Trim()}";
+        }
     }
 
     private static bool EstSuggere(ProgrammeVM p) => p.Avis.Niveau is NiveauAvis.Conseille or NiveauAvis.PeutEtre;
@@ -241,7 +286,7 @@ public sealed class ProgrammesVM : Section
             Resume = $"Désinstallation de {programme.Nom} en cours…";
             await InventaireProgrammes.DesinstallerAsync(programme);
             // Certains désinstallateurs rendent la main avant d'avoir fini : on laisse le temps de conclure.
-            for (int i = 0; i < 10 && _inventaire.Lister().Any(p => RechercheRestes.MemeEntree(p, programme) && p.DesinstallateurPresent); i++)
+            for (int i = 0; i < 10 && await Task.Run(() => _inventaire.Lister().Any(p => RechercheRestes.MemeEntree(p, programme) && p.DesinstallateurPresent)); i++)
                 await Task.Delay(1000);
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)

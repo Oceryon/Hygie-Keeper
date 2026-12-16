@@ -44,6 +44,8 @@ public sealed class MisesAJourVM : Section
 
     public override string Titre => "Mises à jour";
     public override string Icone => "";
+    public override ICommand Rafraichir => Onglet == 0 ? ActualiserCommande : Pilotes.ChercherCommande;
+    public override IReadOnlyList<string> Onglets { get; } = ["Logiciels", "Pilotes"];
 
     public ObservableCollection<MiseAJourVM> Paquets { get; } = [];
 

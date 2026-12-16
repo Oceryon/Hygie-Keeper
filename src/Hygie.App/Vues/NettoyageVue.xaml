@@ -4,15 +4,15 @@
     <DockPanel Margin="32,28,32,20">
 
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="{Binding Entete}" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+            <TextBlock Text="{Binding Entete}" Style="{StaticResource TitrePage}" />
             <TextBlock Text="{Binding SousTitre}" TextWrapping="Wrap"
-                       FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" />
+                       Style="{StaticResource SousTitrePage}" />
 
-            <Border Background="{DynamicResource FondAlerte}" CornerRadius="6" Padding="14,10" Margin="0,0,0,14"
+            <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}"
-                            Padding="12,5" Command="{Binding RelancerEnAdminCommande}" />
+                            Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
                                Text="Sans droits administrateur, les catégories système (Windows Update, Windows\Temp…) sont grisées." />
                 </DockPanel>
@@ -25,29 +25,27 @@
                     <Button Content="Annuler" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AnnulerCommande}"
                             Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
                 </StackPanel>
-                <Button DockPanel.Dock="Right" Content="Journaux" Style="{StaticResource BoutonBase}" Padding="12,5"
+                <Button DockPanel.Dock="Right" Content="Journaux" Style="{StaticResource BoutonBase}"
                         Command="{Binding OuvrirJournauxCommande}" ToolTip="Ouvre le dossier où chaque nettoyage liste les fichiers supprimés" />
-                <Button DockPanel.Dock="Right" Content="Chaque semaine…" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="0,0,8,0"
+                <Button DockPanel.Dock="Right" Content="Chaque semaine…" Style="{StaticResource BoutonBase}" Margin="0,0,8,0"
                         Command="{Binding PlanifierCommande}" ToolTip="Règle le nettoyage planifié, dans la page Réglages"
                         Visibility="{Binding EstMenage, Converter={StaticResource SiVrai}}" />
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
                            Foreground="{DynamicResource Texte}" />
             </DockPanel>
 
-            <ProgressBar Height="4" Value="{Binding Progression, Mode=OneWay}" Margin="0,0,0,12" BorderThickness="0"
-                         Background="{DynamicResource Bordure}" Foreground="{DynamicResource Accent}"
+            <ProgressBar Value="{Binding Progression, Mode=OneWay}" Margin="0,0,0,12"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         </StackPanel>
 
-        <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8">
+        <Border Style="{StaticResource Cadre}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
                 <ItemsControl ItemsSource="{Binding VueCategories}" IsEnabled="{Binding Libre}">
                     <ItemsControl.GroupStyle>
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Margin="10,14,0,4"
-                                               Foreground="{DynamicResource Accent}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TitreGroupe}" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>

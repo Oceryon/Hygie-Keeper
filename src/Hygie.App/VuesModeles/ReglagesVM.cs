@@ -9,12 +9,26 @@ namespace Hygie.App.VuesModeles;
 /// <summary>Réglages de l'application elle-même. Chaque case s'applique tout de suite.</summary>
 public sealed class ReglagesVM : Section
 {
+    private const int OngletNettoyage = 1;
+
     private Preferences _preferences = Preferences.Lire();
     private bool _administrateur;
     private string _message = "";
 
     public override string Titre => "Réglages";
     public override string Icone => "";
+    public override IReadOnlyList<string> Onglets { get; } = ["Application", "Nettoyage", "À propos"];
+    public override IEnumerable<(string, string, Action)> Contenu =>
+    [
+        ("Thème clair ou sombre", "apparence couleur nuit", () => Onglet = 0),
+        ("Icône près de l'horloge", "zone de notification croix fenêtre", () => Onglet = 0),
+        ("Démarrer avec Windows", "ouverture de session", () => Onglet = 0),
+        ("Toujours ouvrir en administrateur", "droits UAC", () => Onglet = 0),
+        ("Nettoyage planifié", "chaque semaine automatique", () => Onglet = OngletNettoyage),
+        ("Exclusions du nettoyage", "protéger garder dossier fichier", () => Onglet = OngletNettoyage),
+        ("Suivi détaillé", "journal problème", () => Onglet = 2),
+        ("Désinstaller Hygie", "retirer supprimer application", () => Onglet = 2),
+    ];
 
     public string Version => $"{Produit.Nom} {Produit.Version}";
     public string Donnees => Produit.Donnees;
@@ -34,6 +48,20 @@ public sealed class ReglagesVM : Section
     // Dans un processus à part : celui-ci doit se fermer pour que son dossier puisse partir.
     public ICommand DesinstallerCommande { get; } = new Commande(() =>
         Process.Start(Environment.ProcessPath!, Installation.ArgumentDesinstaller));
+
+    public IReadOnlyList<ChoixVM> Themes { get; } = [new("Comme Windows", (int)ChoixTheme.Windows), new("Clair", (int)ChoixTheme.Clair), new("Sombre", (int)ChoixTheme.Sombre)];
+
+    public ChoixVM Theme
+    {
+        get => Themes.First(t => t.Valeur == (int)_preferences.Theme);
+        set
+        {
+            if (value is null || value.Valeur == (int)_preferences.Theme)
+                return;
+            Regler(p => p.Theme = (ChoixTheme)value.Valeur);
+            Hygie.App.Theme.Choisir(Application.Current, _preferences.Theme);
+        }
+    }
 
     public bool IconeZone
     {

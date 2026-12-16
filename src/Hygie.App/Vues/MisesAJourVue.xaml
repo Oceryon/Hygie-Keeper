@@ -6,12 +6,12 @@
     <DockPanel Margin="32,28,32,20">
 
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Mises à jour" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Mises à jour" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="Les logiciels par winget, le gestionnaire de paquets de Windows ; les pilotes par Windows Update. Aucune autre source." />
         </StackPanel>
 
-        <TabControl Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
+        <TabControl SelectedIndex="{Binding Onglet}">
             <TabItem Header="Logiciels">
                 <DockPanel Margin="8">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
@@ -27,15 +27,15 @@
                     <DockPanel DockPanel.Dock="Top" Margin="2,0,0,10">
                         <Button DockPanel.Dock="Right" Content="Réinstaller…" Style="{StaticResource BoutonPrincipal}" Padding="12,4" Command="{Binding ReinstallerCommande}"
                                 Visibility="{Binding AReinstaller, Converter={StaticResource SiVrai}}" ToolTip="Désinstalle l'ancienne version, puis installe la nouvelle" />
-                        <Button DockPanel.Dock="Right" Content="Arrêter après celle-ci" Style="{StaticResource BoutonBase}" Padding="12,4" Command="{Binding ArreterCommande}"
+                        <Button DockPanel.Dock="Right" Content="Arrêter après celle-ci" Style="{StaticResource BoutonPetit}" Command="{Binding ArreterCommande}"
                                 Visibility="{Binding Installe, Converter={StaticResource SiVrai}}" ToolTip="L'installation en cours va jusqu'au bout ; les suivantes ne commencent pas" />
                         <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
 
-                    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,10,0,0">
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource Cadre}" Padding="14,10" Margin="0,10,0,0">
                         <StackPanel>
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="Mises à jour du Microsoft Store" Style="{StaticResource BoutonBase}" Padding="12,5" Command="{Binding OuvrirStoreCommande}"
+                                <Button DockPanel.Dock="Right" Content="Mises à jour du Microsoft Store" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirStoreCommande}"
                                         ToolTip="Le Store met à jour lui-même ses applications ; ce bouton ouvre sa page" />
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Chaque semaine, le" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
@@ -43,8 +43,8 @@
                                     <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
                                     <ComboBox ItemsSource="{Binding Planifiees.Heures}" SelectedItem="{Binding Planifiees.Heure}" Width="76" />
                                     <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,14,0" Foreground="{DynamicResource Texte}" />
-                                    <Button Content="Enregistrer" Style="{StaticResource BoutonBase}" Padding="12,5" Command="{Binding Planifiees.PlanifierCommande}" />
-                                    <Button Content="Arrêter" Style="{StaticResource BoutonBase}" Padding="12,5" Margin="8,0,0,0" Command="{Binding Planifiees.DeplanifierCommande}" />
+                                    <Button Content="Enregistrer" Style="{StaticResource BoutonBase}" Command="{Binding Planifiees.PlanifierCommande}" />
+                                    <Button Content="Arrêter" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding Planifiees.DeplanifierCommande}" />
                                 </StackPanel>
                             </DockPanel>
                             <!-- Quarante logiciels suivis ne doivent pas chasser la liste de l'écran. -->
@@ -57,7 +57,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource BoutonBase}" Padding="10,3" FontSize="12.5" Margin="0,0,6,6"
+                                        <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource BoutonPetit}" Margin="0,0,6,6"
                                                 Command="{Binding DataContext.Planifiees.RetirerCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="Ne plus suivre" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -74,7 +74,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource BoutonBase}" Padding="10,3" FontSize="12.5" Margin="0,0,6,6"
+                                            <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource BoutonPetit}" Margin="0,0,6,6"
                                                     Command="{Binding DataContext.ReproposerCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="Le proposer de nouveau" />
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -125,9 +125,9 @@
                     <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Pilotes.Graphiques}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,10">
+                                <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,10">
                                     <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="Page officielle" Style="{StaticResource BoutonBase}" Padding="12,5" Command="{Binding OuvrirPageCommande}"
+                                        <Button DockPanel.Dock="Right" Content="Page officielle" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirPageCommande}"
                                                 Visibility="{Binding APage, Converter={StaticResource SiVrai}}"
                                                 ToolTip="Windows Update ne propose souvent qu'une version ancienne du pilote graphique : le bon se prend chez le fabricant" />
                                         <StackPanel>
@@ -167,11 +167,11 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Pilote" Binding="{Binding Titre, Mode=OneWay}" Width="2*" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Matériel" Binding="{Binding Modele, Mode=OneWay}" Width="*" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Daté du" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille, Mode=OneWay}" SortMemberPath="TailleOctets" Width="80" IsReadOnly="True" />
-                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}" Width="*" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Pilote" Binding="{Binding Titre, Mode=OneWay}" Width="2*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Matériel" Binding="{Binding Modele, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Daté du" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille, Mode=OneWay}" SortMemberPath="TailleOctets" Width="80" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

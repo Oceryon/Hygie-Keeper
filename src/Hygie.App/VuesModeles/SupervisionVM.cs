@@ -141,7 +141,7 @@ public sealed class VeilleurVM : ObservableObject
 
     private static string Il_y_a(TimeSpan d) => d.TotalSeconds < 60 ? "à l'instant" : d.TotalMinutes < 60 ? $"il y a {d.TotalMinutes:N0} min" : $"il y a {d.TotalHours:N0} h";
 
-    public bool Contient(string texte) => $"{Nom} {Description} {Groupe}".Contains(texte, StringComparison.CurrentCultureIgnoreCase);
+    public bool Contient(string texte) => RechercheTexte.Contient($"{Nom} {Description} {Groupe}", texte);
 
     public override string ToString() => Nom;
 }
@@ -190,7 +190,6 @@ public sealed class SupervisionVM : Section
     private bool _affichee;
     private bool _charge;
     private bool _perime;
-    private int _onglet;
     private ListCollectionView _evenements = ParJour([]);
     private string _recherche = "";
     private string _rechercheVeilleurs = "";
@@ -203,6 +202,8 @@ public sealed class SupervisionVM : Section
 
     public override string Titre => "Supervision";
     public override string Icone => "";
+    public override IReadOnlyList<string> Onglets { get; } = ["Événements", "En direct", "Veilleurs"];
+    public override IEnumerable<(string, string, Action)> Contenu => Veilleurs.Select(v => (v.Nom, $"{v.Groupe} {v.Description}", new Action(() => AllerRegler(v.Veilleur))));
 
     public EnDirectVM EnDirect { get; } = new();
 
@@ -277,12 +278,15 @@ public sealed class SupervisionVM : Section
 
     public ICommand EnFondCommande { get; }
 
-    public int Onglet
+    public override int Onglet
     {
-        get => _onglet;
+        get => base.Onglet;
         set
         {
-            if (Changer(ref _onglet, value) && _affichee)
+            if (value == base.Onglet)
+                return;
+            base.Onglet = value;
+            if (_affichee)
                 MontrerOnglet();
         }
     }
@@ -398,7 +402,7 @@ public sealed class SupervisionVM : Section
                 var noms = CatalogueSupervision.Tous.ToDictionary(v => v.Id);
                 var retenus = lus.Select(e => new EvenementVM(e, noms.GetValueOrDefault(e.Veilleur), e.Date > (_vus ?? DateTime.MinValue), AllerRegler))
                     .Where(e => (int)e.Evenement.Gravite >= GraviteMinimale.Valeur && (Theme == Themes[0] || e.Groupe == Theme)
-                        && $"{e.Titre} {e.Detail} {e.NomVeilleur}".Contains(Recherche.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+                        && RechercheTexte.Contient($"{e.Titre} {e.Detail} {e.NomVeilleur}", Recherche)).ToList();
                 EvenementsParJour = ParJour(retenus.Take(Maximum).ToList());
                 Resume = Resumer(retenus, lus.Count);
                 _aMarquer = lecture;

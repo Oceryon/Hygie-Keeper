@@ -72,7 +72,8 @@ public sealed class VerificationTests
             + string.Concat(Directory.GetFiles(Path.Combine(Racine(), "src", "Hygie.App", "VuesModeles"), "*VM.cs").Select(File.ReadAllText));
         foreach (var page in VerificationGenerale.Toutes().Select(v => v.Page)
             .Concat(Hygie.Coeur.Supervision.CatalogueSupervision.Tous.Select(v => v.Page).Where(p => p.Length > 0)).Distinct())
-            Assert.Contains($"\"{page}\"", sections);
+            foreach (var nom in page.Split(" › "))
+                Assert.Contains($"\"{nom}\"", sections);
     }
 
     private static string Racine()

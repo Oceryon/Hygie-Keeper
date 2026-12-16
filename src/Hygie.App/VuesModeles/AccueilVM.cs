@@ -9,97 +9,138 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.App.VuesModeles;
 
-public sealed record LecteurVM(string Nom, string Detail, double PartUtilisee, bool Alerte);
+public sealed record LecteurVM(string Racine, string Nom, string Detail, double PartUtilisee, bool Alerte)
+{
+    public string Part => $"{PartUtilisee:N0} %";
+
+    public ICommand AnalyserCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<EspaceVM>().Examiner(Racine));
+
+    public override string ToString() => $"{Nom}, {Detail}";
+}
 
 public sealed record PassageVM(string Date, string Origine, string Libere);
 
+/// <summary>Une suggestion ou un événement, résumé sur une ligne de l'Accueil.</summary>
+public sealed record LigneAccueilVM(string Titre, string Detail);
+
+/// <summary>Une barre d'un histogramme ; la part va de 0 à 1, sur la plus haute.</summary>
+/// <param name="Valeur">Écrite au-dessus de la plus haute barre seulement ; les autres se lisent au survol.</param>
+public sealed record BarreVM(string Libelle, string Bulle, double Part, string Valeur)
+{
+    private const double HauteurMaximale = 92;
+
+    public double Hauteur => Part <= 0 ? 0 : Math.Max(3, Part * HauteurMaximale);
+
+    public override string ToString() => Bulle;
+
+    public static IReadOnlyList<BarreVM> Depuis(IReadOnlyList<PeriodeHistorique> periodes, Func<DateTime, string> libelle, Func<DateTime, string> nom)
+    {
+        long plusHaut = periodes.Count == 0 ? 0 : periodes.Max(p => p.Octets);
+        bool ecrit = false;
+        return periodes.Select(p =>
+        {
+            bool premier = !ecrit && plusHaut > 0 && p.Octets == plusHaut;
+            ecrit |= premier;
+            var passages = p.Passages switch { 0 => "aucun passage", 1 => "1 passage", _ => $"{p.Passages} passages" };
+            return new BarreVM(libelle(p.Debut), $"{nom(p.Debut)} : {(p.Passages == 0 ? passages : $"{FormatTaille.Texte(p.Octets)} libérés, {passages}")}",
+                plusHaut == 0 ? 0 : (double)p.Octets / plusHaut, premier ? FormatTaille.Texte(p.Octets) : "");
+        }).ToList();
+    }
+}
+
 public sealed class PointVerifieVM(PointVerifie point)
 {
+    public PointVerifie Point => point;
     public Niveau Niveau => point.Niveau;
     public string Sujet => point.Sujet;
     public string Detail => point.Detail;
     public bool EstAlerte => point.Niveau == Niveau.Alerte;
     public bool EstBon => point.Niveau == Niveau.Bon;
-    public bool AVoir => !EstBon;
 
-    public ICommand VoirCommande { get; } = new Commande(() =>
-        FenetrePrincipaleVM.Courante?.Aller(point.Page));
+    public ICommand VoirCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller(point.Page));
+
+    public override string ToString() => $"{Sujet} : {Detail}";
 }
 
 public sealed class AccueilVM : Section
 {
-    private string _verdict = "Passe en revue disques, matériel, mises à jour, nettoyage, démarrage et registre. Rien n'est modifié.";
+    private const int Semaines = 12, DerniersPassages = 5;
+
+    private string _titreEtat = "";
+    private string _verdict = "";
+    private Niveau? _etat;
     private bool _verifie;
+    private double _progression;
     private string _bilan = "";
+    private string _liberes = "";
     private string _planification = "";
     private string _resumeSuggestions = "";
+    private string _nombreSuggestions = "";
     private string _messageOutils = "";
     private string _resumeSupervision = "";
+    private string _nombreEvenements = "";
+    private LecteurVM? _lecteurSysteme;
+    private IReadOnlyList<BarreVM> _barres = [];
     private bool _affichee;
 
     public override string Titre => "Accueil";
     public override string Icone => "";
+    public override ICommand Rafraichir => VerifierCommande;
 
+    // --- État ---
+
+    /// <summary>Ce qui demande un regard, le plus important en haut.</summary>
     public ObservableCollection<PointVerifieVM> Points { get; } = [];
+
+    /// <summary>Ce qui va bien, en pastilles.</summary>
+    public ObservableCollection<PointVerifieVM> Bons { get; } = [];
     public ICommand VerifierCommande { get; }
 
-    public string Verdict
-    {
-        get => _verdict;
-        private set => Changer(ref _verdict, value);
-    }
+    public string TitreEtat { get => _titreEtat; private set => Changer(ref _titreEtat, value); }
+    public string Verdict { get => _verdict; private set => Changer(ref _verdict, value); }
 
-    public bool Verifie
-    {
-        get => _verifie;
-        private set => Changer(ref _verifie, value);
-    }
+    /// <summary>Vérification en cours.</summary>
+    public bool Verifie { get => _verifie; private set => Changer(ref _verifie, value); }
+    public double Progression { get => _progression; private set => Changer(ref _progression, value); }
+    public bool EstBon => _etat is Niveau.Bon or Niveau.Information;
+    public bool EstAlerte => _etat == Niveau.Alerte;
+
+    // --- Chiffres ---
+
+    public LecteurVM? LecteurSysteme { get => _lecteurSysteme; private set => Changer(ref _lecteurSysteme, value); }
+    public string Liberes { get => _liberes; private set => Changer(ref _liberes, value); }
+    public string NombreSuggestions { get => _nombreSuggestions; private set => Changer(ref _nombreSuggestions, value); }
+    public string NombreEvenements { get => _nombreEvenements; private set => Changer(ref _nombreEvenements, value); }
+    public ICommand VoirEspaceCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<EspaceVM>());
+    public ICommand VoirHistoriqueCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller("Historique"));
+
+    // --- Détails ---
 
     /// <summary>Les trois premières suggestions du dernier examen ; l'accueil n'en lance pas lui-même.</summary>
-    public ObservableCollection<string> Suggestions { get; } = [];
+    public ObservableCollection<LigneAccueilVM> Suggestions { get; } = [];
     public ICommand VoirSuggestionsCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<SuggestionsVM>());
-
-    public string ResumeSuggestions
-    {
-        get => _resumeSuggestions;
-        private set => Changer(ref _resumeSuggestions, value);
-    }
-
-    public ICommand VoirSupervisionCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<SupervisionVM>());
+    public string ResumeSuggestions { get => _resumeSuggestions; private set => Changer(ref _resumeSuggestions, value); }
 
     /// <summary>Les trois derniers événements à regarder depuis la dernière visite de la page Supervision.</summary>
-    public ObservableCollection<string> Evenements { get; } = [];
-
-    public string ResumeSupervision
-    {
-        get => _resumeSupervision;
-        private set => Changer(ref _resumeSupervision, value);
-    }
+    public ObservableCollection<LigneAccueilVM> Evenements { get; } = [];
+    public ICommand VoirSupervisionCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller("Supervision"));
+    public string ResumeSupervision { get => _resumeSupervision; private set => Changer(ref _resumeSupervision, value); }
 
     public ObservableCollection<LecteurVM> Lecteurs { get; } = [];
     public ObservableCollection<PassageVM> Passages { get; } = [];
 
+    /// <summary>Place libérée par semaine.</summary>
+    public IReadOnlyList<BarreVM> Barres { get => _barres; private set => Changer(ref _barres, value); }
+    public string Bilan { get => _bilan; private set => Changer(ref _bilan, value); }
+    public string Planification { get => _planification; private set => Changer(ref _planification, value); }
+
     public ICommand PointDeRestaurationCommande { get; }
     public ICommand NettoyageDeDisqueCommande { get; }
     public ICommand NettoyageComposantsCommande { get; }
+    public string MessageOutils { get => _messageOutils; private set => Changer(ref _messageOutils, value); }
 
-    public string Bilan
-    {
-        get => _bilan;
-        private set => Changer(ref _bilan, value);
-    }
-
-    public string Planification
-    {
-        get => _planification;
-        private set => Changer(ref _planification, value);
-    }
-
-    public string MessageOutils
-    {
-        get => _messageOutils;
-        private set => Changer(ref _messageOutils, value);
-    }
+    /// <summary>Pour le nombre du menu, tant que la page Suggestions n'a pas été ouverte.</summary>
+    public event Action<int>? SuggestionsComptees;
 
     public AccueilVM()
     {
@@ -118,7 +159,16 @@ public sealed class AccueilVM : Section
         NettoyageComposantsCommande = new Commande(() => MessageOutils = OutilsWindows.NettoyageDesComposants()
             ? "DISM nettoie le magasin de composants (WinSxS) : cela peut prendre plusieurs minutes ; la fenêtre reste ouverte pour lire le résultat."
             : "Élévation refusée : DISM n'a pas été lancé.");
+        MontrerDerniere();
     }
+
+    public override IEnumerable<(string, string, Action)> Contenu =>
+    [
+        ("Tout vérifier", "santé disques pilotes mises à jour contrôle examen", () => VerifierCommande.Execute(null)),
+        ("Point de restauration", "outils de Windows sauvegarde retour en arrière", () => { }),
+        ("Nettoyage de disque de Windows", "outils cleanmgr Windows.old", () => { }),
+        ("Nettoyer les composants (DISM)", "outils WinSxS magasin", () => { }),
+    ];
 
     public override void Desactiver() => _affichee = false;
 
@@ -129,67 +179,132 @@ public sealed class AccueilVM : Section
         ChargerLecteurs();
         ChargerHistorique();
         ChargerSuggestions();
-        var p = NettoyagePlanifie.Lire();
-        Planification = p is null
-            ? "Aucun nettoyage planifié (page Réglages pour en créer un)."
-            : $"Nettoyage planifié. {p.Texte}" + (p.Prochaine is { } d ? $" Prochain passage le {d:dd/MM/yyyy à HH:mm}." : "");
+        if (!Verifie)
+            MontrerDerniere();
+        _ = LirePlanificationAsync();
     }
+
+    /// <summary>Le Planificateur de Windows répond parfois lentement : hors du fil de la fenêtre.</summary>
+    private async Task LirePlanificationAsync()
+    {
+        var p = await Task.Run(() => NettoyagePlanifie.Lire());
+        Planification = p is null
+            ? "Aucun nettoyage automatique : il se règle dans les Réglages."
+            : p.Prochaine is { } d ? $"Prochain nettoyage automatique le {d:dddd d MMMM à HH:mm}." : p.Texte;
+    }
+
+    // --- Tout vérifier ---
 
     private async Task VerifierAsync()
     {
         Verifie = true;
         Points.Clear();
+        Bons.Clear();
+        Progression = 0;
+        Etat(null);
         var verifications = VerificationGenerale.Toutes();
-        int restantes = verifications.Count;
-        Verdict = "Vérification…";
+        int faites = 0;
+        TitreEtat = "Vérification…";
+        Verdict = "Disques, matériel, mises à jour, nettoyage, démarrage et registre. Rien n'est modifié.";
         try
         {
             await VerificationGenerale.ExecuterAsync(verifications, points => System.Windows.Application.Current.Dispatcher.Invoke(() =>
             {
-                foreach (var p in points)
-                {
-                    // Le plus important en haut, au fil des arrivées.
-                    int rang = 0;
-                    while (rang < Points.Count && Points[rang].Niveau >= p.Niveau)
-                        rang++;
-                    Points.Insert(rang, new PointVerifieVM(p));
-                }
-                if (--restantes > 0)
-                    Verdict = $"Vérification… encore {restantes}.";
+                Ranger(points);
+                Progression = 100.0 * ++faites / verifications.Count;
             }), CancellationToken.None);
-            int alertes = Points.Count(p => p.EstAlerte), infos = Points.Count(p => p.AVoir && !p.EstAlerte);
-            Verdict = (alertes, infos) switch
-            {
-                (0, 0) => $"Rien à faire. Vérifié à {DateTime.Now:HH:mm}.",
-                (0, _) => $"Rien d'urgent ; {infos} point(s) à regarder si tu veux. Vérifié à {DateTime.Now:HH:mm}.",
-                _ => $"{alertes} point(s) à traiter" + (infos > 0 ? $", {infos} à regarder si tu veux" : "") + $". Vérifié à {DateTime.Now:HH:mm}.",
-            };
+            var lue = new DerniereVerification(DateTime.Now, Points.Concat(Bons).Select(p => p.Point).ToList());
+            await Task.Run(lue.Enregistrer);
+            Conclure(lue.Date);
         }
         finally { Verifie = false; }
     }
 
+    private void Ranger(IReadOnlyList<PointVerifie> points)
+    {
+        foreach (var p in points)
+        {
+            if (p.Niveau == Niveau.Bon)
+            {
+                Bons.Add(new PointVerifieVM(p));
+                continue;
+            }
+            // Le plus important en haut, au fil des arrivées.
+            int rang = 0;
+            while (rang < Points.Count && Points[rang].Niveau >= p.Niveau)
+                rang++;
+            Points.Insert(rang, new PointVerifieVM(p));
+        }
+    }
+
+    private void MontrerDerniere()
+    {
+        var derniere = DerniereVerification.Lire();
+        Points.Clear();
+        Bons.Clear();
+        if (derniere is null || derniere.EstAncienne(DateTime.Now))
+        {
+            Etat(null);
+            TitreEtat = "Un coup d'œil ?";
+            Verdict = (derniere is null ? "" : $"La dernière vérification date du {derniere.Date:d MMMM}. ")
+                + "Hygie passe en revue disques, matériel, mises à jour, nettoyage, démarrage et registre. Rien n'est modifié.";
+            return;
+        }
+        Ranger(derniere.Points);
+        Conclure(derniere.Date);
+    }
+
+    private void Conclure(DateTime date)
+    {
+        int alertes = Points.Count(p => p.EstAlerte), infos = Points.Count - alertes;
+        var quand = date.Date == DateTime.Today ? $"Vérifié aujourd'hui à {date:HH:mm}." : $"Vérifié le {date:dddd d MMMM à HH:mm}.";
+        Etat(alertes > 0 ? Niveau.Alerte : infos > 0 ? Niveau.Information : Niveau.Bon);
+        (TitreEtat, Verdict) = (alertes, infos) switch
+        {
+            (0, 0) => ("Rien à faire", quand),
+            (0, 1) => ("Rien d'urgent", $"Un point à regarder si tu veux. {quand}"),
+            (0, _) => ("Rien d'urgent", $"{infos} points à regarder si tu veux. {quand}"),
+            (1, _) => ("Un point à traiter", quand),
+            _ => ($"{alertes} points à traiter", quand),
+        };
+    }
+
+    private void Etat(Niveau? etat)
+    {
+        _etat = etat;
+        Signaler(nameof(EstBon));
+        Signaler(nameof(EstAlerte));
+    }
+
+    // --- Résumés ---
+
     private void ChargerSupervision()
     {
         Evenements.Clear();
-        var preferences = Preferences.Lire();
-        if (!preferences.SupervisionActive)
+        if (!Preferences.Lire().SupervisionActive)
         {
-            ResumeSupervision = "En pause : rien n'est regardé, rien n'est noté.";
+            NombreEvenements = "En pause";
+            ResumeSupervision = "Rien n'est regardé, rien n'est noté.";
             return;
         }
         try
         {
             var nouveaux = Ronde.Nouveaux();
             foreach (var e in nouveaux.Take(3))
-                Evenements.Add($"{e.Date:dd/MM HH:mm} · {e.Titre}");
+                Evenements.Add(new(e.Titre, e.Date.Date == DateTime.Today ? $"{e.Date:HH:mm}" : $"{e.Date:dd/MM HH:mm}"));
+            NombreEvenements = nouveaux.Count == 0 ? "Aucun" : $"{nouveaux.Count:N0}";
             ResumeSupervision = nouveaux.Count switch
             {
                 0 => "Rien à regarder depuis ta dernière visite.",
-                <= 3 => "Depuis ta dernière visite.",
-                _ => $"Les trois derniers sur {nouveaux.Count}, depuis ta dernière visite.",
+                <= 3 => "",
+                _ => $"et {nouveaux.Count - 3:N0} autre(s) depuis ta dernière visite.",
             };
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ResumeSupervision = $"Journal illisible pour l'instant : {e.Message}"; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            NombreEvenements = "?";
+            ResumeSupervision = $"Journal illisible pour l'instant : {e.Message}";
+        }
     }
 
     private void ChargerSuggestions()
@@ -197,17 +312,20 @@ public sealed class AccueilVM : Section
         Suggestions.Clear();
         if (Examen.Dernier() is not { } dernier)
         {
+            NombreSuggestions = "À voir";
             ResumeSuggestions = "Des décisions à prendre pour garder ce PC propre : vieux téléchargements, programmes oubliés, dossiers qui gonflent.";
             return;
         }
         var restantes = Reponses.Filtrer(dernier.Suggestions, Preferences.Lire().SuggestionsEcartees, DateTime.Now);
         foreach (var s in restantes.Take(3))
-            Suggestions.Add(s.Taille > 0 ? $"{s.Titre} · {FormatTaille.Texte(s.Taille)}" : s.Titre);
+            Suggestions.Add(new(s.Titre, s.Taille > 0 ? FormatTaille.Texte(s.Taille) : ""));
+        NombreSuggestions = restantes.Count == 0 ? "Aucune" : $"{restantes.Count:N0}";
+        SuggestionsComptees?.Invoke(restantes.Count);
         ResumeSuggestions = restantes.Count switch
         {
-            0 => $"Rien à proposer, d'après l'examen du {dernier.Date:dd/MM/yyyy}.",
-            <= 3 => $"Examen du {dernier.Date:dd/MM/yyyy}.",
-            _ => $"Les trois premières sur {restantes.Count}, d'après l'examen du {dernier.Date:dd/MM/yyyy}.",
+            0 => $"Rien à proposer, d'après l'examen du {dernier.Date:d MMMM}.",
+            <= 3 => "",
+            _ => $"et {restantes.Count - 3:N0} autre(s), d'après l'examen du {dernier.Date:d MMMM}.",
         };
     }
 
@@ -223,13 +341,15 @@ public sealed class AccueilVM : Section
                     continue;
                 double partLibre = (double)d.AvailableFreeSpace / d.TotalSize;
                 var nom = d.VolumeLabel is { Length: > 0 } etiquette ? $"{d.Name.TrimEnd('\\')} {etiquette}" : d.Name.TrimEnd('\\');
-                Lecteurs.Add(new LecteurVM(nom,
+                Lecteurs.Add(new LecteurVM(d.Name, nom,
                     $"{FormatTaille.Texte(d.AvailableFreeSpace)} libres sur {FormatTaille.Texte(d.TotalSize)}",
                     100 * (1 - partLibre), partLibre < seuil));
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
         }
+        var systeme = Path.GetPathRoot(Environment.SystemDirectory);
+        LecteurSysteme = Lecteurs.FirstOrDefault(l => l.Racine.Equals(systeme, StringComparison.OrdinalIgnoreCase)) ?? Lecteurs.FirstOrDefault();
     }
 
     private void ChargerHistorique()
@@ -237,11 +357,13 @@ public sealed class AccueilVM : Section
         var historique = Historique.Lire();
         long total = historique.Sum(h => h.Octets);
         long mois = historique.Where(h => h.Date > DateTime.Now.AddDays(-30)).Sum(h => h.Octets);
+        Liberes = FormatTaille.Texte(mois);
         Bilan = historique.Count == 0
             ? "Aucun nettoyage enregistré pour l'instant."
-            : $"{FormatTaille.Texte(mois)} libérés ces 30 derniers jours, {FormatTaille.Texte(total)} depuis le {historique[0].Date:dd/MM/yyyy} ({historique.Count} passages).";
+            : $"{FormatTaille.Texte(total)} en {historique.Count:N0} passage(s) depuis le {historique[0].Date:d MMMM yyyy}.";
+        Barres = BarreVM.Depuis(Historique.ParSemaine(historique, Semaines, DateTime.Now), d => $"{d:dd/MM}", d => $"Semaine du {d:d MMMM}");
         Passages.Clear();
-        foreach (var h in historique.TakeLast(8).Reverse())
-            Passages.Add(new PassageVM($"{h.Date:dd/MM/yyyy HH:mm}", h.Origine, FormatTaille.Texte(h.Octets)));
+        foreach (var h in historique.TakeLast(DerniersPassages).Reverse())
+            Passages.Add(new PassageVM($"{h.Date:dd/MM HH:mm}", h.Origine, FormatTaille.Texte(h.Octets)));
     }
 }

@@ -1,136 +1,236 @@
 <UserControl x:Class="Hygie.App.Vues.AccueilVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <UserControl.Resources>
+        <Style x:Key="IconeTuile" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Icones}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <DataTemplate x:Key="Ligne">
+            <DockPanel Margin="0,7,0,0">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Style="{StaticResource Discret}" Margin="12,0,0,0" />
+                <TextBlock Text="{Binding Titre}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32,28,32,20">
-            <TextBlock Text="Accueil" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,18" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="L'essentiel d'un coup d'œil." />
+        <StackPanel Margin="32,26,32,24" MaxWidth="1180" HorizontalAlignment="Stretch">
 
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,18">
+            <!-- L'état du PC, d'après la dernière vérification -->
+            <Border Style="{StaticResource Cadre}" Padding="22,20" CornerRadius="16">
                 <StackPanel>
                     <DockPanel>
-                        <Button DockPanel.Dock="Left" Content="Tout vérifier" Style="{StaticResource BoutonPrincipal}" Command="{Binding VerifierCommande}" />
-                        <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
+                        <Border DockPanel.Dock="Left" Width="60" Height="60" CornerRadius="30" Margin="0,0,20,0" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource Degrade}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource DegradeAlerte}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding EstBon}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource Reussite}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock FontFamily="{StaticResource Icones}" FontSize="28" Foreground="{DynamicResource Carte}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="&#xE721;" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                                                <Setter Property="Text" Value="&#xE7BA;" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding EstBon}" Value="True">
+                                                <Setter Property="Text" Value="&#xE73E;" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+                        <Button DockPanel.Dock="Right" Content="Tout vérifier" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Margin="20,0,0,0"
+                                VerticalAlignment="Center" Command="{Binding VerifierCommande}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TitreEtat}" Style="{StaticResource TitrePage}" Margin="0" />
+                            <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
+                        </StackPanel>
                     </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Points}" Margin="0,6,0,0">
+                    <ProgressBar Value="{Binding Progression, Mode=OneWay}" Margin="0,18,0,0" Visibility="{Binding Verifie, Converter={StaticResource SiVrai}}" />
+                    <ItemsControl ItemsSource="{Binding Points}" Margin="0,8,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <DockPanel Margin="4,6,0,0" MinHeight="30">
-                                    <TextBlock DockPanel.Dock="Left" FontFamily="Segoe Fluent Icons" FontSize="16" Width="30" VerticalAlignment="Center">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Text" Value="&#xE946;" />
-                                                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding EstBon}" Value="True">
-                                                        <Setter Property="Text" Value="&#xE73E;" />
-                                                        <Setter Property="Foreground" Value="{DynamicResource Reussite}" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding EstAlerte}" Value="True">
-                                                        <Setter Property="Text" Value="&#xE7BA;" />
-                                                        <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <Button DockPanel.Dock="Right" Content="Voir" Style="{StaticResource BoutonBase}" Padding="14,3" Command="{Binding VoirCommande}"
-                                            Visibility="{Binding AVoir, Converter={StaticResource SiVrai}}" />
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Sujet}" Width="150" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource Texte}" />
-                                </DockPanel>
+                                <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,8,0,0">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="16" Width="30" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="&#xE946;" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                                                            <Setter Property="Text" Value="&#xE7BA;" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Button DockPanel.Dock="Right" Content="Voir" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding VoirCommande}" />
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Sujet}" Width="150" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Bons}" Focusable="False">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Setter Property="Margin" Value="0,14,0,0" />
+                                <Style.Triggers>
+                                    <Trigger Property="HasItems" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Puce}" Command="{Binding VoirCommande}" ToolTip="{Binding Detail}" app:Habillage.Icone="&#xE73E;" Content="{Binding Sujet}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
             </Border>
 
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,18">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Voir" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" VerticalAlignment="Top"
-                            Command="{Binding VoirSuggestionsCommande}" />
-                    <TextBlock DockPanel.Dock="Left" Text="&#xE82F;" FontFamily="{StaticResource Icones}" FontSize="16" Width="30" Margin="0,3,0,0" Foreground="{DynamicResource Accent}" />
+            <!-- Quatre chiffres, quatre portes -->
+            <UniformGrid Rows="1" Margin="-6,12,-6,0">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirEspaceCommande}">
                     <StackPanel>
-                        <TextBlock Text="Suggestions" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                        <ItemsControl ItemsSource="{Binding Suggestions}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="{Binding ResumeSuggestions}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEDA2;" Style="{StaticResource IconeTuile}" />
+                            <TextBlock Text="Place occupée" Style="{StaticResource Discret}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding LecteurSysteme.Part}" Style="{StaticResource ChiffreTuile}" />
+                        <TextBlock Text="{Binding LecteurSysteme.Nom}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                </DockPanel>
-            </Border>
-
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,18">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Voir" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" VerticalAlignment="Top"
-                            Command="{Binding VoirSupervisionCommande}" />
-                    <TextBlock DockPanel.Dock="Left" Text="&#xE7B3;" FontFamily="{StaticResource Icones}" FontSize="16" Width="30" Margin="0,3,0,0" Foreground="{DynamicResource Accent}" />
+                </Button>
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirHistoriqueCommande}">
                     <StackPanel>
-                        <TextBlock Text="Supervision" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                        <ItemsControl ItemsSource="{Binding Evenements}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Text="{Binding ResumeSupervision}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEA99;" Style="{StaticResource IconeTuile}" />
+                            <TextBlock Text="Libérés" Style="{StaticResource Discret}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Liberes}" Style="{StaticResource ChiffreTuile}" />
+                        <TextBlock Text="en trente jours" Style="{StaticResource Petit}" />
                     </StackPanel>
-                </DockPanel>
-            </Border>
+                </Button>
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSuggestionsCommande}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE82F;" Style="{StaticResource IconeTuile}" />
+                            <TextBlock Text="Suggestions" Style="{StaticResource Discret}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding NombreSuggestions}" Style="{StaticResource ChiffreTuile}" />
+                        <TextBlock Text="à décider" Style="{StaticResource Petit}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSupervisionCommande}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7B3;" Style="{StaticResource IconeTuile}" />
+                            <TextBlock Text="Événements" Style="{StaticResource Discret}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding NombreEvenements}" Style="{StaticResource ChiffreTuile}" />
+                        <TextBlock Text="depuis ta visite" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
 
-            <TextBlock Text="Lecteurs" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
-            <ItemsControl ItemsSource="{Binding Lecteurs}">
+            <UniformGrid Rows="1" Margin="-6,0,-6,0">
+                <Border Style="{StaticResource CadrePlein}" Margin="6">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
+                            <Button DockPanel.Dock="Right" Content="Tout voir" Style="{StaticResource BoutonNu}" Command="{Binding VoirSuggestionsCommande}" AutomationProperties.Name="Voir toutes les suggestions" />
+                            <TextBlock Text="Suggestions" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Suggestions}" ItemTemplate="{StaticResource Ligne}" Focusable="False" />
+                            <TextBlock Text="{Binding ResumeSuggestions}" TextWrapping="Wrap" Margin="0,7,0,0" Style="{StaticResource Discret}" Visibility="{Binding ResumeSuggestions, Converter={StaticResource SiTexte}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CadrePlein}" Margin="6">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
+                            <Button DockPanel.Dock="Right" Content="Tout voir" Style="{StaticResource BoutonNu}" Command="{Binding VoirSupervisionCommande}" AutomationProperties.Name="Voir tous les événements" />
+                            <TextBlock Text="Supervision" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Evenements}" ItemTemplate="{StaticResource Ligne}" Focusable="False" />
+                            <TextBlock Text="{Binding ResumeSupervision}" TextWrapping="Wrap" Margin="0,7,0,0" Style="{StaticResource Discret}" Visibility="{Binding ResumeSupervision, Converter={StaticResource SiTexte}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </UniformGrid>
+
+            <TextBlock Text="Lecteurs" Style="{StaticResource TitreSection}" />
+            <ItemsControl ItemsSource="{Binding Lecteurs}" Margin="-6,0" Focusable="False">
                 <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
+                    <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8"
-                                Padding="14,10" Margin="0,0,10,10" Width="300">
+                        <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding AnalyserCommande}" ToolTip="Voir ce qui prend de la place" AutomationProperties.Name="{Binding}">
                             <StackPanel>
-                                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" Height="8" Margin="0,6" BorderThickness="0" Background="{DynamicResource Fond}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Part}" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{Binding Nom}" Style="{StaticResource TitreCarte}" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" Margin="0,9,0,8">
                                     <ProgressBar.Style>
-                                        <Style TargetType="ProgressBar">
-                                            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                                        <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Alerte}" Value="True">
-                                                    <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource DegradeAlerte}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </ProgressBar.Style>
                                 </ProgressBar>
-                                <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TexteDiscret}" />
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Discret}" />
                             </StackPanel>
-                        </Border>
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Text="Place libérée" FontSize="17" FontWeight="SemiBold" Margin="0,10,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10">
+            <TextBlock Text="Place libérée" Style="{StaticResource TitreSection}" />
+            <Border Style="{StaticResource CadrePlein}">
                 <StackPanel>
-                    <TextBlock Text="{Binding Bilan}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                    <TextBlock Text="{Binding Planification}" TextWrapping="Wrap" Margin="0,4,0,6" Foreground="{DynamicResource TexteDiscret}" />
-                    <ItemsControl ItemsSource="{Binding Passages}">
+                    <TextBlock Text="{Binding Bilan}" TextWrapping="Wrap" Style="{StaticResource TitreCarte}" />
+                    <TextBlock Text="{Binding Planification}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
+                    <TextBlock Text="Par semaine, sur trois mois" Style="{StaticResource Petit}" Margin="0,16,0,0" />
+                    <ItemsControl ItemsSource="{Binding Barres}" Style="{StaticResource Histogramme}" Margin="0,4,0,0" />
+                    <ItemsControl ItemsSource="{Binding Passages}" Margin="0,16,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,2">
+                                <Grid Margin="0,3">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="100" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Date}" Foreground="{DynamicResource TexteDiscret}" />
+                                    <TextBlock Text="{Binding Date}" Style="{StaticResource Discret}" />
                                     <TextBlock Grid.Column="1" Text="{Binding Origine}" Foreground="{DynamicResource Texte}" />
                                     <TextBlock Grid.Column="2" Text="{Binding Libere}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
                                 </Grid>
@@ -140,14 +240,14 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Outils de Windows" FontSize="17" FontWeight="SemiBold" Margin="0,18,0,4" Foreground="{DynamicResource Texte}" />
-            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TexteDiscret}"
+            <TextBlock Text="Outils de Windows" Style="{StaticResource TitreSection}" />
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" Style="{StaticResource Discret}"
                        Text="Pour ce qu'Hygie ne refait pas exprès : les fichiers système et le magasin de composants sont mieux traités par Windows lui-même." />
             <WrapPanel>
-                <Button Content="Créer un point de restauration" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding PointDeRestaurationCommande}"
+                <Button Content="Créer un point de restauration" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE81C;" Margin="0,0,10,10" Command="{Binding PointDeRestaurationCommande}"
                         ToolTip="À faire avant de désinstaller un programme important ou de changer un service" />
-                <Button Content="Nettoyage de disque de Windows" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding NettoyageDeDisqueCommande}" />
-                <Button Content="Nettoyer les composants (DISM)" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding NettoyageComposantsCommande}" />
+                <Button Content="Nettoyage de disque de Windows" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xEDA2;" Margin="0,0,10,10" Command="{Binding NettoyageDeDisqueCommande}" />
+                <Button Content="Nettoyer les composants (DISM)" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE90F;" Margin="0,0,10,10" Command="{Binding NettoyageComposantsCommande}" />
             </WrapPanel>
             <TextBlock Text="{Binding MessageOutils}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}"
                        Visibility="{Binding MessageOutils, Converter={StaticResource SiTexte}}" />

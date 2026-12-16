@@ -3,12 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,28,32,20" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Text="Réglages" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,18" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
+            <TextBlock Text="Réglages" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="Le comportement de l'application, le nettoyage de chaque semaine et ce qu'il ne touche jamais. Le thème clair ou sombre suit celui de Windows." />
 
-            <TextBlock Text="Zone de notification" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <TextBlock Text="Zone de notification" Style="{StaticResource TitreSection}" />
+            <Border Style="{StaticResource Cadre}" Padding="16">
                 <StackPanel>
                     <CheckBox IsChecked="{Binding IconeZone}" Content="Afficher l'icône d'Hygie en bas à droite, près de l'horloge" />
                     <StackPanel Margin="26,0,0,0" IsEnabled="{Binding IconeZone}">
@@ -16,15 +16,15 @@
                         <CheckBox IsChecked="{Binding LancerAvecWindows}" Margin="0,8,0,0" Content="Démarrer avec Windows, directement dans la zone" />
                     </StackPanel>
                     <DockPanel Margin="0,12,0,0">
-                        <Button DockPanel.Dock="Right" Content="Ouvrir" Style="{StaticResource BoutonBase}" Padding="14,3" Margin="12,0,0,0" Command="{Binding VoirSupervisionCommande}" />
+                        <Button DockPanel.Dock="Right" Content="Ouvrir" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding VoirSupervisionCommande}" />
                         <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}"
                                    Text="Ce qu'Hygie surveille tant qu'elle tourne, disques presque pleins compris, se règle dans la page Supervision." />
                     </DockPanel>
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Droits d'administrateur" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <TextBlock Text="Droits d'administrateur" Style="{StaticResource TitreSection}" />
+            <Border Style="{StaticResource Cadre}" Padding="16">
                 <StackPanel>
                     <CheckBox IsChecked="{Binding OuvrirEnAdministrateur}" IsEnabled="{Binding PeutOuvrirEnAdministrateur}"
                               Content="Toujours ouvrir Hygie en administrateur, sans que Windows le demande à chaque fois" />
@@ -37,8 +37,8 @@
             </Border>
 
             <StackPanel DataContext="{Binding Planification}">
-                <TextBlock Text="Nettoyage planifié" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
-                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <TextBlock Text="Nettoyage planifié" Style="{StaticResource TitreSection}" />
+                <Border Style="{StaticResource Cadre}" Padding="16">
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Margin="0,0,0,10"
                                    Text="Une fois par semaine, sans fenêtre : les catégories du Nettoyage cochées par défaut, sauf celles que tu y as décochées et celles dont un logiciel est ouvert. Rattrapé au démarrage suivant si le PC était éteint, jamais sur batterie. Chaque passage a son journal." />
@@ -59,10 +59,10 @@
             </StackPanel>
 
             <StackPanel DataContext="{Binding Exclusions}">
-                <TextBlock Text="Exclusions du nettoyage" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,4" Foreground="{DynamicResource Texte}" />
+                <TextBlock Text="Exclusions du nettoyage" Style="{StaticResource TitreSection}" />
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource TexteDiscret}"
                            Text="Ce qui est listé ici n'est jamais supprimé, ni par le Nettoyage, ni par la Confidentialité, ni par le nettoyage planifié. Un dossier protège tout son contenu." />
-                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="10">
+                <Border Style="{StaticResource Cadre}" Padding="10">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                             <Button Content="Exclure un dossier…" Style="{StaticResource BoutonBase}" Command="{Binding ExclureDossierCommande}" />
@@ -70,15 +70,15 @@
                             <Button Content="Retirer" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RetirerExclusionCommande}" />
                         </StackPanel>
                         <ListBox ItemsSource="{Binding ListeExclusions}" SelectedItem="{Binding ExclusionSelectionnee}" MinHeight="60" MaxHeight="160"
-                                 BorderThickness="0" FontFamily="Cascadia Mono, Consolas" FontSize="12.5" />
+                                 BorderThickness="0" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5" />
                     </DockPanel>
                 </Border>
                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource Alerte}"
                            Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
             </StackPanel>
 
-            <TextBlock Text="Suivi détaillé" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <TextBlock Text="Suivi détaillé" Style="{StaticResource TitreSection}" />
+            <Border Style="{StaticResource Cadre}" Padding="16">
                 <StackPanel>
                     <CheckBox IsChecked="{Binding SuiviDetaille}" Content="Noter tout ce que fait Hygie, pour comprendre un problème après coup" />
                     <TextBlock TextWrapping="Wrap" Margin="26,6,0,10" Foreground="{DynamicResource TexteDiscret}"
@@ -90,8 +90,8 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="À propos" FontSize="17" FontWeight="SemiBold" Margin="0,20,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <TextBlock Text="À propos" Style="{StaticResource TitreSection}" />
+            <Border Style="{StaticResource Cadre}" Padding="16">
                 <StackPanel>
                     <TextBlock Text="{Binding Version, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                     <TextBlock Text="Logiciel libre, licence GPL version 3 ou ultérieure." Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" />

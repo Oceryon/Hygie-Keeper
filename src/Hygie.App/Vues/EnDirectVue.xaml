@@ -4,32 +4,30 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="14">
             <UniformGrid Columns="2" Margin="0,0,0,16">
-                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                <Border Style="{StaticResource Cadre}" Padding="16" Margin="0,0,8,0">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding CpuTexte}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                             <TextBlock Text="Processeur" Foreground="{DynamicResource TexteDiscret}" />
                         </DockPanel>
-                        <ProgressBar Value="{Binding Cpu, Mode=OneWay}" Height="10" Margin="0,8,0,0" Foreground="{DynamicResource Accent}"
-                                     Background="{DynamicResource Fond}" BorderThickness="0" />
+                        <ProgressBar Value="{Binding Cpu, Mode=OneWay}" Margin="0,8,0,0" />
                         <TextBlock Text="Température : non lisible sans pilote dédié ; Hygie n'en installe pas." FontSize="12" Margin="0,8,0,0"
                                    TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
                     </StackPanel>
                 </Border>
-                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="8,0,0,0">
+                <Border Style="{StaticResource Cadre}" Padding="16" Margin="8,0,0,0">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding MemoireTexte}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                             <TextBlock Text="Mémoire" Foreground="{DynamicResource TexteDiscret}" />
                         </DockPanel>
-                        <ProgressBar Value="{Binding MemoirePart, Mode=OneWay}" Height="10" Margin="0,8,0,0" Foreground="{DynamicResource Accent}"
-                                     Background="{DynamicResource Fond}" BorderThickness="0" />
+                        <ProgressBar Value="{Binding MemoirePart, Mode=OneWay}" Margin="0,8,0,0" />
                     </StackPanel>
                 </Border>
             </UniformGrid>
 
-            <TextBlock Text="Programmes les plus actifs" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="12,6">
+            <TextBlock Text="Programmes les plus actifs" Style="{StaticResource TitreSection}" />
+            <Border Style="{StaticResource Cadre}" Padding="12,6">
                 <ItemsControl ItemsSource="{Binding Programmes}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -57,14 +55,14 @@
             </Border>
 
             <DockPanel Margin="0,20,0,8">
-                <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" Padding="10,3"
+                <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonPetit}"
                         Command="{Binding RelancerEnAdminCommande}" Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" />
-                <TextBlock Text="Disques" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                <TextBlock Text="Disques" Style="{StaticResource TitreSection}" Margin="0" />
             </DockPanel>
             <ItemsControl ItemsSource="{Binding Disques}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Sante}" FontWeight="SemiBold" VerticalAlignment="Center">
                                     <TextBlock.Style>

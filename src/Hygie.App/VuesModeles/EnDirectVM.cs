@@ -27,6 +27,10 @@ public sealed class EnDirectVM : ObservableObject
     private double _memoirePart;
     private string _memoireTexte = "";
     private bool _disquesCharges;
+    private IReadOnlyList<double> _cpuPasse = [], _memoirePasse = [], _recuPasse = [];
+    private readonly DebitReseau _reseau = new();
+    private string _reseauTexte = "";
+    private string _reseauEnvoi = "";
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<ProgrammeActifVM> Programmes { get; } = [];
@@ -41,6 +45,19 @@ public sealed class EnDirectVM : ObservableObject
                 Signaler(nameof(CpuTexte));
         }
     }
+
+    /// <summary>Mesures gardées pour les courbes : trois minutes, une toutes les deux secondes.</summary>
+    public const int Mesures = 90;
+
+    public IReadOnlyList<double> CpuPasse { get => _cpuPasse; private set => Changer(ref _cpuPasse, value); }
+    public IReadOnlyList<double> MemoirePasse { get => _memoirePasse; private set => Changer(ref _memoirePasse, value); }
+
+    /// <summary>Octets reçus par seconde, toutes cartes réseau réunies.</summary>
+    public IReadOnlyList<double> RecuPasse { get => _recuPasse; private set => Changer(ref _recuPasse, value); }
+    public string ReseauTexte { get => _reseauTexte; private set => Changer(ref _reseauTexte, value); }
+    public string ReseauEnvoi { get => _reseauEnvoi; private set => Changer(ref _reseauEnvoi, value); }
+
+    private static IReadOnlyList<double> Suivante(IReadOnlyList<double> passe, double valeur) => [.. passe.Skip(Math.Max(0, passe.Count - Mesures + 1)), valeur];
 
     public string CpuTexte => $"{_cpu:N0} %";
 
@@ -79,10 +96,15 @@ public sealed class EnDirectVM : ObservableObject
         _mesureEnCours = true;
         try
         {
-            var etat = await Task.Run(_moniteur.Mesurer);
+            var (etat, debit) = await Task.Run(() => (_moniteur.Mesurer(), _reseau.Mesurer()));
             Cpu = etat.Cpu;
             MemoirePart = etat.MemoireTotale == 0 ? 0 : 100.0 * etat.MemoireUtilisee / etat.MemoireTotale;
             MemoireTexte = $"{FormatTaille.Texte(etat.MemoireUtilisee)} sur {FormatTaille.Texte(etat.MemoireTotale)}";
+            CpuPasse = Suivante(CpuPasse, Cpu);
+            MemoirePasse = Suivante(MemoirePasse, MemoirePart);
+            RecuPasse = Suivante(RecuPasse, debit.Recu);
+            ReseauTexte = $"{FormatTaille.Texte((long)debit.Recu)}/s";
+            ReseauEnvoi = $"Envoi : {FormatTaille.Texte((long)debit.Envoye)}/s";
             var haut = etat.Programmes
                 .OrderByDescending(p => Math.Round(p.Cpu, 1)).ThenByDescending(p => p.Memoire)
                 .Take(15)

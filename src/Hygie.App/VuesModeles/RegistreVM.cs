@@ -77,6 +77,7 @@ public sealed class RegistreVM : Section
 
     public override string Titre => "Registre";
     public override string Icone => "\uE90F";
+    public override ICommand Rafraichir => AnalyserCommande;
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ICommand AnalyserCommande { get; }
