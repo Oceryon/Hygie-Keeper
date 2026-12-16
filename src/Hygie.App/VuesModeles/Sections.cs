@@ -103,6 +103,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
                     _visitees.RemoveAt(0);
             }
             ancienne.Desactiver();
+            ((AccueilVM)Sections[0]).NoterVisite(ancienne.Titre);
             _silence?.Dispose();
             // Ces deux pages manient des fichiers qu'on veut faire disparaître : leur nom n'entre pas dans le suivi.
             _silence = value is BroyeurVM or ProtectionVM ? Suivi.Taire() : null;

@@ -173,6 +173,31 @@ public sealed class AccueilVM : Section
 
     public override void Desactiver() => _affichee = false;
 
+    private readonly HashSet<string> _pagesVues = [];
+    private bool _premiere = true;
+
+    /// <summary>La page a été quittée : ce que la dernière vérification en disait a pu changer.</summary>
+    public void NoterVisite(string titre) => _pagesVues.Add(titre);
+
+    /// <summary>Refait en silence les seuls points dont la page vient d'être visitée ; tous à l'ouverture, Hygie ayant pu être fermée entre-temps.</summary>
+    private async Task RelireAsync()
+    {
+        var vues = _premiere ? VerificationGenerale.Toutes().Select(v => v.Page.Split(" › ")[0]).ToList() : _pagesVues.ToList();
+        _pagesVues.Clear();
+        _premiere = false;
+        // Les images de la documentation montrent un PC inventé.
+        if (Demonstration.Active || Verifie || DerniereVerification.Lire() is not { } derniere || derniere.EstAncienne(DateTime.Now)
+            || derniere.ARefaire(VerificationGenerale.Toutes(), vues) is not { Count: > 0 } refaire)
+            return;
+        var points = new System.Collections.Concurrent.ConcurrentBag<PointVerifie>();
+        await VerificationGenerale.ExecuterAsync(refaire, lus => { foreach (var p in lus) points.Add(p); }, CancellationToken.None);
+        // Une vérification complète, lancée entre-temps, en sait plus.
+        if (Verifie || DerniereVerification.Lire() is not { } actuelle || actuelle.Date != derniere.Date)
+            return;
+        actuelle.Avec(refaire, points).Enregistrer();
+        MontrerDerniere();
+    }
+
     public override void Activer()
     {
         _affichee = true;
@@ -183,6 +208,7 @@ public sealed class AccueilVM : Section
         if (!Verifie)
             MontrerDerniere();
         _ = LirePlanificationAsync();
+        _ = RelireAsync();
     }
 
     /// <summary>Le Planificateur de Windows répond parfois lentement : hors du fil de la fenêtre.</summary>

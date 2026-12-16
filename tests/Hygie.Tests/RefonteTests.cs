@@ -207,6 +207,26 @@ public sealed class RefonteTests : IDisposable
     // --- Dernière vérification ---
 
     [Fact]
+    public void L_accueil_ne_relit_que_ce_qui_demandait_quelque_chose_dans_les_pages_vues()
+    {
+        Verification Faire(string sujet, string page) => new(sujet, page, _ => Task.FromResult<IReadOnlyList<PointVerifie>>([]));
+        Verification[] toutes = [Faire("Mises à jour", "Mises à jour"), Faire("Registre", "Registre"), Faire("Santé des disques", "Supervision › En direct"), Faire("Nettoyage", "Nettoyage")];
+        var derniere = new DerniereVerification(new(2026, 12, 16), [
+            new("Mises à jour", "1 logiciel a une version plus récente.", Niveau.Information, "Mises à jour"),
+            new("Registre", "3 entrées orphelines.", Niveau.Information, "Registre"),
+            new("Santé des disques", "Fatigué.", Niveau.Alerte, "Supervision › En direct"),
+            new("Nettoyage", "Rien.", Niveau.Bon, "Nettoyage")]);
+
+        var refaire = derniere.ARefaire(toutes, ["Mises à jour", "Nettoyage", "Supervision"]);
+        var apres = derniere.Avec(refaire.Take(1), [new("Mises à jour", "Logiciels à jour, d'après winget.", Niveau.Bon, "Mises à jour")]);
+
+        Assert.Equal(["Mises à jour", "Santé des disques"], refaire.Select(v => v.Sujet));
+        Assert.Equal(derniere.Date, apres.Date);
+        Assert.Equal(["Registre", "Santé des disques", "Nettoyage", "Mises à jour"], apres.Points.Select(p => p.Sujet));
+        Assert.Equal(Niveau.Bon, apres.Points[^1].Niveau);
+    }
+
+    [Fact]
     public void Derniere_verification_se_relit_et_vieillit()
     {
         Assert.Null(DerniereVerification.Lire());

@@ -2,6 +2,12 @@
 
 La plus récente en haut. Les versions 0.1 à 1.22 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.22.1 (16/12/2026)
+
+### Corrigé
+
+- L'Accueil ne réclame plus ce qui vient d'être fait. À l'ouverture et au retour d'une page, il relit les points à regarder : mises à jour, nettoyage, registre…
+
 ## 1.22.0 (16/12/2026)
 
 Hygie s'installe d'un double-clic et se met à jour depuis sa propre fenêtre.
