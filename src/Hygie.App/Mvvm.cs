@@ -54,7 +54,11 @@ public sealed class Commande(Action<object?> executer, Func<bool>? peutExecuter 
 
 public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExecuter = null) : ICommand
 {
+    private static int _ouvertes;
     private bool _enCours;
+
+    /// <summary>Vrai tant qu'une page travaille : ce n'est pas le moment de fermer l'application.</summary>
+    public static bool UneEnCours => _ouvertes > 0;
 
     public event EventHandler? CanExecuteChanged
     {
@@ -67,6 +71,7 @@ public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExec
     public async void Execute(object? parametre)
     {
         _enCours = true;
+        _ouvertes++;
         CommandManager.InvalidateRequerySuggested();
         var action = SuiviFenetre.Action;
         long depart = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -75,6 +80,7 @@ public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExec
         {
             Hygie.Coeur.Systeme.Suivi.NoterDuree("commande", $"après « {action} », terminée", depart);
             _enCours = false;
+            _ouvertes--;
             CommandManager.InvalidateRequerySuggested();
         }
     }

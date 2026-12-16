@@ -58,6 +58,8 @@ public static class Lancement
 
     private static string? LireSansGener(string fichier)
     {
+        if (!File.Exists(fichier))
+            return null;
         try
         {
             using var lecteur = new StreamReader(new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));

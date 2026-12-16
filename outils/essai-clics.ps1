@@ -202,7 +202,7 @@ try {
     Invoke-Bouton (Find-Element $f 'Tout couper : Ressources du PC')
     Start-Sleep 7
     $v = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Veilleurs
-    Write-Verdict '« Tout couper » arrête les huit veilleurs du premier thème' (@($v.PSObject.Properties | Where-Object { -not $_.Value.Actif }).Count -eq 8)
+    Write-Verdict '« Tout couper » arrête les neuf veilleurs du premier thème' (@($v.PSObject.Properties | Where-Object { -not $_.Value.Actif }).Count -eq 9)
     Invoke-Bouton (Find-Element $f 'Tout activer : Ressources du PC')
     $case = (Find-Element $f 'Supervision active' $coche).GetCurrentPattern($toggle)
     $case.Toggle(); Start-Sleep 1

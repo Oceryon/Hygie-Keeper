@@ -88,7 +88,7 @@ public sealed class GroupeVM(string entete, IEnumerable<FichierVM> fichiers)
 
 public sealed class EspaceVM : Section
 {
-    private const int OngletDoublons = 4;
+    private const int OngletDoublons = 4, OngletEvolution = 7;
 
     private string _racine = Path.GetPathRoot(Environment.SystemDirectory)!;
     private string _resume = "Choisis un lecteur ou un dossier, puis lance l'analyse.";
@@ -101,7 +101,20 @@ public sealed class EspaceVM : Section
     public override string Titre => "Espace disque";
     public override string Icone => "";
     public override ICommand Rafraichir => AnalyserCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Carte", "Dossiers", "Types", "Gros fichiers", "Doublons", "Photos proches", "Dossiers vides"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Carte", "Dossiers", "Types", "Gros fichiers", "Doublons", "Photos proches", "Dossiers vides", "Ce qui a grossi"];
+
+    public EvolutionVM Evolution { get; }
+
+    public override int Onglet
+    {
+        get => base.Onglet;
+        set
+        {
+            base.Onglet = value;
+            if (value == OngletEvolution)
+                Evolution.Charger();
+        }
+    }
 
     public ObservableCollection<DossierVM> Dossiers { get; } = [];
     public ObservableCollection<TypeVM> Types { get; } = [];
@@ -176,6 +189,7 @@ public sealed class EspaceVM : Section
 
     public EspaceVM()
     {
+        Evolution = new EvolutionVM(Examiner);
         ParcourirCommande = new Commande(() =>
         {
             var dialogue = new OpenFolderDialog { Title = "Dossier ou lecteur à analyser", InitialDirectory = _racineExiste ? Chemins.Saisi(Racine) : "" };

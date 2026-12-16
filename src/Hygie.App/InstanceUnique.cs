@@ -15,10 +15,17 @@ internal sealed class InstanceUnique : IDisposable
     private static readonly string Nom = @"Local\Hygie" + (Produit.DonneesDEssai ? ".Essai" : "");
 
     private readonly Mutex _verrou;
-    private readonly EventWaitHandle _ouvrir;
-    private RegisteredWaitHandle? _ecoute;
+    private readonly EventWaitHandle _ouvrir, _quitter;
+    private readonly List<RegisteredWaitHandle> _ecoutes = [];
 
-    private InstanceUnique(Mutex verrou, EventWaitHandle ouvrir) => (_verrou, _ouvrir) = (verrou, ouvrir);
+    private InstanceUnique(Mutex verrou, EventWaitHandle ouvrir) => (_verrou, _ouvrir, _quitter) = (verrou, ouvrir, Signal(".Quitter"));
+
+    private static EventWaitHandle Signal(string nom)
+    {
+        var droits = new EventWaitHandleSecurity();
+        droits.AddAccessRule(new EventWaitHandleAccessRule(WindowsIdentity.GetCurrent().User!, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+        return EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, Nom + nom, out _, droits);
+    }
 
     /// <summary>Rend nul si une autre instance existe déjà : elle a été prévenue.</summary>
     public static InstanceUnique? Prendre(string[] arguments)
@@ -27,13 +34,10 @@ internal sealed class InstanceUnique : IDisposable
         if (i >= 0 && i + 1 < arguments.Length && int.TryParse(arguments[i + 1], out int precedent))
             Attendre(precedent);
 
-        var moi = WindowsIdentity.GetCurrent().User!;
         var droitsVerrou = new MutexSecurity();
-        droitsVerrou.AddAccessRule(new MutexAccessRule(moi, MutexRights.FullControl, AccessControlType.Allow));
-        var droitsOuvrir = new EventWaitHandleSecurity();
-        droitsOuvrir.AddAccessRule(new EventWaitHandleAccessRule(moi, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+        droitsVerrou.AddAccessRule(new MutexAccessRule(WindowsIdentity.GetCurrent().User!, MutexRights.FullControl, AccessControlType.Allow));
 
-        var ouvrir = EventWaitHandleAcl.Create(false, EventResetMode.AutoReset, Nom + ".Ouvrir", out _, droitsOuvrir);
+        var ouvrir = Signal(".Ouvrir");
         var verrou = MutexAcl.Create(false, Nom + ".Instance", out bool nouveau, droitsVerrou);
         if (nouveau)
             return new InstanceUnique(verrou, ouvrir);
@@ -43,8 +47,29 @@ internal sealed class InstanceUnique : IDisposable
         return null;
     }
 
-    public void Ecouter(Action ouverture) =>
-        _ecoute = ThreadPool.RegisterWaitForSingleObject(_ouvrir, (_, _) => ouverture(), null, Timeout.Infinite, executeOnlyOnce: false);
+    public void Ecouter(Action ouverture, Action fermeture)
+    {
+        foreach (var (signal, geste) in new[] { (_ouvrir, ouverture), (_quitter, fermeture) })
+            _ecoutes.Add(ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => geste(), null, Timeout.Infinite, executeOnlyOnce: false));
+    }
+
+    /// <summary>Demande à l'autre Hygie de se fermer. Faux si elle tourne encore après ce délai : elle travaille, ou ne connaît pas cette demande.</summary>
+    public static bool FaireQuitter(TimeSpan patience)
+    {
+        long depart = Stopwatch.GetTimestamp();
+        // Le signal n'existe que si une Hygie l'écoute : on ne le crée pas, il resterait levé pour la suivante.
+        if (EventWaitHandle.TryOpenExisting(Nom + ".Quitter", out var quitter))
+            using (quitter)
+                quitter.Set();
+        while (Mutex.TryOpenExisting(Nom + ".Instance", out var verrou))
+        {
+            verrou.Dispose();
+            if (Stopwatch.GetElapsedTime(depart) > patience)
+                return false;
+            Thread.Sleep(200);
+        }
+        return true;
+    }
 
     private static void Attendre(int numero)
     {
@@ -58,8 +83,10 @@ internal sealed class InstanceUnique : IDisposable
 
     public void Dispose()
     {
-        _ecoute?.Unregister(null);
+        foreach (var ecoute in _ecoutes)
+            ecoute.Unregister(null);
         _ouvrir.Dispose();
+        _quitter.Dispose();
         _verrou.Dispose();
     }
 }

@@ -23,6 +23,10 @@ public partial class App : Application
         var arguments = OuvertureAdministrateur.Recevoir(e.Args, out bool parTache);
         bool Demande(string argument) => arguments.Contains(argument, StringComparer.OrdinalIgnoreCase);
 
+        // Dessiner par la carte graphique charge son pilote pour de bon : 60 Mo et mille descripteurs de plus, gardés même
+        // fenêtre fermée. Ces pages ne bougent pas : le processeur les dessine aussi vite (mesuré le 16/12/2026).
+        System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+
         // L'application vit tant qu'on ne la quitte pas : la fenêtre peut se ranger dans la zone de notification.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -41,6 +45,11 @@ public partial class App : Application
         if (Demande(OuvertureAdministrateur.ArgumentActiver) || Demande(OuvertureAdministrateur.ArgumentRetirer))
         {
             Shutdown(ReglerAdministrateur(Demande(OuvertureAdministrateur.ArgumentActiver), arguments.FirstOrDefault(a => a.StartsWith("S-1-", StringComparison.Ordinal))));
+            return;
+        }
+        if (Demande(Installation.ArgumentQuitter))
+        {
+            Shutdown(InstanceUnique.FaireQuitter(TimeSpan.FromSeconds(15)) ? 0 : 1);
             return;
         }
         if (!Produit.DonneesDEssai)
@@ -115,7 +124,7 @@ public partial class App : Application
         };
         base.OnStartup(e);
         Theme.Suivre(this);
-        _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()));
+        _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()), () => Dispatcher.BeginInvoke(QuitterSurDemande));
         Ronde.Demarrer();
         AppliquerZone();
 
@@ -190,11 +199,36 @@ public partial class App : Application
             ((FenetrePrincipaleVM)_fenetre!.DataContext).SectionCourante.Desactiver();
             _fenetre.Hide();
             Suivi.Noter("fenêtre", "rangée dans la zone");
+            _ = AllegerAsync();
             return;
         }
         // Pas d'arrêt pendant la fermeture elle-même : WPF refuse de refermer une fenêtre qui se ferme.
         _quitte = true;
         Dispatcher.BeginInvoke(() => Shutdown());
+    }
+
+    /// <summary>Rangée pour de bon, Hygie rend à Windows la mémoire que les pages ont laissée derrière elles.</summary>
+    private async Task AllegerAsync()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(20));
+        if (_quitte || _fenetre?.IsVisible != false)
+            return;
+        await Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true));
+        Suivi.Etat();
+    }
+
+    /// <summary>Demandé par l'installation d'une nouvelle version. Un travail en cours passe avant : l'installateur le dira.</summary>
+    private void QuitterSurDemande()
+    {
+        if (RetenueArret.EnCours || Hygie.Coeur.Programmes.PassageMisesAJour.EnCours || CommandeAsynchrone.UneEnCours || System.Windows.Interop.ComponentDispatcher.IsThreadModal)
+        {
+            Suivi.Noter("session", "fermeture demandée, refusée : un travail est en cours");
+            return;
+        }
+        Suivi.Noter("session", "fermeture demandée par l'installation");
+        (_fenetre?.DataContext as FenetrePrincipaleVM)?.SectionCourante.Desactiver();
+        _fenetre?.RetenirPlace();
+        Quitter();
     }
 
     public void Quitter()

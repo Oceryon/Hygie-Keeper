@@ -146,6 +146,10 @@ public sealed class SondeAppareils(Contexte contexte, Func<IReadOnlyDictionary<s
         var partis = _parc.Presents.Where(a => !actuel.ContainsKey(a.Key)).ToList();
         if (arrives.Count == 0 && partis.Count == 0)
             return [];
+        // Parti et revenu dans le même instant : un pilote mis à jour l'a fait reconnaître à nouveau, personne n'a rien branché.
+        var restes = arrives.Select(a => a.Value).Intersect(partis.Select(p => p.Value)).ToHashSet();
+        arrives.RemoveAll(a => restes.Contains(a.Value));
+        partis.RemoveAll(p => restes.Contains(p.Value));
         var vus = arrives.GroupBy(a => a.Value).Select(g => g.Any(a => !_parc.Connus.Contains(a.Key))
                 ? new Vu(Gravite.Attention, $"Nouvel appareil : {g.Key}", "Jamais vu sur ce PC depuis que la supervision tourne.")
                 : new Vu(Gravite.Information, $"{g.Key} branché"))

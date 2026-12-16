@@ -45,7 +45,7 @@ Les entrées qui pointent vers un fichier vérifiablement absent. C'est du range
 
 ![Carte du disque](images/espace-disque.png)
 
-Choisis un lecteur ou un dossier, puis « Analyser ». Sept onglets :
+Choisis un lecteur ou un dossier, puis « Analyser ». Huit onglets :
 
 - **Carte** : chaque dossier prend la surface de son poids. Un clic y entre, la flèche en haut en ressort, un clic droit l'ouvre dans l'Explorateur.
 - **Dossiers** et **Types** : la même chose en liste, et par genre de fichiers.
@@ -53,6 +53,7 @@ Choisis un lecteur ou un dossier, puis « Analyser ». Sept onglets :
 - **Doublons** : fichiers au contenu identique, vérifié par empreinte, à partir de 1 Mo.
 - **Photos proches** : la même photo redimensionnée ou recompressée, groupée autour de la meilleure version.
 - **Dossiers vides** : ceux qui ne contiennent rien, sous-dossiers compris.
+- **Ce qui a grossi** : ce que chaque dossier de ton profil et des programmes a pris ou rendu depuis une date passée. Hygie les pèse une fois par jour ; un double clic ouvre l'analyse du dossier.
 
 Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
 
@@ -88,11 +89,17 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 
 ![Journal de la supervision](images/supervision.png)
 
-45 veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
+46 veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
 
 - **Événements** : le journal, par jour, avec filtres. L'engrenage d'une ligne mène au réglage du veilleur.
+- **Semaine** : le bilan, du lundi au dimanche. Ce qui mérite un regard, ce qui a changé, ce qu'Hygie a fait ; les flèches remontent dans le temps.
+- **Connexion** : les coupures d'Internet sur une semaine, un mois ou un an, avec leur durée et leur cause quand elle est connue.
 - **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques.
 - **Veilleurs** : chacun s'active, se règle et notifie ou non ; un thème entier se coupe d'un geste.
+
+![Bilan de la semaine](images/semaine.png)
+
+![Coupures d'Internet](images/connexion.png)
 
 ![Réglages des veilleurs](images/veilleurs.png)
 
@@ -101,6 +108,8 @@ Elle ne voit que pendant qu'Hygie tourne. « La laisser tourner en fond » règl
 Le premier passage prend ses repères en silence. Les premiers jours, elle apprend : une journée calme ne veut pas dire qu'elle est en panne.
 
 **Internet.** Chaque coupure est notée avec sa durée et, s'il y en a une, la connexion qui a pris le relais. À partir de trois en une heure, une seule alerte, puis un bilan quand c'est fini. Avec une antenne Starlink, Hygie donne aussi la cause, et prévient si le vent ou un choc l'a déplacée, avec le geste pour la remettre. L'alerte s'affiche sur ce PC seulement.
+
+L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de passages, et Hygie en reprend les coupures. « Copier le relevé » en fait une liste datée à la seconde, à joindre à une réclamation ; le nom du réseau n'y figure pas. Un câble débranché ou un PC éteint ne comptent pas comme une panne.
 
 ### Confidentialité
 
@@ -137,6 +146,8 @@ Thème, icône près de l'horloge, démarrage avec Windows, ouverture en adminis
 **Pourquoi la température du processeur n'est-elle pas affichée ?** Windows ne la donne pas sans un pilote spécial, et Hygie n'en installe pas.
 
 **Où sont mes données ?** Dans `%LocalAppData%\Hygie` : réglages, journaux, sauvegardes, supervision, suivi. Rien n'en sort.
+
+**Windows demande l'accord pour « PowerShell » pendant l'installation.** C'est normal : le script d'installation est écrit en PowerShell, et c'est lui qui demande. S'il n'y a rien à l'écran, un bouclier clignote sans doute dans la barre des tâches.
 
 **Quelque chose s'est mal passé.** `%LocalAppData%\Hygie\erreurs.log` garde les erreurs imprévues. Pour le signaler : [tickets du projet](https://codeberg.org/oceryon/hygie/issues). Relis un journal avant de le joindre, des noms de fichiers peuvent y figurer.
 
