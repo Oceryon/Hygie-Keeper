@@ -31,6 +31,7 @@ public sealed class EnDirectVM : ObservableObject
     private readonly DebitReseau _reseau = new();
     private string _reseauTexte = "";
     private long _derniereMesure;
+    private const double Giga = 1L << 30;
     private string _reseauEnvoi = "";
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
@@ -100,7 +101,7 @@ public sealed class EnDirectVM : ObservableObject
             var (etat, debit) = await Task.Run(() => (_moniteur.Mesurer(), _reseau.Mesurer()));
             Cpu = etat.Cpu;
             MemoirePart = etat.MemoireTotale == 0 ? 0 : 100.0 * etat.MemoireUtilisee / etat.MemoireTotale;
-            MemoireTexte = $"{FormatTaille.Texte(etat.MemoireUtilisee)} sur {FormatTaille.Texte(etat.MemoireTotale)}";
+            MemoireTexte = $"{etat.MemoireUtilisee / Giga:N1} / {etat.MemoireTotale / Giga:N0} Go";
             // Une absence laisserait croire que les points d'avant et d'après se suivent.
             if (_derniereMesure != 0 && System.Diagnostics.Stopwatch.GetElapsedTime(_derniereMesure).TotalSeconds > 8)
             {

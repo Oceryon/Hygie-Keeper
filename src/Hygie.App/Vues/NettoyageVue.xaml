@@ -19,7 +19,7 @@
                 </DockPanel>
             </Border>
 
-            <DockPanel Margin="0,0,0,12">
+            <DockPanel Margin="0,0,0,10">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
                     <Button Content="Analyser" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
                     <Button Content="Nettoyer" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xEA99;" Margin="10,0,0,0" Command="{Binding NettoyerCommande}" />
@@ -33,9 +33,9 @@
                         Visibility="{Binding EstMenage, Converter={StaticResource SiVrai}}" />
                 <Button DockPanel.Dock="Right" Content="Cases d'origine" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding CasesOrigineCommande}"
                         ToolTip="Recoche ce qu'Hygie propose par défaut" Visibility="{Binding CasesChangees, Converter={StaticResource SiVrai}}" />
-                <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap"
-                           Foreground="{DynamicResource Texte}" />
+                <Border />
             </DockPanel>
+            <TextBlock Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
 
             <ProgressBar Value="{Binding Progression, Mode=OneWay}" Margin="0,0,0,12"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />

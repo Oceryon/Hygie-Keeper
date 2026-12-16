@@ -37,7 +37,7 @@
                 </TextBox>
                 <Popup IsOpen="{Binding RechercheOuverte, Mode=OneWay}" PlacementTarget="{Binding ElementName=ChampRecherche}" Placement="Bottom" VerticalOffset="6"
                        AllowsTransparency="True" StaysOpen="True">
-                    <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource BordureForte}" BorderThickness="1" CornerRadius="10" Padding="5" Margin="0,0,14,14" Width="400"
+                    <Border x:Name="CadreReponses" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource BordureForte}" BorderThickness="1" CornerRadius="10" Padding="5" Margin="0,0,14,14" Width="400"
                             TextElement.FontSize="14">
                         <Border.Effect>
                             <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.35" />

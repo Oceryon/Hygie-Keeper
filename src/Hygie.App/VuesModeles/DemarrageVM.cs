@@ -259,8 +259,8 @@ public sealed class DemarrageVM : Section
     {
         int actifs = Elements.Count(e => e.EstActif);
         int introuvables = Elements.Count(e => e.CibleIntrouvable);
-        Resume = $"{Elements.Count} programmes au démarrage, dont {actifs} actifs."
-            + (introuvables > 0 ? $" {introuvables} pointent vers un fichier qui n'existe plus." : "")
-            + (Services.Count > 0 ? $" {Services.Count} services tiers." : "");
+        Resume = $"{Mots.Nombre(Elements.Count, "programme")} au démarrage, dont {Mots.Nombre(actifs, "actif")}."
+            + (introuvables > 0 ? $" {Mots.Nombre(introuvables, "pointe", "pointent")} vers un fichier qui n'existe plus." : "")
+            + (Services.Count > 0 ? $" {Mots.Nombre(Services.Count, "service")} tiers." : "");
     }
 }

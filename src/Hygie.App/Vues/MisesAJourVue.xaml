@@ -13,7 +13,7 @@
 
         <TabControl SelectedIndex="{Binding Onglet}">
             <TabItem Header="Logiciels">
-                <DockPanel>
+                <DockPanel x:Name="Logiciels">
                     <DockPanel DockPanel.Dock="Top">
                         <Button DockPanel.Dock="Right" Content="&#xE72C;" Style="{StaticResource BoutonIcone}" FontSize="16" VerticalAlignment="Top" Command="{Binding ActualiserCommande}" ToolTip="Interroger winget de nouveau (F5)" AutomationProperties.Name="Actualiser" />
                         <WrapPanel>
@@ -33,8 +33,10 @@
                         <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
 
-                    <Border DockPanel.Dock="Bottom" Style="{StaticResource Cadre}" Padding="14,10" Margin="0,10,0,0">
-                        <StackPanel>
+                    <!-- Fenêtre basse : ce cadre défile, la liste reste visible. -->
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource Cadre}" Padding="14,10,4,10" Margin="0,10,0,0" MaxHeight="{Binding ActualHeight, ElementName=Logiciels, Converter={StaticResource HauteurRestante}, ConverterParameter=300}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,10,0">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="Mises à jour du Microsoft Store" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirStoreCommande}"
                                         ToolTip="Le Store met à jour lui-même ses applications ; ce bouton ouvre sa page" />
@@ -84,11 +86,12 @@
                             <TextBlock Text="Un logiciel ouvert peut être fermé par son installateur, et Windows peut demander un accord si Hygie n'est pas en administrateur."
                                        TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
                         </StackPanel>
+                        </ScrollViewer>
                     </Border>
 
                     <DataGrid app:Tri.Cle="paquets" ItemsSource="{Binding Paquets}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour en attente." IsReadOnly="False" CanUserAddRows="False" RowHeight="NaN" MinRowHeight="36">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="44">
+                            <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
@@ -96,12 +99,12 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="1.6*" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="1.6*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTextColumn Header="Installée" Binding="{Binding Version}" Width="95" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible}" Width="100" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Identifiant winget" Binding="{Binding Id}" Width="1.3*" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Identifiant winget" Binding="{Binding Id}" Width="1.3*" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="80" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
-                            <DataGridTemplateColumn Header="État" Width="2.4*" SortMemberPath="Etat">
+                            <DataGridTemplateColumn Header="État" Width="2.4*" MinWidth="110" SortMemberPath="Etat">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,3" Foreground="{DynamicResource Texte}" />
@@ -148,11 +151,12 @@
                         <Button DockPanel.Dock="Left" Content="Chercher de nouveau" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding Pilotes.ChercherCommande}" />
                         <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding Pilotes.RelancerEnAdminCommande}"
                                 Visibility="{Binding Pilotes.EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="Installer un pilote exige les droits administrateur" />
-                        <TextBlock Text="{Binding Pilotes.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                        <Border />
                     </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Pilotes.Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     <DataGrid app:Tri.Cle="pilotes" ItemsSource="{Binding Pilotes.Pilotes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun pilote proposé par Windows Update." IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="44">
+                            <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox AutomationProperties.Name="{Binding Titre, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
@@ -160,7 +164,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Pilote" Binding="{Binding Titre, Mode=OneWay}" Width="2*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Pilote" Binding="{Binding Titre, Mode=OneWay}" Width="2*" MinWidth="160" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Matériel" Binding="{Binding Modele, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Daté du" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Taille" Binding="{Binding Taille, Mode=OneWay}" SortMemberPath="TailleOctets" Width="80" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />

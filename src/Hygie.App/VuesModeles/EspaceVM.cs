@@ -15,7 +15,7 @@ public sealed class DossierVM(PoidsDossier dossier, long total)
     public string Chemin => dossier.Chemin;
     public string Nom => Path.GetFileName(dossier.Chemin) is { Length: > 0 } n ? n : dossier.Chemin;
     public string Taille => FormatTaille.Texte(dossier.Taille);
-    public string Fichiers => $"{dossier.Fichiers:N0} fichiers";
+    public string Fichiers => Mots.Nombre(dossier.Fichiers, "fichier");
     public double Part => total == 0 ? 0 : 100.0 * dossier.Taille / total;
     public bool EstDossier => Directory.Exists(dossier.Chemin);
     public long Octets => dossier.Taille;
@@ -29,7 +29,7 @@ public sealed class TypeVM(PoidsType type, long total)
     public string Nom => type.Nom;
     public string Detail => string.Join(", ", type.Extensions);
     public string Taille => FormatTaille.Texte(type.Taille);
-    public string Fichiers => $"{type.Fichiers:N0} fichiers";
+    public string Fichiers => Mots.Nombre(type.Fichiers, "fichier");
     public double Part => total == 0 ? 0 : 100.0 * type.Taille / total;
 }
 
@@ -147,7 +147,7 @@ public sealed class EspaceVM : Section
     /// <summary>Un partage réseau éteint met des secondes à répondre : jamais dans le fil de la fenêtre.</summary>
     private async Task VerifierRacineAsync(string racine)
     {
-        bool existe = await Task.Run(() => Directory.Exists(Chemins.Saisi(racine)));
+        bool existe = await Task.Run(() => Chemins.Saisi(racine) is var chemin && Path.IsPathFullyQualified(chemin) && Directory.Exists(chemin));
         if (racine != Racine)
             return;
         _racineExiste = existe;
@@ -267,7 +267,7 @@ public sealed class EspaceVM : Section
             GrosFichiers.Clear();
             foreach (var f in resultat.GrosFichiers)
                 GrosFichiers.Add(new FichierVM(f.Chemin, f.Taille, f.Modification));
-            Resume = $"{resultat.Racine} : {FormatTaille.Texte(resultat.Total)} dans {resultat.Fichiers:N0} fichiers accessibles.";
+            Resume = $"{resultat.Racine} : {FormatTaille.Texte(resultat.Total)} dans {Mots.Nombre(resultat.Fichiers, "fichier accessible")}.";
         }
         catch (OperationCanceledException) { Resume = "Analyse annulée."; }
         finally { Terminer(); }
@@ -288,7 +288,7 @@ public sealed class EspaceVM : Section
                     g.Chemins.Select(c => new FichierVM(c, g.Taille, null))));
             Resume = groupes.Count == 0
                 ? $"Aucun doublon d'au moins 1 Mo dans {racine}."
-                : $"{groupes.Count} groupes de doublons, {FormatTaille.Texte(groupes.Sum(g => g.Gaspille))} récupérables en gardant un exemplaire de chaque.";
+                : $"{Mots.Nombre(groupes.Count, "groupe", "groupes")} de doublons, {FormatTaille.Texte(groupes.Sum(g => g.Gaspille))} récupérables en gardant un exemplaire de chaque.";
         }
         catch (OperationCanceledException) { Resume = "Recherche annulée."; }
         finally { Terminer(); }

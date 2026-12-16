@@ -236,7 +236,7 @@ public sealed class ProgrammesVM : Section
             foreach (var p in liste)
                 Programmes.Add(new ProgrammeVM(p, avant.Find(a => RechercheRestes.MemeEntree(a.Programme, p))));
             Selection = choisi is null ? null : Programmes.FirstOrDefault(p => RechercheRestes.MemeEntree(p.Programme, choisi));
-            Resume = $"{liste.Count} programmes installés.";
+            Resume = $"{Mots.Nombre(liste.Count, "programme installé")}.";
             _ = CompleterAsync(Programmes.ToList());
         }
         finally { Occupe = false; }
@@ -262,13 +262,13 @@ public sealed class ProgrammesVM : Section
             VueProgrammes.Refresh();
             int suggeres = lignes.Count(EstSuggere);
             if (!Occupe)
-                Resume = $"{lignes.Count} programmes installés, {FormatTaille.Texte(lignes.Sum(l => l.TailleOctets))}."
+                Resume = $"{Mots.Nombre(lignes.Count, "programme installé")}, {FormatTaille.Texte(lignes.Sum(l => l.TailleOctets))}."
                     + (suggeres > 0 ? $" {suggeres} à revoir." : "");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException
             or System.Runtime.InteropServices.COMException or InvalidOperationException or Win32Exception)
         {
-            Resume = $"{lignes.Count} programmes installés. Dernières ouvertures illisibles : {e.Message.Trim()}";
+            Resume = $"{Mots.Nombre(lignes.Count, "programme installé")}. Dernières ouvertures illisibles : {e.Message.Trim()}";
         }
     }
 

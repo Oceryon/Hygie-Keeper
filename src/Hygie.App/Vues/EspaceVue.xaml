@@ -143,7 +143,7 @@
                               app:Habillage.Invite="Les plus gros fichiers apparaissent après une analyse.">
                         <DataGrid.Columns>
                             <!-- La colonne à cases de WPF demande deux clics : un pour la ligne, un pour la case. -->
-                            <DataGridTemplateColumn Width="44">
+                            <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"

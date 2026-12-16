@@ -15,7 +15,7 @@ public sealed class PassageJournalVM(ResumeJournal journal)
     public string Origine => journal.Origine;
     public string Libere => FormatTaille.Texte(journal.Octets);
     public long Octets => journal.Octets;
-    public string Elements => journal.Ignores == 0 ? $"{journal.Supprimes:N0} supprimés" : $"{journal.Supprimes:N0} supprimés, {journal.Ignores:N0} laissés";
+    public string Elements => Mots.Nombre(journal.Supprimes, "supprimé") + (journal.Ignores == 0 ? "" : $", {Mots.Nombre(journal.Ignores, "laissé")}");
 }
 
 public sealed class LigneJournalVM(LigneJournal ligne)
@@ -203,8 +203,9 @@ public sealed class HistoriqueVM : Section
         if (MessageBox.Show($"Envoyer cette sauvegarde à la Corbeille ?\n\n{Sauvegarde!.Nom}", "Historique",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
-        Corbeille.Envoyer([Sauvegarde.Sauvegarde.Chemin]);
-        MessageSauvegardes = "Sauvegarde envoyée à la Corbeille.";
+        var chemin = Sauvegarde.Sauvegarde.Chemin;
+        Corbeille.Envoyer([chemin]);
+        MessageSauvegardes = File.Exists(chemin) ? "Windows n'a pas laissé partir cette sauvegarde : elle est toujours là." : "Sauvegarde envoyée à la Corbeille.";
         ChargerSauvegardes();
     }
 }

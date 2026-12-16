@@ -26,8 +26,8 @@
                         </Grid.ColumnDefinitions>
                         <DataGrid app:Tri.Cle="passages" ItemsSource="{Binding Passages}" SelectedItem="{Binding Passage}" Style="{StaticResource Tableau}" app:Habillage.Invite="Chaque nettoyage laissera ici la liste de ce qu'il a supprimé.">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Passage" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="148" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Origine" Binding="{Binding Origine}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Passage" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="132" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Origine" Binding="{Binding Origine}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Libéré" Binding="{Binding Libere}" SortMemberPath="Octets" Width="75" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                             </DataGrid.Columns>
                         </DataGrid>
@@ -91,7 +91,7 @@
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Prise le" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="130" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Nature" Binding="{Binding Genre}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Remet en place" Binding="{Binding Contenu}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Droits" Binding="{Binding Droits}" Width="105" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>

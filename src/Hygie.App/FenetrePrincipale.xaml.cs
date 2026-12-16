@@ -24,8 +24,8 @@ public partial class FenetrePrincipale : Window
         PreviewKeyDown += Raccourci;
         PreviewMouseDown += (_, e) =>
         {
-            // Un clic ailleurs referme les réponses.
-            if (Modele.RechercheOuverte && !ChampRecherche.IsMouseOver)
+            // Un clic ailleurs referme les réponses ; un clic sur elles arrive ici aussi, avant de les atteindre.
+            if (Modele.RechercheOuverte && !ChampRecherche.IsMouseOver && !CadreReponses.IsMouseOver)
                 Modele.Recherche = "";
             if (e.ChangedButton != MouseButton.XButton1)
                 return;

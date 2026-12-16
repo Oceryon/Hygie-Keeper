@@ -9,6 +9,7 @@
     <app:VisibiliteBooleenne x:Key="SiVrai" />
     <app:VisibiliteBooleenne x:Key="SiFaux" Inverse="True" />
     <app:VisibiliteTexte x:Key="SiTexte" />
+    <app:HauteurRestante x:Key="HauteurRestante" />
 
     <FontFamily x:Key="Icones">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <FontFamily x:Key="Titres">Segoe UI Variable Display, Segoe UI</FontFamily>
@@ -508,7 +509,8 @@
                 <ControlTemplate TargetType="TabControl">
                     <DockPanel>
                         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1">
-                            <TabPanel IsItemsHost="True" Margin="0,0,0,-1" KeyboardNavigation.TabIndex="1" />
+                            <!-- Pas TabPanel : sur deux rangées, il étire les onglets et les change de place à chaque clic. -->
+                            <WrapPanel IsItemsHost="True" Margin="0,0,0,-1" KeyboardNavigation.TabIndex="1" />
                         </Border>
                         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="0,16,0,0" KeyboardNavigation.TabIndex="2" />
                     </DockPanel>

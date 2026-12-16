@@ -120,7 +120,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEDA2;" Style="{StaticResource IconeTuile}" />
-                            <TextBlock Text="Place occupée" Style="{StaticResource Discret}" />
+                            <TextBlock Text="Disque" Style="{StaticResource Discret}" />
                         </StackPanel>
                         <TextBlock Text="{Binding LecteurSysteme.Part}" Style="{StaticResource ChiffreTuile}" />
                         <TextBlock Text="{Binding LecteurSysteme.Nom}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />

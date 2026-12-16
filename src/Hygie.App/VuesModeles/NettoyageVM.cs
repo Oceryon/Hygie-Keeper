@@ -196,7 +196,7 @@ public sealed class NettoyageVM : Section
             int nombre = selection.Sum(c => c.Analyse!.Nombre);
             Resume = nombre == 0
                 ? "Rien à nettoyer."
-                : $"{FormatTaille.Texte(total)} récupérables ({nombre:N0} éléments). Vérifie la liste, puis lance le nettoyage.";
+                : $"{FormatTaille.Texte(total)} récupérables ({Mots.Nombre(nombre, "élément")}). Vérifie la liste, puis lance le nettoyage.";
         }
         catch (OperationCanceledException)
         {
@@ -225,7 +225,7 @@ public sealed class NettoyageVM : Section
         long total = selection.Sum(c => c.Analyse!.Taille);
         int nombre = selection.Sum(c => c.Analyse!.Nombre);
 
-        var message = $"Supprimer définitivement {nombre:N0} éléments ({FormatTaille.Texte(total)}) ?\n\n"
+        var message = $"Supprimer définitivement {Mots.Nombre(nombre, "élément")} ({FormatTaille.Texte(total)}) ?\n\n"
             + string.Join("\n", selection.Select(c => "• " + c.Nom));
         var ouverts = Processus.EnCours(selection.SelectMany(c => c.Categorie.ProcessusBloquants));
         if (ouverts.Count > 0)

@@ -29,6 +29,8 @@ public static class ApplicationsStore
                 var nom = paquet.DisplayName;
                 if (string.IsNullOrWhiteSpace(nom) || nom.StartsWith("ms-resource:", StringComparison.Ordinal))
                     nom = paquet.Id.Name;
+                // Au moins une application de Microsoft se déclare avec des guillemets autour de son nom.
+                nom = nom.Trim(' ', '"');
                 var v = paquet.Id.Version;
                 applications.Add(new ApplicationStore(nom, paquet.PublisherDisplayName ?? "", $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}",
                     paquet.InstalledDate.LocalDateTime, paquet.Id.FullName, Dossier(paquet)));

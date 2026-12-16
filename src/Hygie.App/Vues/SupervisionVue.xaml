@@ -30,10 +30,10 @@
             <TabItem Header="Événements">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
-                        <Button DockPanel.Dock="Right" Content="Effacer…" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding EffacerCommande}" />
+                        <Button DockPanel.Dock="Right" Content="&#xE74D;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="Effacer le journal…" AutomationProperties.Name="Effacer le journal" Command="{Binding EffacerCommande}" />
                         <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="Période" />
                         <ComboBox ItemsSource="{Binding Gravites}" SelectedItem="{Binding GraviteMinimale}" Width="110" Margin="8,0,0,0" AutomationProperties.Name="Importance" />
-                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="190" Margin="8,0" AutomationProperties.Name="Thème" />
+                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="180" Margin="8,0" AutomationProperties.Name="Thème" />
                         <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=250}"
                                  app:Habillage.Invite="Chercher" app:Habillage.Recherche="True" AutomationProperties.Name="Chercher dans les événements" />
                     </DockPanel>
@@ -112,7 +112,7 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
                         <Button DockPanel.Dock="Right" Content="Réglages d'origine" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OrigineCommande}" />
-                        <Button DockPanel.Dock="Right" Content="Ouvrir le dossier" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OuvrirDossierCommande}" />
+                        <Button DockPanel.Dock="Right" Content="&#xE838;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="Ouvrir le dossier du journal" AutomationProperties.Name="Ouvrir le dossier du journal" Command="{Binding OuvrirDossierCommande}" />
                         <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" Width="100" AutomationProperties.Name="Durée de conservation" />
                         <TextBlock DockPanel.Dock="Right" Text="Garder le journal" VerticalAlignment="Center" Margin="14,0,8,0" Foreground="{DynamicResource Texte}" />
                         <TextBox Text="{Binding RechercheVeilleurs, UpdateSourceTrigger=PropertyChanged}"

@@ -44,7 +44,7 @@
                         <Border />
                     </DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,10,0,10">
-                        <TextBox DockPanel.Dock="Left" Width="240" app:Habillage.Invite="Filtrer par nom ou éditeur" app:Habillage.Recherche="True" AutomationProperties.Name="Filtrer par nom ou éditeur"
+                        <TextBox DockPanel.Dock="Left" Width="220" VerticalAlignment="Center" app:Habillage.Invite="Filtrer par nom ou éditeur" app:Habillage.Recherche="True" AutomationProperties.Name="Filtrer par nom ou éditeur"
                                  Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}" />
                         <CheckBox DockPanel.Dock="Right" Content="Seulement les suggestions" Style="{StaticResource Interrupteur}" IsChecked="{Binding SeulementSuggeres}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="16,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
@@ -79,7 +79,7 @@
                         </DockPanel>
                     </Border>
 
-                    <DataGrid app:Tri.Cle="programmes" ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun programme avec ce filtre.">
+                    <DataGrid app:Tri.Cle="programmes" FrozenColumnCount="1" ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun programme avec ce filtre.">
                         <DataGrid.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Désinstaller…" Command="{Binding DesinstallerCommande}" />
@@ -90,14 +90,14 @@
                             </ContextMenu>
                         </DataGrid.ContextMenu>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="84" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="98" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" ElementStyle="{StaticResource TexteAvis}" />
-                            <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="68" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="84" MinWidth="60" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" MinWidth="66" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" MinWidth="160" ElementStyle="{StaticResource TexteAvis}" />
+                            <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="68" MinWidth="56" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -111,15 +111,15 @@
                         <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding Store.ActualiserCommande}" />
                         <TextBlock Text="{Binding Store.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
-                    <DataGrid app:Tri.Cle="store" ItemsSource="{Binding Store.Applications}" SelectedItem="{Binding Store.Selection}" Style="{StaticResource Tableau}">
+                    <DataGrid app:Tri.Cle="store" FrozenColumnCount="1" ItemsSource="{Binding Store.Applications}" SelectedItem="{Binding Store.Selection}" Style="{StaticResource Tableau}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="130" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Installée le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" ElementStyle="{StaticResource TexteAvis}" />
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="130" MinWidth="70" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Installée le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" MinWidth="66" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" MinWidth="160" ElementStyle="{StaticResource TexteAvis}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
