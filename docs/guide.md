@@ -88,7 +88,7 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 
 ![Journal de la supervision](images/supervision.png)
 
-44 veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
+45 veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
 
 - **Événements** : le journal, par jour, avec filtres. L'engrenage d'une ligne mène au réglage du veilleur.
 - **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques.
@@ -99,6 +99,8 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 Elle ne voit que pendant qu'Hygie tourne. « La laisser tourner en fond » règle d'un coup l'icône près de l'horloge et le démarrage avec Windows. Au retour d'une absence, elle compare avec ses derniers repères et dit ce qui a changé.
 
 Le premier passage prend ses repères en silence. Les premiers jours, elle apprend : une journée calme ne veut pas dire qu'elle est en panne.
+
+**Internet.** Chaque coupure est notée avec sa durée et, s'il y en a une, la connexion qui a pris le relais. À partir de trois en une heure, une seule alerte, puis un bilan quand c'est fini. Avec une antenne Starlink, Hygie donne aussi la cause, et prévient si le vent ou un choc l'a déplacée, avec le geste pour la remettre. L'alerte s'affiche sur ce PC seulement.
 
 ### Confidentialité
 

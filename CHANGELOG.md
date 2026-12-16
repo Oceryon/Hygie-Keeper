@@ -1,6 +1,23 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.18 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.19 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.19.0 (16/12/2026)
+
+Née d'un coup de vent : une antenne Starlink couchée, onze coupures dans l'après-midi, et un veilleur qui en avait raté quatre.
+
+### Ajouté
+
+- Supervision : veilleur « Antenne Starlink déplacée ». Hygie retient où l'antenne vise, prévient si elle bouge de plus de 5° pendant deux minutes, et dit de combien la tourner pour la remettre. Une antenne déjà de travers est signalée, et sa position n'est pas retenue. Sans antenne, il ne fait rien.
+
+### Changé
+
+- Veilleur « Coupures d'Internet » : une alerte à partir de trois coupures en une heure (réglable), avec la comparaison aux trente jours d'avant, puis un bilan une fois le calme revenu, au lieu de deux lignes par coupure.
+- Chaque coupure nomme la connexion tombée, celle qui a pris le relais, et sa cause quand une antenne Starlink la connaît : obstacle, recherche des satellites, surchauffe, réseau de Starlink. Une connexion comptée, comme un partage de téléphone, est signalée.
+
+### Corrigé
+
+- Les coupures courtes, ou masquées par une autre connexion, échappaient au veilleur : elles viennent maintenant du journal de Windows, à la seconde près.
 
 ## 1.18.0 (16/12/2026)
 

@@ -24,7 +24,7 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 | Programmes | Dernière ouverture, taille, suggestion de désinstallation et sa raison, retrait des restes |
 | Mises à jour | Logiciels par winget, à la demande ou chaque semaine ; pilotes par Windows Update |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu |
-| Supervision | 44 veilleurs notent ce qui se passe et ce qui change ; chacun se règle ou se coupe |
+| Supervision | 45 veilleurs notent ce qui se passe et ce qui change ; chacun se règle ou se coupe |
 | Confidentialité | Traces d'utilisation de Windows et des navigateurs, jamais les mots de passe |
 | Broyeur | Destruction de fichiers, limite des SSD dite à l'écran |
 | Dossiers protégés | Masquage, verrou par mot de passe, chiffrement de Windows en option |

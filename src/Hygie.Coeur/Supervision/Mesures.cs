@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Net;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using Hygie.Coeur.Surveillance;
 
 namespace Hygie.Coeur.Supervision;
 
@@ -75,6 +76,9 @@ public sealed class MesuresCommunes : IDisposable
     private long _lu = -1;
     private ChargeGraphique? _graphique;
 
+    /// <summary>L'antenne Starlink de la maison, si elle répond : un veilleur suit sa position, un autre lui demande la cause des coupures.</summary>
+    public AntenneStarlink Antenne { get; } = new();
+
     /// <summary>Moment de la dernière lecture des processus, en millisecondes.</summary>
     public long Instant => _lu;
 
@@ -105,7 +109,11 @@ public sealed class MesuresCommunes : IDisposable
         return GetLastInputInfo(ref info) ? TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - info.dwTime)) : TimeSpan.Zero;
     }
 
-    public void Dispose() => _graphique?.Dispose();
+    public void Dispose()
+    {
+        _graphique?.Dispose();
+        Antenne.Dispose();
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct LASTINPUTINFO { public uint cbSize, dwTime; }

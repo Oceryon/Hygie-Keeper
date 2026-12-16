@@ -98,29 +98,6 @@ public sealed class SondeFuite(Contexte contexte, Func<IReadOnlyList<ProcessusVu
     }
 }
 
-/// <summary>Internet perdu, puis revenu, avec la durée. Dit au retour : pendant la coupure, une seule ligne suffit.</summary>
-public sealed class SondeConnexion(Func<bool> connecte) : Sonde
-{
-    private bool? _avant;
-    private DateTime _perdu;
-
-    public override IEnumerable<Vu> Observer(DateTime maintenant)
-    {
-        bool actuel = connecte(), changement = _avant is not null && _avant != actuel;
-        _avant = actuel;
-        if (!changement)
-            return [];
-        if (!actuel)
-        {
-            _perdu = maintenant;
-            return [new Vu(Gravite.Attention, "Connexion Internet perdue")];
-        }
-        return [new Vu(Gravite.Information, "Connexion Internet revenue", $"Coupure de {Duree(maintenant - _perdu)}.")];
-    }
-
-    internal static string Duree(TimeSpan d) => d.TotalMinutes < 1 ? $"{d.Seconds} s" : d.TotalHours < 1 ? $"{d.Minutes} min" : $"{(int)d.TotalHours} h {d.Minutes:00}";
-}
-
 /// <summary>Temps passé avec chaque programme au premier plan : son nom seulement, jamais le titre de la fenêtre. Un bilan par jour.</summary>
 public sealed class SondeUsage(Contexte contexte, TimeSpan periode, Func<string?> premierPlan) : Sonde
 {
@@ -136,8 +113,8 @@ public sealed class SondeUsage(Contexte contexte, TimeSpan periode, Func<string?
         {
             var haut = _journee.Minutes.Where(m => m.Value >= 1).OrderByDescending(m => m.Value).ToList();
             if (haut.Count > 0)
-                vus.Add(new Vu(Gravite.Information, $"Temps d'écran du {_journee.Jour:dd/MM} : {SondeConnexion.Duree(TimeSpan.FromMinutes(haut.Sum(m => m.Value)))}",
-                    string.Join(", ", haut.Take(8).Select(m => $"{m.Key} {SondeConnexion.Duree(TimeSpan.FromMinutes(m.Value))}")) + "."));
+                vus.Add(new Vu(Gravite.Information, $"Temps d'écran du {_journee.Jour:dd/MM} : {Mots.Duree(TimeSpan.FromMinutes(haut.Sum(m => m.Value)))}",
+                    string.Join(", ", haut.Take(8).Select(m => $"{m.Key} {Mots.Duree(TimeSpan.FromMinutes(m.Value))}")) + "."));
             _journee = new(maintenant.Date, []);
         }
         if (premierPlan() is { } nom)
