@@ -1,4 +1,4 @@
-# Hygie Cleaner
+# Hygie Keeper
 
 Outil de nettoyage et d'entretien de Windows 11, écrit sur mesure pour remplacer Wise Care 365, CCleaner et Wise Folder Hider. Code original : aucun logiciel existant n'a été décompilé ; les fonctions s'appuient sur les API Windows documentées.
 
