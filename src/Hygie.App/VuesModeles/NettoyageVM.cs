@@ -274,9 +274,9 @@ public sealed class NettoyageVM : Section
                 Progression = 100.0 * (i + 1) / selection.Count;
             }
             Resume = interrompu
-                ? $"Nettoyage interrompu après {FormatTaille.Texte(libere)} libérés ({supprimes:N0} éléments supprimés)."
+                ? $"Nettoyage interrompu après {FormatTaille.Texte(libere)} libérés ({Mots.Nombre(supprimes, "élément supprimé")})."
                 : $"{FormatTaille.Texte(libere)} libérés."
-                    + (ignores > 0 ? $" {ignores:N0} fichiers verrouillés ont été laissés en place." : "");
+                    + (ignores > 0 ? $" {Mots.Nombre(ignores, "fichier verrouillé laissé", "fichiers verrouillés laissés")} en place." : "");
         }
         catch (IOException e)
         {

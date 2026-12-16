@@ -367,4 +367,38 @@ public sealed class RefonteTests : IDisposable
             foreach (var bouton in XDocument.Load(vue).Descendants().Where(e => e.Name.LocalName == "Button" && ((string?)e.Attribute("Style"))?.Contains("BoutonIcone") == true))
                 Assert.True(bouton.Attribute("AutomationProperties.Name") is not null, $"{Path.GetFileName(vue)} : {bouton}");
     }
+
+    /// <summary>Une liaison vers un nom disparu n'échoue pas : la page reste vide sans rien dire.</summary>
+    [Fact]
+    public void Chaque_liaison_des_vues_vise_un_nom_qui_existe()
+    {
+        var mots = Sources("*.cs").SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"\w+").Select(m => m.Value)).ToHashSet();
+        int vues = 0;
+        foreach (var vue in Sources("*.xaml"))
+            foreach (System.Text.RegularExpressions.Match liaison in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vue), @"\{Binding ([^}]*)"))
+            {
+                var corps = liaison.Groups[1].Value;
+                var chemin = System.Text.RegularExpressions.Regex.Match(corps, @"^(?:Path=)?([A-Za-z_]\w*(?:\.\w+)*)(?![\w=.])");
+                if (!chemin.Success || corps.Contains("ElementName") || corps.Contains("RelativeSource"))
+                    continue;
+                foreach (var nom in chemin.Groups[1].Value.Split('.'))
+                    Assert.True(mots.Contains(nom), $"{Path.GetFileName(vue)} : {nom}");
+                vues++;
+            }
+        Assert.True(vues > 300, $"{vues} liaisons lues seulement");
+    }
+
+    /// <summary>« 1 fichiers » : les nombres que les pages affichent passent par Mots.Nombre.</summary>
+    [Fact]
+    public void Aucun_nombre_devant_un_pluriel_fige_dans_les_pages()
+    {
+        foreach (var fichier in Sources("*VM.cs"))
+            foreach (var ligne in File.ReadAllLines(fichier))
+                Assert.False(System.Text.RegularExpressions.Regex.IsMatch(ligne, @"\{[\w.]+(:N0)?\} (fichiers|éléments|programmes|applications|groupes|services|événements|lignes|passages|photos|pilotes)\b"),
+                    $"{Path.GetFileName(fichier)} : {ligne.Trim()}");
+    }
+
+    [Fact]
+    public void Aucun_tiret_long_dans_les_sources() =>
+        Assert.All(Sources("*.cs").Concat(Sources("*.xaml")), f => Assert.DoesNotContain('\u2014', File.ReadAllText(f)));
 }

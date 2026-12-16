@@ -234,13 +234,18 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         CompterEvenements();
     }
 
+    private int _comptage;
+
     private async void CompterEvenements()
     {
         var supervision = Sections.OfType<SupervisionVM>().First();
+        int rang = ++_comptage;
         try
         {
             int nouveaux = Preferences.Lire().SupervisionActive ? await Task.Run(() => Ronde.Nouveaux().Count) : 0;
-            supervision.Compte = nouveaux == 0 ? "" : nouveaux > 99 ? "99+" : $"{nouveaux}";
+            // Un comptage parti plus tard a pu répondre avant : il est plus juste.
+            if (rang == _comptage)
+                supervision.Compte = nouveaux == 0 ? "" : nouveaux > 99 ? "99+" : $"{nouveaux}";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { supervision.Compte = ""; }
     }

@@ -8,7 +8,7 @@ using Hygie.App.VuesModeles;
 namespace Hygie.App;
 
 /// <summary>
-/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier]</c>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo]</c>
 /// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
 /// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
 /// </summary>
@@ -89,6 +89,8 @@ internal static class Captures
                         commande.Execute(null);
                 }
             }
+            if (arguments.Contains(Demonstration.Argument))
+                await Demonstration.RemplirAsync(section);
             await Task.Delay(attente);
             Enregistrer(fenetre, Path.Combine(dossier, $"{++numero:00} {page}.png"));
             if (Descendant<TabControl>(fenetre) is { } onglets)
@@ -100,7 +102,7 @@ internal static class Captures
                 }
             rapport.WriteLine($"page {page}");
         }
-        rapport.WriteLine($"{numero} pages, {erreurs} erreur(s)");
+        rapport.WriteLine($"{numero} pages, erreurs : {erreurs}");
         application.Shutdown(erreurs == 0 ? 0 : 1);
     }
 

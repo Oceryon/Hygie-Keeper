@@ -133,7 +133,7 @@ public sealed class ProgrammesVM : Section
     public string Resume
     {
         get => _resume;
-        private set => Changer(ref _resume, value);
+        internal set => Changer(ref _resume, value);
     }
 
     public ICommand FermerRestesCommande => new Commande(() =>

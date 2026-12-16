@@ -107,7 +107,7 @@ public sealed class AccueilVM : Section
 
     // --- Chiffres ---
 
-    public LecteurVM? LecteurSysteme { get => _lecteurSysteme; private set => Changer(ref _lecteurSysteme, value); }
+    public LecteurVM? LecteurSysteme { get => _lecteurSysteme; internal set => Changer(ref _lecteurSysteme, value); }
     public string Liberes { get => _liberes; private set => Changer(ref _liberes, value); }
     public string NombreSuggestions { get => _nombreSuggestions; private set => Changer(ref _nombreSuggestions, value); }
     public string NombreEvenements { get => _nombreEvenements; private set => Changer(ref _nombreEvenements, value); }

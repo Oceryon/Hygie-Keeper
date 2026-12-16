@@ -75,7 +75,11 @@ public partial class App : Application
             base.OnStartup(e);
             OuvrirSuivi("captures");
             SuiviFenetre.Brancher(this);
-            Ronde.Demarrer();
+            // Un vrai veilleur noterait de vrais noms au milieu du PC inventé.
+            if (Demande(Demonstration.Argument))
+                Demonstration.Preparer();
+            else
+                Ronde.Demarrer();
             _ = Captures.ProduireAsync(this, arguments[captures + 1], arguments);
             return;
         }

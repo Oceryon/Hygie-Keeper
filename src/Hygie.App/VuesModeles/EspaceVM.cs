@@ -253,24 +253,29 @@ public sealed class EspaceVM : Section
     {
         var annulation = Demarrer();
         var racine = Racine;
-        var progression = new Progress<int>(n => Resume = $"Analyse de {racine} : {n:N0} fichiers…");
+        var progression = new Progress<int>(n => Resume = $"Analyse de {racine} : {Mots.Nombre(n, "fichier")}…");
         try
         {
             var resultat = await Task.Run(() => AnalyseEspace.Analyser(racine, 100, progression, annulation.Token));
-            Dossiers.Clear();
-            foreach (var d in resultat.Dossiers)
-                Dossiers.Add(new DossierVM(d, resultat.Total));
-            Carte = Dossiers.ToList();
-            Types.Clear();
-            foreach (var t in resultat.Types)
-                Types.Add(new TypeVM(t, resultat.Total));
-            GrosFichiers.Clear();
-            foreach (var f in resultat.GrosFichiers)
-                GrosFichiers.Add(new FichierVM(f.Chemin, f.Taille, f.Modification));
-            Resume = $"{resultat.Racine} : {FormatTaille.Texte(resultat.Total)} dans {Mots.Nombre(resultat.Fichiers, "fichier accessible")}.";
+            Montrer(resultat);
         }
         catch (OperationCanceledException) { Resume = "Analyse annulée."; }
         finally { Terminer(); }
+    }
+
+    internal void Montrer(ResultatEspace resultat)
+    {
+        Dossiers.Clear();
+        foreach (var d in resultat.Dossiers)
+            Dossiers.Add(new DossierVM(d, resultat.Total));
+        Carte = Dossiers.ToList();
+        Types.Clear();
+        foreach (var t in resultat.Types)
+            Types.Add(new TypeVM(t, resultat.Total));
+        GrosFichiers.Clear();
+        foreach (var f in resultat.GrosFichiers)
+            GrosFichiers.Add(new FichierVM(f.Chemin, f.Taille, f.Modification));
+        Resume = $"{resultat.Racine} : {FormatTaille.Texte(resultat.Total)} dans {Mots.Nombre(resultat.Fichiers, "fichier accessible")}.";
     }
 
     private async Task ChercherDoublonsAsync()
@@ -278,7 +283,7 @@ public sealed class EspaceVM : Section
         var annulation = Demarrer();
         var racine = Racine;
         Onglet = OngletDoublons;
-        var progression = new Progress<int>(n => Resume = $"Doublons dans {racine} : {n:N0} fichiers d'au moins 1 Mo examinés…");
+        var progression = new Progress<int>(n => Resume = $"Doublons dans {racine} : {Mots.Nombre(n, "fichier")} d'au moins 1 Mo, examen en cours…");
         try
         {
             var groupes = await Task.Run(() => AnalyseEspace.ChercherDoublons(racine, 1024 * 1024, progression, annulation.Token));
