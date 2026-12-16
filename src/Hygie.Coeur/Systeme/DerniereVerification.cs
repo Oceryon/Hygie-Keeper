@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Hygie.Coeur.Optimisation;
 
 namespace Hygie.Coeur.Systeme;
 
@@ -20,6 +21,20 @@ public sealed record DerniereVerification(DateTime Date, IReadOnlyList<PointVeri
                 && lue.Points.All(p => p is { Sujet: not null, Detail: not null, Page: not null }) ? lue : null;
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException or NotSupportedException) { return null; }
+    }
+
+    /// <summary>
+    /// Ce qu'il faut regarder de nouveau après la visite de ces pages : seulement les points qui y demandaient quelque
+    /// chose. Sans cela, l'Accueil réclame encore ce qui vient d'être fait.
+    /// </summary>
+    public IReadOnlyList<Verification> ARefaire(IEnumerable<Verification> toutes, IReadOnlyCollection<string> pagesVues) =>
+        toutes.Where(v => pagesVues.Contains(v.Page.Split(" › ")[0]) && Points.Any(p => p.Page == v.Page && p.Niveau != Niveau.Bon)).ToList();
+
+    /// <summary>La même vérification, avec ces points relus à la place des anciens.</summary>
+    public DerniereVerification Avec(IEnumerable<Verification> refaites, IEnumerable<PointVerifie> points)
+    {
+        var pages = refaites.Select(v => v.Page).ToHashSet();
+        return this with { Points = [.. Points.Where(p => !pages.Contains(p.Page)), .. points] };
     }
 
     /// <summary>Un confort : s'il ne peut pas s'écrire, la vérification reste affichée et rien d'autre n'est perdu.</summary>
