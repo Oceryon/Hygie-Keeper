@@ -60,6 +60,8 @@ public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExec
     /// <summary>Vrai tant qu'une page travaille : ce n'est pas le moment de fermer l'application.</summary>
     public static bool UneEnCours => _ouvertes > 0;
 
+    public static int Ouvertes => _ouvertes;
+
     public event EventHandler? CanExecuteChanged
     {
         add => CommandManager.RequerySuggested += value;

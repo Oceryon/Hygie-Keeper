@@ -78,6 +78,8 @@ public sealed class FenetrePrincipaleVM : ObservableObject
 
     public string Version { get; } = $"Version {Produit.Version}";
 
+    public ICommand VoirVersionCommande { get; }
+
     public IReadOnlyList<Section> Sections { get; }
 
     /// <summary>Les mêmes pages, réunies par thème.</summary>
@@ -224,6 +226,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new HistoriqueVM { Groupe = "Hygie" },
             new ReglagesVM { Groupe = "Hygie" },
         ];
+        VoirVersionCommande = new Commande(() => Aller(VeilleVersion.Page));
         Menu = new System.Windows.Data.ListCollectionView(Sections.ToList());
         Menu.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(Section.Groupe)));
         _sectionCourante = Sections[0];

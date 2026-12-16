@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- L'installateur est en .NET Framework : seule sa partie sans fenêtre se compile ici. -->
+    <Compile Include="..\..\src\Hygie.Installateur\Pose.cs" Link="Pose.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

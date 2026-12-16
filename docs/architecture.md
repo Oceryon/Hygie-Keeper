@@ -66,6 +66,12 @@ Modes sans fenêtre, par argument : nettoyage et mises à jour planifiés, inscr
 
 La fenêtre est dessinée par le processeur (`RenderMode.SoftwareOnly`, dans `App.xaml.cs`) : la carte graphique y coûterait 60 Mo de pilote, gardés même fenêtre fermée, sans rien gagner sur des pages immobiles. `HYGIE_MESURES=1` mesure la pesée des dossiers et relit l'historique de connexion du poste.
 
+## Installer et mettre à jour
+
+`src/Hygie.Installateur` est en .NET Framework 4.8, présent sur tout Windows 11 : il doit s'ouvrir là où .NET 10 manque. Il porte l'application en archive et ne demande l'administrateur que pour la copie. `Pose.cs` échange les dossiers d'un seul geste ; tout le reste (raccourci, « Applications installées », tâches) est fait par `Hygie.exe --inscrire`.
+
+`MiseAJourHygie` cherche, vérifie et télécharge ; `VeilleVersion` s'en sert une fois par jour et lance l'installateur avec `--mise-a-jour`, suivi de ce qu'Hygie doit recevoir en se rouvrant.
+
 ## Données
 
 Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `releves.json`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.

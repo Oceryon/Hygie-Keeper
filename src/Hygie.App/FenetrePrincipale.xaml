@@ -65,7 +65,8 @@
                 </Popup>
             </Grid>
 
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version}" FontSize="11.5" Margin="20,6,0,12" Foreground="{DynamicResource MenuDiscret}" />
+            <Button DockPanel.Dock="Bottom" Content="{Binding Version}" Command="{Binding VoirVersionCommande}" FontSize="11.5" Margin="12,2,12,8" HorizontalAlignment="Left"
+                    Style="{StaticResource BoutonMenu}" ToolTip="Chercher une mise à jour d'Hygie" />
 
             <ListBox x:Name="Menu" ItemsSource="{Binding Menu}" SelectedItem="{Binding SectionCourante}" IsSynchronizedWithCurrentItem="False"
                      Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Pages">

@@ -18,6 +18,7 @@ internal sealed class ZoneNotification : IDisposable
     private readonly Formulaires.ToolStripMenuItem _nettoyer = new("Lancer le nettoyage");
     private readonly Formulaires.ToolStripMenuItem _evenements = new();
     private readonly Formulaires.ToolStripMenuItem _pause = new();
+    private readonly Formulaires.ToolStripMenuItem _version = new();
 
     public ZoneNotification(Action<string?> ouvrir, Action quitter)
     {
@@ -25,10 +26,11 @@ internal sealed class ZoneNotification : IDisposable
         ouvrirMenu.Font = new System.Drawing.Font(System.Drawing.SystemFonts.MenuFont ?? System.Drawing.SystemFonts.DefaultFont, System.Drawing.FontStyle.Bold);
         _evenements.Click += (_, _) => ouvrir(Ronde.Page);
         _pause.Click += (_, _) => Ronde.Regler(p => p.SupervisionActive = !p.SupervisionActive);
+        _version.Click += (_, _) => ouvrir(VeilleVersion.Page);
         _nettoyer.Click += async (_, _) => await NettoyerAsync();
         var menu = new Formulaires.ContextMenuStrip();
         menu.Items.AddRange([ouvrirMenu, _nettoyer, new Formulaires.ToolStripSeparator(), _evenements, _pause, new Formulaires.ToolStripSeparator(), _dernier, _prochain,
-            new Formulaires.ToolStripSeparator(), new Formulaires.ToolStripMenuItem("Quitter", null, (_, _) => quitter())]);
+            new Formulaires.ToolStripSeparator(), _version, new Formulaires.ToolStripMenuItem("Quitter", null, (_, _) => quitter())]);
         menu.Opening += (_, _) => Rafraichir();
         menu.ItemClicked += (_, e) => Suivi.Noter("clic", $"zone de notification : « {e.ClickedItem?.Text} »");
 
@@ -57,6 +59,7 @@ internal sealed class ZoneNotification : IDisposable
         _dernier.Text = PassageAutomatique.Dernier();
         _prochain.Text = PassageAutomatique.Prochain();
         _evenements.Text = Nouveaux() is > 0 and var n ? $"Voir ce qui s'est passé ({n} à regarder)" : "Voir ce qui s'est passé";
+        _version.Text = VeilleVersion.Disponible is { } v ? $"Installer Hygie Keeper {v.Version}…" : "Mise à jour d'Hygie Keeper…";
         _pause.Text = Preferences.Lire().SupervisionActive ? "Mettre la supervision en pause" : "Reprendre la supervision";
     }
 

@@ -41,11 +41,17 @@ Les images montrent un PC inventé.
 
 ## Installer
 
-Il faut Windows 11, le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) et une copie du dépôt : aucune version compilée n'est publiée pour l'instant.
+Il faut Windows 11, en 64 bits.
 
-```powershell
-winget install Microsoft.DotNet.SDK.10
-```
+1. Télécharge `Installer-Hygie-Keeper` sur la [page des versions](https://codeberg.org/oceryon/hygie/releases/latest) et ouvre-le.
+2. Windows affiche sans doute « Windows a protégé votre ordinateur » : il ne connaît pas l'éditeur, car un certificat reconnu par lui se paie chaque année. « Informations complémentaires », puis « Exécuter quand même ». Si le Contrôle intelligent des applications est actif, il peut refuser pour de bon.
+3. Accepte l'accord que Windows demande pour écrire dans `C:\Program Files\Hygie`.
+
+S'il manque .NET 10, le moteur gratuit de Microsoft dont Hygie a besoin, l'installateur l'ajoute avec winget.
+
+Ensuite, Hygie prévient quand une nouvelle version sort et l'installe d'un clic, dans la page Mises à jour. Elle se désinstalle depuis « Applications installées » de Windows.
+
+Pour la compiler toi-même, il faut le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) :
 
 ```powershell
 git clone https://codeberg.org/oceryon/hygie.git
@@ -54,10 +60,6 @@ git clone https://codeberg.org/oceryon/hygie.git
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File hygie\outils\installer.ps1
 ```
-
-Le script compile l'application, l'installe dans `C:\Program Files\Hygie`, crée le raccourci « Hygie Keeper » et déclare l'application à Windows : elle se désinstalle depuis « Applications installées ». La même commande met à jour une installation : Hygie se ferme, puis se rouvre.
-
-Windows demande ton accord une fois. Sa fenêtre affiche « Windows PowerShell » et non « Hygie », parce que c'est ce script qui demande ; tu as deux minutes pour répondre.
 
 Installée, Hygie s'ouvre en administrateur sans que Windows le demande à chaque fois. Ce choix a un coût, expliqué dans [SECURITY.md](SECURITY.md), et se coupe dans les Réglages.
 

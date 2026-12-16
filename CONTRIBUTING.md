@@ -62,3 +62,13 @@ pwsh -NoProfile -File outils\lire-suivi.ps1
 ## Proposer un changement
 
 Une branche, une demande de fusion par sujet, avec ce qui a été essayé. Une ligne dans `CHANGELOG.md` si l'utilisateur voit la différence. En contribuant, tu acceptes la licence GPL-3.0-or-later.
+
+## Publier une version
+
+Réservé à qui détient la clé de publication. Version dans `Directory.Build.props`, changements dans `CHANGELOG.md` (ils s'affichent dans Hygie), tout fusionné dans `main`, puis :
+
+```powershell
+pwsh -NoProfile -File outils\publier.ps1 -Cle <chemin de la clé>
+```
+
+Cela construit, signe et vérifie dans `publication\`, sans rien envoyer ; `-EnLigne` publie sur Codeberg. Un dérivé d'Hygie doit avoir sa propre clé et sa propre adresse, toutes deux dans `MiseAJourHygie.cs`.

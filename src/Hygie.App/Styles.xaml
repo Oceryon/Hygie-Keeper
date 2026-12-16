@@ -198,6 +198,26 @@
         <Setter Property="Padding" Value="7,5" />
         <Setter Property="Margin" Value="4,0,0,0" />
     </Style>
+    <!-- Sur le fond sombre du menu, dans les deux thèmes. -->
+    <Style x:Key="BoutonMenu" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+        <Setter Property="Foreground" Value="{DynamicResource MenuDiscret}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Cadre" Background="Transparent" CornerRadius="6" Padding="8,4">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource MenuSurvol}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <!-- Un mot qu'on retire d'un clic. -->
     <Style x:Key="Puce" TargetType="Button" BasedOn="{StaticResource BoutonPetit}">
         <Setter Property="Background" Value="{DynamicResource Piste}" />
