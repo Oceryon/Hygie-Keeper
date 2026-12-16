@@ -68,9 +68,12 @@ Décocher désactive sans supprimer, comme le Gestionnaire des tâches ; recoche
 La colonne « Suggestion » dit quels programmes méritent un regard, et le survol dit sur quoi l'avis repose : désinstallateur disparu, version abandonnée par son éditeur, pas ouvert depuis plus de six mois, double emploi, deux versions présentes. Les composants (pilotes, bibliothèques) sont marqués et jamais dits inutiles.
 
 - « Je le garde » fait taire l'avis.
-- « Désinstaller » lance le désinstallateur du programme, puis propose de retirer ce qu'il laisse.
+- « Désinstaller » lance le désinstallateur du programme, puis propose de retirer ce qu'il laisse. Coche plusieurs lignes pour les enchaîner : chacun ouvre sa fenêtre, et le suivant attend que le précédent ait fini.
+- « Programme absent de la liste… » retire un programme copié à la main ou dont le désinstallateur a disparu. Choisis son dossier : Hygie montre ce qui va avec (raccourcis, réglages), et ce qu'elle n'a reconnu qu'au nom reste décoché. Elle refuse si le programme est ouvert, s'il a son propre désinstallateur, ou si le dossier en contient un autre. Dossiers et raccourcis partent à la Corbeille.
 - « Ouvert le » vide veut dire que Windows n'en sait rien, pas que le programme ne sert pas.
 - L'icône de disquette exporte la liste affichée pour un tableur.
+
+L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, et quelles pages elles peuvent lire. « Toutes les pages » comprend ce que tu tapes ; c'est normal pour un bloqueur de publicités, moins pour un jeu. Le retrait se fait dans le navigateur, seul à pouvoir les enlever proprement : « Gérer dans le navigateur » l'ouvre et copie l'adresse de la bonne page.
 
 ### Mises à jour
 

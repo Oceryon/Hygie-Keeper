@@ -27,18 +27,22 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Programmes" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui. « Ouvert le » vide : Windows n'en sait rien, le programme sert peut-être. Survole une suggestion pour savoir sur quoi elle repose." />
+                       Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui. Coche plusieurs lignes pour les enchaîner. « Ouvert le » vide : Windows n'en sait rien, le programme sert peut-être. Survole une suggestion pour savoir sur quoi elle repose." />
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
             <TabItem Header="Programmes">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
-                        <Button DockPanel.Dock="Left" Content="Désinstaller" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Command="{Binding DesinstallerCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{Binding TexteDesinstaller}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Command="{Binding DesinstallerCommande}" ToolTip="Les programmes cochés, ou la ligne choisie" />
                         <Button DockPanel.Dock="Left" Content="Je le garde" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xEB51;" Margin="10,0,0,0"
                                 Command="{Binding GarderCommande}" ToolTip="Ne plus rien suggérer pour ce programme" />
                         <Button DockPanel.Dock="Left" Content="Chercher les restes" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
                                 Command="{Binding ChercherRestesCommande}" ToolTip="Pour une entrée dont le désinstallateur a disparu" />
+                        <Button DockPanel.Dock="Left" Content="Programme absent de la liste…" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
+                                Command="{Binding RetirerDossierCommande}" ToolTip="Copié à la main, ou sans désinstallateur : choisis son dossier, Hygie montre ce qui va avec avant d'y toucher" />
+                        <Button DockPanel.Dock="Left" Content="Ne plus attendre" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Visibility="{Binding EnSerie, Converter={StaticResource SiVrai}}"
+                                Command="{Binding ArreterCommande}" ToolTip="Laisse finir le désinstallateur ouvert, et n'en lance pas d'autre" />
                         <Button DockPanel.Dock="Right" Content="&#xE72C;" Style="{StaticResource BoutonIcone}" FontSize="16" Command="{Binding ActualiserCommande}" ToolTip="Actualiser (F5)" AutomationProperties.Name="Actualiser" />
                         <Button DockPanel.Dock="Right" Content="&#xE74E;" Style="{StaticResource BoutonIcone}" FontSize="16" Command="{Binding ExporterCommande}" ToolTip="Exporter la liste affichée pour un tableur" AutomationProperties.Name="Exporter la liste" />
                         <Border />
@@ -46,6 +50,8 @@
                     <DockPanel DockPanel.Dock="Top" Margin="0,10,0,10">
                         <TextBox DockPanel.Dock="Left" Width="220" VerticalAlignment="Center" app:Habillage.Invite="Filtrer par nom ou éditeur" app:Habillage.Recherche="True" AutomationProperties.Name="Filtrer par nom ou éditeur"
                                  Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button DockPanel.Dock="Left" Content="Tout décocher" Style="{StaticResource BoutonPetit}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding DecocherCommande}" Visibility="{Binding DesCoches, Converter={StaticResource SiVrai}}" />
                         <CheckBox DockPanel.Dock="Right" Content="Seulement les suggestions" Style="{StaticResource Interrupteur}" IsChecked="{Binding SeulementSuggeres}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="16,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
@@ -90,14 +96,44 @@
                             </ContextMenu>
                         </DataGrid.ContextMenu>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="84" MinWidth="60" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" MinWidth="66" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" MinWidth="160" ElementStyle="{StaticResource TexteAvis}" />
-                            <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="68" MinWidth="56" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTemplateColumn Header="Nom" SortMemberPath="Nom" ClipboardContentBinding="{Binding Nom}" Width="2.4*" MinWidth="186">
+                                <DataGridTemplateColumn.CellStyle>
+                                    <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                        <Setter Property="AutomationProperties.Name" Value="{Binding Nom}" />
+                                    </Style>
+                                </DataGridTemplateColumn.CellStyle>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                      AutomationProperties.Name="{Binding Nom, Mode=OneWay, StringFormat=Cocher {0}}" />
+                                            <Grid DockPanel.Dock="Left" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <TextBlock Text="&#xE7B8;" FontFamily="{StaticResource Icones}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <Image Source="{Binding Image}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Nom}" Style="{StaticResource CelluleTexte}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" MinWidth="66" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="70" MinWidth="58" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="92" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="78" MinWidth="76" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="92" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="192" MinWidth="190" ElementStyle="{StaticResource TexteAvis}" />
+                            <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="54" MinWidth="50" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -120,6 +156,52 @@
                             <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" MinWidth="66" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                             <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" MinWidth="160" ElementStyle="{StaticResource TexteAvis}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Extensions">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Left" Content="Gérer dans le navigateur" Style="{StaticResource BoutonPrincipal}" Command="{Binding Extensions.GererCommande}"
+                                ToolTip="Ouvre le navigateur et copie l'adresse de la page où l'extension se retire" />
+                        <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding Extensions.ActualiserCommande}" />
+                        <TextBlock Text="{Binding Extensions.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Petit}" Margin="2,10,0,0" TextWrapping="Wrap"
+                               Text="« Toutes les pages » : l'extension voit ce que tu lis et ce que tu tapes, mots de passe compris. C'est normal pour un bloqueur de publicités ou un gestionnaire de mots de passe, moins pour un thème ou un jeu. Une extension posée par un autre programme, que tu ne reconnais pas, mérite d'être retirée." />
+                    <DataGrid app:Tri.Cle="extensions" FrozenColumnCount="1" ItemsSource="{Binding Extensions.Extensions}" SelectedItem="{Binding Extensions.Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune extension dans les navigateurs de ce compte.">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="190" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Navigateur" Binding="{Binding Navigateur}" Width="104" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="En service" Binding="{Binding EnService}" Width="92" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Peut lire" Binding="{Binding Acces}" Width="*" MinWidth="150">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource CelluleTexte}">
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding ToutLire}" Value="True" />
+                                                    <Condition Binding="{Binding Active}" Value="True" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Posée par" Binding="{Binding OrigineTexte}" Width="168" MinWidth="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource CelluleTexte}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Origine}" Value="AutreProgramme">
+                                                <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Installée le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

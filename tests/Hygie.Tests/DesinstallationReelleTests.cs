@@ -67,7 +67,7 @@ public sealed class DesinstallationReelleTests : IDisposable
         var inventaire = new InventaireProgrammes(SourcesProgrammes.Systeme());
         var programme = inventaire.Lister().Single(p => p.Nom == _nom);
 
-        Assert.Equal(0, await InventaireProgrammes.DesinstallerAsync(programme));
+        Assert.True(await inventaire.DesinstallerAsync(programme));
         Assert.DoesNotContain(inventaire.Lister(), p => p.Nom == _nom);
         Assert.False(File.Exists(Path.Combine(_dossier, "programme.txt")));
 
@@ -86,5 +86,34 @@ public sealed class DesinstallationReelleTests : IDisposable
         Assert.True(await Restauration.RestaurerAsync(Assert.Single(Restauration.Lister())));
         using var revenue = Registry.CurrentUser.OpenSubKey($@"Software\{_nom}")!;
         Assert.Equal("français", revenue.GetValue("Langue"));
+    }
+
+    /// <summary>Sans entrée dans la liste de Windows : le dossier, un vrai raccourci du menu Démarrer, et les réglages reconnus au nom.</summary>
+    [EssaiReel]
+    public void Retire_un_programme_absent_de_la_liste()
+    {
+        Registry.CurrentUser.DeleteSubKeyTree($@"{InventaireProgrammes.Desinstallation}\{_nom}");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "whoami.exe"), Path.Combine(_dossier, "outil.exe"));
+        var raccourci = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), _nom + ".lnk");
+        dynamic lien = ((dynamic)Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!).CreateShortcut(raccourci);
+        lien.TargetPath = Path.Combine(_dossier, "outil.exe");
+        lien.Save();
+        try
+        {
+            var inventaire = new InventaireProgrammes(SourcesProgrammes.Systeme());
+            // Signé de Microsoft : refusé, quel que soit le nom du dossier.
+            Assert.Contains("Microsoft", RetraitDossier.Systeme(inventaire).Examiner(_dossier).Refus);
+            File.WriteAllBytes(Path.Combine(_dossier, "outil.exe"), new byte[5000]);
+
+            var examen = RetraitDossier.Systeme(inventaire).Examiner(_dossier);
+
+            Assert.Equal("", examen.Refus);
+            Assert.Equal([_dossier, raccourci], examen.Surs.Select(r => r.Chemin));
+            Assert.Contains(examen.Proches, r => r.Chemin == _reglages);
+            Assert.Equal(2, RechercheRestes.Supprimer(examen.Surs, Path.Combine(_bac, "journaux")).Retires);
+            Assert.False(Directory.Exists(_dossier) || File.Exists(raccourci));
+            Assert.True(Directory.Exists(_reglages));
+        }
+        finally { File.Delete(raccourci); }
     }
 }

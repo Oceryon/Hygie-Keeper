@@ -130,7 +130,9 @@ internal static partial class Releves
         return liste;
     }
 
-    private static IEnumerable<(string Navigateur, string Profils)> Chromium() =>
+    internal static string ProfilsFirefox => Path.Combine(Itinerant, "Mozilla", "Firefox", "Profiles");
+
+    internal static IEnumerable<(string Navigateur, string Profils)> Chromium() =>
     [
         ("Chrome", Path.Combine(Local, "Google", "Chrome", "User Data")),
         ("Edge", Path.Combine(Local, "Microsoft", "Edge", "User Data")),
@@ -154,7 +156,7 @@ internal static partial class Releves
                     if (Directory.GetDirectories(extension).Order().LastOrDefault() is { } version)
                         liste[$"{navigateur}{Separateur}{Path.GetFileName(profil)}{Separateur}{Path.GetFileName(extension)}"] = NomExtension(version) ?? Path.GetFileName(extension);
             }
-        var firefox = Path.Combine(Itinerant, "Mozilla", "Firefox", "Profiles");
+        var firefox = ProfilsFirefox;
         foreach (var profil in Directory.Exists(firefox) ? Directory.GetDirectories(firefox) : [])
         {
             var fichier = Path.Combine(profil, "extensions.json");
@@ -169,7 +171,8 @@ internal static partial class Releves
         return liste;
     }
 
-    internal static string? NomExtension(string dossier)
+    /// <param name="preferee">Langue à essayer d'abord. Le veilleur ne la demande pas : un nom qui change de langue passerait pour une extension renommée.</param>
+    internal static string? NomExtension(string dossier, string? preferee = null)
     {
         try
         {
@@ -179,6 +182,8 @@ internal static partial class Releves
                 return nom;
             var cle = nom[6..^2];
             var langue = manifeste.RootElement.TryGetProperty("default_locale", out var l) ? l.GetString()! : "en";
+            if (preferee is not null && File.Exists(Path.Combine(dossier, "_locales", preferee, "messages.json")))
+                langue = preferee;
             using var messages = JsonDocument.Parse(Partage(Path.Combine(dossier, "_locales", langue, "messages.json")), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
             return messages.RootElement.EnumerateObject().FirstOrDefault(m => m.Name.Equals(cle, StringComparison.OrdinalIgnoreCase)) is { Value.ValueKind: JsonValueKind.Object } trouve
                 ? trouve.Value.GetProperty("message").GetString() : null;
@@ -186,7 +191,7 @@ internal static partial class Releves
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or KeyNotFoundException) { return null; }
     }
 
-    private static string Partage(string fichier)
+    internal static string Partage(string fichier)
     {
         using var flux = new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         return new StreamReader(flux).ReadToEnd();

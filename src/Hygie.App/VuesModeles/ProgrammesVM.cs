@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Systeme;
@@ -16,6 +17,21 @@ public sealed class ProgrammeVM(ProgrammeInstalle programme, ProgrammeVM? avant 
     private long? _taille = programme.Taille ?? avant?._taille;
     private DateTime? _ouverture = avant?._ouverture;
     private Avis _avis = avant?._avis ?? Avis.Aucun;
+    private ImageSource? _image = avant?._image;
+    private bool _estCoche = avant?._estCoche ?? false;
+
+    public bool EstCoche
+    {
+        get => _estCoche;
+        set => Cocher(ref _estCoche, value);
+    }
+
+    /// <summary>Nulle tant qu'elle n'est pas lue, ou si le programme n'en a pas : la vue montre alors un dessin neutre.</summary>
+    public ImageSource? Image
+    {
+        get => _image;
+        internal set => Changer(ref _image, value);
+    }
 
     public DateTime? Ouverture
     {
@@ -47,6 +63,10 @@ public sealed class ProgrammeVM(ProgrammeInstalle programme, ProgrammeVM? avant 
 
     public ProgrammeInstalle Programme => programme;
     public string Nom => programme.Nom;
+
+    /// <summary>Ce que lit un lecteur d'écran en arrivant sur la ligne.</summary>
+    public override string ToString() => Nom;
+
     public string Editeur => programme.Editeur ?? "";
     public string Version => programme.Version ?? "";
     public DateTime? Date => programme.DateInstallation;
@@ -55,14 +75,18 @@ public sealed class ProgrammeVM(ProgrammeInstalle programme, ProgrammeVM? avant 
     public string Portee => programme.Portee == PorteeInstallation.Utilisateur ? "Toi" : "Tous";
 }
 
-public sealed class ResteVM(Reste reste) : ObservableObject
+/// <param name="programme">À dire quand la liste réunit les restes de plusieurs.</param>
+public sealed class ResteVM(Reste reste, string? programme = null) : ObservableObject
 {
     private bool _estCoche = true;
     public Reste Reste => reste;
     public string Chemin => reste.Chemin;
-    public string Description => reste.Type == TypeReste.Dossier
-        ? $"{reste.Raison} · {FormatTaille.Texte(reste.Taille)} · vers la Corbeille"
-        : $"{reste.Raison} · clé de registre, sauvegardée en .reg avant suppression";
+    public string Description => (programme is null ? "" : $"{programme} · ") + reste.Type switch
+    {
+        TypeReste.Dossier => $"{reste.Raison} · {FormatTaille.Texte(reste.Taille)} · vers la Corbeille",
+        TypeReste.Raccourci => $"{reste.Raison} · vers la Corbeille",
+        _ => $"{reste.Raison} · clé de registre, sauvegardée en .reg avant suppression",
+    };
 
     public bool EstCoche
     {
@@ -80,12 +104,14 @@ public sealed class ProgrammesVM : Section
     private string _resume = "";
     private string _messageRestes = "";
     private bool _occupe;
-    private ProgrammeInstalle? _programmeRestes;
+    private string _nomRestes = "";
+    private bool _enSerie;
+    private CancellationTokenSource? _arret;
 
     public override string Titre => "Programmes";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet == 0 ? ActualiserCommande : Store.ActualiserCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Microsoft Store"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Store.ActualiserCommande, _ => Extensions.ActualiserCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Microsoft Store", "Extensions"];
 
     public ObservableCollection<ProgrammeVM> Programmes { get; } = [];
     public ICollectionView VueProgrammes { get; }
@@ -94,11 +120,17 @@ public sealed class ProgrammesVM : Section
     /// <summary>Onglet des applications du Microsoft Store, chargé à la première visite de la page.</summary>
     public StoreVM Store { get; } = new();
 
+    /// <summary>Onglet des extensions de navigateur, chargé de même.</summary>
+    public ExtensionsVM Extensions { get; } = new();
+
     public ICommand ActualiserCommande { get; }
     public ICommand DesinstallerCommande { get; }
     public ICommand ChercherRestesCommande { get; }
     public ICommand SupprimerRestesCommande { get; }
     public ICommand GarderCommande { get; }
+    public ICommand RetirerDossierCommande { get; }
+    public ICommand ArreterCommande { get; }
+    public ICommand DecocherCommande { get; }
     public ICommand OuvrirDossierCommande { get; }
     public ICommand CopierNomCommande { get; }
     public ICommand ExporterCommande { get; }
@@ -148,6 +180,17 @@ public sealed class ProgrammesVM : Section
         private set => Changer(ref _messageRestes, value);
     }
 
+    /// <summary>Un désinstallateur est ouvert : on peut cesser de l'attendre, sans le tuer.</summary>
+    public bool EnSerie
+    {
+        get => _enSerie;
+        private set => Changer(ref _enSerie, value);
+    }
+
+    public int Coches => Programmes.Count(p => p.EstCoche);
+    public bool DesCoches => Coches > 0;
+    public string TexteDesinstaller => Coches > 1 ? $"Désinstaller les {Coches}" : "Désinstaller";
+
     public bool Occupe
     {
         get => _occupe;
@@ -159,10 +202,13 @@ public sealed class ProgrammesVM : Section
         VueProgrammes = CollectionViewSource.GetDefaultView(Programmes);
         VueProgrammes.Filter = o => o is ProgrammeVM p && (!_seulementSuggeres || EstSuggere(p)) && RechercheTexte.Contient($"{p.Nom} {p.Editeur}", _filtre);
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
-        DesinstallerCommande = new CommandeAsynchrone(DesinstallerAsync, () => !Occupe && Selection is { Programme.DesinstallateurPresent: true });
-        ChercherRestesCommande = new CommandeAsynchrone(() => ChercherRestesAsync(Selection!.Programme),
+        DesinstallerCommande = new CommandeAsynchrone(DesinstallerAsync, () => !Occupe && Cibles().Count > 0);
+        ChercherRestesCommande = new CommandeAsynchrone(() => ChercherRestesAsync([Selection!.Programme]),
             () => !Occupe && Selection is { Programme.DesinstallateurPresent: false });
         SupprimerRestesCommande = new CommandeAsynchrone(SupprimerRestesAsync, () => !Occupe && Restes.Any(r => r.EstCoche));
+        RetirerDossierCommande = new CommandeAsynchrone(RetirerDossierAsync, () => !Occupe);
+        ArreterCommande = new Commande(() => _arret?.Cancel(), () => EnSerie);
+        DecocherCommande = new Commande(() => { foreach (var p in Programmes) p.EstCoche = false; });
         GarderCommande = new Commande(Garder, () => Selection is { } p && EstSuggere(p));
         OuvrirDossierCommande = new Commande(() => Lancement.Ouvrir(Dossier(Selection)!), () => Dossier(Selection) is not null);
         CopierNomCommande = new Commande(() => PressePapiers.Copier($"{Selection!.Nom} {Selection.Version}".Trim()), () => Selection is not null);
@@ -222,7 +268,18 @@ public sealed class ProgrammesVM : Section
         }
     }
 
-    public override void Activer() => Store.ChargerUneFois();
+    public override void Activer()
+    {
+        Store.ChargerUneFois();
+        Extensions.ChargerUneFois();
+    }
+
+    private void SignalerCoches()
+    {
+        Signaler(nameof(Coches));
+        Signaler(nameof(DesCoches));
+        Signaler(nameof(TexteDesinstaller));
+    }
 
     private async Task ChargerAsync()
     {
@@ -234,7 +291,12 @@ public sealed class ProgrammesVM : Section
             var choisi = Selection?.Programme;
             Programmes.Clear();
             foreach (var p in liste)
-                Programmes.Add(new ProgrammeVM(p, avant.Find(a => RechercheRestes.MemeEntree(a.Programme, p))));
+            {
+                var ligne = new ProgrammeVM(p, avant.Find(a => RechercheRestes.MemeEntree(a.Programme, p)));
+                ligne.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(ProgrammeVM.EstCoche)) SignalerCoches(); };
+                Programmes.Add(ligne);
+            }
+            SignalerCoches();
             Selection = choisi is null ? null : Programmes.FirstOrDefault(p => RechercheRestes.MemeEntree(p.Programme, choisi));
             Resume = $"{Mots.Nombre(liste.Count, "programme installé")}.";
             _ = CompleterAsync(Programmes.ToList());
@@ -247,6 +309,10 @@ public sealed class ProgrammesVM : Section
     {
         try
         {
+            // Les icônes d'abord : une seconde, quand les tailles en demandent plusieurs.
+            var images = await Task.Run(() => lignes.Select(l => l.Image ?? IconesProgrammes.Lire(l.Programme)).ToList());
+            for (int i = 0; i < lignes.Count; i++)
+                lignes[i].Image = images[i];
             var (usages, avis) = await Task.Run(() =>
             {
                 var raccourcis = RaccourcisWindows.Lister(CancellationToken.None);
@@ -272,53 +338,78 @@ public sealed class ProgrammesVM : Section
         }
     }
 
-    private async Task DesinstallerAsync()
+    /// <summary>Les programmes cochés, même masqués par le filtre ; sans case cochée, la ligne choisie.</summary>
+    private List<ProgrammeInstalle> Cibles()
     {
-        var programme = Selection!.Programme;
-        if (MessageBox.Show($"Lancer la désinstallation de « {programme.Nom} » ?\n\nSon propre désinstallateur va s'ouvrir. "
-                + "Une fois terminé, Hygie cherchera les restes et te les montrera avant toute suppression.",
-                "Programmes", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
-            return;
-
-        Occupe = true;
-        try
-        {
-            Resume = $"Désinstallation de {programme.Nom} en cours…";
-            await InventaireProgrammes.DesinstallerAsync(programme);
-            // Certains désinstallateurs rendent la main avant d'avoir fini : on laisse le temps de conclure.
-            for (int i = 0; i < 10 && await Task.Run(() => _inventaire.Lister().Any(p => RechercheRestes.MemeEntree(p, programme) && p.DesinstallateurPresent)); i++)
-                await Task.Delay(1000);
-        }
-        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
-        {
-            MessageBox.Show($"Le désinstallateur n'a pas pu être lancé.\n\n{e.Message}", "Programmes", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        finally { Occupe = false; }
-
-        await ChargerAsync();
-        if (Programmes.Any(p => RechercheRestes.MemeEntree(p.Programme, programme) && p.Programme.DesinstallateurPresent))
-        {
-            Resume = $"« {programme.Nom} » est toujours installé (désinstallation annulée ou encore en cours). Actualise quand elle sera finie.";
-            return;
-        }
-        await ChercherRestesAsync(programme);
+        var coches = Programmes.Where(p => p.EstCoche).ToList();
+        return (coches.Count > 0 ? coches : Selection is { } s ? [s] : []).Select(p => p.Programme).Where(p => p.DesinstallateurPresent).ToList();
     }
 
-    private async Task ChercherRestesAsync(ProgrammeInstalle programme)
+    private async Task DesinstallerAsync()
+    {
+        var cibles = Cibles();
+        var question = cibles.Count == 1
+            ? $"Lancer la désinstallation de « {cibles[0].Nom} » ?\n\nSon propre désinstallateur va s'ouvrir. Une fois terminé, Hygie cherchera les restes et te les montrera avant toute suppression."
+            : $"Désinstaller {Mots.Nombre(cibles.Count, "programme")}, l'un après l'autre ?\n\n{string.Join("\n", cibles.Take(12).Select(p => p.Nom))}"
+                + (cibles.Count > 12 ? $"\n… et {Mots.Nombre(cibles.Count - 12, "autre")}" : "")
+                + "\n\nChacun ouvre son propre désinstallateur ; le suivant attend que tu en aies fini avec lui. Hygie cherchera tous les restes à la fin.";
+        if (MessageBox.Show(question, "Programmes", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+
+        List<ProgrammeInstalle> partis = [], restes = [];
+        List<string> rates = [];
+        using var arret = new CancellationTokenSource();
+        Restes.Clear();
+        MessageRestes = "";
+        _arret = arret;
+        Occupe = EnSerie = true;
+        try
+        {
+            for (int i = 0; i < cibles.Count && !arret.IsCancellationRequested; i++)
+            {
+                Resume = $"Désinstallation de {cibles[i].Nom}{(cibles.Count > 1 ? $" ({i + 1} sur {cibles.Count})" : "")} : réponds à sa fenêtre.";
+                try { (await _inventaire.DesinstallerAsync(cibles[i], arret.Token) ? partis : restes).Add(cibles[i]); }
+                catch (OperationCanceledException) { restes.Add(cibles[i]); }
+                catch (Exception e) when (e is InvalidOperationException or Win32Exception)
+                {
+                    rates.Add($"{cibles[i].Nom} : {e.Message.Trim()}");
+                }
+            }
+        }
+        finally
+        {
+            _arret = null;
+            Occupe = EnSerie = false;
+        }
+
+        if (rates.Count > 0)
+            MessageBox.Show($"{Mots.Nombre(rates.Count, "désinstallateur n'a pas pu être lancé", "désinstallateurs n'ont pas pu être lancés")}.\n\n{string.Join("\n", rates)}",
+                "Programmes", MessageBoxButton.OK, MessageBoxImage.Warning);
+        await ChargerAsync();
+        if (partis.Count > 0)
+            await ChercherRestesAsync(partis);
+        if (restes.Count > 0)
+            Resume = restes.Count == 1
+                ? $"« {restes[0].Nom} » est toujours installé (annulé, ou encore en cours). Actualise quand ce sera fini."
+                : $"Toujours installés (annulés, ou encore en cours) : {string.Join(", ", restes.Select(p => p.Nom))}.";
+    }
+
+    private async Task ChercherRestesAsync(IReadOnlyList<ProgrammeInstalle> programmes)
     {
         Occupe = true;
         Restes.Clear();
         try
         {
             var recherche = new RechercheRestes(_inventaire, RechercheRestes.BasesSysteme());
-            var restes = await Task.Run(() => recherche.Chercher(programme));
-            foreach (var r in restes)
-                Restes.Add(new ResteVM(r));
-            _programmeRestes = programme;
-            MessageRestes = restes.Count == 0
-                ? $"Aucun reste trouvé pour « {programme.Nom} »."
-                : $"Restes de « {programme.Nom} » : vérifie la liste, décoche ce que tu veux garder.";
+            var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var programme in programmes)
+                foreach (var r in await Task.Run(() => recherche.Chercher(programme)))
+                    if (vus.Add(r.Chemin))
+                        Restes.Add(new ResteVM(r, programmes.Count > 1 ? programme.Nom : null));
+            _nomRestes = programmes.Count == 1 ? $"« {programmes[0].Nom} »" : Mots.Nombre(programmes.Count, "programme");
+            MessageRestes = Restes.Count == 0
+                ? $"Aucun reste trouvé pour {_nomRestes}."
+                : $"Restes de {_nomRestes} : vérifie la liste, décoche ce que tu veux garder.";
         }
         catch (InvalidOperationException e)
         {
@@ -327,19 +418,77 @@ public sealed class ProgrammesVM : Section
         finally { Occupe = false; }
     }
 
+    /// <summary>Un programme que Windows ne connaît pas, ou dont le désinstallateur a disparu : on part de son dossier.</summary>
+    private async Task RetirerDossierAsync()
+    {
+        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = "Choisis le dossier du programme à retirer" };
+        if (dialogue.ShowDialog() != true)
+            return;
+        Occupe = true;
+        Restes.Clear();
+        MessageRestes = "";
+        ExamenDossier examen;
+        try
+        {
+            Resume = "Examen du dossier…";
+            examen = await Task.Run(() => RetraitDossier.Systeme(_inventaire).Examiner(dialogue.FolderName));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+        {
+            MessageRestes = $"Ce dossier n'a pas pu être examiné : {e.Message.Trim()}";
+            return;
+        }
+        finally
+        {
+            Occupe = false;
+            Resume = $"{Mots.Nombre(Programmes.Count, "programme installé")}.";
+        }
+        Montrer(examen);
+    }
+
+    internal void Montrer(ExamenDossier examen)
+    {
+        if (examen.Connu is { } connu)
+        {
+            Montrer(connu.Nom);
+            MessageRestes = examen.Refus;
+            return;
+        }
+        Restes.Clear();
+        foreach (var r in examen.Surs)
+            Restes.Add(new ResteVM(r));
+        foreach (var r in examen.Proches)
+            Restes.Add(new ResteVM(r) { EstCoche = false });
+        _nomRestes = $"« {examen.Nom} »";
+        MessageRestes = examen.Refus.Length > 0 ? examen.Refus
+            : $"Retirer {_nomRestes} : vérifie la liste." + (examen.Proches.Count > 0 ? " Ce qui n'a été reconnu qu'à son nom est décoché." : "");
+    }
+
     private async Task SupprimerRestesAsync()
     {
         var choisis = Restes.Where(r => r.EstCoche).Select(r => r.Reste).ToList();
-        if (MessageBox.Show($"Retirer {Mots.Nombre(choisis.Count, "reste")} de « {_programmeRestes?.Nom} » ?\n\n"
-                + "Les dossiers partent à la Corbeille ; les clés de registre sont sauvegardées en .reg avant suppression.",
+        var place = Corbeille.Prevoir(choisis.Where(r => r.Type != TypeReste.CleRegistre).Select(r => (r.Chemin, r.Taille)));
+        var refuses = choisis.Where(r => place.Refuses.Contains(r.Chemin)).ToList();
+        choisis = choisis.Except(refuses).ToList();
+        var refus = refuses.Count == 0 ? "" : $"Trop gros pour la Corbeille, Windows les effacerait pour de bon :\n{string.Join("\n", refuses.Select(r => r.Chemin))}\nHygie n'y touche pas.";
+        if (choisis.Count == 0)
+        {
+            MessageBox.Show(refus, "Programmes", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (MessageBox.Show($"Retirer {Mots.Nombre(choisis.Count, "élément")} de {_nomRestes} ?\n\n"
+                + "Dossiers et raccourcis partent à la Corbeille ; les clés de registre sont sauvegardées en .reg avant suppression."
+                + (refus.Length > 0 ? $"\n\n{refus}" : "") + (place.ChasseAnciens ? "\n\nLa Corbeille est presque pleine : Windows en effacera les plus anciens éléments." : ""),
                 "Programmes", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
         Occupe = true;
         try
         {
-            var (retires, _) = await Task.Run(() => RechercheRestes.Supprimer(choisis));
+            var (retires, sauvegardes) = await Task.Run(() => RechercheRestes.Supprimer(choisis));
             Restes.Clear();
-            MessageRestes = $"{Mots.Nombre(retires, "reste retiré")}. Les sauvegardes sont dans {Sauvegardes.Dossier}.";
+            MessageRestes = $"{Mots.Nombre(retires, "élément retiré")}."
+                + (retires < choisis.Count ? $" {Mots.Nombre(choisis.Count - retires, "est resté", "sont restés")} en place : un fichier est ouvert, ou les droits manquent." : "")
+                + (sauvegardes.Count > 0 ? $" Les clés sauvegardées sont dans {Sauvegardes.Dossier}." : "");
         }
         catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {

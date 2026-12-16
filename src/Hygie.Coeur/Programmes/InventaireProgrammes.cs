@@ -26,6 +26,9 @@ public sealed record ProgrammeInstalle(
     /// <summary>Fichier de l'icône, souvent le programme lui-même.</summary>
     public string? Icone { get; init; }
 
+    /// <summary>Rang de l'icône dans ce fichier ; négatif, c'est son numéro de ressource.</summary>
+    public int RangIcone { get; init; }
+
     /// <summary>Faux quand l'entrée survit à un programme disparu (désinstallateur introuvable).</summary>
     public bool DesinstallateurPresent
     {
@@ -113,6 +116,13 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
         long? taille = cle.GetValue("EstimatedSize") is int ko && ko > 0 ? ko * 1024L : null;
         var dossier = (cle.GetValue("InstallLocation") as string)?.Trim().Trim('"').TrimEnd('\\');
 
+        // « C:\Outil\outil.exe,-101 » ; un nom de dossier peut aussi contenir une virgule.
+        var icone = (cle.GetValue("DisplayIcon") as string)?.Trim() ?? "";
+        int virgule = icone.LastIndexOf(',');
+        bool avecRang = int.TryParse(virgule < 0 ? "" : icone[(virgule + 1)..], NumberStyles.AllowLeadingSign | NumberStyles.AllowLeadingWhite, CultureInfo.InvariantCulture, out int rang);
+        if (avecRang)
+            icone = icone[..virgule];
+
         return new ProgrammeInstalle(
             nom.Trim(),
             (cle.GetValue("Publisher") as string)?.Trim() is { Length: > 0 } editeur ? editeur : null,
@@ -124,24 +134,54 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
             portee,
             chemin)
         {
-            Icone = (cle.GetValue("DisplayIcon") as string)?.Split(',')[0].Trim().Trim('"'),
+            Icone = icone.Trim().Trim('"') is { Length: > 0 } fichier ? fichier : null,
+            RangIcone = avecRang ? rang : 0,
         };
     }
 
+    /// <summary>Le programme est-il toujours là, avec de quoi le désinstaller ?</summary>
+    public bool EstInstalle(ProgrammeInstalle programme)
+    {
+        using var cle = Racine(programme.Portee).OpenSubKey(programme.CleRegistre);
+        return cle is not null && Lire(cle, programme.CleRegistre, programme.Portee)?.DesinstallateurPresent == true;
+    }
+
+    private static long _derniere = long.MinValue;
+
+    /// <summary>Une désinstallation demandée ici tourne, ou vient de finir : son désinstallateur n'est pas un inconnu.</summary>
+    internal static bool DesinstallationRecente => _derniere != long.MinValue && Environment.TickCount64 - _derniere < 120_000;
+
     /// <summary>
-    /// Lance le désinstallateur du programme et attend qu'il se termine. Certains se recopient
-    /// ailleurs et rendent la main tout de suite : l'interface relit donc l'inventaire ensuite au lieu
-    /// de se fier au code de sortie.
+    /// Lance le désinstallateur du programme et attend qu'il ait fini, lui et ceux qu'il lance : beaucoup se recopient
+    /// ailleurs et rendent la main tout de suite. Son code de sortie ne prouve rien : c'est la liste de Windows qui tranche.
     /// </summary>
-    public static async Task<int> DesinstallerAsync(ProgrammeInstalle programme)
+    /// <returns>Vrai si le programme n'est plus installé.</returns>
+    public async Task<bool> DesinstallerAsync(ProgrammeInstalle programme, CancellationToken jeton = default)
     {
         var (executable, arguments) = Decouper(programme.CommandeDesinstallation);
         using var processus = Process.Start(new ProcessStartInfo(executable, arguments) { UseShellExecute = true })
             ?? throw new InvalidOperationException("Le désinstallateur n'a pas démarré.");
         long depart = System.Diagnostics.Stopwatch.GetTimestamp();
-        await processus.WaitForExitAsync();
-        Systeme.Suivi.NoterDuree("désinstallation", $"{programme.Nom} ({executable} {arguments}) : code {processus.ExitCode}", depart, double.MaxValue);
-        return processus.ExitCode;
+        var suite = new SuiteDeProcessus(processus.Id, Supervision.TableProcessus.Lire);
+        long sorti = 0, fini = 0;
+        while (true)
+        {
+            _derniere = Environment.TickCount64;
+            bool vivante = await Task.Run(suite.Vivante, jeton), installe = EstInstalle(programme);
+            if (!installe && sorti == 0)
+                sorti = Environment.TickCount64;
+            if (!vivante && fini == 0)
+                fini = Environment.TickCount64;
+            // Parti de la liste, il peut rester des fichiers à effacer ; mais un sondage ouvert dans le navigateur durerait toujours.
+            if (sorti != 0 && (!vivante || Environment.TickCount64 - sorti > 20_000))
+                break;
+            // Plus rien ne tourne et il est toujours là : annulé, ou confié à un service de Windows qui finit seul.
+            if (fini != 0 && Environment.TickCount64 - fini > 8_000)
+                break;
+            await Task.Delay(400, jeton);
+        }
+        Systeme.Suivi.NoterDuree("désinstallation", $"{programme.Nom} ({executable} {arguments}) : code {(processus.HasExited ? processus.ExitCode : "encore ouvert")}, {(sorti != 0 ? "retiré" : "toujours installé")}", depart, double.MaxValue);
+        return sorti != 0;
     }
 
     internal static (string Executable, string Arguments) Decouper(string commande)

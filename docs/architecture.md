@@ -42,6 +42,10 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 `SondeCoupures` et `SondeAntenne` (dans `SondesReseau.cs`) suivent la connexion. La première lit le journal NCSI de Windows par `JournalConnexions`, la seconde interroge l'antenne par `AntenneStarlink` : du gRPC minimal, lu champ par champ avec `Protobuf`, sans bibliothèque. Les numéros de champs viennent de l'antenne, qui se décrit elle-même ; s'ils changent, ces deux veilleurs se taisent. `FilDesCoupures` reconnaît les coupures, au fil de l'eau comme dans un an de journal ; `HistoriqueConnexion` les garde dans `connexion.jsonl`. `HYGIE_RESEAU=1` rejoue la journée du poste dans les essais.
 
+### Désinstaller
+
+`InventaireProgrammes.DesinstallerAsync` suit le désinstallateur et ceux qu'il lance (`SuiteDeProcessus`), puis croit la liste de Windows, pas le code de sortie. `RechercheRestes` trouve ce qui reste ; `RetraitDossier` part d'un dossier choisi à la main, avec les mêmes garde-fous. `ExtensionsNavigateur` lit les réglages des profils et n'y écrit jamais : le navigateur les signe.
+
 ### Suggestion, réglage, vérification
 
 - `Suggestions/Examen.cs` : une méthode par constat, qui rend des `Suggestion`.

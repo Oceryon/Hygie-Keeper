@@ -170,6 +170,16 @@ try {
     (Find-Element $f 'Réglages' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
     (Find-Element $f 'Programmes' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
     Write-Verdict 'Le tri survit au changement de page' (Test-Decroissant (Get-Colonne 5))
+    $case = [System.Windows.Automation.ControlType]::CheckBox
+    $bascule = [System.Windows.Automation.TogglePattern]::Pattern
+    $coches = @(Get-Colonne 0 | Select-Object -First 2)
+    $coches | ForEach-Object { (Find-Element $f "Cocher $_" $case).GetCurrentPattern($bascule).Toggle() }; Start-Sleep 1
+    Write-Verdict 'Deux lignes cochées : le bouton annonce « Désinstaller les 2 »' ((Find-Element $f 'Désinstaller les 2' -secondes 5).Current.IsEnabled)
+    Invoke-Bouton (Find-Element $f 'Tout décocher')
+    Write-Verdict '« Tout décocher » : plus rien à désinstaller' ((Find-Element $f 'Désinstaller' -secondes 5).Current.IsEnabled -eq $false)
+    Select-Onglet 'Extensions'; Start-Sleep 2
+    Write-Verdict 'Onglet Extensions : la liste est lue' (@(Get-Textes $f) -match '^(\d+ extensions?,|Aucune extension)').Count
+    Select-Onglet 'Programmes'
     (Find-Element $f 'Seulement les suggestions' ([System.Windows.Automation.ControlType]::CheckBox)).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 1
     $avis = @(Get-Colonne 6)
     Write-Verdict "« Seulement les suggestions » ne laisse qu'elles ($($avis.Count) premières lignes lues)" (@($avis | Where-Object { -not $_ -or $_ -eq 'Composant' }).Count -eq 0)
