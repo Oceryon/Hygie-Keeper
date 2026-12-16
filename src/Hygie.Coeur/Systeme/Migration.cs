@@ -62,7 +62,7 @@ public static class Migration
             File.Copy(fichier, cible);
             copies++;
         }
-        return copies == 0 ? null : $"{copies} fichier(s) repris de {ancien}, laissé en place";
+        return copies == 0 ? null : $"{Mots.Nombre(copies, "fichier repris")} de {ancien}, laissé en place";
     }
 
     /// <summary>Réenregistre l'ancienne tâche au nouveau nom, même jour et même heure, vers l'exécutable donné.</summary>

@@ -121,6 +121,7 @@ public sealed class DemarrageVM : Section
     private bool _chargement;
     private string _resume = "";
     private string _duree = "";
+    private string _filtre = "";
     private IReadOnlyList<Ralentissement> _ralentissements = [];
 
     /// <summary>Durée mesurée par Windows, en administrateur seulement.</summary>
@@ -167,6 +168,7 @@ public sealed class DemarrageVM : Section
 
     public override string Titre => "Démarrage";
     public override string Icone => "";
+    public override ICommand Rafraichir => ActualiserCommande;
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public GestionnaireDemarrage Gestionnaire { get; } = new(SourcesDemarrage.Systeme());
@@ -178,6 +180,20 @@ public sealed class DemarrageVM : Section
         Lancement.Ouvrir(Sauvegardes.Dossier);
     });
     public ICollectionView VueElements { get; }
+    public ICollectionView VueServices { get; }
+
+    /// <summary>Morceau de nom, d'éditeur ou de commande ; porte sur les programmes et sur les services.</summary>
+    public string Filtre
+    {
+        get => _filtre;
+        set
+        {
+            if (!Changer(ref _filtre, value))
+                return;
+            VueElements.Refresh();
+            VueServices.Refresh();
+        }
+    }
 
     public ICommand ActualiserCommande { get; }
     public ICommand RelancerEnAdminCommande { get; }
@@ -198,6 +214,9 @@ public sealed class DemarrageVM : Section
     {
         VueElements = CollectionViewSource.GetDefaultView(Elements);
         VueElements.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ElementDemarrageVM.Groupe)));
+        VueElements.Filter = o => o is ElementDemarrageVM e && RechercheTexte.Contient($"{e.Nom} {e.Editeur} {e.Commande}", _filtre);
+        VueServices = CollectionViewSource.GetDefaultView(Services);
+        VueServices.Filter = o => o is ServiceVM s && RechercheTexte.Contient($"{s.NomAffiche} {s.Details}", _filtre);
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Chargement);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
         _ = ChargerAsync();
@@ -240,8 +259,8 @@ public sealed class DemarrageVM : Section
     {
         int actifs = Elements.Count(e => e.EstActif);
         int introuvables = Elements.Count(e => e.CibleIntrouvable);
-        Resume = $"{Elements.Count} programmes au démarrage, dont {actifs} actifs."
-            + (introuvables > 0 ? $" {introuvables} pointent vers un fichier qui n'existe plus." : "")
-            + (Services.Count > 0 ? $" {Services.Count} services tiers." : "");
+        Resume = $"{Mots.Nombre(Elements.Count, "programme")} au démarrage, dont {Mots.Nombre(actifs, "actif")}."
+            + (introuvables > 0 ? $" {Mots.Nombre(introuvables, "pointe", "pointent")} vers un fichier qui n'existe plus." : "")
+            + (Services.Count > 0 ? $" {Mots.Nombre(Services.Count, "service")} tiers." : "");
     }
 }

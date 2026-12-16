@@ -1,0 +1,61 @@
+# Architecture
+
+.NET 10, WPF, aucune bibliothèque tierce dans l'interface. Windows 11 seulement.
+
+| Dossier | Contenu |
+|---|---|
+| `src/Hygie.Coeur` | Toute la logique, sans interface ; se teste seule |
+| `src/Hygie.App` | Fenêtre WPF, modèles de vues, zone de notification, modes sans fenêtre |
+| `tests/Hygie.Tests` | Essais xUnit du cœur, et contrôles des fichiers de vues |
+| `outils` | Installation, essai par clics, lecture du suivi, dessin de l'icône |
+| `docs` | Guide, cette page, étude du chiffrement, images |
+
+## Le cœur
+
+Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`. `Systeme` réunit ce que tous partagent :
+
+- `Produit` : nom, version, dossier des données (déplaçable par `HYGIE_DONNEES`).
+- `Preferences` : un fichier JSON. `Preferences.Modifier` relit, change et réécrit sous verrou, entre fils et entre processus. Ne jamais écrire le fichier autrement.
+- `Corbeille` et `Sauvegardes` : les deux façons de rendre un retrait réversible.
+- `Lancement.Ouvrir` : tout ce qu'Hygie ouvre passe par là, pour que l'administrateur ne se transmette pas.
+- `Suivi` : journal détaillé, sans nom de fichier pour le Broyeur et les Dossiers protégés.
+- `Mots` et `FormatTaille` : nombres accordés et tailles lisibles.
+
+### Catégorie de nettoyage
+
+`ICategorieNettoyage` (dans `Nettoyage/Modele.cs`) analyse puis nettoie. Pour des fichiers dans des dossiers connus, une ligne de `CatalogueNettoyage` suffit, avec `CategorieDossiers` : elle apporte les règles de sûreté (liens, fichiers en nuage, âge, exclusions). Une catégorie dont le logiciel n'est pas installé ne s'affiche pas.
+
+### Veilleur de supervision
+
+Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et rend des `Vu`. `Superviseur` fait le tour de tous sur un seul fil en basse priorité, et espace ceux qui échouent. Les sondes toutes faites couvrent la plupart des besoins :
+
+| Sonde | Pour |
+|---|---|
+| `SondeEtat` | Dire ce qui change entre deux relevés |
+| `SondeNouveaute` | Dire ce qu'on n'avait jamais vu, après une période d'apprentissage |
+| `SondeDepassement` | Un seuil dépassé pendant un certain temps |
+| `SondeQuota` | Une quantité cumulée sur une période |
+| `SondeJournal` | Un journal de Windows |
+| `SondeDossiers` | Ce qui bouge dans un dossier |
+
+### Suggestion, réglage, vérification
+
+- `Suggestions/Examen.cs` : une méthode par constat, qui rend des `Suggestion`.
+- `Optimisation/Reglages.cs` : un `Reglage` liste ses valeurs de registre ; l'état d'avant est écrit avant toute modification.
+- `Systeme/VerificationGenerale.cs` : les points de « Tout vérifier ». L'échec de l'un n'arrête pas les autres.
+
+## L'application
+
+`FenetrePrincipaleVM` liste les pages ; chacune dérive de `Section`, qui porte titre, icône, onglets, commande de relecture et ce que la recherche peut y trouver. `App.xaml` associe chaque modèle à sa vue par un `DataTemplate`.
+
+- `Mvvm.cs` : le socle (`ObservableObject`, `Commande`, `CommandeAsynchrone`, convertisseurs).
+- `Theme.cs` : toutes les couleurs, en clair et en sombre. Une vue n'écrit jamais une couleur : un essai le vérifie.
+- `Styles.xaml` : boutons, cartes, onglets, tableaux. Une vue emploie ces styles au lieu de régler ses propres marges.
+- `Dessins/` : carte du disque et courbes.
+- `Ronde.cs` : le superviseur vivant, les notifications et le nombre d'événements à voir.
+
+Modes sans fenêtre, par argument : nettoyage et mises à jour planifiés, inscription, désinstallation, zone de notification. `App.xaml.cs` les aiguille.
+
+## Données
+
+Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.

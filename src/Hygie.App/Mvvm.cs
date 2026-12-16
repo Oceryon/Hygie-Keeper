@@ -101,3 +101,13 @@ public sealed class VisibiliteTexte : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>Hauteur laissée à un cadre du bas une fois réservée celle donnée en paramètre : il défile plutôt que de chasser la liste.</summary>
+public sealed class HauteurRestante : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is double hauteur && hauteur > 0 ? Math.Max(100, hauteur - double.Parse((string)parameter, CultureInfo.InvariantCulture)) : double.PositiveInfinity;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

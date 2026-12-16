@@ -1,136 +1,28 @@
 <Application x:Class="Hygie.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:Hygie.App"
              xmlns:vm="clr-namespace:Hygie.App.VuesModeles"
              xmlns:vues="clr-namespace:Hygie.App.Vues">
     <Application.Resources>
-        <SolidColorBrush x:Key="Fond" Color="#F4F6FA" />
-        <SolidColorBrush x:Key="Carte" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="Menu" Color="#16213A" />
-        <SolidColorBrush x:Key="MenuSurvol" Color="#22304F" />
-        <SolidColorBrush x:Key="Accent" Color="#2F6FEB" />
-        <SolidColorBrush x:Key="AccentFonce" Color="#2459C4" />
-        <SolidColorBrush x:Key="Texte" Color="#1C2333" />
-        <SolidColorBrush x:Key="TexteDiscret" Color="#5F6B7E" />
-        <SolidColorBrush x:Key="Bordure" Color="#E1E6EF" />
-        <SolidColorBrush x:Key="Alerte" Color="#B4530A" />
-        <SolidColorBrush x:Key="FondAlerte" Color="#FFF4E5" />
-        <SolidColorBrush x:Key="CarteAlternee" Color="#F8FAFD" />
-        <SolidColorBrush x:Key="Reussite" Color="#1B7F4B" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <FontFamily x:Key="Icones">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
-
-        <local:VisibiliteBooleenne x:Key="SiVrai" />
-        <local:VisibiliteBooleenne x:Key="SiFaux" Inverse="True" />
-        <local:VisibiliteTexte x:Key="SiTexte" />
-
-        <Style x:Key="BoutonBase" TargetType="Button">
-            <Setter Property="Padding" Value="18,8" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Foreground" Value="{DynamicResource Texte}" />
-            <Setter Property="Background" Value="{DynamicResource Carte}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Bordure}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Cadre" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Cadre" Property="Opacity" Value="0.88" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Cadre" Property="Opacity" Value="0.45" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="BoutonPrincipal" TargetType="Button" BasedOn="{StaticResource BoutonBase}">
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="{DynamicResource Accent}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentFonce}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-
-        <!-- Tableau en lecture seule, commun aux pages. -->
-        <Style x:Key="Tableau" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
-            <Setter Property="AutoGenerateColumns" Value="False" />
-            <Setter Property="IsReadOnly" Value="True" />
-            <Setter Property="SelectionMode" Value="Single" />
-            <Setter Property="HeadersVisibility" Value="Column" />
-            <Setter Property="GridLinesVisibility" Value="None" />
-            <Setter Property="CanUserResizeRows" Value="False" />
-            <Setter Property="RowHeight" Value="28" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Background" Value="{DynamicResource Carte}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Bordure}" />
-            <Setter Property="Foreground" Value="{DynamicResource Texte}" />
-            <Setter Property="RowBackground" Value="{DynamicResource Carte}" />
-            <Setter Property="AlternatingRowBackground" Value="{DynamicResource CarteAlternee}" />
-        </Style>
-
-        <DataTemplate DataType="{x:Type vm:NettoyageVM}">
-            <vues:NettoyageVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:DemarrageVM}">
-            <vues:DemarrageVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:ProgrammesVM}">
-            <vues:ProgrammesVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:MisesAJourVM}">
-            <vues:MisesAJourVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:BroyeurVM}">
-            <vues:BroyeurVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:EspaceVM}">
-            <vues:EspaceVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:SupervisionVM}">
-            <vues:SupervisionVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:ProtectionVM}">
-            <vues:ProtectionVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:HistoriqueVM}">
-            <vues:HistoriqueVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:ReglagesVM}">
-            <vues:ReglagesVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:RegistreVM}">
-            <vues:RegistreVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:OptimisationVM}">
-            <vues:OptimisationVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:SuggestionsVM}">
-            <vues:SuggestionsVue />
-        </DataTemplate>
-
-        <DataTemplate DataType="{x:Type vm:AccueilVM}">
-            <vues:AccueilVue />
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NettoyageVM}"><vues:NettoyageVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DemarrageVM}"><vues:DemarrageVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProgrammesVM}"><vues:ProgrammesVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:MisesAJourVM}"><vues:MisesAJourVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:BroyeurVM}"><vues:BroyeurVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:EspaceVM}"><vues:EspaceVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SupervisionVM}"><vues:SupervisionVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProtectionVM}"><vues:ProtectionVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HistoriqueVM}"><vues:HistoriqueVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ReglagesVM}"><vues:ReglagesVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RegistreVM}"><vues:RegistreVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OptimisationVM}"><vues:OptimisationVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SuggestionsVM}"><vues:SuggestionsVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AccueilVM}"><vues:AccueilVue /></DataTemplate>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

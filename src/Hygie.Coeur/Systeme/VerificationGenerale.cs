@@ -25,7 +25,7 @@ public static class VerificationGenerale
 
     public static IReadOnlyList<Verification> Toutes() =>
     [
-        Simple("Santé des disques", "Supervision", _ => Disques(SanteDisques.Lire())),
+        Simple("Santé des disques", "Supervision › En direct", _ => Disques(SanteDisques.Lire())),
         Simple("Place libre", "Espace disque", _ => Place(DisquesPleins.Chercher(Preferences.Lire().SeuilDisque), Preferences.Lire().SeuilDisque)),
         Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
         new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerProposeesAsync(jeton)).Count)]),
@@ -56,10 +56,10 @@ public static class VerificationGenerale
     internal static IReadOnlyList<PointVerifie> Disques(IReadOnlyList<SanteDisque> disques)
     {
         var alertes = disques.Where(d => d.Alerte)
-            .Select(d => new PointVerifie("Santé des disques", $"{d.Nom} : {d.Sante}. Sauvegarde tes fichiers maintenant, avant toute autre chose.", Niveau.Alerte, "Supervision")).ToList();
+            .Select(d => new PointVerifie("Santé des disques", $"{d.Nom} : {d.Sante}. Sauvegarde tes fichiers maintenant, avant toute autre chose.", Niveau.Alerte, "Supervision › En direct")).ToList();
         return alertes.Count > 0 ? alertes
-            : [new PointVerifie("Santé des disques", disques.Count == 0 ? "Windows ne donne pas l'état des disques." : $"{disques.Count} disque(s) en bon état.",
-                disques.Count == 0 ? Niveau.Information : Niveau.Bon, "Supervision")];
+            : [new PointVerifie("Santé des disques", disques.Count == 0 ? "Windows ne donne pas l'état des disques." : $"{Mots.Nombre(disques.Count, "disque")} en bon état.",
+                disques.Count == 0 ? Niveau.Information : Niveau.Bon, "Supervision › En direct")];
     }
 
     internal static IReadOnlyList<PointVerifie> Place(IReadOnlyList<DisquePlein> pleins, int seuil) => pleins.Count == 0
@@ -68,7 +68,7 @@ public static class VerificationGenerale
 
     internal static PointVerifie Logiciels(int nombre) => nombre == 0
         ? new("Mises à jour", "Logiciels à jour, d'après winget.", Niveau.Bon, "Mises à jour")
-        : new("Mises à jour", $"{nombre} logiciel(s) ont une version plus récente.", Niveau.Information, "Mises à jour");
+        : new("Mises à jour", $"{Mots.Nombre(nombre, "logiciel a une version plus récente", "logiciels ont une version plus récente")}.", Niveau.Information, "Mises à jour");
 
     internal static PointVerifie Nettoyage(IEnumerable<ICategorieNettoyage> categories, bool estAdmin, CancellationToken jeton)
     {
@@ -83,10 +83,10 @@ public static class VerificationGenerale
         int n = elements.Count(e => e.CibleIntrouvable);
         return n == 0
             ? new("Démarrage", "Chaque programme lancé au démarrage existe encore.", Niveau.Bon, "Démarrage")
-            : new("Démarrage", $"{n} entrée(s) lancent un programme disparu.", Niveau.Information, "Démarrage");
+            : new("Démarrage", $"{Mots.Nombre(n, "entrée lance un programme disparu", "entrées lancent un programme disparu")}.", Niveau.Information, "Démarrage");
     }
 
     internal static PointVerifie EntreesRegistre(int nombre) => nombre == 0
         ? new("Registre", "Aucune entrée orpheline.", Niveau.Bon, "Registre")
-        : new("Registre", $"{nombre} entrée(s) orpheline(s). Du rangement, sans effet sur la vitesse.", Niveau.Information, "Registre");
+        : new("Registre", $"{Mots.Nombre(nombre, "entrée orpheline")}. Du rangement, sans effet sur la vitesse.", Niveau.Information, "Registre");
 }

@@ -1,55 +1,58 @@
 <UserControl x:Class="Hygie.App.Vues.EnDirectVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:dessins="clr-namespace:Hygie.App.Dessins">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="14">
-            <UniformGrid Columns="2" Margin="0,0,0,16">
-                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+        <StackPanel Margin="0,0,14,0">
+            <UniformGrid Rows="1" Margin="-6,-6,-6,6">
+                <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                     <StackPanel>
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding CpuTexte}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                            <TextBlock Text="Processeur" Foreground="{DynamicResource TexteDiscret}" />
-                        </DockPanel>
-                        <ProgressBar Value="{Binding Cpu, Mode=OneWay}" Height="10" Margin="0,8,0,0" Foreground="{DynamicResource Accent}"
-                                     Background="{DynamicResource Fond}" BorderThickness="0" />
-                        <TextBlock Text="Température : non lisible sans pilote dédié ; Hygie n'en installe pas." FontSize="12" Margin="0,8,0,0"
-                                   TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                        <TextBlock Text="Processeur" Style="{StaticResource Discret}" />
+                        <TextBlock Text="{Binding CpuTexte}" Style="{StaticResource ChiffreTuile}" Margin="0,2,0,8" />
+                        <dessins:Courbe Valeurs="{Binding CpuPasse}" Maximum="100" Height="84" AutomationProperties.Name="Processeur sur trois minutes" />
+                        <TextBlock Text="Température : non lisible sans pilote dédié ; Hygie n'en installe pas." Margin="0,8,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}" />
                     </StackPanel>
                 </Border>
-                <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="8,0,0,0">
+                <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                     <StackPanel>
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding MemoireTexte}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                            <TextBlock Text="Mémoire" Foreground="{DynamicResource TexteDiscret}" />
-                        </DockPanel>
-                        <ProgressBar Value="{Binding MemoirePart, Mode=OneWay}" Height="10" Margin="0,8,0,0" Foreground="{DynamicResource Accent}"
-                                     Background="{DynamicResource Fond}" BorderThickness="0" />
+                        <TextBlock Text="Mémoire" Style="{StaticResource Discret}" />
+                        <TextBlock Text="{Binding MemoireTexte}" Style="{StaticResource ChiffreTuile}" app:Habillage.BulleSiCoupe="True" Margin="0,2,0,8" />
+                        <dessins:Courbe Valeurs="{Binding MemoirePasse}" Maximum="100" Height="84" AutomationProperties.Name="Mémoire sur trois minutes" />
+                        <TextBlock Text="Une mémoire bien remplie est normale : Windows la rend dès qu'un programme en a besoin." Margin="0,8,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="Réseau, réception" Style="{StaticResource Discret}" />
+                        <TextBlock Text="{Binding ReseauTexte}" Style="{StaticResource ChiffreTuile}" Margin="0,2,0,8" />
+                        <dessins:Courbe Valeurs="{Binding RecuPasse}" EnOctets="True" Height="84" AutomationProperties.Name="Réception réseau sur trois minutes" />
+                        <TextBlock Text="{Binding ReseauEnvoi}" Margin="0,8,0,0" Style="{StaticResource Petit}" />
                     </StackPanel>
                 </Border>
             </UniformGrid>
 
-            <TextBlock Text="Programmes les plus actifs" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,8" Foreground="{DynamicResource Texte}" />
-            <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="12,6">
-                <ItemsControl ItemsSource="{Binding Programmes}">
+            <TextBlock Text="Programmes les plus actifs" Style="{StaticResource TitreSection}" Margin="0,10,0,8" />
+            <Border Style="{StaticResource Cadre}" Padding="14,8">
+                <ItemsControl ItemsSource="{Binding Programmes}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="0,3">
+                            <Grid Margin="0,1" MinHeight="28">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="80" />
-                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="76" />
+                                    <ColumnDefinition Width="88" />
                                     <ColumnDefinition Width="110" />
                                     <ColumnDefinition Width="40" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Texte}">
                                     <Run Text="{Binding Nom, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Processus, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
                                 </TextBlock>
-                                <Button Grid.Column="4" Content="&#xE838;" FontFamily="{StaticResource Icones}" FontSize="14" Background="Transparent" BorderThickness="0"
-                                        Padding="4,2" HorizontalAlignment="Right" Foreground="{DynamicResource TexteDiscret}" Command="{Binding MontrerCommande}"
+                                <TextBlock Grid.Column="1" Text="{Binding Cpu}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="2" Text="{Binding Memoire}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="3" Text="{Binding Instances}" TextAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Discret}" />
+                                <Button Grid.Column="4" Content="&#xE838;" Style="{StaticResource BoutonIcone}" HorizontalAlignment="Right" Command="{Binding MontrerCommande}"
                                         ToolTip="{Binding Chemin}" AutomationProperties.Name="Montrer dans l'Explorateur" />
-                                <TextBlock Grid.Column="1" Text="{Binding Cpu}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="2" Text="{Binding Memoire}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="3" Text="{Binding Instances}" TextAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -57,14 +60,14 @@
             </Border>
 
             <DockPanel Margin="0,20,0,8">
-                <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" Padding="10,3"
+                <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonPetit}"
                         Command="{Binding RelancerEnAdminCommande}" Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" />
-                <TextBlock Text="Disques" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                <TextBlock Text="Disques" Style="{StaticResource TitreSection}" Margin="0" VerticalAlignment="Center" />
             </DockPanel>
-            <ItemsControl ItemsSource="{Binding Disques}">
+            <ItemsControl ItemsSource="{Binding Disques}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                        <Border Style="{StaticResource Cadre}" Padding="16,12" Margin="0,0,0,8">
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Sante}" FontWeight="SemiBold" VerticalAlignment="Center">
                                     <TextBlock.Style>
@@ -80,8 +83,8 @@
                                 </TextBlock>
                                 <StackPanel>
                                     <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                    <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource TexteDiscret}" />
-                                    <TextBlock Text="{Binding Compteurs}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{Binding Compteurs}" TextWrapping="Wrap" Style="{StaticResource Petit}" Margin="0,2,0,0"
                                                Visibility="{Binding Compteurs, Converter={StaticResource SiTexte}}" />
                                 </StackPanel>
                             </DockPanel>

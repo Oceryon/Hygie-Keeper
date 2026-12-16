@@ -1,0 +1,149 @@
+using System.IO;
+using Hygie.App.VuesModeles;
+using Hygie.Coeur.Espace;
+using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Optimisation;
+using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Suggestions;
+using Hygie.Coeur.Supervision;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.App;
+
+/// <summary>
+/// Un PC inventé, pour les images de la documentation : aucune ne doit montrer les programmes, les fichiers ou
+/// les disques de quelqu'un. Sert seulement avec <c>--captures … --demo</c>, et refuse de toucher aux vraies données.
+/// </summary>
+internal static class Demonstration
+{
+    public const string Argument = "--demo";
+
+    private const long Mo = 1L << 20, Go = 1L << 30;
+
+    /// <summary>Écrit l'historique, la dernière vérification, l'examen et le journal. À appeler avant d'ouvrir la fenêtre.</summary>
+    public static void Preparer()
+    {
+        if (!Produit.DonneesDEssai)
+            throw new InvalidOperationException($"La démonstration exige la variable {Produit.VariableDonnees}.");
+        Directory.CreateDirectory(Produit.Donnees);
+        var maintenant = DateTime.Now;
+
+        File.Delete(Historique.Fichier);
+        double[] semaines = [3.1, 1.4, 0.8, 5.6, 1.1, 0, 2.2, 1.9, 0.7, 4.3, 1.2, 1.6];
+        File.WriteAllLines(Historique.Fichier, semaines.Select((go, i) => (Date: maintenant.Date.AddDays(-7 * (semaines.Length - 1 - i)).AddDays(-1).AddHours(12), Go: go))
+            .Where(p => p.Go > 0).Select(p => $"{p.Date:s}\tNettoyage planifié\t{(long)(p.Go * Go)}\t{(int)(p.Go * 1840)}"));
+
+        new DerniereVerification(maintenant.Date.AddHours(9).AddMinutes(12),
+        [
+            new("Santé des disques", "2 disques en bon état.", Niveau.Bon, "Accueil"),
+            new("Mémoire", "2 barrettes, à la vitesse prévue.", Niveau.Bon, "Optimisation"),
+            new("Pilote graphique", "À jour.", Niveau.Bon, "Mises à jour"),
+            new("TRIM des SSD", "Actif.", Niveau.Bon, "Optimisation"),
+            new("Démarrage", "Aucune entrée orpheline.", Niveau.Bon, "Démarrage"),
+            new("Mises à jour", "3 logiciels ont une version plus récente.", Niveau.Information, "Mises à jour"),
+            new("Nettoyage", "2,4 Go récupérables parmi les catégories cochées.", Niveau.Information, "Nettoyage"),
+        ]).Enregistrer();
+
+        File.WriteAllText(Examen.Fichier, System.Text.Json.JsonSerializer.Serialize(new ResultatExamen(maintenant, Suggestions(maintenant), [])));
+
+        Ronde.Journal.Effacer();
+        Ronde.Journal.Ajouter(Evenements(maintenant.Date));
+        Preferences.Modifier(p => p.EvenementsVus = maintenant.Date.AddDays(-2));
+    }
+
+    private static List<Suggestion> Suggestions(DateTime maintenant) =>
+    [
+        new("telechargements", "Vieux téléchargements", "Arrivés il y a plus de six mois et pas modifiés depuis. Range ailleurs ce qui compte, le reste peut partir.", 3, null,
+        [
+            new(TypeElement.Information, "film-de-vacances-brut.mov", $"Là depuis le {maintenant.AddDays(-240):dd/MM/yyyy}", 9 * Go, @"D:\Téléchargements\film-de-vacances-brut.mov"),
+            new(TypeElement.Information, "image-disque-test.iso", $"Là depuis le {maintenant.AddDays(-310):dd/MM/yyyy}", 5 * Go, @"D:\Téléchargements\image-disque-test.iso"),
+        ]),
+        new("programmes-oublies", "Programmes que tu n'ouvres plus", "Pas ouverts depuis plus de six mois, d'après Windows et Steam. Windows ne voit pas ceux qu'un autre programme lance : vérifie avant de désinstaller.", 3,
+            new("Voir les programmes", TypeSuite.Page, "Programmes"),
+        [
+            new(TypeElement.Information, "Atelier Vidéo", "Ouvert pour la dernière fois il y a 11 mois", 3 * Go, "Atelier Vidéo", "1"),
+            new(TypeElement.Information, "Jeu des Îles", "Dernière partie il y a 14 mois", 38 * Go, "Jeu des Îles", "2"),
+        ]),
+        new("sauvegarde", "Pas de sauvegarde automatique reconnue", "Hygie ne sait reconnaître que l'Historique des fichiers de Windows. Si tu copies déjà tes fichiers ailleurs, réponds « Ne plus proposer ».", 2,
+            new("Ouvrir l'Historique des fichiers", TypeSuite.Parametres), []),
+    ];
+
+    private static List<Evenement> Evenements(DateTime jour) =>
+    [
+        new(jour.AddHours(9.4), "demarrage", Gravite.Attention, "Lecteur Photo se lance maintenant au démarrage", @"C:\Program Files\Lecteur Photo\lecteur.exe --reduit"),
+        new(jour.AddHours(9.35), "programmes", Gravite.Attention, "Installé : Lecteur Photo", "Version 5.2."),
+        new(jour.AddHours(8.2), "programmes", Gravite.Information, "Mis à jour : Navigateur Libre", "128.0 → 129.1"),
+        new(jour.AddHours(8.1), "marche", Gravite.Information, "PC allumé", "Arrêt propre la veille à 23:41."),
+        new(jour.AddDays(-1).AddHours(21.5), "chute", Gravite.Attention, "Le disque D: a perdu 52 Go en une heure", "Reste 76 Go libres."),
+        new(jour.AddDays(-1).AddHours(18.1), "reseau", Gravite.Attention, "Fichier hosts : modifié", "Ce fichier peut détourner un site vers un autre. À vérifier si ce n'est pas toi."),
+        new(jour.AddDays(-1).AddHours(14.7), "appareils", Gravite.Information, "Clé USB branchée", "Déjà vue sur ce PC."),
+        new(jour.AddDays(-3).AddHours(20), "versions", Gravite.Information, "Pilote graphique : nouvelle version", "32.0.15 → 32.0.16"),
+        new(jour.AddDays(-3).AddHours(11.2), "taches", Gravite.Attention, "Nouvelle tâche planifiée : Lecteur Photo, mise à jour", @"C:\Program Files\Lecteur Photo\maj.exe"),
+        new(jour.AddDays(-4).AddHours(16.9), "plantages", Gravite.Attention, "Atelier Vidéo a planté", "Deuxième fois en un mois."),
+    ];
+
+    /// <summary>Remplace ce que la page vient de lire sur le vrai PC.</summary>
+    public static async Task RemplirAsync(Section section)
+    {
+        switch (section)
+        {
+            case AccueilVM accueil:
+                accueil.Lecteurs.Clear();
+                accueil.Lecteurs.Add(new LecteurVM(@"C:\", "C: Système", "214 Go libres sur 476 Go", 55, false));
+                accueil.Lecteurs.Add(new LecteurVM(@"D:\", "D: Données", "76 Go libres sur 931 Go", 92, true));
+                accueil.LecteurSysteme = accueil.Lecteurs[0];
+                break;
+            case ProgrammesVM programmes:
+                while (programmes.Occupe)
+                    await Task.Delay(100);
+                programmes.Programmes.Clear();
+                foreach (var p in Programmes())
+                    programmes.Programmes.Add(p);
+                programmes.Resume = "11 programmes installés, 58 Go. 3 à revoir.";
+                break;
+            case EspaceVM espace:
+                espace.Racine = @"D:\";
+                espace.Montrer(Disque());
+                break;
+        }
+    }
+
+    private static IEnumerable<ProgrammeVM> Programmes()
+    {
+        var aujourdhui = DateTime.Today;
+        ProgrammeVM Un(string nom, string editeur, string version, int installe, long taille, int? ouvert, NiveauAvis niveau = NiveauAvis.Aucun, string avis = "")
+        {
+            var vm = new ProgrammeVM(new ProgrammeInstalle(nom, editeur, version, aujourdhui.AddDays(-installe), taille, null, "", PorteeInstallation.Machine, nom));
+            vm.Completer(new UsageProgramme(ouvert is { } j ? aujourdhui.AddDays(-j) : null, taille), new Avis(niveau, avis, ""));
+            return vm;
+        }
+        return
+        [
+            Un("Atelier Vidéo", "Studio Exemple", "9.4.1", 820, 3 * Go, 334, NiveauAvis.Conseille, "Pas ouvert depuis 11 mois"),
+            Un("Bibliothèques communes 2022", "Exemple SA", "14.40", 400, 42 * Mo, null, NiveauAvis.Composant, "Composant"),
+            Un("Carnet de notes", "Les Petits Outils", "2.8", 61, 88 * Mo, 1),
+            Un("Dessin Libre", "Association Crayon", "6.1.2", 140, 640 * Mo, 12),
+            Un("Grand Nettoyeur Pro", "Exemple SA", "11.0", 300, 210 * Mo, 95, NiveauAvis.PeutEtre, "Double emploi avec Hygie"),
+            Un("Jeu des Îles", "Studio Lagon", "1.9", 610, 38 * Go, 426, NiveauAvis.Conseille, "Pas ouvert depuis 14 mois"),
+            Un("Lecteur Photo", "Les Petits Outils", "5.2", 0, 190 * Mo, 0),
+            Un("Messagerie Claire", "Coopérative Pli", "3.0.7", 210, 410 * Mo, 0),
+            Un("Navigateur Libre", "Fondation Boussole", "129.1", 1, 560 * Mo, 0),
+            Un("Suite Bureautique", "Fondation Plume", "25.2", 190, 1 * Go, 3),
+            Un("Tableau de bord clavier", "Exemple SA", "1.4", 500, 14 * Go, 2),
+        ];
+    }
+
+    private static ResultatEspace Disque()
+    {
+        (string Nom, double Go, int Fichiers)[] dossiers =
+        [
+            ("Vidéos", 312, 840), ("Jeux", 208, 61200), ("Photos", 146, 48300), ("Machines virtuelles", 82, 14), ("Musique", 41, 6100), ("Sauvegardes", 28, 2200),
+            ("Documents", 14, 18400), ("Téléchargements", 11, 260), ("Projets", 7.5, 93000), ("Enregistrements", 3.1, 48), ("Livres", 1.6, 910), ("Polices", 0.4, 1300),
+        ];
+        PoidsType Type(string nom, double go, int fichiers, params string[] extensions) => new(nom, (long)(go * Go), fichiers, extensions);
+        return new ResultatEspace(@"D:\", (long)(dossiers.Sum(d => d.Go) * Go), dossiers.Sum(d => d.Fichiers),
+            dossiers.Select(d => new PoidsDossier(@"D:\" + d.Nom, (long)(d.Go * Go), d.Fichiers)).ToList(),
+            [new(@"D:\Machines virtuelles\essai.vhdx", 46 * Go, DateTime.Today.AddDays(-30)), new(@"D:\Vidéos\Mariage\montage-final.mkv", 22 * Go, DateTime.Today.AddDays(-400))],
+            [Type("Vidéos", 331, 910, ".mkv", ".mp4", ".mov"), Type("Données de jeux", 190, 41000, ".pak", ".bin"), Type("Images et photos", 144, 47900, ".jpg", ".raw")]);
+    }
+}

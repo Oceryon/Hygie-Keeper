@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text.Json;
 using Hygie.Coeur.Confidentialite;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Protection;
 
@@ -221,7 +222,7 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
         Appliquer(dossier, false);
         Laisses = dossier.Chiffre ? _efs.Dechiffrer(dossier.Chemin).Laisses : [];
         if (Laisses.Count > 0)
-            throw new IOException($"{Laisses.Count} élément(s) encore chiffré(s), sans doute ouvert(s) : {Laisses[0]}. Le dossier est ouvert et reste dans la liste ; ferme les fichiers, puis recommence.");
+            throw new IOException($"{Mots.Nombre(Laisses.Count, "élément encore chiffré, sans doute ouvert", "éléments encore chiffrés, sans doute ouverts")} : {Laisses[0]}. Le dossier est ouvert et reste dans la liste ; ferme les fichiers, puis recommence.");
         Oublier(dossier);
     }
 

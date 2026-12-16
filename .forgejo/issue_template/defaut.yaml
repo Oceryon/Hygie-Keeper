@@ -1,0 +1,36 @@
+name: Signaler un défaut
+about: Quelque chose ne marche pas comme prévu
+title: ""
+body:
+  - type: markdown
+    attributes:
+      value: Pour une faille de sécurité, n'écris pas le détail ici ; vois SECURITY.md.
+  - type: textarea
+    id: fait
+    attributes:
+      label: Ce qui se passe
+      description: Ce que tu as fait, ce que tu as vu, ce que tu attendais.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version d'Hygie
+      description: En bas du menu.
+      placeholder: "1.18.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: droits
+    attributes:
+      label: Droits affichés sous le nom d'Hygie
+      options:
+        - Administrateur
+        - Droits ordinaires
+        - Je ne sais pas
+  - type: textarea
+    id: journal
+    attributes:
+      label: Extrait du journal
+      description: "%LocalAppData%\\Hygie\\erreurs.log, ou le suivi détaillé (Réglages, À propos). Relis avant de coller : des noms de fichiers peuvent y figurer, et ce ticket est public."
+      render: text

@@ -121,13 +121,13 @@ public sealed class StoreVM : ObservableObject
             foreach (var a in liste)
                 Applications.Add(a);
             Selection = liste.Find(a => a.Application.Famille == choisie);
-            Resume = $"{liste.Count} applications du Microsoft Store.";
+            Resume = $"{Mots.Nombre(liste.Count, "application")} du Microsoft Store.";
             foreach (var a in liste)
                 if (await Task.Run(() => ApplicationsStore.Taille(a.Application)) is { } taille)
                     a.TailleOctets = taille;
             // Pesées après coup : sans cela, la liste resterait triée sur des tailles encore vides.
             CollectionViewSource.GetDefaultView(Applications).Refresh();
-            Resume = $"{liste.Count} applications du Microsoft Store, {FormatTaille.Texte(liste.Sum(a => a.TailleOctets))}.";
+            Resume = $"{Mots.Nombre(liste.Count, "application")} du Microsoft Store, {FormatTaille.Texte(liste.Sum(a => a.TailleOctets))}.";
         }
         finally
         {

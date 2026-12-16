@@ -17,9 +17,14 @@ public sealed class BroyeurVM : Section
     private CancellationTokenSource? _annulation;
 
     public override string Titre => "Broyeur";
-    public override string Icone => "";
+    public override string Icone => "\uE75C";
 
     public ObservableCollection<string> Elements { get; } = [];
+
+    /// <summary>Liste vide. Windows interdit de déposer dans une fenêtre ouverte en administrateur : ne pas le promettre alors.</summary>
+    public string Attente { get; } = Hygie.Coeur.Systeme.Privileges.EstAdministrateur()
+        ? "Ajoute des fichiers ou un dossier. Rien n'est touché avant « Broyer » et sa confirmation."
+        : "Ajoute des fichiers ou un dossier, ou dépose-les ici. Rien n'est touché avant « Broyer » et sa confirmation.";
     public ICommand AjouterFichiersCommande { get; }
     public ICommand AjouterDossierCommande { get; }
     public ICommand RetirerCommande { get; }
@@ -74,7 +79,7 @@ public sealed class BroyeurVM : Section
             Ajouter(dialogue.FolderName);
     }
 
-    private void Ajouter(string chemin)
+    public void Ajouter(string chemin)
     {
         if (!Broyeur.EstAutorise(chemin))
         {
@@ -99,7 +104,7 @@ public sealed class BroyeurVM : Section
     private async Task BroyerAsync()
     {
         var liste = Elements.ToList();
-        if (MessageBox.Show($"Détruire définitivement {liste.Count} élément(s) ?\n\n{string.Join("\n", liste.Take(10))}"
+        if (MessageBox.Show($"Détruire définitivement {Mots.Nombre(liste.Count, "élément")} ?\n\n{string.Join("\n", liste.Take(10))}"
                 + (liste.Count > 10 ? "\n…" : "") + "\n\nAucune récupération possible, ni par la Corbeille ni par un logiciel.",
                 "Broyeur", MessageBoxButton.OKCancel, MessageBoxImage.Stop) != MessageBoxResult.OK)
             return;
@@ -111,11 +116,16 @@ public sealed class BroyeurVM : Section
         {
             var bilan = await Task.Run(() => Broyeur.Broyer(liste, progression, _annulation.Token));
             Elements.Clear();
-            Resume = $"{bilan.Broyes} fichier(s) broyé(s) ({FormatTaille.Texte(bilan.Octets)})."
-                + (bilan.Echecs > 0 ? $" {bilan.Echecs} fichier(s) ouverts ou protégés laissés en place." : "")
-                + (bilan.Partages > 0 ? $" {bilan.Partages} fichier(s) laissés intacts : leur contenu porte aussi un autre nom (lien physique), que le broyage détruirait." : "");
+            Resume = $"{Mots.Nombre(bilan.Broyes, "fichier broyé")} ({FormatTaille.Texte(bilan.Octets)})."
+                + (bilan.Echecs > 0 ? $" {Mots.Nombre(bilan.Echecs, "fichier ouvert ou protégé laissé en place", "fichiers ouverts ou protégés laissés en place")}." : "")
+                + (bilan.Partages > 0 ? $" {Mots.Nombre(bilan.Partages, "fichier laissé intact")} : leur contenu porte aussi un autre nom (lien physique), que le broyage détruirait." : "");
         }
-        catch (OperationCanceledException) { Resume = "Broyage interrompu : les fichiers déjà traités sont détruits."; }
+        catch (OperationCanceledException)
+        {
+            foreach (var parti in liste.Where(e => !File.Exists(e) && !Directory.Exists(e)))
+                Elements.Remove(parti);
+            Resume = "Broyage interrompu : les fichiers déjà traités sont détruits, la liste garde les autres.";
+        }
         catch (InvalidOperationException e) { Resume = e.Message; }
         finally
         {

@@ -1,57 +1,138 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
+using Hygie.Coeur.Systeme;
 using Microsoft.Win32;
 
 namespace Hygie.App;
 
 /// <summary>
-/// Suit le réglage clair ou sombre de Windows, y compris quand il change application ouverte. Les
-/// contrôles standard prennent le thème Fluent de WPF (ThemeMode) ; nos couleurs sont remplacées ici,
-/// d'où DynamicResource dans toutes les vues.
+/// Thème clair ou sombre : celui de Windows, suivi même quand il change application ouverte, ou celui que
+/// l'utilisateur impose dans les Réglages. Les contrôles standard prennent le thème Fluent de WPF
+/// (ThemeMode) ; nos couleurs sont remplacées ici, d'où DynamicResource dans toutes les vues.
 /// </summary>
 public static class Theme
 {
     private static readonly Dictionary<string, (string Clair, string Sombre)> Couleurs = new()
     {
-        ["Fond"] = ("#F4F6FA", "#171A21"),
-        ["Carte"] = ("#FFFFFF", "#20242D"),
-        ["CarteAlternee"] = ("#F8FAFD", "#252A34"),
-        ["Menu"] = ("#16213A", "#10131A"),
-        ["MenuSurvol"] = ("#22304F", "#232936"),
-        ["Accent"] = ("#2F6FEB", "#3B7BF2"),
-        ["AccentFonce"] = ("#2459C4", "#2F6FEB"),
-        ["Texte"] = ("#1C2333", "#E8ECF4"),
-        ["TexteDiscret"] = ("#5F6B7E", "#A3AEC0"),
-        ["Bordure"] = ("#E1E6EF", "#363D4A"),
-        ["Alerte"] = ("#B4530A", "#F2A65A"),
-        ["FondAlerte"] = ("#FFF4E5", "#3A2C1B"),
-        ["Reussite"] = ("#1B7F4B", "#58C48D"),
+        ["Fond"] = ("#F3F6FC", "#0F1522"),
+        ["Carte"] = ("#FFFFFF", "#171E2E"),
+        ["CarteSurvol"] = ("#EEF3FC", "#202A40"),
+        ["Champ"] = ("#FFFFFF", "#121928"),
+        ["Piste"] = ("#E3E9F5", "#273250"),
+        ["Menu"] = ("#101A33", "#0A0F1A"),
+        ["MenuSurvol"] = ("#1B2849", "#151D2E"),
+        ["MenuChoisi"] = ("#263C70", "#1B2B4E"),
+        ["MenuTexte"] = ("#E6ECF7", "#DCE4F3"),
+        ["MenuDiscret"] = ("#93A4C6", "#8795B0"),
+        // Accent : textes, icônes et traits. AccentPlein : fond des boutons, sombre assez pour du texte blanc.
+        ["Accent"] = ("#2563EB", "#6EA8FF"),
+        ["AccentPlein"] = ("#2563EB", "#2F6FEB"),
+        ["AccentDoux"] = ("#DFE9FE", "#1D2F55"),
+        ["Texte"] = ("#172033", "#E9EEF8"),
+        ["TexteDiscret"] = ("#58657C", "#9DABC4"),
+        ["Bordure"] = ("#DFE6F2", "#263047"),
+        ["BordureForte"] = ("#C2CCDF", "#3A4763"),
+        ["Contour"] = ("#75829B", "#7486A8"),
+        ["Alerte"] = ("#A34A06", "#F5AC5F"),
+        ["FondAlerte"] = ("#FFF5E8", "#2A2118"),
+        ["BordureAlerte"] = ("#F4D6AE", "#56421F"),
+        ["Reussite"] = ("#15784A", "#4FC98D"),
+        ["FondReussite"] = ("#E3F5EB", "#14302A"),
+        ["Danger"] = ("#C42B2B", "#C93A3A"),
     };
+
+    /// <summary>Remplissage des jauges et des graphiques ; du bleu vers le cyan.</summary>
+    private static readonly (string Debut, string Fin) Degrade = ("#2F6FEB", "#22B8E6");
+    private static readonly (string Debut, string Fin) DegradeAlerte = ("#D9700F", "#F5AC5F");
+
+    /// <summary>Contrôles Fluent qui gardent leur dessin : leurs couleurs rejoignent les nôtres.</summary>
+    private static readonly Dictionary<string, string> Fluent = new()
+    {
+        ["ComboBoxBackground"] = "Champ",
+        ["ComboBoxBackgroundPointerOver"] = "CarteSurvol",
+        ["ComboBoxBackgroundPressed"] = "CarteSurvol",
+        ["ComboBoxBorderBrush"] = "BordureForte",
+        ["ComboBoxBorderBrushPointerOver"] = "Contour",
+        ["ComboBoxDropDownBackground"] = "Carte",
+        ["ComboBoxDropDownBorderBrush"] = "BordureForte",
+        ["ComboBoxForeground"] = "Texte",
+        ["ComboBoxItemPillFillBrush"] = "Accent",
+        ["AccentFillColorDefaultBrush"] = "AccentPlein",
+    };
+
+    private static bool? _impose;
+
+    public static bool Sombre { get; private set; }
+
+    /// <summary>Les couleurs viennent de changer : ce qui les a copiées doit les relire.</summary>
+    public static event Action? Change;
 
     public static void Suivre(Application application)
     {
-        Appliquer(application);
+        Choisir(application, Preferences.Lire().Theme);
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)
-                application.Dispatcher.BeginInvoke(() => Appliquer(application));
+                application.Dispatcher.BeginInvoke(() => Appliquer(application, _impose));
         };
+    }
+
+    /// <summary>Applique le choix des Réglages : clair, sombre, ou celui de Windows.</summary>
+    public static void Choisir(Application application, ChoixTheme choix)
+    {
+        _impose = choix switch { ChoixTheme.Clair => false, ChoixTheme.Sombre => true, _ => null };
+        Appliquer(application, _impose);
     }
 
     internal static void Appliquer(Application application, bool? impose = null)
     {
-        bool sombre = impose ?? EstSombre();
+        bool sombre = Sombre = impose ?? EstSombre();
 #pragma warning disable WPF0001 // ThemeMode est livré par WPF 9+, encore marqué « à l'essai ».
         var mode = sombre ? ThemeMode.Dark : ThemeMode.Light;
         if (application.ThemeMode != mode)
             application.ThemeMode = mode;
 #pragma warning restore WPF0001
         foreach (var (cle, (clair, fonce)) in Couleurs)
-        {
-            var pinceau = new SolidColorBrush((Color)ColorConverter.ConvertFromString(sombre ? fonce : clair));
-            pinceau.Freeze();
-            application.Resources[cle] = pinceau;
-        }
+            application.Resources[cle] = Fige(new SolidColorBrush(Couleur(sombre ? fonce : clair)));
+        foreach (var (cle, notre) in Fluent)
+            application.Resources[cle] = application.Resources[notre];
+        application.Resources["Degrade"] = Fige(new LinearGradientBrush(Couleur(Degrade.Debut), Couleur(Degrade.Fin), 0));
+        application.Resources["DegradeAlerte"] = Fige(new LinearGradientBrush(Couleur(DegradeAlerte.Debut), Couleur(DegradeAlerte.Fin), 0));
+        // Sous une courbe : la même couleur, qui s'efface vers le bas.
+        var haut = Couleur(Degrade.Debut);
+        application.Resources["SousCourbe"] = Fige(new LinearGradientBrush(Color.FromArgb(90, haut.R, haut.G, haut.B), Color.FromArgb(0, haut.R, haut.G, haut.B), 90));
+        foreach (Window fenetre in application.Windows)
+            Habiller(fenetre);
+        Change?.Invoke();
+    }
+
+    /// <summary>La barre de titre prend la couleur du menu, au lieu du blanc ou du gris de Windows.</summary>
+    public static void Habiller(Window fenetre)
+    {
+        var poignee = new WindowInteropHelper(fenetre).Handle;
+        if (poignee == 0 || fenetre.TryFindResource("Menu") is not SolidColorBrush menu || fenetre.TryFindResource("MenuTexte") is not SolidColorBrush texte)
+            return;
+        int fond = EnWindows(menu.Color), encre = EnWindows(texte.Color);
+        // Sans effet avant Windows 11 : la barre garde alors la couleur du système.
+        _ = DwmSetWindowAttribute(poignee, CouleurBarre, ref fond, sizeof(int));
+        _ = DwmSetWindowAttribute(poignee, CouleurTitre, ref encre, sizeof(int));
+    }
+
+    private const int CouleurBarre = 35, CouleurTitre = 36;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(nint fenetre, int attribut, ref int valeur, int taille);
+
+    private static int EnWindows(Color c) => c.R | c.G << 8 | c.B << 16;
+
+    private static Color Couleur(string code) => (Color)ColorConverter.ConvertFromString(code);
+
+    private static Brush Fige(Brush pinceau)
+    {
+        pinceau.Freeze();
+        return pinceau;
     }
 
     private static bool EstSombre()

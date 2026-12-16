@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using Hygie.Coeur.Pilotes;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Optimisation;
 
@@ -66,7 +67,7 @@ public static partial class Diagnostic
         // Un jeu dépareillé tourne à la vitesse de la plus lente : c'est elle qui fixe l'attente.
         var prevues = barrettes.Select(b => b.VitessePrevue).OfType<int>().ToList();
         int? prevue = prevues.Count == barrettes.Count ? prevues.Min() : null;
-        var texte = $"{barrettes.Count} barrette(s) {barrettes[0].Reference}, {enService} MT/s en service";
+        var texte = $"{Mots.Nombre(barrettes.Count, "barrette")} {barrettes[0].Reference}, {enService} MT/s en service";
         if (prevue is { } p && enService < p * 0.97)
             return new Constat("Mémoire", $"{texte}, {p} prévus.", Niveau.Alerte,
                 "Le profil du fabricant n'est pas actif. Redémarre, entre dans le BIOS (touche Suppr ou F2 au démarrage), active « XMP » (Intel), « EXPO » ou « DOCP » (AMD), "

@@ -43,6 +43,20 @@ public sealed class PremierSoirTests : IDisposable
         Assert.Equal("Disparu 7-Zip 26.06 (x64)", Assert.Single(sonde.Observer(Midi)).Titre);
     }
 
+    /// <summary>Vu le 16/12/2026 : treize « Désinstallé » au premier lancement qui suivait des mises à jour.</summary>
+    [Fact]
+    public void Une_ancienne_version_qui_part_apres_un_redemarrage_n_est_pas_une_desinstallation()
+    {
+        var etat = new Dictionary<string, string> { ["7-Zip 24.09 (x64)"] = "24.09", ["7-Zip 26.06 (x64)"] = "26.06", ["Ditto 3.24.246.0"] = "", ["Seul 1.2"] = "1.2" };
+        Programmes(() => etat).Observer(Midi);
+        etat = new() { ["7-Zip 26.06 (x64)"] = "26.06", ["Ditto"] = "3.25.113.0" };
+        var relancee = Programmes(() => etat);
+        var dits = relancee.Observer(Midi).Concat(relancee.Observer(Midi)).Select(v => $"{v.Titre} : {v.Detail}").ToList();
+        Assert.Contains(dits, d => d.StartsWith("Disparu 7-Zip 24.09 (x64) : 24.09 > 26.06"));
+        Assert.Contains(dits, d => d.StartsWith("Disparu Seul 1.2 : 1.2 > ") && !d.Contains("> 1"));
+        Assert.DoesNotContain(dits, d => d.StartsWith("Disparu Ditto"));
+    }
+
     [Fact]
     public void Entre_deux_versions_presentes_la_plus_proche_est_remplacee()
     {

@@ -342,7 +342,7 @@ public sealed class SondeDossiersChoisis(Contexte contexte) : SondeDossiers(recu
             .Select(g => g.Last().Nature == WatcherChangeTypes.Changed ? g.First() : g.Last()).ToList();
         if (faits.Count > Detail)
             return [new Vu(Gravite.Attention, $"{faits.Count} fichiers touchés dans tes dossiers surveillés",
-                string.Join(", ", faits.GroupBy(f => Verbe(f.Nature)).Select(g => $"{g.Count()} {g.Key}(s)")) + ".", Path.GetDirectoryName(faits[0].Chemin))];
+                string.Join(", ", faits.GroupBy(f => Verbe(f.Nature)).Select(g => Mots.Nombre(g.Count(), g.Key))) + ".", Path.GetDirectoryName(faits[0].Chemin))];
         return faits.Select(f => new Vu(Gravite.Attention, $"{Path.GetFileName(f.Chemin)} {Verbe(f.Nature)}",
             f.Ancien is null ? Path.GetDirectoryName(f.Chemin) ?? "" : $"Avant : {Path.GetFileName(f.Ancien)}. {Path.GetDirectoryName(f.Chemin)}", f.Chemin)).ToList();
     }

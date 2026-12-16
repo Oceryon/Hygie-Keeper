@@ -8,7 +8,7 @@ using Hygie.App.VuesModeles;
 namespace Hygie.App;
 
 /// <summary>
-/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes] [--pages titre,titre] [--photos dossier] [--verifier]</c>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo]</c>
 /// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
 /// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
 /// </summary>
@@ -21,12 +21,16 @@ internal static class Captures
         Directory.CreateDirectory(dossier);
         int erreurs = 0;
         var page = "ouverture";
-        using var rapport = new StreamWriter(Path.Combine(dossier, "rapport.txt")) { AutoFlush = true };
+        // Pas de « using » : une erreur peut encore arriver pendant la fermeture. AutoFlush écrit au fur et à mesure.
+        var rapport = new StreamWriter(Path.Combine(dossier, "rapport.txt")) { AutoFlush = true };
         application.DispatcherUnhandledException += (_, e) =>
         {
             erreurs++;
             rapport.WriteLine($"ERREUR {page} : {e.Exception}");
             e.Handled = true;
+            // Une vue cassée lève à chaque mesure, sans fin.
+            if (erreurs == 20)
+                Environment.Exit(1);
         };
         System.Diagnostics.PresentationTraceSources.DataBindingSource.Listeners.Add(
             new System.Diagnostics.TextWriterTraceListener(rapport));
@@ -35,11 +39,24 @@ internal static class Captures
         Theme.Appliquer(application, arguments.Contains("--sombre") ? true : arguments.Contains("--clair") ? false : null);
         int i = Array.IndexOf(arguments, "--attente");
         var attente = TimeSpan.FromSeconds(i >= 0 && int.TryParse(arguments[i + 1], out var s) ? s : 4);
-        var fenetre = new FenetrePrincipale
+        int t = Array.IndexOf(arguments, "--taille");
+        var taille = t >= 0 ? arguments[t + 1].Split('x').Select(double.Parse).ToArray() : [1200, 1000];
+        int d = Array.IndexOf(arguments, "--espace");
+        FenetrePrincipale fenetre;
+        try
         {
-            WindowStartupLocation = WindowStartupLocation.Manual,
-            Left = -8000, Top = 0, Width = 1200, Height = 1000, ShowInTaskbar = false, ShowActivated = false,
-        };
+            fenetre = new FenetrePrincipale
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -8000, Top = 0, Width = taille[0], Height = taille[1], ShowInTaskbar = false, ShowActivated = false,
+            };
+        }
+        catch (Exception e)
+        {
+            rapport.WriteLine($"ERREUR {page} : {e}");
+            application.Shutdown(1);
+            return;
+        }
         fenetre.Show();
         var modele = (FenetrePrincipaleVM)fenetre.DataContext;
         int numero = 0;
@@ -60,12 +77,20 @@ internal static class Captures
             }
             if (arguments.Contains("--verifier"))
                 (section as AccueilVM)?.VerifierCommande.Execute(null);
-            int d = Array.IndexOf(arguments, "--photos");
             if (d >= 0 && section is EspaceVM espace)
             {
                 espace.Racine = arguments[d + 1];
-                espace.ChercherPhotosCommande.Execute(null);
+                espace.AnalyserCommande.Execute(null);
+                foreach (var (option, commande) in new[] { ("--photos", espace.ChercherPhotosCommande), ("--vides", espace.ChercherVidesCommande) })
+                {
+                    while (espace.EnCours)
+                        await Task.Delay(200);
+                    if (arguments.Contains(option))
+                        commande.Execute(null);
+                }
             }
+            if (arguments.Contains(Demonstration.Argument))
+                await Demonstration.RemplirAsync(section);
             await Task.Delay(attente);
             Enregistrer(fenetre, Path.Combine(dossier, $"{++numero:00} {page}.png"));
             if (Descendant<TabControl>(fenetre) is { } onglets)
@@ -77,7 +102,7 @@ internal static class Captures
                 }
             rapport.WriteLine($"page {page}");
         }
-        rapport.WriteLine($"{numero} pages, {erreurs} erreur(s)");
+        rapport.WriteLine($"{numero} pages, erreurs : {erreurs}");
         application.Shutdown(erreurs == 0 ? 0 : 1);
     }
 

@@ -370,6 +370,7 @@ internal static partial class Releves
         var utiles = File.Exists(hosts) ? File.ReadAllLines(hosts).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#').ToList() : [];
         var liste = new Dictionary<string, string>
         {
+            // Ce texte est comparé à celui du relevé précédent : le retoucher annoncerait à tort un fichier modifié.
             ["Fichier hosts"] = $"{utiles.Count} ligne(s) active(s), empreinte {Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join('\n', utiles))))[..8]}",
             ["Proxy"] = Texte(Registry.CurrentUser, Internet, "ProxyEnable") == "1" ? Texte(Registry.CurrentUser, Internet, "ProxyServer") : "aucun",
             ["Script de proxy"] = Texte(Registry.CurrentUser, Internet, "AutoConfigURL") is { Length: > 0 } script ? script : "aucun",

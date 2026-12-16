@@ -68,13 +68,15 @@ public sealed class NettoyageVM : Section
 
     public override string Titre => _titre;
     public override string Icone => _icone;
+    public override ICommand Rafraichir => AnalyserCommande;
+    public override IEnumerable<(string, string, Action)> Contenu => Categories.Select(c => (c.Nom, $"{c.Groupe} {c.Description}", new Action(() => { })));
     public string Entete { get; }
     public string SousTitre { get; }
 
     /// <summary>Vrai pour la page Nettoyage, faux pour Confidentialité.</summary>
     public bool EstMenage { get; }
 
-    public ICommand PlanifierCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<ReglagesVM>());
+    public ICommand PlanifierCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller("Réglages › Nettoyage"));
 
     private static void Retenir(string categorie, bool? choix) => Preferences.Modifier(p =>
     {
@@ -93,6 +95,10 @@ public sealed class NettoyageVM : Section
     public ICommand AnnulerCommande { get; }
     public ICommand RelancerEnAdminCommande { get; }
     public ICommand OuvrirJournauxCommande { get; }
+    public ICommand CasesOrigineCommande { get; }
+
+    /// <summary>Une case au moins n'est plus celle qu'Hygie propose.</summary>
+    public bool CasesChangees => Categories.Any(c => c.EstDisponible && c.EstCochee != c.Categorie.CocheeParDefaut);
 
     public bool EnCours
     {
@@ -118,7 +124,7 @@ public sealed class NettoyageVM : Section
         private set => Changer(ref _resume, value);
     }
 
-    public NettoyageVM() : this("Nettoyage", "\uE74D", "Nettoyage du disque",
+    public NettoyageVM() : this("Nettoyage", "\uEA99", "Nettoyage du disque",
         "Fichiers temporaires, caches et résidus de Windows et des logiciels installés.", CatalogueNettoyage.Toutes())
     {
     }
@@ -144,6 +150,17 @@ public sealed class NettoyageVM : Section
         AnnulerCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin && !EnCours);
         OuvrirJournauxCommande = new Commande(OuvrirJournaux);
+        CasesOrigineCommande = new Commande(() =>
+        {
+            foreach (var c in Categories.Where(c => c.EstDisponible))
+                c.EstCochee = c.Categorie.CocheeParDefaut;
+        }, () => !EnCours);
+        foreach (var c in Categories)
+            c.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(CategorieVM.EstCochee))
+                    Signaler(nameof(CasesChangees));
+            };
     }
 
     private IEnumerable<CategorieVM> Selection => Categories.Where(c => c.EstCochee && c.EstDisponible);
@@ -179,7 +196,7 @@ public sealed class NettoyageVM : Section
             int nombre = selection.Sum(c => c.Analyse!.Nombre);
             Resume = nombre == 0
                 ? "Rien à nettoyer."
-                : $"{FormatTaille.Texte(total)} récupérables ({nombre:N0} éléments). Vérifie la liste, puis lance le nettoyage.";
+                : $"{FormatTaille.Texte(total)} récupérables ({Mots.Nombre(nombre, "élément")}). Vérifie la liste, puis lance le nettoyage.";
         }
         catch (OperationCanceledException)
         {
@@ -208,7 +225,7 @@ public sealed class NettoyageVM : Section
         long total = selection.Sum(c => c.Analyse!.Taille);
         int nombre = selection.Sum(c => c.Analyse!.Nombre);
 
-        var message = $"Supprimer définitivement {nombre:N0} éléments ({FormatTaille.Texte(total)}) ?\n\n"
+        var message = $"Supprimer définitivement {Mots.Nombre(nombre, "élément")} ({FormatTaille.Texte(total)}) ?\n\n"
             + string.Join("\n", selection.Select(c => "• " + c.Nom));
         var ouverts = Processus.EnCours(selection.SelectMany(c => c.Categorie.ProcessusBloquants));
         if (ouverts.Count > 0)
@@ -257,9 +274,9 @@ public sealed class NettoyageVM : Section
                 Progression = 100.0 * (i + 1) / selection.Count;
             }
             Resume = interrompu
-                ? $"Nettoyage interrompu après {FormatTaille.Texte(libere)} libérés ({supprimes:N0} éléments supprimés)."
+                ? $"Nettoyage interrompu après {FormatTaille.Texte(libere)} libérés ({Mots.Nombre(supprimes, "élément supprimé")})."
                 : $"{FormatTaille.Texte(libere)} libérés."
-                    + (ignores > 0 ? $" {ignores:N0} fichiers verrouillés ont été laissés en place." : "");
+                    + (ignores > 0 ? $" {Mots.Nombre(ignores, "fichier verrouillé laissé", "fichiers verrouillés laissés")} en place." : "");
         }
         catch (IOException e)
         {

@@ -15,7 +15,7 @@ public sealed class PassageJournalVM(ResumeJournal journal)
     public string Origine => journal.Origine;
     public string Libere => FormatTaille.Texte(journal.Octets);
     public long Octets => journal.Octets;
-    public string Elements => journal.Ignores == 0 ? $"{journal.Supprimes:N0} supprimés" : $"{journal.Supprimes:N0} supprimés, {journal.Ignores:N0} laissés";
+    public string Elements => Mots.Nombre(journal.Supprimes, "supprimé") + (journal.Ignores == 0 ? "" : $", {Mots.Nombre(journal.Ignores, "laissé")}");
 }
 
 public sealed class LigneJournalVM(LigneJournal ligne)
@@ -45,9 +45,11 @@ public sealed class HistoriqueVM : Section
     private string _recherche = "";
     private string _resume = "";
     private string _messageSauvegardes = "";
+    private IReadOnlyList<BarreVM> _barres = [];
 
     public override string Titre => "Historique";
     public override string Icone => "";
+    public override IReadOnlyList<string> Onglets { get; } = ["Passages", "Bilan", "Sauvegardes"];
 
     public ObservableCollection<PassageJournalVM> Passages { get; } = [];
     public ObservableCollection<LigneJournalVM> Lignes { get; } = [];
@@ -107,18 +109,40 @@ public sealed class HistoriqueVM : Section
         });
     }
 
+    /// <summary>Place libérée mois par mois, sur un an.</summary>
+    public IReadOnlyList<BarreVM> Barres { get => _barres; private set => Changer(ref _barres, value); }
+    public string Total { get; private set; } = "";
+    public string Depuis { get; private set; } = "";
+    public string NombrePassages { get; private set; } = "";
+    public string DernierPassage { get; private set; } = "";
+    public string PlusGros { get; private set; } = "";
+    public string DatePlusGros { get; private set; } = "";
+
+    public override ICommand Rafraichir => new Commande(Activer);
+
     public override void Activer() => _ = ChargerAsync();
 
     private async Task ChargerAsync()
     {
-        var passages = await Task.Run(() => LectureJournaux.Lister());
+        var (passages, historique) = await Task.Run(() => (LectureJournaux.Lister(), Historique.Lire()));
+        var francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+        Barres = BarreVM.Depuis(Historique.ParMois(historique, 12, DateTime.Now), d => d.ToString("MMM", francais).TrimEnd('.'), d => d.ToString("MMMM yyyy", francais));
+        Total = FormatTaille.Texte(historique.Sum(h => h.Octets));
+        NombrePassages = $"{historique.Count:N0}";
+        Depuis = historique.Count == 0 ? "rien encore" : $"depuis le {historique[0].Date.ToString("d MMMM yyyy", francais)}";
+        DernierPassage = historique.Count == 0 ? "aucun encore" : $"le dernier le {historique[^1].Date.ToString("d MMMM à HH:mm", francais)}";
+        var gros = historique.MaxBy(h => h.Octets);
+        PlusGros = FormatTaille.Texte(gros?.Octets ?? 0);
+        DatePlusGros = gros is null ? "aucun encore" : $"le {gros.Date.ToString("d MMMM yyyy", francais)}";
+        foreach (var nom in (string[])[nameof(Total), nameof(Depuis), nameof(NombrePassages), nameof(DernierPassage), nameof(PlusGros), nameof(DatePlusGros)])
+            Signaler(nom);
         Passages.Clear();
         Lignes.Clear();
         foreach (var p in passages)
             Passages.Add(new PassageJournalVM(p));
         Resume = passages.Count == 0
             ? "Aucun passage enregistré. Chaque nettoyage laisse ici la liste de ce qu'il a supprimé."
-            : $"{passages.Count} passage(s). Choisis-en un pour voir son détail, ou cherche un fichier dans tous.";
+            : $"{Mots.Nombre(passages.Count, "passage")}. Choisis-en un pour voir son détail, ou cherche un fichier dans tous.";
         ChargerSauvegardes();
     }
 
@@ -127,15 +151,13 @@ public sealed class HistoriqueVM : Section
         ListeSauvegardes.Clear();
         foreach (var s in Restauration.Lister())
             ListeSauvegardes.Add(new SauvegardeVM(s));
-        if (MessageSauvegardes.Length == 0 && ListeSauvegardes.Count == 0)
-            MessageSauvegardes = "Aucune sauvegarde : rien n'a encore été retiré du registre ni du Planificateur de tâches.";
     }
 
     private async Task DetaillerAsync(PassageJournalVM passage)
     {
         var lignes = await Task.Run(() => LectureJournaux.Lire(passage.Journal));
         if (Passage == passage)
-            Afficher(lignes, lignes.Count < 5000 ? $"{lignes.Count:N0} ligne(s)." : "5 000 premières lignes ; « Ouvrir le journal » donne la suite.");
+            Afficher(lignes, lignes.Count < 5000 ? $"{Mots.Nombre(lignes.Count, "ligne")}." : "5 000 premières lignes ; « Ouvrir le journal » donne la suite.");
     }
 
     private async Task ChercherAsync()
@@ -145,7 +167,7 @@ public sealed class HistoriqueVM : Section
         Passage = null;
         Afficher(lignes, lignes.Count == 0
             ? $"« {texte} » n'apparaît dans aucun journal : Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille."
-            : $"{lignes.Count:N0} fichier(s) dont le chemin contient « {texte} »{(lignes.Count == 500 ? " (500 premiers)" : "")}.");
+            : $"{Mots.Nombre(lignes.Count, "fichier")} dont le chemin contient « {texte} »{(lignes.Count == 500 ? " (500 premiers)" : "")}.");
     }
 
     private void Afficher(IReadOnlyList<LigneJournal> lignes, string resume)
@@ -181,8 +203,9 @@ public sealed class HistoriqueVM : Section
         if (MessageBox.Show($"Envoyer cette sauvegarde à la Corbeille ?\n\n{Sauvegarde!.Nom}", "Historique",
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
-        Corbeille.Envoyer([Sauvegarde.Sauvegarde.Chemin]);
-        MessageSauvegardes = "Sauvegarde envoyée à la Corbeille.";
+        var chemin = Sauvegarde.Sauvegarde.Chemin;
+        Corbeille.Envoyer([chemin]);
+        MessageSauvegardes = File.Exists(chemin) ? "Windows n'a pas laissé partir cette sauvegarde : elle est toujours là." : "Sauvegarde envoyée à la Corbeille.";
         ChargerSauvegardes();
     }
 }

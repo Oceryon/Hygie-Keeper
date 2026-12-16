@@ -91,6 +91,7 @@ public static partial class CatalogueSupervision
                 NatureChangement.Apparu when c.Cle == Produit.Nom && c.Apres == Produit.Version => null,
                 NatureChangement.Disparu when Produit.AnciensNoms.Contains(c.Cle) => null,
                 NatureChangement.Apparu => new(Gravite.Attention, $"Installé : {c.Cle}", c.Apres.Length == 0 ? "" : $"Version {c.Apres}."),
+                NatureChangement.Disparu when c.Apres.Length > 0 => new(Gravite.Information, $"Ancienne version retirée : {c.Cle}", $"La version {c.Apres} est en place."),
                 NatureChangement.Disparu => new(Gravite.Information, $"Désinstallé : {c.Cle}"),
                 _ => new(Gravite.Information, $"Mis à jour : {c.Cle}", Passage(c)),
             }, rapprocher: new Versions().Rapprocher)) { Page = "Programmes" },

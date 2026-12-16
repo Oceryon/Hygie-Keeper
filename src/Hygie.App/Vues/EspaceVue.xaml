@@ -2,46 +2,108 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Hygie.App"
+             xmlns:dessins="clr-namespace:Hygie.App.Dessins"
              x:Name="Racine">
-    <DockPanel Margin="32,28,32,20">
+    <UserControl.Resources>
+        <!-- Un groupe de fichiers semblables : le titre, puis chaque copie. -->
+        <Style x:Key="ListeGroupes" TargetType="ListBox" BasedOn="{StaticResource Liste}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource LigneNue}" />
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Espace disque" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-            <TextBlock FontSize="15" Margin="0,6,0,16" Foreground="{DynamicResource TexteDiscret}" TextWrapping="Wrap"
-                       Text="Où va la place : dossiers les plus lourds, types de fichiers, plus gros fichiers, doublons, photos en plusieurs versions. Ce que tu retires part à la Corbeille." />
+            <TextBlock Text="Espace disque" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}" Text="Où va la place. Ce que tu retires d'ici part à la Corbeille, jamais plus loin." />
             <DockPanel Margin="0,0,0,10">
-                <Button DockPanel.Dock="Left" Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
-                <Button DockPanel.Dock="Left" Content="Remonter" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RemonterCommande}" />
+                <Button DockPanel.Dock="Left" Content="&#xE74A;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="0,0,6,0" Command="{Binding RemonterCommande}"
+                        ToolTip="Remonter d'un dossier" AutomationProperties.Name="Remonter" />
                 <Button DockPanel.Dock="Right" Content="Annuler" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AnnulerCommande}"
                         Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
-                <Button DockPanel.Dock="Right" Content="Chercher les doublons" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
-                        Command="{Binding ChercherDoublonsCommande}" />
-                <Button DockPanel.Dock="Right" Content="Analyser" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding AnalyserCommande}" />
-                <TextBox Text="{Binding Racine, UpdateSourceTrigger=PropertyChanged}" Margin="10,0,0,0" Padding="6,5" VerticalContentAlignment="Center" />
+                <Button DockPanel.Dock="Right" Content="Analyser" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Margin="10,0,0,0" Command="{Binding AnalyserCommande}" />
+                <Button DockPanel.Dock="Right" Content="Parcourir…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="10,0,0,0" Command="{Binding ParcourirCommande}" />
+                <TextBox Text="{Binding Racine, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Dossier ou lecteur à analyser" app:Habillage.Invite="Dossier ou lecteur, C:\ par exemple">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding AnalyserCommande}" />
+                    </TextBox.InputBindings>
+                </TextBox>
             </DockPanel>
-            <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource Texte}" />
+            <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{DynamicResource Texte}" />
+            <ProgressBar IsIndeterminate="True" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         </StackPanel>
 
-        <TabControl Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}">
+        <TabControl SelectedIndex="{Binding Onglet}">
+            <TabItem Header="Carte">
+                <Border Style="{StaticResource Cadre}" Padding="6">
+                    <Grid>
+                        <dessins:CarteDisque x:Name="Carte" Elements="{Binding Carte}" Ouvrir="{Binding OuvrirDossierCommande}" ContextMenuOpening="MenuDeLaCarte">
+                            <dessins:CarteDisque.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Entrer dans ce dossier" Click="EntrerDansLaCarte" />
+                                    <MenuItem Header="Montrer dans l'Explorateur" Click="MontrerLaCarte" />
+                                </ContextMenu>
+                            </dessins:CarteDisque.ContextMenu>
+                        </dessins:CarteDisque>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Carte.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="&#xEDA2;" FontFamily="{StaticResource Icones}" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" />
+                            <TextBlock Text="La carte du disque" Style="{StaticResource TitreCarte}" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                            <TextBlock TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource Discret}"
+                                       Text="Chaque dossier y prend la surface de son poids. Un clic y entre, la flèche en haut en ressort. « Analyser » la dessine." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </TabItem>
+
             <TabItem Header="Dossiers">
-                <ListBox ItemsSource="{Binding Dossiers}" BorderThickness="0" HorizontalContentAlignment="Stretch">
+                <ListBox x:Name="ListeDossiers" ItemsSource="{Binding Dossiers}" Style="{StaticResource Liste}" app:Habillage.Invite="Choisis un lecteur ou un dossier, puis lance l'analyse." AutomationProperties.Name="Dossiers">
+                    <ListBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding OuvrirDossierCommande}" CommandParameter="{Binding SelectedItem, ElementName=ListeDossiers}" />
+                    </ListBox.InputBindings>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="4,3" Background="Transparent" ToolTip="{Binding Chemin}">
+                            <Grid Background="Transparent" ToolTip="{Binding Chemin}">
                                 <Grid.InputBindings>
-                                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.OuvrirDossierCommande, ElementName=Racine}"
-                                                  CommandParameter="{Binding}" />
+                                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.OuvrirDossierCommande, ElementName=Racine}" CommandParameter="{Binding}" />
                                 </Grid.InputBindings>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28" />
                                     <ColumnDefinition Width="2*" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="84" />
                                     <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
-                                <ProgressBar Grid.Column="1" Value="{Binding Part, Mode=OneWay}" Height="8" Margin="10,0"
-                                             Foreground="{DynamicResource Accent}" Background="{DynamicResource Fond}" BorderThickness="0" />
-                                <TextBlock Grid.Column="2" Text="{Binding Taille}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="3" Text="{Binding Fichiers}" TextAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
+                                <TextBlock FontFamily="{StaticResource Icones}" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource Accent}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="&#xE7C3;" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EstDossier}" Value="True">
+                                                    <Setter Property="Text" Value="&#xE8B7;" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Grid.Column="1" Text="{Binding Nom}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" Margin="12,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
+                                <Button Grid.Column="5" Content="&#xE838;" Style="{StaticResource BoutonIcone}" Margin="10,0,0,0" Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}"
+                                        ToolTip="Montrer dans l'Explorateur" AutomationProperties.Name="Montrer dans l'Explorateur" />
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -49,23 +111,22 @@
             </TabItem>
 
             <TabItem Header="Types">
-                <ListBox ItemsSource="{Binding Types}" BorderThickness="0" HorizontalContentAlignment="Stretch">
+                <ListBox ItemsSource="{Binding Types}" Style="{StaticResource Liste}" app:Habillage.Invite="L'analyse range aussi les fichiers par nature : vidéos, images, archives…" AutomationProperties.Name="Types">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Margin="4,3" Background="Transparent">
+                            <Grid Background="Transparent" ToolTip="{Binding Detail}">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="230" />
+                                    <ColumnDefinition Width="210" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="84" />
                                     <ColumnDefinition Width="130" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Nom}" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="1" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
-                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" Height="8" Margin="10,0"
-                                             Foreground="{DynamicResource Accent}" Background="{DynamicResource Fond}" BorderThickness="0" />
-                                <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
+                                <TextBlock Text="{Binding Nom}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="1" Text="{Binding Detail}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
+                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" Margin="12,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -74,16 +135,15 @@
 
             <TabItem Header="Gros fichiers">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6">
-                        <Button Content="Montrer dans l'Explorateur" Style="{StaticResource BoutonBase}" Command="{Binding MontrerCommande}" />
-                        <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding CorbeilleGrosCommande}" />
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                        <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Command="{Binding CorbeilleGrosCommande}" />
+                        <Button Content="Montrer dans l'Explorateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="10,0,0,0" Command="{Binding MontrerCommande}" />
                     </StackPanel>
-                    <DataGrid app:Tri.Cle="gros-fichiers" ItemsSource="{Binding GrosFichiers}" SelectedItem="{Binding GrosSelectionne}" AutoGenerateColumns="False"
-                              HeadersVisibility="Column" GridLinesVisibility="None" CanUserAddRows="False" Background="{DynamicResource Carte}"
-                              BorderThickness="0" RowHeight="28">
+                    <DataGrid app:Tri.Cle="gros-fichiers" ItemsSource="{Binding GrosFichiers}" SelectedItem="{Binding GrosSelectionne}" Style="{StaticResource Tableau}" IsReadOnly="False"
+                              app:Habillage.Invite="Les plus gros fichiers apparaissent après une analyse.">
                         <DataGrid.Columns>
                             <!-- La colonne à cases de WPF demande deux clics : un pour la ligne, un pour la case. -->
-                            <DataGridTemplateColumn Width="34">
+                            <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -91,9 +151,9 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Fichier" Binding="{Binding Chemin}" Width="*" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" IsReadOnly="True" />
-                            <DataGridTextColumn Header="Modifié le" Binding="{Binding Modification, StringFormat=dd/MM/yyyy}" Width="100" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Fichier" Binding="{Binding Chemin}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="Modifié le" Binding="{Binding Modification, StringFormat=dd/MM/yyyy}" Width="104" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -101,91 +161,100 @@
 
             <TabItem Header="Doublons">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6">
-                        <Button Content="Cocher tout sauf le premier" Style="{StaticResource BoutonBase}" Command="{Binding CocherSaufUnCommande}" />
-                        <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding CorbeilleDoublonsCommande}" />
-                        <TextBlock Text="Fichiers d'au moins 1 Mo, identiques au contenu près (SHA-256)." VerticalAlignment="Center" Margin="14,0"
-                                   Foreground="{DynamicResource TexteDiscret}" />
-                    </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Doublons}" Margin="8,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Margin="0,6">
-                                        <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                        <ItemsControl ItemsSource="{Binding Fichiers}">
+                    <WrapPanel DockPanel.Dock="Top">
+                        <Button Content="Chercher les doublons" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,10,10" Command="{Binding ChercherDoublonsCommande}" />
+                        <Button Content="Cocher tout sauf le premier" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding CocherSaufUnCommande}" />
+                        <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE74D;" Margin="0,0,0,10" Command="{Binding CorbeilleDoublonsCommande}" />
+                    </WrapPanel>
+                    <ListBox ItemsSource="{Binding Doublons}" Style="{StaticResource ListeGroupes}" AutomationProperties.Name="Doublons"
+                             app:Habillage.Invite="Fichiers d'au moins 1 Mo, identiques au contenu près (empreinte SHA-256), dans le dossier choisi en haut.">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,8,8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Margin="0,0,0,4" Foreground="{DynamicResource Texte}" />
+                                        <ItemsControl ItemsSource="{Binding Fichiers}" Focusable="False">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <DockPanel Margin="14,2">
-                                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Chemin, Mode=OneWay}" />
-                                                        <Button DockPanel.Dock="Right" Content="Montrer" Padding="8,1" Margin="8,0,0,0"
+                                                    <DockPanel Margin="0,1">
+                                                        <Button DockPanel.Dock="Right" Content="&#xE838;" Style="{StaticResource BoutonIcone}" ToolTip="Montrer dans l'Explorateur" AutomationProperties.Name="Montrer dans l'Explorateur"
                                                                 Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}" />
-                                                        <TextBlock Text="{Binding Chemin}" TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas"
-                                                                   FontSize="12.5" Foreground="{DynamicResource Texte}" />
+                                                        <CheckBox IsChecked="{Binding EstCoche}" AutomationProperties.Name="{Binding Chemin, Mode=OneWay}">
+                                                            <TextBlock Text="{Binding Chemin}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5"
+                                                                       Foreground="{DynamicResource Texte}" />
+                                                        </CheckBox>
                                                     </DockPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </DockPanel>
             </TabItem>
 
             <TabItem Header="Photos proches">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6">
-                        <Button Content="Chercher" Style="{StaticResource BoutonPrincipal}" Command="{Binding ChercherPhotosCommande}" />
-                        <Button Content="Cocher tout sauf la meilleure" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding CocherPhotosCommande}" />
-                        <Button Content="Cochées à la Corbeille" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding CorbeillePhotosCommande}" />
-                        <TextBlock Text="La même photo redimensionnée ou recompressée." VerticalAlignment="Center" Margin="14,0"
-                                   Foreground="{DynamicResource TexteDiscret}" />
-                    </StackPanel>
-                    <ListBox ItemsSource="{Binding Photos}" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Stretch" Focusable="False"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Focusable" Value="False" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <ContentPresenter />
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
+                    <WrapPanel DockPanel.Dock="Top">
+                        <Button Content="Chercher" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,10,10" Command="{Binding ChercherPhotosCommande}" AutomationProperties.Name="Chercher les photos proches" />
+                        <Button Content="Cocher tout sauf la meilleure" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding CocherPhotosCommande}" />
+                        <Button Content="Cochées à la Corbeille" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE74D;" Margin="0,0,0,10" Command="{Binding CorbeillePhotosCommande}" />
+                    </WrapPanel>
+                    <ListBox ItemsSource="{Binding Photos}" Style="{StaticResource ListeGroupes}" AutomationProperties.Name="Photos proches"
+                             app:Habillage.Invite="La même photo redimensionnée ou recompressée, dans le dossier choisi en haut. La meilleure définition vient en premier.">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Margin="4,8">
+                                <StackPanel Margin="4,4,4,12">
                                     <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                    <ItemsControl ItemsSource="{Binding Fichiers}">
+                                    <ItemsControl ItemsSource="{Binding Fichiers}" Focusable="False">
                                         <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <WrapPanel />
-                                            </ItemsPanelTemplate>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,6,8,0" Width="220">
+                                                <Border Style="{StaticResource Cadre}" Padding="8" Margin="0,6,8,0" Width="220">
                                                     <StackPanel ToolTip="{Binding Chemin}">
-                                                        <Button Height="130" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch"
+                                                        <Button Height="130" Padding="0" Style="{StaticResource BoutonNu}" HorizontalAlignment="Stretch" AutomationProperties.Name="Montrer dans l'Explorateur"
                                                                 Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}">
                                                             <Image Source="{Binding Vignette, IsAsync=True}" Stretch="Uniform" Height="130" />
                                                         </Button>
                                                         <CheckBox IsChecked="{Binding EstCoche}" Margin="0,6,0,0" AutomationProperties.Name="{Binding Nom, Mode=OneWay}">
                                                             <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
                                                         </CheckBox>
-                                                        <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
-                                                        <TextBlock Text="{Binding Dossier}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
+                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Petit}" />
+                                                        <TextBlock Text="{Binding Dossier}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Dossiers vides">
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Top">
+                        <Button Content="Chercher les dossiers vides" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,10,10" Command="{Binding ChercherVidesCommande}" />
+                        <Button Content="Tout cocher" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding CocherVidesCommande}" AutomationProperties.Name="Cocher tous les dossiers vides" />
+                        <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE74D;" Margin="0,0,0,10" Command="{Binding CorbeilleVidesCommande}" AutomationProperties.Name="Dossiers vides cochés à la Corbeille" />
+                    </WrapPanel>
+                    <ListBox ItemsSource="{Binding Vides}" Style="{StaticResource Liste}" AutomationProperties.Name="Dossiers vides"
+                             app:Habillage.Invite="Dossiers sans aucun fichier, sous-dossiers compris. C'est du rangement : ils n'occupent pas de place. Ceux de Windows et des logiciels ne sont pas regardés.">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="&#xE838;" Style="{StaticResource BoutonIcone}" ToolTip="Montrer dans l'Explorateur" AutomationProperties.Name="Montrer dans l'Explorateur"
+                                            Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}" />
+                                    <CheckBox IsChecked="{Binding EstCoche}" AutomationProperties.Name="{Binding Chemin, Mode=OneWay}">
+                                        <TextBlock Text="{Binding Chemin}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5" Foreground="{DynamicResource Texte}" />
+                                    </CheckBox>
+                                </DockPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>

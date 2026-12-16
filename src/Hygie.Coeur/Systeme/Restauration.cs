@@ -52,7 +52,7 @@ public static partial class Restauration
                     if (cles.Count == 0)
                         return null;
                     return new FichierSauvegarde(chemin, court, date, TypeSauvegarde.Registre,
-                        cles.Count == 1 ? cles[0] : $"{cles[0]} et {cles.Count - 1} autre(s) clé(s)",
+                        cles.Count == 1 ? cles[0] : $"{cles[0]} et {Mots.Nombre(cles.Count - 1, "autre clé")}",
                         cles.Any(c => !c.StartsWith("HKEY_CURRENT_USER", StringComparison.OrdinalIgnoreCase)));
                 case ".xml":
                     return new FichierSauvegarde(chemin, court, date, TypeSauvegarde.Tache, CheminTache(chemin, court), false);
