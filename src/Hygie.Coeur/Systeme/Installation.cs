@@ -18,6 +18,9 @@ public static class Installation
     public const string ArgumentSilencieux = "--silencieux";
     public const string ArgumentZone = "--zone";
 
+    /// <summary>Demande à l'Hygie ouverte de se fermer d'elle-même, et attend qu'elle l'ait fait.</summary>
+    public const string ArgumentQuitter = "--quitter";
+
     private const string Nom = "Hygie";
     private const string CleDesinstallation = Programmes.InventaireProgrammes.Desinstallation + @"\" + Nom;
     private const string CleNotification = @"Software\Classes\AppUserModelId\" + Nom;

@@ -6,6 +6,7 @@ using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Supervision;
+using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
 
 namespace Hygie.App;
@@ -19,6 +20,9 @@ internal static class Demonstration
     public const string Argument = "--demo";
 
     private const long Mo = 1L << 20, Go = 1L << 30;
+
+    /// <summary>Vrai tant que ces images se font : aucune page ne doit alors lire la vraie connexion ni les vrais dossiers.</summary>
+    public static bool Active { get; } = Environment.GetCommandLineArgs().Contains(Argument);
 
     /// <summary>Écrit l'historique, la dernière vérification, l'examen et le journal. À appeler avant d'ouvrir la fenêtre.</summary>
     public static void Preparer()
@@ -107,6 +111,33 @@ internal static class Demonstration
                 break;
         }
     }
+
+    public static IReadOnlyList<CoupurePassee> Coupures()
+    {
+        const string Obstacle = "obstacle devant l'antenne", Satellite = "pas de satellite en vue";
+        CoupurePassee Une(int jours, double heure, int secondes, string cause = "", string relais = "")
+        {
+            var debut = DateTime.Today.AddDays(-jours).AddHours(heure);
+            return new(debut, debut.AddSeconds(secondes), "Box du salon", cause, relais);
+        }
+        return
+        [
+            Une(290, 20.3, 1580), Une(204, 3.1, 5400), Une(151, 14.2, 42), Une(97, 22.8, 310), Une(63, 6.4, 900), Une(24, 18.6, 95), Une(17, 21.1, 38, Satellite),
+            Une(9, 13.2, 214, Obstacle), Une(9, 13.4, 71, Obstacle), Une(4, 19.7, 480, Obstacle, "« Téléphone »"), Une(4, 19.95, 126, Obstacle), Une(2, 8.3, 24, Satellite), Une(1, 22.15, 57, Obstacle),
+        ];
+    }
+
+    private static readonly (string Dossier, double Avant, double Apres)[] Pesees =
+    [
+        (@"C:\Users\moi\AppData\Local\Atelier Vidéo", 4.2, 17.9), (@"C:\Program Files\Jeu des Îles", 0, 38), (@"C:\Users\moi\Téléchargements", 11.4, 14.1), (@"C:\ProgramData\Messagerie Claire", 1.1, 2.3),
+        (@"C:\Users\moi\AppData\Local\Navigateur Libre", 2.9, 1.6), (@"C:\Users\moi\Machines virtuelles", 46, 22), (@"C:\Users\moi\Documents", 14, 14.02),
+    ];
+
+    public static (IReadOnlyList<Releve> Avant, Dictionary<string, long> Tailles) Pesee() =>
+        ([new(DateTime.Today.AddDays(-7).AddHours(12), Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Avant * Go)))], Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Apres * Go)));
+
+    /// <summary>Au lundi et à maintenant, pour que le bilan de la semaine ait de quoi comparer.</summary>
+    public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = BilanSemaine.Lundi(DateTime.Today).AddDays(-1) }, new(DateTime.Now, Pesee().Tailles)];
 
     private static IEnumerable<ProgrammeVM> Programmes()
     {

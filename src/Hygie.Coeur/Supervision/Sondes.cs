@@ -3,7 +3,8 @@ using System.Globalization;
 
 namespace Hygie.Coeur.Supervision;
 
-public enum NatureChangement { Apparu, Disparu, Modifie }
+/// <remarks>« Revenu » : ce veilleur a déjà vu cette même valeur, et l'a déjà dite.</remarks>
+public enum NatureChangement { Apparu, Disparu, Modifie, Revenu }
 
 public sealed record Changement(NatureChangement Nature, string Cle, string Avant, string Apres);
 
@@ -15,10 +16,17 @@ public sealed record Changement(NatureChangement Nature, string Cle, string Avan
 /// <param name="memeValeur">Deux valeurs différentes qui disent la même chose, comme un chemin dont seul le numéro de version bouge.</param>
 /// <param name="rapprocher">Relit un changement à la lumière des deux états : le transforme, ou le tait en rendant nul.</param>
 /// <param name="confirmer">Une disparition n'est dite qu'à la seconde lecture : une mise à jour retire puis remet.</param>
+/// <param name="seSouvenir">Retient les valeurs passées : ce qui part et revient à l'identique devient « revenu », et non « apparu ».</param>
 public sealed class SondeEtat(Contexte contexte, Func<IReadOnlyDictionary<string, string>> lire, Func<Changement, Vu?> decrire,
     Func<string, string, Vu?>? auDepart = null, Func<string, string, bool>? memeValeur = null, bool confirmer = true,
-    Func<Changement, IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, string>, Changement?>? rapprocher = null) : Sonde
+    Func<Changement, IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, string>, Changement?>? rapprocher = null,
+    bool seSouvenir = false) : Sonde
 {
+    /// <summary>Assez pour une tâche recréée à chaque mise à jour ou quelques Wi-Fi habituels.</summary>
+    private const int ValeursRetenues = 8;
+
+    private Dictionary<string, List<string>>? _passe;
+
     internal const string Fermee = "Arrivé pendant qu'Hygie ne tournait pas.";
 
     private readonly HashSet<string> _absents = [];
@@ -55,6 +63,8 @@ public sealed class SondeEtat(Contexte contexte, Func<IReadOnlyDictionary<string
                 changements.Add(new(NatureChangement.Disparu, cle, avant, ""));
         if (changements.Count == 0)
             return [];
+        if (seSouvenir)
+            changements = changements.Select(Reconnaitre).ToList();
         var aDire = rapprocher is null ? changements : changements.Select(c => rapprocher(c, _avant, actuel)).OfType<Changement>().ToList();
         foreach (var c in changements)
             if (c.Nature == NatureChangement.Disparu)
@@ -65,8 +75,30 @@ public sealed class SondeEtat(Contexte contexte, Func<IReadOnlyDictionary<string
             else
                 _avant[c.Cle] = c.Apres;
         contexte.Garder(_avant);
+        if (seSouvenir)
+            contexte.Annexe.Garder(_passe!);
         return aDire.Select(decrire).OfType<Vu>()
             .Select(v => reprise ? v with { Detail = $"{v.Detail} {Fermee}".Trim() } : v).ToList();
+    }
+
+    private Changement Reconnaitre(Changement c)
+    {
+        _passe ??= contexte.Annexe.Charger<Dictionary<string, List<string>>>() ?? [];
+        if (!_passe.TryGetValue(c.Cle, out var valeurs))
+            _passe[c.Cle] = valeurs = [];
+        if (c.Avant.Length > 0)
+        {
+            valeurs.Remove(c.Avant);
+            valeurs.Add(c.Avant);
+            if (valeurs.Count > ValeursRetenues)
+                valeurs.RemoveAt(0);
+        }
+        if (c.Nature == NatureChangement.Disparu)
+            return c;
+        if (valeurs.Any(v => v == c.Apres || memeValeur?.Invoke(v, c.Apres) == true))
+            return c with { Nature = NatureChangement.Revenu };
+        // Parti avec une valeur, revenu avec une autre : c'est elle qu'il faut montrer.
+        return c.Nature == NatureChangement.Apparu && valeurs.Count > 0 ? c with { Nature = NatureChangement.Modifie, Avant = valeurs[^1] } : c;
     }
 }
 
@@ -74,7 +106,8 @@ public sealed class SondeEtat(Contexte contexte, Func<IReadOnlyDictionary<string
 /// Signale ce qu'on n'avait jamais vu, une seule fois pour toutes. Les premiers jours, presque tout est nouveau :
 /// elle apprend en silence, sauf ce qui est suspect de soi-même.
 /// </summary>
-public sealed class SondeNouveaute(Contexte contexte, Func<IEnumerable<(string Cle, Vu Vu)>> lire) : Sonde
+/// <param name="reunir">Rassemble ce qui arrive d'un coup ; nul, chacun a sa ligne.</param>
+public sealed class SondeNouveaute(Contexte contexte, Func<IEnumerable<(string Cle, Vu Vu)>> lire, Func<IReadOnlyList<Vu>, IEnumerable<Vu>>? reunir = null) : Sonde
 {
     internal static readonly TimeSpan Apprentissage = TimeSpan.FromDays(3);
 
@@ -96,7 +129,10 @@ public sealed class SondeNouveaute(Contexte contexte, Func<IEnumerable<(string C
         var nouveaux = lire().Where(x => _connus.Add(x.Cle)).Select(x => x.Vu).ToList();
         if (nouveaux.Count > 0 || premier)
             contexte.Garder(new Memoire(_depuis, _connus.ToList()));
-        return premier ? [] : maintenant - _depuis < Apprentissage ? nouveaux.Where(v => v.Gravite != Gravite.Information).ToList() : nouveaux;
+        if (premier)
+            return [];
+        var aDire = maintenant - _depuis < Apprentissage ? nouveaux.Where(v => v.Gravite != Gravite.Information).ToList() : nouveaux;
+        return reunir is null ? aDire : reunir(aDire);
     }
 }
 

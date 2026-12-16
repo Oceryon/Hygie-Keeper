@@ -250,7 +250,7 @@ public sealed class SuggestionsTests : IDisposable
     [Fact]
     public void Les_releves_s_espacent_et_s_oublient()
     {
-        var liste = RelevesEspace.Ajouter([new(Maintenant.AddDays(-90), new()), new(Maintenant.AddDays(-10), new())], new(Maintenant.AddDays(-8), new()));
+        var liste = RelevesEspace.Ajouter([new(Maintenant.AddDays(-90), new()), new(Maintenant.AddDays(-10), new())], new(Maintenant.AddDays(-10).AddHours(5), new()));
         Assert.Equal(Maintenant.AddDays(-10), Assert.Single(liste).Date);
         Assert.Equal(2, RelevesEspace.Ajouter(liste, new(Maintenant, new())).Count);
     }

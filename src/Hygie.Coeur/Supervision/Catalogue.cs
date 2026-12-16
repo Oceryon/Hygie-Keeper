@@ -1,4 +1,5 @@
 using System.Net.NetworkInformation;
+using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
 
@@ -18,8 +19,9 @@ public static partial class CatalogueSupervision
 
     public static IReadOnlyList<Veilleur> Tous { get; } = [.. DesRessources(), .. DesChangements(), .. DeLaSecurite(), .. DesPannes(), .. DesFichiers()];
 
-    private static Veilleur Etat(string id, string groupe, string nom, string description, TimeSpan periode, Func<IReadOnlyDictionary<string, string>> lire, Func<Changement, Vu?> decrire, Func<string, string, bool>? memeValeur = null) =>
-        new(id, groupe, nom, description, periode, c => new SondeEtat(c, lire, x => EstHygie(x) ? null : decrire(x), memeValeur: memeValeur));
+    private static Veilleur Etat(string id, string groupe, string nom, string description, TimeSpan periode, Func<IReadOnlyDictionary<string, string>> lire, Func<Changement, Vu?> decrire, Func<string, string, bool>? memeValeur = null,
+        Func<Changement, IReadOnlyDictionary<string, string>, IReadOnlyDictionary<string, string>, Changement?>? rapprocher = null, bool seSouvenir = false) =>
+        new(id, groupe, nom, description, periode, c => new SondeEtat(c, lire, x => EstHygie(x) ? null : decrire(x), memeValeur: memeValeur, rapprocher: rapprocher, seSouvenir: seSouvenir));
 
     private static IEnumerable<Veilleur> DesRessources() =>
     [
@@ -52,6 +54,9 @@ public static partial class CatalogueSupervision
             c => new SondeDisquePlein(c)) { NotifieDOrigine = true, SeuilDOrigine = 10, Seuils = [5, 10, 15, 20], Unite = "%", Page = "Espace disque" },
         new("chute", Ressources, "Disque qui se remplit d'un coup", "Cette quantité perdue en moins d'une heure.", Courant,
             c => new SondeChuteDePlace(c)) { NotifieDOrigine = true, SeuilDOrigine = 50, Seuils = [10, 20, 50, 100], Unite = "Go", Page = "Espace disque" },
+        new("gonflement", Ressources, "Dossier qui gonfle", "Un dossier du disque système a pris cette quantité en une semaine : cache qui déborde, journal oublié, sauvegarde cachée. Hygie les pèse une fois par jour.", Horaire,
+            c => new SondeGonflement(c, jeton => RelevesEspace.Relever(DateTime.Now, jeton), () => RelevesEspace.Lire().Select(r => (DateTime?)r.Date).Max()))
+            { SeuilDOrigine = 10, Seuils = [5, 10, 20, 50], Unite = "Go", Page = "Espace disque" },
         new("envoi", Ressources, "Envoi massif vers le réseau",
             "Plus de cette quantité envoyée en une heure, tous programmes confondus : Windows ne dit pas lequel sans droits d'administrateur.", Minute,
             c => new SondeQuota(c, () => NetworkInterface.GetAllNetworkInterfaces()
@@ -66,12 +71,7 @@ public static partial class CatalogueSupervision
         Etat("demarrage", Changements, "Démarrage", "Un programme s'ajoute, se retire ou change dans la liste de ce qui se lance avec Windows.",
             Courant, Releves.Demarrage, Demarrage, Releves.AVersionPres) with { NotifieDOrigine = true, Page = "Démarrage" },
         Etat("taches", Changements, "Tâches planifiées", "Une tâche apparaît, disparaît ou change de programme dans le Planificateur de Windows. Celles de Windows lui-même sont laissées de côté.",
-            Lent, Releves.Taches, c => c.Nature switch
-            {
-                NatureChangement.Apparu => new(Gravite.Attention, $"Nouvelle tâche planifiée : {c.Cle}", c.Apres),
-                NatureChangement.Disparu => new(Gravite.Information, $"Tâche planifiée retirée : {c.Cle}"),
-                _ => new(Gravite.Attention, $"Tâche planifiée modifiée : {c.Cle}", Passage(c)),
-            }, Releves.AVersionPres) with { Page = "Démarrage" },
+            Lent, Releves.Taches, Tache, Releves.AVersionPres, seSouvenir: true) with { Page = "Démarrage" },
         Etat("services", Changements, "Services et pilotes", "Un service ou un pilote s'installe, disparaît ou change de fichier : le code le plus profond du système.",
             Lent, Releves.Services, c =>
             {
@@ -81,9 +81,10 @@ public static partial class CatalogueSupervision
                 {
                     NatureChangement.Apparu => new(Gravite.Attention, $"Nouveau {genre} : {c.Cle}", fichier),
                     NatureChangement.Disparu => new(Gravite.Information, $"{Majuscule(genre)} retiré : {c.Cle}"),
+                    NatureChangement.Revenu => new(Gravite.Information, $"{Majuscule(genre)} de retour : {c.Cle}", fichier),
                     _ => new(Gravite.Information, $"{Majuscule(genre)} modifié : {c.Cle}", fichier),
                 };
-            }, Releves.AVersionPres),
+            }, Releves.AVersionPres, RemplacerPilote, seSouvenir: true),
         new("programmes", Changements, "Programmes installés", "Installations, désinstallations et mises à jour. Celles du Microsoft Store se suivent dans « Mises à jour de Windows ».",
             Courant, contexte => new SondeEtat(contexte, Releves.Programmes, c => c.Nature switch
             {
@@ -105,9 +106,7 @@ public static partial class CatalogueSupervision
         Etat("defaut", Changements, "Applications par défaut", "Ce qui ouvre tes liens, ton courrier, tes PDF, tes images et tes vidéos.",
             Courant, Releves.Associations, c => new(Gravite.Attention, $"{c.Cle} : application par défaut changée", Passage(c))) with { NotifieDOrigine = true },
         Etat("reseau", Changements, "Réglages du réseau", "Fichier hosts, proxy et serveurs DNS : par là, on détourne une connexion sans que rien ne se voie.",
-            Courant, Releves.Reseau, c => c.Cle.StartsWith("Serveurs DNS", StringComparison.Ordinal)
-                ? new(Gravite.Information, c.Nature == NatureChangement.Disparu ? $"{c.Cle} : plus de connexion" : $"{c.Cle} : {c.Apres}", c.Avant.Length == 0 ? "" : $"Avant : {c.Avant}.")
-                : new(Gravite.Attention, $"{c.Cle} : modifié", Passage(c))) with { NotifieDOrigine = true },
+            Courant, Releves.Reseau, DecrireReseau, seSouvenir: true) with { NotifieDOrigine = true },
         Etat("accroches", Changements, "Accroches profondes de Windows", "Dossiers du PATH, ouverture de session, lancements détournés, modules d'authentification : les cachettes classiques des logiciels malveillants.",
             Lent, Releves.Accroches, c => c.Cle.StartsWith("PATH", StringComparison.Ordinal)
                 ? new(Gravite.Information, $"{(c.Nature == NatureChangement.Disparu ? "Retiré du" : "Ajouté au")} {c.Cle}")
@@ -153,7 +152,7 @@ public static partial class CatalogueSupervision
             c =>
             {
                 var lancements = new Lancements();
-                return new SondeNouveaute(c, () => lancements.Lire(c.Mesures.Processus()));
+                return new SondeNouveaute(c, () => lancements.Lire(c.Mesures.Processus()), Lancements.Reunir);
             }),
         new("rafale", Securite, "Fichiers modifiés en masse", "Plus de ce nombre de fichiers personnels modifiés, renommés ou supprimés en une minute : un rançongiciel agit ainsi. Bureau, Documents, Images, Musique et Vidéos.", TimeSpan.FromSeconds(10),
             c => new SondeRafale(c, DossiersPersonnels())) { NotifieDOrigine = true, SeuilDOrigine = 500, Seuils = [200, 500, 1000, 3000], Unite = "fichiers" },
@@ -206,7 +205,7 @@ public static partial class CatalogueSupervision
                 var journal = new JournalConnexions(Releves.Connecte);
                 return new SondeCoupures(c, journal.Depuis, JournalConnexions.Actifs,
                     // Seule une antenne déjà reconnue est interrogée : ailleurs, la question n'aurait pas de sens.
-                    (debut, fin) => c.Mesures.Antenne.Vue is null ? "" : SondeCoupures.CauseParmi(c.Mesures.Antenne.Coupures(), debut, fin), journal.Compter);
+                    (debut, fin) => c.Mesures.Antenne.Vue is null ? "" : SondeCoupures.CauseParmi(c.Mesures.Antenne.Coupures(), debut, fin), journal.Compter, Produit.DonneesDEssai ? null : HistoriqueConnexion.Noter);
             }) { NotifieDOrigine = true, SeuilDOrigine = 3, Seuils = [2, 3, 5, 10], Unite = "coupures" },
         new("antenne", Pannes, "Antenne Starlink déplacée", "L'antenne ne vise plus où elle visait, de plus de cet angle : coup de vent, choc, fixation qui lâche. Hygie lui demande son état sur le réseau local, sans rien régler ni demander où elle se trouve. Sans antenne, ce veilleur ne fait rien.", Minute,
             c => new SondeAntenne(c, c.Mesures.Antenne.Lire, c.Mesures.Antenne.Oublier)) { NotifieDOrigine = true, SeuilDOrigine = 5, Seuils = [3, 5, 10, 20], Unite = "°" },

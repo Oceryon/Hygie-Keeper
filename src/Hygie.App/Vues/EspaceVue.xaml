@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Hygie.App"
              xmlns:dessins="clr-namespace:Hygie.App.Dessins"
+             xmlns:vues="clr-namespace:Hygie.App.Vues"
              x:Name="Racine">
     <UserControl.Resources>
         <!-- Un groupe de fichiers semblables : le titre, puis chaque copie. -->
@@ -259,6 +260,10 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Ce qui a grossi">
+                <vues:EvolutionVue DataContext="{Binding Evolution}" />
             </TabItem>
         </TabControl>
     </DockPanel>

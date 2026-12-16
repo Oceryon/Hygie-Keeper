@@ -67,6 +67,11 @@ public sealed class Contexte(string dossier, string id, Func<int> seuil, Mesures
 
     private string Fichier => Path.Combine(dossier, id + ".json");
 
+    /// <summary>Second fichier d'état du même veilleur, oublié avec lui.</summary>
+    internal Contexte Annexe => new(dossier, id + Suite, seuil, mesures, dossiers);
+
+    private const string Suite = ".passe";
+
     /// <summary>Nul au premier passage, ou si l'état est abîmé : la sonde reprend alors ses repères.</summary>
     public T? Charger<T>() where T : class
     {
@@ -85,7 +90,11 @@ public sealed class Contexte(string dossier, string id, Func<int> seuil, Mesures
     /// <summary>Un veilleur coupé oublie ce qu'il savait : rallumé, il ne raconte pas ce qu'on lui avait demandé d'ignorer.</summary>
     public void Oublier()
     {
-        try { File.Delete(Fichier); }
+        try
+        {
+            File.Delete(Fichier);
+            File.Delete(Path.Combine(dossier, id + Suite + ".json"));
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 }

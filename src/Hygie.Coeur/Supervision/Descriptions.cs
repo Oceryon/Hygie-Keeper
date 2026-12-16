@@ -100,13 +100,32 @@ public static partial class CatalogueSupervision
             return vus;
         }
 
-        internal static string Cle(string chemin) => Nombres().Replace(chemin, "#");
+        /// <summary>
+        /// Un installateur se déplie chaque fois dans un dossier au nom tiré au sort : là, seul le nom du programme compte,
+        /// et pour la journée seulement. N'importe quoi peut s'appeler « setup.exe ».
+        /// </summary>
+        internal static string Cle(string chemin, DateTime? jour = null) => !EstPassager(chemin) ? Nombres().Replace(chemin, "#")
+            : $"temporaire:{Nombres().Replace(Path.GetFileName(chemin), "#")}:{jour ?? DateTime.Today:yyyy-MM-dd}";
+
+        /// <summary>Dossiers temporaires et Téléchargements : là où passent les installateurs, et les programmes malveillants.</summary>
+        internal static bool EstPassager(string chemin) =>
+            new[] { Path.GetTempPath(), Suggestions.Examen.DossierTelechargements(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") }
+                .Any(d => Chemins.EstDans(chemin, d.TrimEnd('\\')));
+
+        /// <summary>Une mise à jour lance plusieurs installateurs à la suite : une ligne pour tous, qui les nomme.</summary>
+        internal static IEnumerable<Vu> Reunir(IReadOnlyList<Vu> vus)
+        {
+            var passagers = vus.Where(v => v.Chemin is { } c && EstPassager(c)).ToList();
+            if (passagers.Count < 2)
+                return vus;
+            return vus.Except(passagers).Append(new Vu(passagers.Max(p => p.Gravite), $"{passagers.Count} programmes lancés pour la première fois depuis un dossier temporaire",
+                $"{string.Join(", ", passagers.Select(p => Path.GetFileName(p.Chemin)).Distinct())}. Des installateurs, en général.", passagers[0].Chemin));
+        }
 
         /// <param name="misesAJour">Hygie met des logiciels à jour : leurs installateurs partent tous d'un dossier temporaire.</param>
         internal static Vu Decrire(string nom, string chemin, bool misesAJour = false)
         {
-            bool douteux = new[] { Path.GetTempPath(), Suggestions.Examen.DossierTelechargements(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") }
-                .Any(d => Chemins.EstDans(chemin, d.TrimEnd('\\')));
+            bool douteux = EstPassager(chemin);
             return new Vu(douteux && !misesAJour ? Gravite.Attention : Gravite.Information, $"Premier lancement de {nom}",
                 !douteux ? chemin : $"Depuis {Path.GetDirectoryName(chemin)} : {(misesAJour ? "pendant les mises à jour demandées à Hygie" : "un installateur, en général")}.", chemin);
         }
@@ -124,6 +143,44 @@ public static partial class CatalogueSupervision
     }
 
     // --- Changements et journaux ---
+
+    internal static Vu Tache(Changement c)
+    {
+        // Un identifiant retiré du chemin y laisse deux barres.
+        var nom = c.Cle.Replace(@"\\", @"\");
+        return c.Nature switch
+        {
+            // Les astuces de Windows : une tâche par message, sans programme à lancer.
+            NatureChangement.Apparu when c.Apres.Length == 0 && nom.StartsWith(@"SoftLanding\", StringComparison.OrdinalIgnoreCase) =>
+                new(Gravite.Information, $"Nouvelle tâche planifiée : {nom}", "Windows s'en sert pour ses conseils et notifications ; elle ne lance aucun programme."),
+            NatureChangement.Apparu => new(Gravite.Attention, $"Nouvelle tâche planifiée : {nom}", c.Apres),
+            NatureChangement.Disparu => new(Gravite.Information, $"Tâche planifiée retirée : {nom}"),
+            NatureChangement.Revenu => new(Gravite.Information, $"Tâche planifiée de retour : {nom}", "La même qu'avant : des logiciels retirent et remettent la leur à chaque mise à jour."),
+            _ => new(Gravite.Attention, $"Tâche planifiée modifiée : {nom}", Passage(c)),
+        };
+    }
+
+    /// <summary>Changer de Wi-Fi change de DNS, et le quitter n'apprend rien : seuls des serveurs jamais vus se disent.</summary>
+    internal static Vu? DecrireReseau(Changement c)
+    {
+        if (!c.Cle.StartsWith("Serveurs DNS", StringComparison.Ordinal))
+            return new(Gravite.Attention, $"{c.Cle} : modifié", Passage(c));
+        return c.Nature is NatureChangement.Disparu or NatureChangement.Revenu ? null
+            : new(Gravite.Information, $"{c.Cle} : {c.Apres}", c.Avant.Length == 0 ? "" : $"Avant : {c.Avant}.");
+    }
+
+    /// <summary>Un pilote mis à jour arrive sous un nouveau nom, à côté de l'ancien : même fichier dans la réserve de Windows, donc même pilote.</summary>
+    internal static Changement? RemplacerPilote(Changement c, IReadOnlyDictionary<string, string> avant, IReadOnlyDictionary<string, string> actuel)
+    {
+        if (c.Nature == NatureChangement.Modifie || FichierEnReserve(c.Nature == NatureChangement.Disparu ? c.Avant : c.Apres) is not { } fichier)
+            return c;
+        var autres = (c.Nature == NatureChangement.Disparu ? actuel : avant).Where(a => a.Key != c.Cle && fichier.Equals(FichierEnReserve(a.Value), StringComparison.OrdinalIgnoreCase)).ToList();
+        return autres.Count == 0 ? c : c.Nature == NatureChangement.Disparu ? null : c with { Nature = NatureChangement.Modifie, Avant = autres[0].Value };
+    }
+
+    /// <summary>Nom du fichier, s'il vient de la réserve de pilotes de Windows, qui n'accepte que les signés.</summary>
+    private static string? FichierEnReserve(string valeur) =>
+        Releves.Parties(valeur)[^1] is var chemin && chemin.Contains(@"\DriverStore\FileRepository\", StringComparison.OrdinalIgnoreCase) ? Path.GetFileName(chemin) : null;
 
     /// <summary>Ce qu'Hygie vient de poser elle-même n'apprend rien. La commande doit être exactement l'une des siennes : un nom s'imite.</summary>
     internal static bool EstHygie(Changement c, string? executable = null)

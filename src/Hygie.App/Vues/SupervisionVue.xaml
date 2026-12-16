@@ -104,6 +104,14 @@
                 </DockPanel>
             </TabItem>
 
+            <TabItem Header="Semaine">
+                <vues:SemaineVue DataContext="{Binding Semaine}" />
+            </TabItem>
+
+            <TabItem Header="Connexion">
+                <vues:ConnexionVue DataContext="{Binding Connexion}" />
+            </TabItem>
+
             <TabItem Header="En direct">
                 <vues:EnDirectVue DataContext="{Binding EnDirect}" />
             </TabItem>

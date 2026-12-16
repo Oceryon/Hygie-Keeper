@@ -1,6 +1,32 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.19 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.20 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.20.0 (16/12/2026)
+
+Deux jours de journal relus sur un vrai PC : moins de bruit, plus de recul.
+
+### Ajouté
+
+- Supervision, onglet « Connexion » : les coupures d'Internet par jour ou par mois, leur durée, leur relais et leur cause. Il reprend ce que Windows avait déjà noté, souvent plus d'un an, et le garde deux ans. Un relevé daté à la seconde se copie pour le fournisseur.
+- Supervision, onglet « Semaine » : ce qui mérite un regard, ce qui a changé, ce qu'Hygie a fait, du lundi au dimanche. Ni note ni score.
+- Espace disque, onglet « Ce qui a grossi » : chaque dossier comparé à une pesée passée, dans les deux sens.
+- Veilleur « Dossier qui gonfle » : 10 Go de plus en une semaine, seuil réglable. Il note, sans notification tant que tu ne l'as pas demandée.
+
+### Changé
+
+- Hygie tient deux fois moins de mémoire une fois rangée près de l'horloge : environ 60 Mo au lieu de 140.
+- L'examen des suggestions passe de quinze secondes à trois : les dossiers se pèsent six fois plus vite.
+- L'installateur ferme Hygie de lui-même, la rouvre à la fin, et prévient que la demande de Windows affichera « Windows PowerShell ».
+- Une tâche planifiée, un service ou un pilote qui part puis revient à l'identique est dit « de retour », sans alerte. Un pilote mis à jour sous un autre nom n'est plus annoncé comme nouveau.
+- Les installateurs d'une mise à jour tiennent en une ligne qui les nomme.
+
+### Corrigé
+
+- Changer de Wi-Fi habituel n'annonce plus ses serveurs DNS à chaque fois.
+- Un écran que son pilote fait reconnaître à nouveau n'est plus « jamais vu », puis « débranché ».
+- Une pesée faite en administrateur comparée à une pesée ordinaire faisait croire à des dossiers disparus.
+- Le nom d'un dossier broyé ou protégé quitte aussi les pesées passées.
 
 ## 1.19.0 (16/12/2026)
 

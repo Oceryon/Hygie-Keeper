@@ -38,7 +38,9 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 | `SondeJournal` | Un journal de Windows |
 | `SondeDossiers` | Ce qui bouge dans un dossier |
 
-`SondeCoupures` et `SondeAntenne` (dans `SondesReseau.cs`) suivent la connexion. La première lit le journal NCSI de Windows par `JournalConnexions`, la seconde interroge l'antenne par `AntenneStarlink` : du gRPC minimal, lu champ par champ avec `Protobuf`, sans bibliothèque. Les numéros de champs viennent de l'antenne, qui se décrit elle-même ; s'ils changent, ces deux veilleurs se taisent. `HYGIE_RESEAU=1` rejoue la journée du poste dans les essais.
+`SondeEtat` peut se souvenir (`seSouvenir`) : ce qui part et revient à l'identique devient « de retour » au lieu de « nouveau ». Un travail long ne bloque pas le tour : `SondeGonflement` pèse les dossiers à côté et rend son avis au passage suivant.
+
+`SondeCoupures` et `SondeAntenne` (dans `SondesReseau.cs`) suivent la connexion. La première lit le journal NCSI de Windows par `JournalConnexions`, la seconde interroge l'antenne par `AntenneStarlink` : du gRPC minimal, lu champ par champ avec `Protobuf`, sans bibliothèque. Les numéros de champs viennent de l'antenne, qui se décrit elle-même ; s'ils changent, ces deux veilleurs se taisent. `FilDesCoupures` reconnaît les coupures, au fil de l'eau comme dans un an de journal ; `HistoriqueConnexion` les garde dans `connexion.jsonl`. `HYGIE_RESEAU=1` rejoue la journée du poste dans les essais.
 
 ### Suggestion, réglage, vérification
 
@@ -58,6 +60,8 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 Modes sans fenêtre, par argument : nettoyage et mises à jour planifiés, inscription, désinstallation, zone de notification. `App.xaml.cs` les aiguille.
 
+La fenêtre est dessinée par le processeur (`RenderMode.SoftwareOnly`, dans `App.xaml.cs`) : la carte graphique y coûterait 60 Mo de pilote, gardés même fenêtre fermée, sans rien gagner sur des pages immobiles. `HYGIE_MESURES=1` mesure la pesée des dossiers et relit l'historique de connexion du poste.
+
 ## Données
 
-Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.
+Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `releves.json`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.

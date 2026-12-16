@@ -11,8 +11,9 @@ namespace Hygie.Coeur.Supervision;
 /// <param name="connexions">Les connexions du moment, par carte.</param>
 /// <param name="cause">Ce que l'antenne dit d'une coupure, entre deux instants ; vide si elle n'en sait rien.</param>
 /// <param name="compter">Nombre de coupures entre deux instants, pour dire l'habitude ; nul si on ne peut pas savoir.</param>
+/// <param name="noter">Reçoit chaque coupure finie, pour l'historique.</param>
 public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyList<PassageReseau>> passages, Func<IReadOnlyDictionary<string, ReseauActif>> connexions,
-    Func<DateTime, DateTime, string> cause, Func<DateTime, DateTime, int?> compter) : Sonde
+    Func<DateTime, DateTime, string> cause, Func<DateTime, DateTime, int?> compter, Action<CoupurePassee>? noter = null) : Sonde
 {
     internal static readonly TimeSpan Longue = TimeSpan.FromMinutes(5), Calme = TimeSpan.FromHours(1), Absence = TimeSpan.FromMinutes(2);
     private const int Habitude = 30;
@@ -25,11 +26,9 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
     internal sealed record Memoire(List<Coupure> Coupures, bool Instable);
 
     private readonly Dictionary<string, ReseauActif> _noms = [];
-    private readonly HashSet<string> _internet = [];
+    private readonly FilDesCoupures _fil = new();
     private Memoire? _memoire;
     private DateTime _dernier, _lu;
-    private (DateTime Debut, string Carte)? _enCours;
-    private string? _relais;
     private bool _dite;
 
     public override IEnumerable<Vu> Observer(DateTime maintenant)
@@ -41,9 +40,8 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
         if (reprise)
         {
             Nommer();
-            _internet.Clear();
-            _internet.UnionWith(_noms.Where(c => c.Value.Internet).Select(c => c.Key));
-            (_lu, _enCours, _relais) = (maintenant, null, null);
+            _fil.Reprendre(_noms.Where(c => c.Value.Internet).Select(c => c.Key));
+            _lu = maintenant;
             return Calmer(maintenant);
         }
         var vus = new List<Vu>();
@@ -54,10 +52,13 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
         {
             if (p.Quand > _lu)
                 _lu = p.Quand;
-            if (Suivre(p) is { } fin)
-                vus.AddRange(Finir(fin, maintenant));
+            bool enCours = _fil.EnCours is not null;
+            if (_fil.Suivre(p) is { } finie)
+                vus.AddRange(Finir(finie));
+            else if (!enCours)
+                _dite = false;
         }
-        if (_enCours is { } c && _relais is null && !_dite && maintenant - c.Debut >= Longue)
+        if (_fil is { EnCours: { } c, Relais: null } && !_dite && maintenant - c.Debut >= Longue)
         {
             _dite = true;
             vus.Add(new(Gravite.Attention, $"Plus d'Internet depuis {Mots.Duree(maintenant - c.Debut)}", Phrase($"{Nom(c.Carte)}, à {c.Debut:HH:mm}", CauseDite(cause(c.Debut, maintenant)))));
@@ -77,36 +78,12 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
 
     private string Nom(string carte) => _noms.TryGetValue(carte, out var c) && c.Nom.Length > 0 ? c.Nom : "Internet";
 
-    /// <returns>L'heure de fin, si ce passage termine la coupure en cours.</returns>
-    private DateTime? Suivre(PassageReseau p)
+    private IEnumerable<Vu> Finir(CoupureCarte finie)
     {
-        if (p.AInternet)
-            _internet.Add(p.Carte);
-        else
-            _internet.Remove(p.Carte);
-        if (_enCours is not { } c)
-        {
-            // Une carte qu'on débranche pendant qu'une autre fonctionne n'est pas une coupure : le relais qui se retire, par exemple.
-            if (p is { AvaitInternet: true, AInternet: false } && (p.Reliee || _internet.Count == 0))
-                (_enCours, _relais, _dite) = ((p.Quand, p.Carte), _internet.FirstOrDefault(), false);
-            return null;
-        }
-        if (p.Carte != c.Carte)
-        {
-            if (p.AInternet)
-                _relais ??= p.Carte;
-            return null;
-        }
-        // Débranchée pour de bon, une autre carte a pris sa place : la coupure s'arrête là aussi.
-        return p.AInternet || !p.Reliee && _internet.Count > 0 ? p.Quand : null;
-    }
-
-    private IEnumerable<Vu> Finir(DateTime fin, DateTime maintenant)
-    {
-        var (debut, carte) = _enCours!.Value;
-        bool limitee = _relais is not null && _noms.GetValueOrDefault(_relais) is { Limitee: true };
-        var coupure = new Coupure(debut, fin, Nom(carte), cause(debut, fin), _relais is null ? "" : _noms.TryGetValue(_relais, out var r) ? $"« {r.Nom} »" : "une autre connexion", limitee);
-        (_enCours, _relais) = (null, null);
+        var (debut, fin, carte, relais) = finie;
+        bool limitee = relais is not null && _noms.GetValueOrDefault(relais) is { Limitee: true };
+        var coupure = new Coupure(debut, fin, Nom(carte), cause(debut, fin), relais is null ? "" : _noms.TryGetValue(relais, out var r) ? $"« {r.Nom} »" : "une autre connexion", limitee);
+        noter?.Invoke(new(debut, fin, coupure.Nom, coupure.Cause, coupure.Relais));
         if (!_memoire!.Instable)
             _memoire.Coupures.RemoveAll(c => fin - c.Fin > Calme);
         _memoire.Coupures.Add(coupure);
@@ -135,7 +112,7 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
     }
 
     /// <summary>À la seconde près pour une coupure courte : la plupart le sont.</summary>
-    internal static string Precise(TimeSpan d) => d is { TotalMinutes: >= 1 and < 10, Seconds: > 0 } ? $"{d.Minutes} min {d.Seconds:00}" : Mots.Duree(d);
+    public static string Precise(TimeSpan d) => d is { TotalMinutes: >= 1 and < 10, Seconds: > 0 } ? $"{d.Minutes} min {d.Seconds:00}" : Mots.Duree(d);
 
     private static string Majuscule(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
@@ -144,7 +121,7 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
     /// <summary>Une heure sans coupure : la série est finie, on en fait le bilan.</summary>
     private IReadOnlyList<Vu> Calmer(DateTime maintenant)
     {
-        if (_memoire is not { Instable: true, Coupures: { Count: > 0 } coupures } || _enCours is not null || maintenant - coupures[^1].Fin < Calme)
+        if (_memoire is not { Instable: true, Coupures: { Count: > 0 } coupures } || _fil.EnCours is not null || maintenant - coupures[^1].Fin < Calme)
             return [];
         var total = TimeSpan.FromTicks(coupures.Sum(c => c.Duree.Ticks));
         var relais = coupures.Where(c => c.Relais.Length > 0).GroupBy(c => c.Relais).Select(g => $"{g.Key} a pris le relais {g.Count()} fois");

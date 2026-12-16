@@ -8,7 +8,6 @@ Rien n'est promis, et rien n'est commencé.
 
 - Version compilée à télécharger. Sans signature numérique, Windows avertirait au premier lancement, et la signature a un coût annuel.
 - Interface en anglais : tous les textes sont aujourd'hui écrits dans les pages.
-- Comparer deux analyses du disque : ce qui a grossi depuis la dernière fois, dossier par dossier.
 
 ## Écarté volontairement
 

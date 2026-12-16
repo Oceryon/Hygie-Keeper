@@ -1,9 +1,10 @@
 ﻿# Publie Hygie dans Program Files et (re)crée son raccourci du menu Démarrer.
-# Sert aussi à mettre à jour une installation existante : ferme d'abord l'application.
+# Sert aussi à mettre à jour une installation existante : Hygie se ferme d'elle-même, puis se rouvre à la fin.
 # Windows demande ton accord une fois, pour la seule copie dans Program Files : Hygie peut s'ouvrir en administrateur,
 # donc aucun programme sans ces droits ne doit pouvoir remplacer ses fichiers.
-# Usage : powershell -NoProfile -File outils\installer.ps1
-param([string]$Copier, [string]$Compte)
+# Sa demande porte le nom de PowerShell, pas celui d'Hygie : c'est ce script, écrit en PowerShell, qui la pose.
+# Usage : powershell -NoProfile -ExecutionPolicy Bypass -File outils\installer.ps1 [-SansOuvrir]
+param([string]$Copier, [string]$Compte, [switch]$SansOuvrir)
 $ErrorActionPreference = 'Stop'
 $depot = Split-Path $PSScriptRoot
 $cible = Join-Path $env:ProgramFiles 'Hygie'
@@ -26,9 +27,12 @@ if ($Copier) {
     catch { [IO.File]::WriteAllText($compteRendu, $_.Exception.Message); exit 1 }
 }
 
-if (Get-Process Hygie, NettoyeurPC -ErrorAction SilentlyContinue) {
-    throw "L'application est ouverte : quitte-la avant de la mettre à jour (clic droit sur son icône près de l'horloge, « Quitter »)."
-}
+$aLaMain = "quitte-la avant de la mettre à jour (clic droit sur son icône près de l'horloge, « Quitter »)."
+$installee = Join-Path $cible 'Hygie.exe'
+# Avant la version 1.20, Hygie ne sait pas se fermer sur demande : elle ouvrirait sa fenêtre.
+$obeit = (Test-Path $installee) -and [version]((Get-Item $installee).VersionInfo.FileVersion) -ge [version]'1.20'
+if (Get-Process NettoyeurPC -ErrorAction SilentlyContinue) { throw "NettoyeurPC est ouvert : $aLaMain" }
+if (-not $obeit -and (Get-Process Hygie -ErrorAction SilentlyContinue)) { throw "Hygie est ouverte : $aLaMain" }
 
 # Publié à part : une publication ratée laisse l'installation en place intacte.
 $neuf = Join-Path $env:LOCALAPPDATA 'Programs\Hygie.neuf'
@@ -37,7 +41,20 @@ if (Test-Path "$neuf.txt") { Remove-Item -Force "$neuf.txt" }
 dotnet publish (Join-Path $depot 'src\Hygie.App') -c Release -o $neuf --nologo
 if ($LASTEXITCODE -ne 0) { throw "Échec de la publication (code $LASTEXITCODE) : l'installation en place n'a pas changé." }
 
-Write-Host "Windows va demander ton accord pour copier Hygie dans $cible."
+# Seulement maintenant que la nouvelle version est prête : la supervision s'arrête quelques secondes, pas une minute.
+if (Get-Process Hygie -ErrorAction SilentlyContinue) {
+    Write-Host "Hygie se ferme, le temps de la mise à jour."
+    $fermeture = Start-Process $installee '--quitter' -Wait -PassThru
+    if ($fermeture.ExitCode -ne 0) { throw "Hygie travaille encore, ou attend une réponse : laisse-la finir, ou $aLaMain" }
+    # La place est rendue un instant avant que Windows ait fini de fermer le programme.
+    Get-Process Hygie -ErrorAction SilentlyContinue | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
+}
+
+Write-Host ""
+Write-Host "Windows va demander ton accord pour copier Hygie dans $cible." -ForegroundColor Yellow
+Write-Host "Sa fenêtre affichera « Windows PowerShell », pas « Hygie » : c'est normal, c'est ce script qui demande." -ForegroundColor Yellow
+Write-Host "Rien à l'écran ? Regarde si un bouclier clignote dans la barre des tâches. Tu as deux minutes."
+Write-Host ""
 $moi = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 try {
     $copie = Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Copier `"$neuf`" -Compte $moi"
@@ -75,4 +92,8 @@ foreach ($nom in 'NettoyeurPC', 'Hygie') {
 $ancienRaccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'NettoyeurPC.lnk'
 if (Test-Path $ancienRaccourci) { Remove-Item -Force $ancienRaccourci }
 
-Write-Host "Hygie Keeper installé dans $cible ; raccourci : $raccourci"
+Write-Host "Hygie Keeper $((Get-Item (Join-Path $cible 'Hygie.exe')).VersionInfo.FileVersion) installé dans $cible ; raccourci : $raccourci"
+if (-not $SansOuvrir) {
+    Start-Process $raccourci
+    Write-Host "Hygie Keeper s'ouvre."
+}

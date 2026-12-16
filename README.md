@@ -19,12 +19,12 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 | Suggestions | Ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
 | Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement |
 | Registre | Entrées qui pointent vers un programme disparu, avec sauvegarde |
-| Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides |
+| Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi |
 | Démarrage | Programmes, tâches et services lancés avec Windows |
 | Programmes | Dernière ouverture, taille, suggestion de désinstallation et sa raison, retrait des restes |
 | Mises à jour | Logiciels par winget, à la demande ou chaque semaine ; pilotes par Windows Update |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu |
-| Supervision | 45 veilleurs notent ce qui se passe et ce qui change ; chacun se règle ou se coupe |
+| Supervision | 46 veilleurs notent ce qui se passe et ce qui change ; bilan de la semaine et historique des coupures d'Internet |
 | Confidentialité | Traces d'utilisation de Windows et des navigateurs, jamais les mots de passe |
 | Broyeur | Destruction de fichiers, limite des SSD dite à l'écran |
 | Dossiers protégés | Masquage, verrou par mot de passe, chiffrement de Windows en option |
@@ -55,7 +55,9 @@ git clone https://codeberg.org/oceryon/hygie.git
 powershell -NoProfile -ExecutionPolicy Bypass -File hygie\outils\installer.ps1
 ```
 
-Le script compile l'application, l'installe dans `C:\Program Files\Hygie` (Windows demande ton accord une fois), crée le raccourci « Hygie Keeper » et déclare l'application à Windows : elle se désinstalle depuis « Applications installées ». La même commande met à jour une installation, une fois Hygie quittée.
+Le script compile l'application, l'installe dans `C:\Program Files\Hygie`, crée le raccourci « Hygie Keeper » et déclare l'application à Windows : elle se désinstalle depuis « Applications installées ». La même commande met à jour une installation : Hygie se ferme, puis se rouvre.
+
+Windows demande ton accord une fois. Sa fenêtre affiche « Windows PowerShell » et non « Hygie », parce que c'est ce script qui demande ; tu as deux minutes pour répondre.
 
 Installée, Hygie s'ouvre en administrateur sans que Windows le demande à chaque fois. Ce choix a un coût, expliqué dans [SECURITY.md](SECURITY.md), et se coupe dans les Réglages.
 

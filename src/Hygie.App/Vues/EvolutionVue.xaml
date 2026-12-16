@@ -1,0 +1,32 @@
+<UserControl x:Class="Hygie.App.Vues.EvolutionVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top">
+            <TextBlock Text="Comparer à" VerticalAlignment="Center" Margin="2,0,10,0" Foreground="{DynamicResource Texte}" />
+            <ComboBox ItemsSource="{Binding Reperes}" SelectedItem="{Binding Repere}" Width="240" HorizontalAlignment="Left" AutomationProperties.Name="Date de comparaison" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Montrer" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Command="{Binding MontrerCommande}" ToolTip="Montrer ce dossier dans l'Explorateur" />
+                <Button Content="Examiner" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE9D9;" Margin="10,0,0,0" Command="{Binding ExaminerCommande}" ToolTip="Analyser ce dossier, pour voir ce qui y prend la place" />
+                <Button Content="Peser à nouveau" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding PeserCommande}" />
+            </StackPanel>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,10,0,6" Foreground="{DynamicResource Texte}" />
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
+        <TextBlock DockPanel.Dock="Bottom" Margin="2,10,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}"
+                   Text="Sont pesés les dossiers de ton profil, des programmes et de leurs données, sur le disque de Windows. Une pesée par jour est gardée deux semaines, puis une par semaine pendant deux mois." />
+        <DataGrid app:Tri.Cle="evolution" ItemsSource="{Binding Lignes}" SelectedItem="{Binding Choisi}" Style="{StaticResource Tableau}" app:Habillage.Invite="Rien à comparer pour l'instant.">
+            <DataGrid.InputBindings>
+                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ExaminerCommande}" />
+            </DataGrid.InputBindings>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Dossier" Binding="{Binding Nom}" Width="*" MinWidth="120" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="Écart" Binding="{Binding Ecart}" SortMemberPath="Gain" Width="95" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                <DataGridTextColumn Header="Avant" Binding="{Binding Avant}" SortMemberPath="OctetsAvant" Width="85" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                <DataGridTextColumn Header="Maintenant" Binding="{Binding Maintenant}" SortMemberPath="OctetsMaintenant" Width="100" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                <DataGridTextColumn Header="Emplacement" Binding="{Binding Chemin}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>
