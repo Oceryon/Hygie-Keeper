@@ -149,7 +149,7 @@ public sealed class SuggestionsTests : IDisposable
             compte.SetValue(DernierUsage.Rot13(@"C:\Jamais\vu.exe"), new byte[72], RegistryValueKind.Binary);
             compte.SetValue(DernierUsage.Rot13("Microsoft.WindowsStore_8wekyb3d8bbwe!App"), valeur, RegistryValueKind.Binary);
         }
-        var (chemin, date) = Assert.Single(DernierUsage.Ouvertures(_cle));
+        var (chemin, date) = Assert.Single(DernierUsage.Ouvertures(_cle, []));
         Assert.Equal(dossier + @"\App\app.exe", chemin);
         Assert.Equal(new DateTime(2026, 3, 1, 12, 0, 0), date);
     }

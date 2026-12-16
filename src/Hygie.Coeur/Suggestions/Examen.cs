@@ -56,7 +56,7 @@ public static class Examen
             ("Téléchargements", () => Telechargements(DossierTelechargements(), maintenant, Programmes().Select(p => p.Nom).ToList(), jeton)),
             ("Raccourcis", () => Raccourcis(LireRaccourcis(LieuxDesRaccourcis(), jeton))),
             ("Bureau", () => Bureau(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory))),
-            ("Programmes", () => Inutilises(Programmes(), DernierUsage.Ouvertures(Registry.CurrentUser), DernierUsage.JeuxSteam(Registry.CurrentUser), EnService(), maintenant)),
+            ("Programmes", () => Inutilises(Programmes(), DernierUsage.Ouvertures(Registry.CurrentUser, RaccourcisWindows.Lister(jeton)), DernierUsage.JeuxSteam(Registry.CurrentUser), EnService(), maintenant)),
             ("Dossiers qui grossissent", () => Grossissements(maintenant, notes, jeton)),
             ("Redémarrage", () => Redemarrage(TimeSpan.FromMilliseconds(Environment.TickCount64), RedemarrageAttendu())),
             ("Démarrage", Demarrage),
@@ -110,7 +110,7 @@ public static class Examen
         };
     }
 
-    private static string IdProgramme(ProgrammeInstalle p) => $"programme:{p.Portee}:{p.CleRegistre}";
+    internal static string IdProgramme(ProgrammeInstalle p) => $"programme:{p.Portee}:{p.CleRegistre}";
 
     private static void Garder(ResultatExamen resultat)
     {
@@ -306,7 +306,7 @@ public static class Examen
     // --- Programmes ---
 
     /// <summary>Exécutables qui tournent ou se lancent au démarrage : leur programme sert, même sans être ouvert à la main.</summary>
-    private static List<string> EnService()
+    internal static List<string> EnService()
     {
         var chemins = new List<string>();
         foreach (var p in Process.GetProcesses())
@@ -325,10 +325,8 @@ public static class Examen
         foreach (var p in programmes.Where(p => p.DesinstallateurPresent))
         {
             var jeu = DernierUsage.Jeu(p, jeux);
-            // Jamais vu servir : on n'en sait rien, donc on n'en dit rien. Réinstallé depuis peu : il sert encore.
-            if (DernierUsage.Derniere(p, ouvertures, jeu) is not { } vue || maintenant - vue < Anciennete || maintenant - p.DateInstallation < Anciennete)
-                continue;
-            if (DernierUsage.Dossier(p) is { } dossier && enService.Any(c => Chemins.EstDans(c, dossier)))
+            var vue = DernierUsage.Derniere(p, ouvertures, jeu);
+            if (!AvisProgrammes.EstDelaisse(p, vue, enService, maintenant))
                 continue;
             long taille = DernierUsage.Taille(p, jeu, CancellationToken.None) ?? 0;
             if (taille < ProgrammeMinimal)

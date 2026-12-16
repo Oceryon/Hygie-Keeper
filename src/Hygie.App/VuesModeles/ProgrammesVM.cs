@@ -10,10 +10,12 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.App.VuesModeles;
 
-public sealed class ProgrammeVM(ProgrammeInstalle programme) : ObservableObject
+/// <param name="avant">La même ligne avant « Actualiser » : ce qu'on savait reste affiché le temps de le relire.</param>
+public sealed class ProgrammeVM(ProgrammeInstalle programme, ProgrammeVM? avant = null) : ObservableObject
 {
-    private long? _taille = programme.Taille;
-    private DateTime? _ouverture;
+    private long? _taille = programme.Taille ?? avant?._taille;
+    private DateTime? _ouverture = avant?._ouverture;
+    private Avis _avis = avant?._avis ?? Avis.Aucun;
 
     public DateTime? Ouverture
     {
@@ -21,9 +23,23 @@ public sealed class ProgrammeVM(ProgrammeInstalle programme) : ObservableObject
         private set => Changer(ref _ouverture, value);
     }
 
-    public void Completer(UsageProgramme usage)
+    public Avis Avis
+    {
+        get => _avis;
+        set
+        {
+            Changer(ref _avis, value);
+            Signaler(nameof(RangAvis));
+        }
+    }
+
+    /// <summary>Un premier clic sur la colonne met en haut ce qui mérite un regard.</summary>
+    public string RangAvis => $"{(int)_avis.Niveau} {_avis.Titre}";
+
+    public void Completer(UsageProgramme usage, Avis avis)
     {
         Ouverture = usage.Ouverture;
+        Avis = avis;
         _taille = usage.Taille;
         Signaler(nameof(Taille));
         Signaler(nameof(TailleOctets));
@@ -37,7 +53,6 @@ public sealed class ProgrammeVM(ProgrammeInstalle programme) : ObservableObject
     public long TailleOctets => _taille ?? 0;
     public string Taille => _taille is { } t ? FormatTaille.Texte(t) : "";
     public string Portee => programme.Portee == PorteeInstallation.Utilisateur ? "Utilisateur" : "Tous";
-    public string Etat => programme.DesinstallateurPresent ? "" : "Désinstallateur introuvable";
 }
 
 public sealed class ResteVM(Reste reste) : ObservableObject
@@ -61,6 +76,7 @@ public sealed class ProgrammesVM : Section
     private readonly InventaireProgrammes _inventaire = new(SourcesProgrammes.Systeme());
     private ProgrammeVM? _selection;
     private string _filtre = "";
+    private bool _seulementSuggeres;
     private string _resume = "";
     private string _messageRestes = "";
     private bool _occupe;
@@ -80,6 +96,7 @@ public sealed class ProgrammesVM : Section
     public ICommand DesinstallerCommande { get; }
     public ICommand ChercherRestesCommande { get; }
     public ICommand SupprimerRestesCommande { get; }
+    public ICommand GarderCommande { get; }
 
     public ProgrammeVM? Selection
     {
@@ -93,6 +110,17 @@ public sealed class ProgrammesVM : Section
         set
         {
             if (Changer(ref _filtre, value))
+                VueProgrammes.Refresh();
+        }
+    }
+
+    /// <summary>Ne montre que les programmes à revoir.</summary>
+    public bool SeulementSuggeres
+    {
+        get => _seulementSuggeres;
+        set
+        {
+            if (Changer(ref _seulementSuggeres, value))
                 VueProgrammes.Refresh();
         }
     }
@@ -118,7 +146,7 @@ public sealed class ProgrammesVM : Section
     public ProgrammesVM()
     {
         VueProgrammes = CollectionViewSource.GetDefaultView(Programmes);
-        VueProgrammes.Filter = o => o is ProgrammeVM p && (_filtre.Length == 0
+        VueProgrammes.Filter = o => o is ProgrammeVM p && (!_seulementSuggeres || EstSuggere(p)) && (_filtre.Length == 0
             || p.Nom.Contains(_filtre, StringComparison.CurrentCultureIgnoreCase)
             || p.Editeur.Contains(_filtre, StringComparison.CurrentCultureIgnoreCase));
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
@@ -126,7 +154,27 @@ public sealed class ProgrammesVM : Section
         ChercherRestesCommande = new CommandeAsynchrone(() => ChercherRestesAsync(Selection!.Programme),
             () => !Occupe && Selection is { Programme.DesinstallateurPresent: false });
         SupprimerRestesCommande = new CommandeAsynchrone(SupprimerRestesAsync, () => !Occupe && Restes.Any(r => r.EstCoche));
+        GarderCommande = new Commande(Garder, () => Selection is { } p && EstSuggere(p));
         _ = ChargerAsync();
+    }
+
+    private static bool EstSuggere(ProgrammeVM p) => p.Avis.Niveau is NiveauAvis.Conseille or NiveauAvis.PeutEtre;
+
+    /// <summary>L'utilisateur a tranché : plus d'avis sur ce programme.</summary>
+    private void Garder()
+    {
+        var p = Selection!;
+        try
+        {
+            AvisProgrammes.Garder(p.Programme);
+            p.Avis = Avis.Aucun;
+            VueProgrammes.Refresh();
+            Resume = $"« {p.Nom} » : plus de suggestion. « Tout reproposer », page Suggestions, annule ce choix.";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Resume = $"Ton choix n'a pas pu être enregistré : {e.Message.Trim()}";
+        }
     }
 
     public override void Activer() => Store.ChargerUneFois();
@@ -137,9 +185,12 @@ public sealed class ProgrammesVM : Section
         try
         {
             var liste = await Task.Run(_inventaire.Lister);
+            var avant = Programmes.ToList();
+            var choisi = Selection?.Programme;
             Programmes.Clear();
             foreach (var p in liste)
-                Programmes.Add(new ProgrammeVM(p));
+                Programmes.Add(new ProgrammeVM(p, avant.Find(a => RechercheRestes.MemeEntree(a.Programme, p))));
+            Selection = choisi is null ? null : Programmes.FirstOrDefault(p => RechercheRestes.MemeEntree(p.Programme, choisi));
             Resume = $"{liste.Count} programmes installés.";
             _ = CompleterAsync(Programmes.ToList());
         }
@@ -151,14 +202,26 @@ public sealed class ProgrammesVM : Section
     {
         try
         {
-            var usages = await Task.Run(() => DernierUsage.Lire(lignes.Select(l => l.Programme).ToList(), Microsoft.Win32.Registry.CurrentUser, CancellationToken.None).ToList());
-            foreach (var (ligne, usage) in lignes.Zip(usages))
-                ligne.Completer(usage.Usage);
-            // La liste a pu être relue entre-temps : son total viendra de l'autre passage.
-            if (lignes.Count > 0 && ReferenceEquals(Programmes.FirstOrDefault(), lignes[0]) && !Occupe)
-                Resume = $"{lignes.Count} programmes installés, {FormatTaille.Texte(lignes.Sum(l => l.TailleOctets))}.";
+            var (usages, avis) = await Task.Run(() =>
+            {
+                var raccourcis = RaccourcisWindows.Lister(CancellationToken.None);
+                var lus = DernierUsage.Lire(lignes.Select(l => l.Programme).ToList(), Microsoft.Win32.Registry.CurrentUser, raccourcis, CancellationToken.None).ToList();
+                return (lus, AvisProgrammes.Donner(lus, ContexteAvis.Lire(raccourcis)));
+            });
+            // La liste a pu être relue entre-temps : l'autre passage la complétera.
+            if (lignes.Count == 0 || !ReferenceEquals(Programmes.FirstOrDefault(), lignes[0]))
+                return;
+            for (int i = 0; i < lignes.Count; i++)
+                lignes[i].Completer(usages[i].Usage, avis[i]);
+            // Ces colonnes arrivent après la liste : sans cela, elle resterait triée sur des dates encore vides.
+            VueProgrammes.Refresh();
+            int suggeres = lignes.Count(EstSuggere);
+            if (!Occupe)
+                Resume = $"{lignes.Count} programmes installés, {FormatTaille.Texte(lignes.Sum(l => l.TailleOctets))}."
+                    + (suggeres > 0 ? $" {suggeres} à revoir." : "");
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException
+            or System.Runtime.InteropServices.COMException or InvalidOperationException or Win32Exception)
         {
             Resume = $"{lignes.Count} programmes installés. Dernières ouvertures illisibles : {e.Message.Trim()}";
         }
