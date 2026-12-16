@@ -142,7 +142,7 @@ public sealed class HistoriqueVM : Section
             Passages.Add(new PassageJournalVM(p));
         Resume = passages.Count == 0
             ? "Aucun passage enregistré. Chaque nettoyage laisse ici la liste de ce qu'il a supprimé."
-            : $"{passages.Count} passage(s). Choisis-en un pour voir son détail, ou cherche un fichier dans tous.";
+            : $"{Mots.Nombre(passages.Count, "passage")}. Choisis-en un pour voir son détail, ou cherche un fichier dans tous.";
         ChargerSauvegardes();
     }
 
@@ -157,7 +157,7 @@ public sealed class HistoriqueVM : Section
     {
         var lignes = await Task.Run(() => LectureJournaux.Lire(passage.Journal));
         if (Passage == passage)
-            Afficher(lignes, lignes.Count < 5000 ? $"{lignes.Count:N0} ligne(s)." : "5 000 premières lignes ; « Ouvrir le journal » donne la suite.");
+            Afficher(lignes, lignes.Count < 5000 ? $"{Mots.Nombre(lignes.Count, "ligne")}." : "5 000 premières lignes ; « Ouvrir le journal » donne la suite.");
     }
 
     private async Task ChercherAsync()
@@ -167,7 +167,7 @@ public sealed class HistoriqueVM : Section
         Passage = null;
         Afficher(lignes, lignes.Count == 0
             ? $"« {texte} » n'apparaît dans aucun journal : Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille."
-            : $"{lignes.Count:N0} fichier(s) dont le chemin contient « {texte} »{(lignes.Count == 500 ? " (500 premiers)" : "")}.");
+            : $"{Mots.Nombre(lignes.Count, "fichier")} dont le chemin contient « {texte} »{(lignes.Count == 500 ? " (500 premiers)" : "")}.");
     }
 
     private void Afficher(IReadOnlyList<LigneJournal> lignes, string resume)

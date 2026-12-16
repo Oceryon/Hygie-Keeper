@@ -101,7 +101,7 @@ public sealed class PilotesVM : ObservableObject
                 Pilotes.Add(new PiloteVM(p));
             Resume = liste.Count == 0
                 ? "Windows Update ne propose aucun pilote."
-                : $"{liste.Count} pilote(s) proposé(s) par Windows Update. Un pilote qui marche n'a pas besoin d'être remplacé : coche ceux d'un matériel qui pose problème.";
+                : $"{Mots.Nombre(liste.Count, "pilote proposé")} par Windows Update. Un pilote qui marche n'a pas besoin d'être remplacé : coche ceux d'un matériel qui pose problème.";
         }
         catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
         {
@@ -117,7 +117,7 @@ public sealed class PilotesVM : ObservableObject
     private async Task InstallerAsync()
     {
         var choisis = Pilotes.Where(p => p.EstCoche).ToList();
-        if (MessageBox.Show($"Installer {choisis.Count} pilote(s) depuis Windows Update ?\n\n" + string.Join("\n", choisis.Select(p => "• " + p.Titre))
+        if (MessageBox.Show($"Installer {Mots.Nombre(choisis.Count, "pilote")} depuis Windows Update ?\n\n" + string.Join("\n", choisis.Select(p => "• " + p.Titre))
                 + "\n\nUn point de restauration est créé d'abord. Installer vaut acceptation des conditions du fabricant, quand il y en a. "
                 + "L'écran, le son ou le réseau peuvent se couper un instant.",
                 "Pilotes", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
@@ -142,7 +142,7 @@ public sealed class PilotesVM : ObservableObject
                     p.Etat = r.Message;
                     p.EstCoche = false;
                 }
-            Resume = $"{bilan.Resultats.Count(r => r.Reussi)} pilote(s) installé(s) sur {choisis.Count}."
+            Resume = $"{Mots.Nombre(bilan.Resultats.Count(r => r.Reussi), "pilote installé")} sur {choisis.Count}."
                 + (bilan.RedemarrageNecessaire ? " Redémarre Windows pour terminer." : "");
         }
         catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)

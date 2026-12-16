@@ -147,11 +147,18 @@ public static partial class CatalogueSupervision
 
         public Changement? Rapprocher(Changement c, IReadOnlyDictionary<string, string> avant, IReadOnlyDictionary<string, string> actuel)
         {
-            if (c.Nature == NatureChangement.Disparu)
-                return _remplaces.Remove(c.Cle, out long quand) && Environment.TickCount64 - quand < Delai.TotalMilliseconds ? null : c;
-            if (c.Nature != NatureChangement.Apparu)
+            if (c.Nature == NatureChangement.Modifie)
                 return c;
             var racine = Racine(c.Cle);
+            if (c.Nature == NatureChangement.Disparu)
+            {
+                if (_remplaces.Remove(c.Cle, out long quand) && Environment.TickCount64 - quand < Delai.TotalMilliseconds)
+                    return null;
+                // Hygie a pu être relancée entre l'arrivée de la nouvelle version et le départ de l'ancienne : elle
+                // ne sait plus qu'elle a déjà dit la mise à jour. Le programme est toujours là, dire « désinstallé » tromperait.
+                var reste = actuel.Where(a => a.Key != c.Cle && racine.Equals(Racine(a.Key), StringComparison.OrdinalIgnoreCase)).Select(Numero).FirstOrDefault();
+                return string.IsNullOrEmpty(reste) ? c : c with { Apres = reste };
+            }
             // Plusieurs versions peuvent vivre côte à côte (.NET, Python) : la plus proche est celle qu'on remplace.
             var ancien = avant.Where(a => a.Key != c.Cle && racine.Equals(Racine(a.Key), StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(a => Commun(Numero(a), Numero(new(c.Cle, c.Apres)))).Select(a => a.Key).FirstOrDefault();

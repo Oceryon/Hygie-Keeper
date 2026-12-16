@@ -309,7 +309,7 @@ public sealed class EspaceVM : Section
                     g.Photos.Select((p, i) => new PhotoVM(p, i == 0))));
             Resume = groupes.Count == 0
                 ? $"Aucune photo en plusieurs versions dans {racine}."
-                : $"{groupes.Count} photo(s) en plusieurs versions, {FormatTaille.Texte(groupes.Sum(g => g.Recuperable))} récupérables en gardant la meilleure. Regarde avant de cocher : une retouche légère se ressemble aussi.";
+                : $"{Mots.Nombre(groupes.Count, "photo", "photos")} en plusieurs versions, {FormatTaille.Texte(groupes.Sum(g => g.Recuperable))} récupérables en gardant la meilleure. Regarde avant de cocher : une retouche légère se ressemble aussi.";
         }
         catch (OperationCanceledException) { Resume = "Recherche annulée."; }
         finally { Terminer(); }
@@ -329,7 +329,7 @@ public sealed class EspaceVM : Section
                 Vides.Add(new FichierVM(v, 0, null));
             Resume = vides.Count == 0
                 ? $"Aucun dossier vide à retirer dans {racine}. Ceux de Windows, des programmes et des données d'application ne sont pas regardés."
-                : $"{vides.Count:N0} dossier(s) sans aucun fichier. Les retirer range, sans libérer de place ; un logiciel recrée le sien s'il en a besoin.";
+                : $"{Mots.Nombre(vides.Count, "dossier")} sans aucun fichier. Les retirer range, sans libérer de place ; un logiciel recrée le sien s'il en a besoin.";
         }
         catch (OperationCanceledException) { Resume = "Recherche annulée."; }
         finally { Terminer(); }
@@ -344,7 +344,7 @@ public sealed class EspaceVM : Section
             Resume = "Ces dossiers ont disparu ou ne sont plus vides : rien n'a été retiré. Cherche de nouveau.";
             return;
         }
-        if (EnvoyerALaCorbeille(choisis.Where(v => encoreVides.Contains(v.Chemin)).ToList(), null, "dossier(s)"))
+        if (EnvoyerALaCorbeille(choisis.Where(v => encoreVides.Contains(v.Chemin)).ToList(), null, "dossier"))
             foreach (var v in choisis.Where(v => !Directory.Exists(v.Chemin)))
                 Vides.Remove(v);
     }
@@ -376,14 +376,14 @@ public sealed class EspaceVM : Section
             }
     }
 
-    private bool EnvoyerALaCorbeille(List<FichierVM> fichiers, ObservableCollection<FichierVM>? liste, string nature = "fichier(s)")
+    private bool EnvoyerALaCorbeille(List<FichierVM> fichiers, ObservableCollection<FichierVM>? liste, string nature = "fichier")
     {
         if (EnvoiCorbeille.Demander("Espace disque", fichiers.Select(f => (f.Chemin, f.TailleOctets)).ToList()) is not { } partis)
             return false;
         if (liste is not null)
             foreach (var f in fichiers.Where(f => !File.Exists(f.Chemin)))
                 liste.Remove(f);
-        Resume = $"{partis} {nature} envoyé(s) à la Corbeille." + (partis < fichiers.Count ? $" {fichiers.Count - partis} ouvert(s) ou protégé(s) laissé(s)." : "")
+        Resume = $"{Mots.Nombre(partis, $"{nature} envoyé")} à la Corbeille." + (partis < fichiers.Count ? $" {Mots.Nombre(fichiers.Count - partis, "ouvert ou protégé, laissé en place", "ouverts ou protégés, laissés en place")}." : "")
             + " Vide la Corbeille pour récupérer réellement la place.";
         return true;
     }

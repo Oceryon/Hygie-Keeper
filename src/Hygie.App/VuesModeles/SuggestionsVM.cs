@@ -240,7 +240,7 @@ public sealed class SuggestionsVM : Section
             Suggestions.Add(new SuggestionVM(s, this, ouvertes.Contains(s.Id)));
         int autres = restantes.Count - Suggestions.Count;
         Compte = restantes.Count == 0 ? "" : $"{restantes.Count}";
-        Resume = (restantes.Count == 0 ? "Rien à proposer pour l'instant." : autres > 0 ? $"Les {Affichees} plus utiles ; {autres} autre(s) viendront ensuite." : "De la plus utile à la moins pressée.")
+        Resume = (restantes.Count == 0 ? "Rien à proposer pour l'instant." : autres > 0 ? $"Les {Affichees} plus utiles ; {Mots.Nombre(autres, "autre viendra ensuite", "autres viendront ensuite")}." : "De la plus utile à la moins pressée.")
             + $" Examiné le {_examen.Date:dd/MM/yyyy à HH:mm}.";
         Notes = string.Join("\n", _examen.Notes);
         ADesEcartees = ecartees.Keys.Any(id => Reponses.EstEcartee(ecartees, id, DateTime.Now));
@@ -268,7 +268,7 @@ public sealed class SuggestionsVM : Section
 
     internal void ApresEnvoi(int partis)
     {
-        _ = ActualiserAsync().ContinueWith(_ => Resume = $"{partis} élément(s) envoyé(s) à la Corbeille. Vide-la pour récupérer réellement la place.",
+        _ = ActualiserAsync().ContinueWith(_ => Resume = $"{Mots.Nombre(partis, "élément envoyé")} à la Corbeille. Vide-la pour récupérer réellement la place.",
             TaskScheduler.FromCurrentSynchronizationContext());
     }
 

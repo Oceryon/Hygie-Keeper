@@ -206,7 +206,7 @@ public sealed class ProtectionVM : Section
     }
 
     private string Laisses() => _gestionnaire.Laisses is { Count: > 0 } l
-        ? $" {l.Count} élément(s) ouvert(s) ou refusé(s) non chiffré(s), dont {l[0]} : ils le seront à la prochaine fermeture du dossier."
+        ? $" {Mots.Nombre(l.Count, "élément ouvert ou refusé non chiffré", "éléments ouverts ou refusés non chiffrés")}, dont {l[0]} : ce sera fait à la prochaine fermeture du dossier."
         : "";
 
     private static bool EstPrevue(Exception e) =>

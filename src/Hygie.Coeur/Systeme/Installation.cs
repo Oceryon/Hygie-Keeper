@@ -91,7 +91,7 @@ public static class Installation
         var protection = new GestionnaireProtection(GestionnaireProtection.FichierParDefaut);
         var dossiers = protection.Dossiers;
         return dossiers.Count == 0 ? protection.Avarie
-            : $"{dossiers.Count} dossier(s) sont encore protégés par Hygie. Retire d'abord leur protection (page Dossiers protégés) :\n"
+            : $"{Mots.Nombre(dossiers.Count, "dossier est encore protégé", "dossiers sont encore protégés")} par Hygie. Retire d'abord leur protection (page Dossiers protégés) :\n"
               + string.Join("\n", dossiers.Select(d => d.Chemin));
     }
 

@@ -30,6 +30,7 @@ public sealed class EnDirectVM : ObservableObject
     private IReadOnlyList<double> _cpuPasse = [], _memoirePasse = [], _recuPasse = [];
     private readonly DebitReseau _reseau = new();
     private string _reseauTexte = "";
+    private long _derniereMesure;
     private string _reseauEnvoi = "";
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
@@ -100,9 +101,20 @@ public sealed class EnDirectVM : ObservableObject
             Cpu = etat.Cpu;
             MemoirePart = etat.MemoireTotale == 0 ? 0 : 100.0 * etat.MemoireUtilisee / etat.MemoireTotale;
             MemoireTexte = $"{FormatTaille.Texte(etat.MemoireUtilisee)} sur {FormatTaille.Texte(etat.MemoireTotale)}";
-            CpuPasse = Suivante(CpuPasse, Cpu);
-            MemoirePasse = Suivante(MemoirePasse, MemoirePart);
-            RecuPasse = Suivante(RecuPasse, debit.Recu);
+            // Une absence laisserait croire que les points d'avant et d'après se suivent.
+            if (_derniereMesure != 0 && System.Diagnostics.Stopwatch.GetElapsedTime(_derniereMesure).TotalSeconds > 8)
+            {
+                (CpuPasse, MemoirePasse, RecuPasse) = ([], [], []);
+                _derniereMesure = 0;
+            }
+            // Le processeur et le réseau se mesurent entre deux relevés : le premier ne dit rien.
+            if (_derniereMesure != 0)
+            {
+                CpuPasse = Suivante(CpuPasse, Cpu);
+                RecuPasse = Suivante(RecuPasse, debit.Recu);
+                MemoirePasse = Suivante(MemoirePasse, MemoirePart);
+            }
+            _derniereMesure = System.Diagnostics.Stopwatch.GetTimestamp();
             ReseauTexte = $"{FormatTaille.Texte((long)debit.Recu)}/s";
             ReseauEnvoi = $"Envoi : {FormatTaille.Texte((long)debit.Envoye)}/s";
             var haut = etat.Programmes

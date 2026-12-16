@@ -88,7 +88,7 @@
 
                     <DataGrid app:Tri.Cle="paquets" ItemsSource="{Binding Paquets}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour en attente." IsReadOnly="False" CanUserAddRows="False" RowHeight="NaN" MinRowHeight="36">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="36">
+                            <DataGridTemplateColumn Width="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
@@ -152,7 +152,7 @@
                     </DockPanel>
                     <DataGrid app:Tri.Cle="pilotes" ItemsSource="{Binding Pilotes.Pilotes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun pilote proposé par Windows Update." IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="36">
+                            <DataGridTemplateColumn Width="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox AutomationProperties.Name="{Binding Titre, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"

@@ -52,7 +52,7 @@ public sealed class ProgrammeVM(ProgrammeInstalle programme, ProgrammeVM? avant 
     public DateTime? Date => programme.DateInstallation;
     public long TailleOctets => _taille ?? 0;
     public string Taille => _taille is { } t ? FormatTaille.Texte(t) : "";
-    public string Portee => programme.Portee == PorteeInstallation.Utilisateur ? "Utilisateur" : "Tous";
+    public string Portee => programme.Portee == PorteeInstallation.Utilisateur ? "Toi" : "Tous";
 }
 
 public sealed class ResteVM(Reste reste) : ObservableObject
@@ -195,7 +195,7 @@ public sealed class ProgrammesVM : Section
         {
             ExportCsv.Ecrire(dialogue.FileName, ["Nom", "Éditeur", "Version", "Installé le", "Taille", "Ouvert le", "Suggestion"],
                 lignes.Select(p => (IReadOnlyList<string>)[p.Nom, p.Editeur, p.Version, $"{p.Date:dd/MM/yyyy}", p.Taille, $"{p.Ouverture:dd/MM/yyyy}", p.Avis.Titre]));
-            Resume = $"{lignes.Count} ligne(s) enregistrée(s) dans {dialogue.FileName}.";
+            Resume = $"{Mots.Nombre(lignes.Count, "ligne enregistrée")} dans {dialogue.FileName}.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -330,7 +330,7 @@ public sealed class ProgrammesVM : Section
     private async Task SupprimerRestesAsync()
     {
         var choisis = Restes.Where(r => r.EstCoche).Select(r => r.Reste).ToList();
-        if (MessageBox.Show($"Retirer {choisis.Count} reste(s) de « {_programmeRestes?.Nom} » ?\n\n"
+        if (MessageBox.Show($"Retirer {Mots.Nombre(choisis.Count, "reste")} de « {_programmeRestes?.Nom} » ?\n\n"
                 + "Les dossiers partent à la Corbeille ; les clés de registre sont sauvegardées en .reg avant suppression.",
                 "Programmes", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
@@ -339,7 +339,7 @@ public sealed class ProgrammesVM : Section
         {
             var (retires, _) = await Task.Run(() => RechercheRestes.Supprimer(choisis));
             Restes.Clear();
-            MessageRestes = $"{retires} reste(s) retiré(s). Les sauvegardes sont dans {Sauvegardes.Dossier}.";
+            MessageRestes = $"{Mots.Nombre(retires, "reste retiré")}. Les sauvegardes sont dans {Sauvegardes.Dossier}.";
         }
         catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {

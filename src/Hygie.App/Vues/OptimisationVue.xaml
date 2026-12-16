@@ -137,8 +137,9 @@
             </TabItem>
 
             <TabItem Header="Windows">
+                <Border Style="{StaticResource Cadre}" Padding="14,4,4,4">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding ReglagesWindows}" ItemTemplate="{StaticResource ModeleReglage}" Margin="0,-10,14,0">
+                    <ItemsControl ItemsSource="{Binding ReglagesWindows}" ItemTemplate="{StaticResource ModeleReglage}" Margin="0,-4,10,0">
                         <ItemsControl.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.HeaderTemplate>
@@ -150,6 +151,7 @@
                         </ItemsControl.GroupStyle>
                     </ItemsControl>
                 </ScrollViewer>
+                </Border>
             </TabItem>
 
             <TabItem Header="Jeux">
@@ -187,7 +189,9 @@
                                 </DockPanel>
                             </StackPanel>
                         </Border>
-                        <ItemsControl ItemsSource="{Binding ReglagesJeux}" ItemTemplate="{StaticResource ModeleReglage}" Margin="0,10,0,0" />
+                        <Border Style="{StaticResource Cadre}" Padding="12,4" Margin="0,12,0,0">
+                            <ItemsControl ItemsSource="{Binding ReglagesJeux}" ItemTemplate="{StaticResource ModeleReglage}" Focusable="False" />
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

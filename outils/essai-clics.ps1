@@ -32,6 +32,7 @@ function Find-Element($racine, [string]$nom, $type = [System.Windows.Automation.
     throw "« $nom » introuvable"
 }
 function Invoke-Bouton($e) { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 700 }
+function Select-Onglet([string]$nom) { (Find-Element $f $nom ([System.Windows.Automation.ControlType]::TabItem)).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1 }
 function Get-Textes($racine) {
     $c = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)
     @($racine.FindAll('Descendants', $c) | ForEach-Object { $_.Current.Name })
@@ -108,14 +109,13 @@ try {
     # --- Espace disque, jusqu'à la Corbeille ---
     $f = Start-Page 'Espace disque' 120
     Start-Sleep 3
-    $zone = $f.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+    $zone = Find-Element $f 'Dossier ou lecteur à analyser' ([System.Windows.Automation.ControlType]::Edit)
     $zone.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($medias); Start-Sleep 1
     Invoke-Bouton (Find-Element $f 'Analyser'); Start-Sleep 2
-    $tab = [System.Windows.Automation.ControlType]::TabItem
-    (Find-Element $f 'Types' $tab).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
+    Select-Onglet 'Types'
     $t = Get-Textes $f
     Write-Verdict 'Onglet Types : Vidéos et Images' (($t -contains 'Vidéos') -and ($t -contains 'Images et photos'))
-    (Find-Element $f 'Gros fichiers' $tab).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
+    Select-Onglet 'Gros fichiers'
     $cases = $f.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::CheckBox)))
     $cases[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 1
     $envoyer = Find-Element $f 'Cochés à la Corbeille'
@@ -191,7 +191,7 @@ try {
     $vu = $false
     foreach ($i in 1..30) { Start-Sleep 1; if ((Get-Textes $f) -contains 'essai-vu.txt créé') { $vu = $true; break } }
     Write-Verdict "Un fichier créé dans un dossier surveillé s'affiche tout seul, en $i s" $vu
-    (Find-Element $f 'Veilleurs' ([System.Windows.Automation.ControlType]::TabItem)).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1
+    Select-Onglet 'Veilleurs'
     $case = (Find-Element $f 'Programme qui accapare le processeur' $coche).GetCurrentPattern($toggle)
     $case.Toggle(); Start-Sleep 1
     $v = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Veilleurs
@@ -214,9 +214,25 @@ try {
     $case.Toggle(); Start-Sleep 1
     Stop-Essai
 
+    # --- Recherche du menu et thème ---
+    $f = Start-Page 'Accueil' 60
+    $champ = (Find-Element $f 'Chercher une page, un réglage ou une catégorie' ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    foreach ($essai in @(@('demar', 'Démarrage'), @('exclusion', 'Réglages'), @('dossiers vides', 'Espace disque'))) {
+        $champ.SetValue($essai[0]); Start-Sleep 1
+        $c = New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)),
+            (New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'ListeReponses')))
+        $reponses = $f.FindFirst('Descendants', $c)
+        if (-not $reponses) { $reponses = $AE::RootElement.FindFirst('Descendants', $c) }
+        $textes = if ($reponses) { Get-Textes $reponses } else { @() }
+        Write-Verdict "Chercher « $($essai[0]) » propose $($essai[1])" ([bool]($textes -match $essai[1]))
+    }
+    $champ.SetValue('')
+    (Find-Element $f 'Réglages' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
+    Stop-Essai
+
     # --- Suivi détaillé ---
     $f = Start-Page 'Réglages' 60
-    Start-Sleep 3
+    Select-Onglet 'À propos'
     $case = Find-Element $f 'Noter tout ce que fait Hygie, pour comprendre un problème après coup' ([System.Windows.Automation.ControlType]::CheckBox)
     $case = $case.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     $case.Toggle(); Start-Sleep 1

@@ -21,12 +21,15 @@ public static class DossiersVides
     /// <summary>Dossiers de travail d'un outil, parfois vides exprès : un dépôt git abîmé ne s'ouvre plus.</summary>
     private static readonly HashSet<string> Outils = new(StringComparer.OrdinalIgnoreCase) { ".git", ".svn", ".hg", ".vs", "node_modules" };
 
-    public static IReadOnlyList<string> Chercher(string racine, IProgress<int>? progression, CancellationToken jeton)
+    public static IReadOnlyList<string> Chercher(string racine, IProgress<int>? progression, CancellationToken jeton) =>
+        Chercher(racine, Exclus, progression, jeton);
+
+    internal static IReadOnlyList<string> Chercher(string racine, IReadOnlyList<string> exclus, IProgress<int>? progression, CancellationToken jeton)
     {
         var depart = new DirectoryInfo(racine);
         var vides = new List<string>();
         int vus = 0;
-        if (!Ignore(depart))
+        if (!Ignore(depart, exclus))
             foreach (var enfant in Enfants(depart) ?? [])
                 if (Parcourir(enfant))
                     vides.Add(enfant.FullName);
@@ -38,7 +41,7 @@ public static class DossiersVides
             jeton.ThrowIfCancellationRequested();
             if (++vus % 500 == 0)
                 progression?.Report(vus);
-            if (Ignore(dossier) || Enfants(dossier) is not { } enfants)
+            if (Ignore(dossier, exclus) || Enfants(dossier) is not { } enfants)
                 return false;
             bool vide;
             try { vide = !dossier.EnumerateFiles().Any(); }
@@ -65,14 +68,14 @@ public static class DossiersVides
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    private static bool Ignore(DirectoryInfo dossier)
+    private static bool Ignore(DirectoryInfo dossier, IReadOnlyList<string> exclus)
     {
         try
         {
             // Jonctions et dossiers en nuage (point d'analyse), dossiers cachés ou du système : pas les nôtres.
             return (dossier.Attributes & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0 && dossier.Parent is not null
                 || (dossier.Attributes & FileAttributes.Hidden) != 0 && dossier.Parent is not null
-                || Outils.Contains(dossier.Name) || Exclus.Any(e => Chemins.EstDans(dossier.FullName, e)) || Exclusions.Contient(dossier.FullName);
+                || Outils.Contains(dossier.Name) || exclus.Any(e => Chemins.EstDans(dossier.FullName, e)) || Exclusions.Contient(dossier.FullName);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
     }

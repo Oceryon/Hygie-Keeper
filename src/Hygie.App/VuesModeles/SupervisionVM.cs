@@ -433,7 +433,7 @@ public sealed class SupervisionVM : Section
         if (retenus.Count == 0)
             return "Rien ne correspond à ce filtre.";
         int nouveaux = retenus.Count(e => e.EstNouveau);
-        return $"{retenus.Count} événement(s)" + (nouveaux == 0 || _vus is null ? "" : $", dont {nouveaux} depuis ta dernière visite")
+        return $"{Mots.Nombre(retenus.Count, "événement")}" + (nouveaux == 0 || _vus is null ? "" : $", dont {nouveaux} depuis ta dernière visite")
             + (retenus.Count > Maximum ? $". Les {Maximum} plus récents sont affichés." : ".");
     }
 

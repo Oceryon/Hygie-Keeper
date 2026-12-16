@@ -78,7 +78,7 @@ internal sealed class ZoneNotification : IDisposable
     }
 
     private void Compter() => _icone.Text = !Preferences.Lire().SupervisionActive ? $"{Produit.Nom} : supervision en pause"
-        : Nouveaux() is > 0 and var n ? $"{Produit.Nom} : {n} événement(s) à regarder" : Produit.Nom;
+        : Nouveaux() is > 0 and var n ? $"{Produit.Nom} : {Mots.Nombre(n, "événement")} à regarder" : Produit.Nom;
 
     public void Dispose()
     {

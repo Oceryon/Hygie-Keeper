@@ -104,7 +104,7 @@ public sealed class BroyeurVM : Section
     private async Task BroyerAsync()
     {
         var liste = Elements.ToList();
-        if (MessageBox.Show($"Détruire définitivement {liste.Count} élément(s) ?\n\n{string.Join("\n", liste.Take(10))}"
+        if (MessageBox.Show($"Détruire définitivement {Mots.Nombre(liste.Count, "élément")} ?\n\n{string.Join("\n", liste.Take(10))}"
                 + (liste.Count > 10 ? "\n…" : "") + "\n\nAucune récupération possible, ni par la Corbeille ni par un logiciel.",
                 "Broyeur", MessageBoxButton.OKCancel, MessageBoxImage.Stop) != MessageBoxResult.OK)
             return;
@@ -116,9 +116,9 @@ public sealed class BroyeurVM : Section
         {
             var bilan = await Task.Run(() => Broyeur.Broyer(liste, progression, _annulation.Token));
             Elements.Clear();
-            Resume = $"{bilan.Broyes} fichier(s) broyé(s) ({FormatTaille.Texte(bilan.Octets)})."
-                + (bilan.Echecs > 0 ? $" {bilan.Echecs} fichier(s) ouverts ou protégés laissés en place." : "")
-                + (bilan.Partages > 0 ? $" {bilan.Partages} fichier(s) laissés intacts : leur contenu porte aussi un autre nom (lien physique), que le broyage détruirait." : "");
+            Resume = $"{Mots.Nombre(bilan.Broyes, "fichier broyé")} ({FormatTaille.Texte(bilan.Octets)})."
+                + (bilan.Echecs > 0 ? $" {Mots.Nombre(bilan.Echecs, "fichier ouvert ou protégé laissé en place", "fichiers ouverts ou protégés laissés en place")}." : "")
+                + (bilan.Partages > 0 ? $" {Mots.Nombre(bilan.Partages, "fichier laissé intact")} : leur contenu porte aussi un autre nom (lien physique), que le broyage détruirait." : "");
         }
         catch (OperationCanceledException) { Resume = "Broyage interrompu : les fichiers déjà traités sont détruits."; }
         catch (InvalidOperationException e) { Resume = e.Message; }

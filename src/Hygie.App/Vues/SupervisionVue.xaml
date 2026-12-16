@@ -45,7 +45,7 @@
                             <GroupStyle>
                                 <GroupStyle.HeaderTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TitreCarte}" Margin="2,12,0,4" />
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TitreCarte}" Margin="7,10,0,4" />
                                     </DataTemplate>
                                 </GroupStyle.HeaderTemplate>
                             </GroupStyle>

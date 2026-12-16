@@ -123,7 +123,7 @@ public static partial class FichePc
         valeur is string s && s.Length >= 14 ? ManagementDateTimeConverter.ToDateTime(s) : null;
 
     internal static string Duree(TimeSpan d) =>
-        d.TotalDays >= 2 ? $"{(int)d.TotalDays} jours" : d.TotalHours >= 2 ? $"{(int)d.TotalHours} heures" : $"{Math.Max(1, (int)d.TotalMinutes)} minutes";
+        d.TotalDays >= 2 ? $"{(int)d.TotalDays} jours" : d.TotalHours >= 1 ? $"{(int)d.TotalHours} h {d.Minutes:00}" : Mots.Nombre(Math.Max(1, (int)d.TotalMinutes), "minute");
 
     /// <summary>Retire ce que les fabricants ajoutent au nom : marques déposées, espaces multiples, mentions vides du BIOS.</summary>
     internal static string Net(string nom) => Espaces().Replace(Marques().Replace(nom, ""), " ").Trim();

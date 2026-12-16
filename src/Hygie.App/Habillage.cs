@@ -48,7 +48,7 @@ public static class Habillage
             if (o is not TextBlock texte || e.NewValue is not true)
                 return;
             // Sans bulle du tout, WPF ne demanderait rien au survol.
-            texte.ToolTip = "";
+            texte.ToolTip = " ";
             texte.ToolTipOpening += (_, a) =>
             {
                 var entier = new TextBlock { Text = texte.Text, FontFamily = texte.FontFamily, FontSize = texte.FontSize, FontWeight = texte.FontWeight };

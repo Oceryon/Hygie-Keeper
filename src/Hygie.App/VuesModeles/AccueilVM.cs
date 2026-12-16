@@ -41,7 +41,7 @@ public sealed record BarreVM(string Libelle, string Bulle, double Part, string V
         {
             bool premier = !ecrit && plusHaut > 0 && p.Octets == plusHaut;
             ecrit |= premier;
-            var passages = p.Passages switch { 0 => "aucun passage", 1 => "1 passage", _ => $"{p.Passages} passages" };
+            var passages = p.Passages == 0 ? "aucun passage" : Mots.Nombre(p.Passages, "passage");
             return new BarreVM(libelle(p.Debut), $"{nom(p.Debut)} : {(p.Passages == 0 ? passages : $"{FormatTaille.Texte(p.Octets)} libérés, {passages}")}",
                 plusHaut == 0 ? 0 : (double)p.Octets / plusHaut, premier ? FormatTaille.Texte(p.Octets) : "");
         }).ToList();
@@ -298,7 +298,7 @@ public sealed class AccueilVM : Section
             {
                 0 => "Rien à regarder depuis ta dernière visite.",
                 <= 3 => "",
-                _ => $"et {nouveaux.Count - 3:N0} autre(s) depuis ta dernière visite.",
+                _ => $"et {Mots.Nombre(nouveaux.Count - 3, "autre")} depuis ta dernière visite.",
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -326,7 +326,7 @@ public sealed class AccueilVM : Section
         {
             0 => $"Rien à proposer, d'après l'examen du {dernier.Date:d MMMM}.",
             <= 3 => "",
-            _ => $"et {restantes.Count - 3:N0} autre(s), d'après l'examen du {dernier.Date:d MMMM}.",
+            _ => $"et {Mots.Nombre(restantes.Count - 3, "autre")}, d'après l'examen du {dernier.Date:d MMMM}.",
         };
     }
 
@@ -361,7 +361,7 @@ public sealed class AccueilVM : Section
         Liberes = FormatTaille.Texte(mois);
         Bilan = historique.Count == 0
             ? "Aucun nettoyage enregistré pour l'instant."
-            : $"{FormatTaille.Texte(total)} en {historique.Count:N0} passage(s) depuis le {historique[0].Date:d MMMM yyyy}.";
+            : $"{FormatTaille.Texte(total)} en {Mots.Nombre(historique.Count, "passage")} depuis le {historique[0].Date:d MMMM yyyy}.";
         Barres = BarreVM.Depuis(Historique.ParSemaine(historique, Semaines, DateTime.Now), d => $"{d:dd/MM}", d => $"Semaine du {d:d MMMM}");
         Passages.Clear();
         foreach (var h in historique.TakeLast(DerniersPassages).Reverse())

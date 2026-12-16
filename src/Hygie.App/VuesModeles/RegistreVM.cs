@@ -120,7 +120,7 @@ public sealed class RegistreVM : Section
                 .ToList();
             Resume = entrees.Count == 0
                 ? "Rien à retirer : aucune entrée ne pointe vers un fichier disparu."
-                : $"{entrees.Count} entrée(s) pointent vers un fichier ou un type disparu. Ouvre une famille pour voir son détail.";
+                : $"{Mots.Nombre(entrees.Count, "entrée pointe", "entrées pointent")} vers un fichier ou un type disparu. Ouvre une famille pour voir son détail.";
         }
         finally { _occupe = false; }
     }
@@ -128,7 +128,7 @@ public sealed class RegistreVM : Section
     private async Task RetirerAsync()
     {
         var choisies = Cochees();
-        if (MessageBox.Show($"Retirer {choisies.Count} entrée(s) du registre ?\n\n"
+        if (MessageBox.Show($"Retirer {Mots.Nombre(choisies.Count, "entrée")} du registre ?\n\n"
                 + string.Join("\n", choisies.GroupBy(e => e.Famille.Nom).Select(g => $"• {g.Key} : {g.Count()}"))
                 + "\n\nUne sauvegarde .reg est prise avant ; la page Historique la restaure en un clic.",
                 "Registre", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
@@ -143,7 +143,7 @@ public sealed class RegistreVM : Section
                 return NettoyageRegistre.Retirer(choisies, journal);
             });
             await AnalyserAsync();
-            Resume = $"{bilan.Retirees} entrée(s) retirée(s)" + (bilan.Laissees > 0 ? $", {bilan.Laissees} refusée(s) par Windows" : "")
+            Resume = $"{Mots.Nombre(bilan.Retirees, "entrée retirée")}" + (bilan.Laissees > 0 ? $", {Mots.Nombre(bilan.Laissees, "refusée")} par Windows" : "")
                 + ". Sauvegarde dans la page Historique.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

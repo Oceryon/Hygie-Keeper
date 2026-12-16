@@ -115,7 +115,7 @@ public sealed class MisesAJourVM : Section
             foreach (var p in choisis)
                 Paquets.Remove(p);
             LireEcartees();
-            Resume = $"{choisis.Count} logiciel(s) ne seront plus proposés.";
+            Resume = $"{Mots.Nombre(choisis.Count, "logiciel ne sera plus proposé", "logiciels ne seront plus proposés")}.";
         }, () => !Occupe && Paquets.Any(p => p.EstCoche));
         ReproposerCommande = new Commande(o =>
         {
@@ -166,7 +166,7 @@ public sealed class MisesAJourVM : Section
                 Paquets.Add(new MiseAJourVM(p));
             Resume = liste.Count == 0
                 ? "Tout est à jour, d'après winget."
-                : $"{liste.Count} mise(s) à jour disponible(s). Coche celles à faire.";
+                : $"{Mots.Nombre(liste.Count, "mise à jour disponible", "mises à jour disponibles")}. Coche ce que tu veux mettre à jour.";
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -185,7 +185,7 @@ public sealed class MisesAJourVM : Section
     private async Task MettreAJourAsync()
     {
         var choisis = Paquets.Where(p => p.EstCoche).ToList();
-        if (MessageBox.Show($"Mettre à jour {choisis.Count} logiciel(s) par winget ?\n\n"
+        if (MessageBox.Show($"Mettre à jour {Mots.Nombre(choisis.Count, "logiciel")} par winget ?\n\n"
                 + "Ferme-les d'abord. Les installations se font l'une après l'autre, sans question ; "
                 + "Windows peut demander l'autorisation administrateur pour certaines.",
                 "Mises à jour", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
@@ -240,8 +240,8 @@ public sealed class MisesAJourVM : Section
                     p.Etat = $"Échec : {e.Message}";
                 }
             }
-            var bilan = $"{geste} : {reussies} faite(s) sur {choisis.Count}"
-                + (tentees < choisis.Count ? $", {choisis.Count - tentees} pas commencée(s)" : "")
+            var bilan = $"{geste} : {Mots.Nombre(reussies, "faite")} sur {choisis.Count}"
+                + (tentees < choisis.Count ? $", {Mots.Nombre(choisis.Count - tentees, "pas commencée", "pas commencées")}" : "")
                 + (tentees > reussies ? $", {tentees - reussies} en échec" : "") + ".";
             Resume = bilan + (choisis.Any(p => p.AReinstaller) ? " « Réinstaller » règle ceux dont l'installateur a changé."
                 : " « Actualiser » relit l'état réel.");
