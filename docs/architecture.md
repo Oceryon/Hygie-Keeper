@@ -38,6 +38,8 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 | `SondeJournal` | Un journal de Windows |
 | `SondeDossiers` | Ce qui bouge dans un dossier |
 
+`SondeCoupures` et `SondeAntenne` (dans `SondesReseau.cs`) suivent la connexion. La première lit le journal NCSI de Windows par `JournalConnexions`, la seconde interroge l'antenne par `AntenneStarlink` : du gRPC minimal, lu champ par champ avec `Protobuf`, sans bibliothèque. Les numéros de champs viennent de l'antenne, qui se décrit elle-même ; s'ils changent, ces deux veilleurs se taisent. `HYGIE_RESEAU=1` rejoue la journée du poste dans les essais.
+
 ### Suggestion, réglage, vérification
 
 - `Suggestions/Examen.cs` : une méthode par constat, qui rend des `Suggestion`.

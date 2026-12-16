@@ -226,19 +226,6 @@ public sealed class SupervisionTests(ITestOutputHelper sortie) : IDisposable
     }
 
     [Fact]
-    public void Connexion_DonneLaDureeDeLaCoupure()
-    {
-        bool connecte = true;
-        var sonde = new SondeConnexion(() => connecte);
-        Assert.Empty(sonde.Observer(Midi));
-        connecte = false;
-        Assert.Single(sonde.Observer(Midi.AddMinutes(1)));
-        Assert.Empty(sonde.Observer(Midi.AddMinutes(2)));
-        connecte = true;
-        Assert.Contains("1 h 05", Assert.Single(sonde.Observer(Midi.AddMinutes(66))).Detail);
-    }
-
-    [Fact]
     public void Appareils_DistingueLeNouveauDeLHabitue()
     {
         var presents = new Dictionary<string, string> { ["clavier"] = "Clavier" };

@@ -205,7 +205,7 @@ public static partial class CatalogueSupervision
         // Windows remet la fin à zéro tant que l'usage dure.
         bool enCours = apres[1] < apres[0];
         var debut = DateTime.FromFileTime(apres[0]);
-        var detail = enCours ? "En cours." : $"Pendant {SondeConnexion.Duree(TimeSpan.FromTicks(apres[1] - apres[0]))}.";
+        var detail = enCours ? "En cours." : $"Pendant {Mots.Duree(TimeSpan.FromTicks(apres[1] - apres[0]))}.";
         if (c.Nature == NatureChangement.Apparu)
             return new(Gravite.Attention, $"{nom} utilise {objet} pour la première fois", detail, chemin, debut);
         if (avant[0] != apres[0])

@@ -201,8 +201,15 @@ public static partial class CatalogueSupervision
             { NotifieDOrigine = true, NecessiteAdmin = true, SeuilDOrigine = 65, Seuils = [50, 55, 60, 65, 70], Unite = "°C" },
         new("appareils", Pannes, "Appareils branchés", "USB et écrans branchés, Bluetooth associé. Un appareil jamais vu se distingue des habitués.", Rapide,
             c => new SondeAppareils(c, Releves.Appareils)),
-        new("internet", Pannes, "Coupures d'Internet", "Quand la connexion tombe, quand elle revient, combien de temps. C'est l'avis de Windows : Hygie n'envoie rien pour le savoir.", DemiMinute,
-            _ => new SondeConnexion(Releves.Connecte)),
+        new("internet", Pannes, "Coupures d'Internet", "Chaque coupure, sa durée, la connexion qui prend le relais, et sa cause si une antenne Starlink la donne. Une alerte à partir de ce nombre en une heure, puis un bilan. C'est l'avis de Windows : Hygie n'envoie rien pour le savoir.", Rapide, c =>
+            {
+                var journal = new JournalConnexions(Releves.Connecte);
+                return new SondeCoupures(c, journal.Depuis, JournalConnexions.Actifs,
+                    // Seule une antenne déjà reconnue est interrogée : ailleurs, la question n'aurait pas de sens.
+                    (debut, fin) => c.Mesures.Antenne.Vue is null ? "" : SondeCoupures.CauseParmi(c.Mesures.Antenne.Coupures(), debut, fin), journal.Compter);
+            }) { NotifieDOrigine = true, SeuilDOrigine = 3, Seuils = [2, 3, 5, 10], Unite = "coupures" },
+        new("antenne", Pannes, "Antenne Starlink déplacée", "L'antenne ne vise plus où elle visait, de plus de cet angle : coup de vent, choc, fixation qui lâche. Hygie lui demande son état sur le réseau local, sans rien régler ni demander où elle se trouve. Sans antenne, ce veilleur ne fait rien.", Minute,
+            c => new SondeAntenne(c, c.Mesures.Antenne.Lire, c.Mesures.Antenne.Oublier)) { NotifieDOrigine = true, SeuilDOrigine = 5, Seuils = [3, 5, 10, 20], Unite = "°" },
         new("marche", Pannes, "Marche, arrêt et veille", "À quelle heure le PC s'est allumé, éteint, endormi et réveillé.", Minute,
             c => new SondeJournal(c, "System", SondeJournal.Filtre(("Microsoft-Windows-Kernel-General", [12, 13]), ("Microsoft-Windows-Kernel-Power", [42]), ("Microsoft-Windows-Power-Troubleshooter", [1])),
                 e => new(Gravite.Information, e.Id switch { 12 => "PC allumé", 13 => "PC éteint", 42 => "PC mis en veille", _ => "PC sorti de veille" }))),

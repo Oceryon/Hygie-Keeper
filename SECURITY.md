@@ -25,6 +25,8 @@ Seule la dernière version est corrigée.
 
 Hygie n'envoie rien. Les seuls échanges avec Internet passent par winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour ou que tu as planifié des mises à jour.
 
+Un veilleur interroge l'antenne Starlink de la maison, si elle existe, à l'adresse locale 192.168.100.1. Hygie lit seulement son état et ses dernières coupures : elle ne règle rien, et ne demande ni n'affiche sa position géographique. La question ne franchit pas plus de quatre routeurs ; sans réponse, elle n'est reposée qu'une fois par heure. Couper le veilleur « Antenne Starlink déplacée » arrête tout échange avec elle.
+
 La supervision ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom de fichier, ni dans le journal ni dans le suivi.
 
 ## Ouverture en administrateur
