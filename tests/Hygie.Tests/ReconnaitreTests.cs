@@ -264,4 +264,29 @@ public sealed class ReconnaitreTests : IDisposable
         Assert.Equal($"\"{Cmd}\" /c x", CatalogueSupervision.Signe($"\"{Cmd}\" /c x"));
         Assert.Equal(@"C:\n-existe-pas\a.exe", CatalogueSupervision.Signe(@"C:\n-existe-pas\a.exe"));
     }
+
+    // --- Carte mère ---
+
+    [Fact]
+    public void Le_programme_de_la_carte_mere_se_dit_meme_signe_jusqu_a_ce_qu_on_l_empeche()
+    {
+        var programme = Fichier("wpbbin.exe");
+        IReadOnlyList<Inconnu> Vus(EtatSignature etat, string fichier) => ARecognaitre.CarteMere(fichier, _cle, _ => new Signature(etat, "Exemple SA")).ToList();
+        Assert.Empty(Vus(EtatSignature.Valide, Path.Combine(_bac, "absent.exe")));
+        Assert.Equal(Niveau.Information, Assert.Single(Vus(EtatSignature.Valide, programme)).Niveau);
+        Assert.Equal(Niveau.Alerte, Assert.Single(Vus(EtatSignature.Absente, programme)).Niveau);
+        using var k = _cle.CreateSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager");
+        k.SetValue("DisableWpbtExecution", 1, RegistryValueKind.DWord);
+        Assert.Empty(Vus(EtatSignature.Valide, programme));
+    }
+
+    [Fact]
+    public void Une_commande_arretee_par_l_antivirus_ne_passe_pas_pour_un_fichier()
+    {
+        var vu = CatalogueSupervision.ObjetVise(@"CmdLine:_C:\Program Files\Outils\bash.exe -c " + new string('x', 900));
+        Assert.StartsWith("Une commande de bash.exe, pas un fichier.", vu, StringComparison.Ordinal);
+        Assert.True(vu.Length < 400);
+        Assert.Equal(@"C:\Temp\a.exe", CatalogueSupervision.ObjetVise(@"file:_C:\Temp\a.exe"));
+        Assert.Equal("autre", CatalogueSupervision.ObjetVise("autre"));
+    }
 }

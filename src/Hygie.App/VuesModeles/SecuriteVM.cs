@@ -70,9 +70,11 @@ public sealed class LogicielToucheVM : ObservableObject
             var nombre = Logiciel.Failles.Count;
             var debut = $"{Mots.Nombre(nombre, "faille connue", "failles connues")}{(nombre > 1 ? ", la pire" : "")} de gravité {FailleVM.Gravite(Logiciel.Pire)}. ";
             return debut + (Logiciel.EstWindows ? "Windows Update la corrige." : _paquet is { } p ? Prete(p.Disponible)
+                : Logiciel.SansCorrectif ? $"La base ne connaît pas encore de version qui les corrige toutes. Guette la prochaine, et n'ouvre pas avec lui de fichier douteux."
                 : (Logiciel.Correction.Length == 0 ? "La base ne dit pas quelle version la corrige"
                     : Logiciel.Correction.Contains(' ') ? $"Prends une version {Logiciel.Correction}" : $"Prends la version {Logiciel.Correction} ou une plus récente")
-                    + ", depuis le logiciel lui-même ou le site de son éditeur. S'il ne te sert plus, désinstalle-le.");
+                    + ", depuis le logiciel lui-même ou le site de son éditeur. S'il ne te sert plus, désinstalle-le.")
+                + (Logiciel.AutreCopie.Length == 0 ? "" : $" Tu as aussi la version {Logiciel.AutreCopie}, sans faille connue : celle-ci est une seconde copie.");
         }
     }
 

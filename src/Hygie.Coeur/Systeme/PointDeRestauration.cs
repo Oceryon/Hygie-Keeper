@@ -30,7 +30,8 @@ public static class PointDeRestauration
         }
         catch (Exception e) when (e is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
         {
-            return e.Message.Trim();
+            // Windows laisse parfois ce message vide : l'appelant y lirait un succès.
+            return e.Message.Trim() is { Length: > 0 } message ? message : $"Windows a refusé (code 0x{e.HResult:X8}).";
         }
     }
 

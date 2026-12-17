@@ -31,6 +31,7 @@ public static class AttaquesBloquees
     public static IReadOnlyList<Vu> Lire(DateTime depuis, int maximum = 200)
     {
         var vus = new List<Vu>();
+        var traitees = new HashSet<string>();
         foreach (var (journal, filtre, decrire) in new (string, string, Func<EventRecord, Vu?>)[]
         {
             (Defender, SondeJournal.Filtre(("Microsoft-Windows-Windows Defender", NumerosDefender)), CatalogueSupervision.Defender),
@@ -42,7 +43,9 @@ public static class AttaquesBloquees
                 using var lecteur = new EventLogReader(new EventLogQuery(journal, PathType.LogName, requete) { ReverseDirection = true });
                 for (int i = 0; i < maximum && lecteur.ReadEvent() is { } e; i++)
                     using (e)
-                        if (decrire(e) is { } vu)
+                        // Du plus récent au plus ancien : une menace traitée a déjà dit ce que sa détection répéterait.
+                        if (!(journal == Defender && (e.Id == 1117 && !traitees.Add(SondeJournal.Propriete(e, 2)) || e.Id == 1116 && traitees.Contains(SondeJournal.Propriete(e, 2))))
+                            && decrire(e) is { } vu)
                             vus.Add(vu with { Date = e.TimeCreated });
             }
             catch (Exception e) when (e is EventLogException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("attaques bloquées", e); }

@@ -113,7 +113,18 @@ public sealed class SecuriteTests : IDisposable
         bilan = ExamenFailles.Examiner(source, [Lecteur("3.2")]);
         Assert.Empty(bilan.Touches);
         Assert.Equal(["Lecteur"], bilan.Reconnus);
+        // Deux copies installées : celle qui est à jour se dit, pour que l'autre ne passe pas pour la seule.
+        Assert.Equal("", touche.AutreCopie);
+        Assert.Equal("3.2", Assert.Single(ExamenFailles.Examiner(source, [Lecteur("3.1"), Lecteur("3.2")]).Touches).AutreCopie);
     }
+
+    [Theory]
+    [InlineData("9.1", "plus récente que 9.1", true)]
+    [InlineData("9.0", "plus récente que 9.1", false)]
+    [InlineData("9.1", "9.2", false)]
+    [InlineData("9.1", "", false)]
+    public void Sans_version_corrigee_Hygie_n_envoie_pas_en_chercher_une(string version, string correction, bool attendu) =>
+        Assert.Equal(attendu, new LogicielTouche("Vidéo", version, false, [], correction).SansCorrectif);
 
     [Fact]
     public async Task Le_lendemain_seuls_les_changements_se_prennent()

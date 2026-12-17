@@ -1,6 +1,24 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.23 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.24 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.24.0 (17/12/2026)
+
+La page Sécurité s'explique mieux, et voit ce que la carte mère installe.
+
+### Ajouté
+
+- Renforcer : « La carte mère n'installe rien dans Windows ». Certaines font lancer un programme à chaque démarrage, avec tous les droits, depuis leur BIOS.
+- À reconnaître : ce programme se montre, même signé.
+
+### Modifié
+
+- Une commande arrêtée par l'antivirus est présentée comme telle, en une ligne : elle ressemblait à un virus installé. Détection et traitement ne font plus qu'une ligne.
+- Failles : un logiciel installé en double le dit, avec la version de l'autre copie. Quand aucune version ne corrige encore, Hygie ne t'envoie plus en chercher une.
+
+### Corrigé
+
+- Pilotes : un refus de Windows sans explication, au moment de créer le point de restauration, donne maintenant son code.
 
 ## 1.23.0 (17/12/2026)
 
