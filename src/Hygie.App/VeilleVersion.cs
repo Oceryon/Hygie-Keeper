@@ -95,7 +95,12 @@ internal static class VeilleVersion
     /// <summary>L'installateur ne peut pas s'effacer lui-même : la version qu'il a posée s'en charge.</summary>
     private static void Ranger()
     {
-        try { MiseAJourHygie.Vider(MiseAJourHygie.Depot); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Suivi.NoterErreur("nouvelle version", e); }
+        try
+        {
+            MiseAJourHygie.Vider(MiseAJourHygie.Depot);
+            // Sans quoi la page Registre proposerait de nettoyer derrière Hygie à chaque mise à jour.
+            Hygie.Coeur.Registre.NettoyageRegistre.Oublier(MiseAJourHygie.Depot);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { Suivi.NoterErreur("nouvelle version", e); }
     }
 }
