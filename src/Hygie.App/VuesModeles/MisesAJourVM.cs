@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
 using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Securite;
 
 namespace Hygie.App.VuesModeles;
 
@@ -23,6 +24,19 @@ public sealed class MiseAJourVM(MiseAJour paquet) : ObservableObject
     {
         get => _estCoche;
         set => Cocher(ref _estCoche, value && Selectionnable);
+    }
+
+    private LogicielTouche? _touche;
+
+    /// <summary>Les failles connues que cette mise à jour ferme, d'après la base de la page Sécurité.</summary>
+    public string Faille => _touche is not { } t ? "" : t.Corrigees(Disponible) is var n && n == 0 ? ""
+        : $"Corrige {(n == t.Failles.Count ? Mots.Nombre(n, "faille connue", "failles connues") : $"{n} des {t.Failles.Count} failles connues")}{(t.Exploite ? ", dont une que des attaquants utilisent" : "")}";
+    public bool EstUrgente => _touche?.Exploite == true && Faille.Length > 0;
+
+    internal void Rapprocher(IReadOnlyList<LogicielTouche> touches)
+    {
+        _touche = touches.FirstOrDefault(t => paquet.Designe(t.Nom));
+        Signaler("");
     }
 
     /// <summary>winget demande de désinstaller d'abord l'ancienne version.</summary>
@@ -67,6 +81,8 @@ public sealed class MisesAJourVM : Section
     public ICommand SuivreCommande { get; }
     public ICommand ActualiserCommande { get; }
     public ICommand ToutCocherCommande { get; }
+    public ICommand CocherCorrectifsCommande { get; }
+    public bool ADesCorrectifs => Paquets.Any(p => p.Faille.Length > 0);
     public ICommand MettreAJourCommande { get; }
     public ICommand ReinstallerCommande { get; }
 
@@ -132,6 +148,11 @@ public sealed class MisesAJourVM : Section
             Resume += " Arrêt demandé après celle-ci.";
         }, () => Installe && !_arreter);
         ToutCocherCommande = new Commande(ToutCocher, () => !Occupe && Paquets.Count > 0);
+        CocherCorrectifsCommande = new Commande(() =>
+        {
+            foreach (var p in Paquets)
+                p.EstCoche = p.Faille.Length > 0;
+        }, () => !Occupe);
         MettreAJourCommande = new CommandeAsynchrone(MettreAJourAsync, () => !Occupe && Paquets.Any(p => p.EstCoche));
         ReinstallerCommande = new CommandeAsynchrone(ReinstallerAsync, () => AReinstaller);
     }
@@ -147,6 +168,26 @@ public sealed class MisesAJourVM : Section
         }
         Planifiees.Lire();
         LireEcartees();
+    }
+
+    private IReadOnlyList<string>? _demandes;
+
+    /// <summary>Coche ces logiciels, dès que winget aura répondu.</summary>
+    public void Montrer(params IReadOnlyList<string> ids)
+    {
+        Onglet = 0;
+        _demandes = ids;
+        if (!Occupe)
+            Retrouver();
+    }
+
+    private void Retrouver()
+    {
+        if (_demandes is null)
+            return;
+        foreach (var p in Paquets)
+            p.EstCoche |= _demandes.Contains(p.Id, StringComparer.OrdinalIgnoreCase);
+        _demandes = null;
     }
 
     /// <summary>Le menu signale une nouvelle Hygie ; les autres logiciels se comptent dans la page.</summary>
@@ -167,18 +208,39 @@ public sealed class MisesAJourVM : Section
         try
         {
             var liste = await MisesAJour.ListerProposeesAsync();
-            Paquets.Clear();
-            foreach (var p in liste.OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase))
-                Paquets.Add(new MiseAJourVM(p));
-            Resume = liste.Count == 0
-                ? "Tout est à jour, d'après winget."
-                : $"{Mots.Nombre(liste.Count, "mise à jour disponible", "mises à jour disponibles")}. Coche ce que tu veux mettre à jour.";
+            Ranger(liste, await Task.Run(Touches));
+            Retrouver();
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             Resume = e.Message;
         }
         finally { Occupe = false; }
+    }
+
+    /// <summary>Ce que la page Sécurité sait, si sa base a été prise ; ses réponses « Ignorer » comptent aussi.</summary>
+    private static IReadOnlyList<LogicielTouche> Touches()
+    {
+        var source = new BaseFailles();
+        try { return source.Etat() is null ? [] : EcartsSecurite.Filtrer(ExamenFailles.Examiner(source).Touches, Preferences.Lire()); }
+        // Sans elle, la liste reste bonne.
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException) { Suivi.NoterErreur("failles", e); return []; }
+    }
+
+    /// <summary>Celles qui corrigent une faille d'abord.</summary>
+    internal void Ranger(IReadOnlyList<MiseAJour> liste, IReadOnlyList<LogicielTouche> touches)
+    {
+        Paquets.Clear();
+        var lignes = liste.Select(p => new MiseAJourVM(p)).ToList();
+        foreach (var l in lignes)
+            l.Rapprocher(touches);
+        foreach (var l in lignes.OrderByDescending(l => l.EstUrgente).ThenByDescending(l => l.Faille.Length > 0).ThenBy(l => l.Nom, StringComparer.CurrentCultureIgnoreCase))
+            Paquets.Add(l);
+        Signaler(nameof(ADesCorrectifs));
+        int correctifs = Paquets.Count(p => p.Faille.Length > 0);
+        Resume = liste.Count == 0
+            ? "Tout est à jour, d'après winget."
+            : $"{Mots.Nombre(liste.Count, "mise à jour disponible", "mises à jour disponibles")}{(correctifs == 0 ? "" : $", dont {Mots.Nombre(correctifs, "corrige", "corrigent")} des failles connues")}. Coche ce que tu veux mettre à jour.";
     }
 
     private void ToutCocher()

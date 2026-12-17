@@ -52,12 +52,28 @@ namespace Hygie.Installateur
         {
             try
             {
-                Attendre("winget.exe", "install --id Microsoft.DotNet.DesktopRuntime.10 --exact --source winget --architecture x64 --silent "
+                Attendre(Winget(), "install --id Microsoft.DotNet.DesktopRuntime.10 --exact --source winget --architecture x64 --silent "
                     + "--accept-source-agreements --accept-package-agreements --disable-interactivity");
             }
             catch (Win32Exception) { }  // pas de winget sur ce PC : le contrôle qui suit le dira
             if (!DotNetPresent())
                 throw new Obstacle(".NET 10 n'a pas pu être installé. Prends « .NET Desktop Runtime 10, x64 » sur la page de Microsoft, installe-le, puis réessaie.");
+        }
+
+        /// <summary>
+        /// En administrateur, winget se prend dans le dossier de son paquet : son raccourci, dans le profil, peut être
+        /// remplacé par n'importe quel programme.
+        /// </summary>
+        private static string Winget()
+        {
+            if (!EstAdministrateur())
+                return "winget.exe";
+            using (var paquets = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications"))
+                return (paquets?.GetSubKeyNames() ?? new string[0])
+                    .Where(n => n.StartsWith("Microsoft.DesktopAppInstaller_", StringComparison.OrdinalIgnoreCase) && n.Contains("_x64__"))
+                    .Select(n => Path.Combine(Programmes, "WindowsApps", n, "winget.exe"))
+                    .LastOrDefault(File.Exists)
+                    ?? throw new Obstacle(".NET 10 manque sur ce PC. Prends « .NET Desktop Runtime 10, x64 » sur la page de Microsoft, installe-le, puis réessaie.");
         }
 
         /// <summary>Demande à l'Hygie ouverte de se fermer ; rend vrai si une Hygie tournait.</summary>
@@ -94,10 +110,12 @@ namespace Hygie.Installateur
                 code = CopierIci(compte, administrateur);
             else
             {
+                var moi = Assembly.GetExecutingAssembly().Location;
                 try
                 {
-                    code = Attendre(Assembly.GetExecutingAssembly().Location,
-                        ArgumentCopier + " " + compte + (administrateur ? " " + ArgumentAdministrateur : ""), elever: true);
+                    // Tenu ouvert : personne ne peut prendre sa place entre la question de Windows et ta réponse.
+                    using (new FileStream(moi, FileMode.Open, FileAccess.Read, FileShare.Read))
+                        code = Attendre(moi, ArgumentCopier + " " + compte + (administrateur ? " " + ArgumentAdministrateur : ""), elever: true);
                 }
                 catch (Win32Exception e) when (e.NativeErrorCode == Refuse)
                 {

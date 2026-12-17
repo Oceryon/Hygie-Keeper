@@ -29,6 +29,7 @@ if (-not (Get-Content -Raw (Join-Path $depot 'src\Hygie.Coeur\Systeme\MiseAJourH
 }
 
 $installateur = & (Join-Path $PSScriptRoot 'construire.ps1') | Select-Object -Last 1
+if (-not (Test-Path (Join-Path $depot 'publication\application\Hygie.Lanceur.exe'))) { throw 'Le lanceur natif manque : une version publiée doit l''avoir.' }
 $annonce = Join-Path $depot 'publication\hygie.json'
 $signature = "$annonce.sig"
 [IO.File]::WriteAllText($annonce, ([ordered]@{

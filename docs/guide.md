@@ -13,7 +13,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ## Par où commencer
 
-1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, nettoyage possible, démarrage, registre. « Voir » mène à la page où agir.
+1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, protections, failles connues, nettoyage possible, démarrage, registre. « Voir » mène à la page où agir.
 2. **Suggestions** : réponds à chacune. « Dans un mois » la repousse, « Ne plus proposer » la fait taire.
 3. **Réglages**, onglet Nettoyage : choisis un jour et une heure, Hygie s'occupe du reste chaque semaine.
 
@@ -77,7 +77,7 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 ### Mises à jour
 
-**Logiciels** : ceux que winget connaît. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. « Arrêter après celle-ci » laisse finir l'installation en cours.
+**Logiciels** : ceux que winget connaît. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. « Arrêter après celle-ci » laisse finir l'installation en cours.
 
 **Pilotes** : ceux que Windows Update propose, avec un point de restauration avant. Le pilote graphique se prend de préférence chez le fabricant ; un bouton y mène.
 
@@ -90,11 +90,28 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 - **Windows** : publicités, données de diagnostic, effets visuels. Décocher remet l'état d'avant.
 - **Jeux** : réglages de jeu, et une session qui ferme les programmes choisis, puis rouvre tout à la fin.
 
+### Sécurité
+
+![Failles connues des logiciels installés](images/securite.png)
+
+Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les laisserait entrer. Le nombre dans le menu compte ce qui demande une action : une faille dont des attaquants se servent, une protection qui manque, un point faible ou une alerte de l'onglet À reconnaître.
+
+- **Failles** : « Chercher les failles » télécharge la liste publique des failles (environ 120 Mo la première fois, 7 Mo par jour ensuite), puis la compare aux logiciels installés. Chacun a sa gravité, la version qui corrige, et un bouton : « Mettre à jour » s'il est connu de winget, sinon sa ligne dans Programmes. « Ignorer » accepte les failles du jour ; une nouvelle fera revenir le logiciel.
+- **Protections** : ce qui est en place et ce qui manque. « Corriger » demande confirmation, et se défait dans Renforcer.
+- **Renforcer** : des défenses de Windows éteintes d'origine. Avec un autre antivirus que Microsoft Defender, les réglages de Defender ne sont pas proposés, ils n'auraient aucun effet.
+- **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer. « Réparer » rend les fichiers aux seuls administrateurs.
+- **À reconnaître** : ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer. Programmes, services et pilotes sans signature, scripts, accroches de Windows, adresses détournées, certificats ajoutés ; en administrateur, les exclusions de Defender aussi. Le plus souvent, c'est toi ou un logiciel choisi : « Je connais » range la ligne. Le triangle orange signale ce qu'un logiciel honnête ne fait pas, comme un programme modifié après sa signature ou une commande cachée.
+- **Attaques** : ce que Windows et Defender ont arrêté depuis trois mois.
+
+![Ce qui se lance tout seul et que Windows ne sait pas attribuer](images/reconnaitre.png)
+
+Une liste vide ne prouve rien : la base ne connaît pas tous les logiciels, et les fiches récentes sont parfois incomplètes. Ceux qu'elle ne connaît pas sont nommés en bas de l'onglet Failles.
+
 ### Supervision
 
 ![Journal de la supervision](images/supervision.png)
 
-46 veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
+Près de cinquante veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
 
 - **Événements** : le journal, par jour, avec filtres. L'engrenage d'une ligne mène au réglage du veilleur.
 - **Semaine** : le bilan, du lundi au dimanche. Ce qui mérite un regard, ce qui a changé, ce qu'Hygie a fait ; les flèches remontent dans le temps.
@@ -112,7 +129,7 @@ Elle ne voit que pendant qu'Hygie tourne. « La laisser tourner en fond » règl
 
 Le premier passage prend ses repères en silence. Les premiers jours, elle apprend : une journée calme ne veut pas dire qu'elle est en panne.
 
-**Internet.** Chaque coupure est notée avec sa durée et, s'il y en a une, la connexion qui a pris le relais. À partir de trois en une heure, une seule alerte, puis un bilan quand c'est fini. Avec une antenne Starlink, Hygie donne aussi la cause, et prévient si le vent ou un choc l'a déplacée, avec le geste pour la remettre. L'alerte s'affiche sur ce PC seulement.
+**Internet.** Chaque coupure est notée avec sa durée et, s'il y en a une, la connexion qui a pris le relais. À partir de trois en une heure, une seule alerte, puis un bilan quand c'est fini. Avec une antenne Starlink, Hygie donne aussi la cause, et prévient si le vent ou un choc l'a déplacée, avec le geste pour la remettre ; sans antenne, Hygie n'en parle nulle part. L'alerte s'affiche sur ce PC seulement.
 
 L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de passages, et Hygie en reprend les coupures. « Copier le relevé » en fait une liste datée à la seconde, à joindre à une réclamation ; le nom du réseau n'y figure pas. Un câble débranché ou un PC éteint ne comptent pas comme une panne.
 

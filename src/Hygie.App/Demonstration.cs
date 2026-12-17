@@ -4,6 +4,7 @@ using Hygie.Coeur.Espace;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Securite;
 using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Supervision;
 using Hygie.Coeur.Surveillance;
@@ -43,6 +44,7 @@ internal static class Demonstration
             new("Mémoire", "2 barrettes, à la vitesse prévue.", Niveau.Bon, "Optimisation"),
             new("Pilote graphique", "À jour.", Niveau.Bon, "Mises à jour"),
             new("TRIM des SSD", "Actif.", Niveau.Bon, "Optimisation"),
+            new("Protections", "Antivirus, pare-feu et défenses de Windows en place.", Niveau.Bon, "Sécurité › Protections"),
             new("Démarrage", "Aucune entrée orpheline.", Niveau.Bon, "Démarrage"),
             new("Mises à jour", "3 logiciels ont une version plus récente.", Niveau.Information, "Mises à jour"),
             new("Nettoyage", "2,4 Go récupérables parmi les catégories cochées.", Niveau.Information, "Nettoyage"),
@@ -97,7 +99,10 @@ internal static class Demonstration
                 accueil.Lecteurs.Add(new LecteurVM(@"D:\", "D: Données", "76 Go libres sur 931 Go", 92, true));
                 accueil.LecteurSysteme = accueil.Lecteurs[0];
                 break;
-            case MisesAJourVM:
+            case MisesAJourVM majs:
+                while (majs.Occupe)
+                    await Task.Delay(100);
+                majs.Ranger([.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget")], Securite().Failles!.Touches);
                 VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
                 break;
             case ProgrammesVM programmes:
@@ -108,11 +113,54 @@ internal static class Demonstration
                     programmes.Programmes.Add(p);
                 programmes.Resume = "11 programmes installés, 58 Go. 3 à revoir.";
                 break;
+            case SecuriteVM securite:
+                securite.Montrer(Securite(), Paquets, Inconnus());
+                securite.Touches[0].EstOuvert = true;
+                break;
             case EspaceVM espace:
                 espace.Racine = @"D:\";
                 espace.Montrer(Disque());
                 break;
         }
+    }
+
+    private static readonly IReadOnlyList<MiseAJour> Paquets =
+        [new("Navigateur Libre", "Boussole.Navigateur", "128.0", "129.1", "winget"), new("Atelier Vidéo", "StudioExemple.Atelier", "9.4.1", "9.5", "winget")];
+
+    private static IReadOnlyList<Inconnu> Inconnus() =>
+    [
+        new("a", "Script lancé tout seul : agenda.ps1", @"Par la tâche Sauvegarde de l'agenda. C:\Outils\agenda.ps1",
+            "Ouvre-le dans le Bloc-notes pour voir ce qu'il fait. S'il n'est pas de toi ni d'un logiciel que tu connais, désactive-le dans le Planificateur de tâches de Windows.", Chemin: @"C:\Outils\agenda.ps1"),
+        new("b", "Sans signature : service.exe", @"Se lance avec tous les droits. Par le service Tableau de bord clavier. Il se dit de « Exemple SA », sans preuve. C:\Program Files\Tableau de bord clavier\service.exe",
+            "Beaucoup de petits logiciels honnêtes ne signent pas. Si le nom ne te dit rien, cherche-le sur Internet avant de le garder.", Chemin: @"C:\Program Files\Tableau de bord clavier\service.exe"),
+        new("c", "1 adresse détournée par le fichier hosts", "serveur-maison.exemple vers 192.168.1.20.",
+            "Normal pour un serveur à toi ou un outil de développement. Un site connu dans cette liste mène à une copie piégée.", Chemin: @"C:\Windows\System32\drivers\etc\hosts"),
+    ];
+
+    private static ExamenSecurite Securite()
+    {
+        var jour = DateTime.Today;
+        Faille Une(int numero, double gravite, int jours, string correction, bool exploitee = false, bool rancon = false) => new($"CVE-{jour.Year}-{numero}", gravite, jour.AddDays(-jours), exploitee, rancon, correction);
+        return new(new(jour.AddDays(-20), jour.AddHours(8), 62076, 1850),
+            new([
+                    new("Navigateur Libre", "128.0", false, [Une(90001, 8.8, 6, "129.1", exploitee: true), Une(90002, 8.1, 6, "129.1"), Une(90003, 6.5, 12, "129.0")], "129.1"),
+                    new("Atelier Vidéo", "9.4.1", false, [Une(90004, 7.8, 41, "9.5")], "9.5"),
+                ],
+                Enumerable.Range(1, 12).Select(i => $"Logiciel {i}").ToList(), ["Jeu des Îles", "Lecteur Photo", "Tableau de bord clavier"]),
+            [new("Suite Bureautique 2016", new(2025, 10, 14), "Passe à une version encore corrigée. En attendant, n'ouvre pas de document reçu d'un inconnu.")],
+            [
+                new("Antivirus", Niveau.Bon, "Antivirus Exemple veille, signatures à jour. Microsoft Defender s'est mis en retrait, c'est normal."),
+                new("Pare-feu", Niveau.Bon, "Celui de Windows est actif sur tous les réseaux."),
+                new("Mises à jour de Windows", Niveau.Bon, "Dernier correctif le 9 décembre."),
+                new("Contrôle de compte", Niveau.Alerte, "Affaibli : un programme peut devenir administrateur sans que tu le voies.", Reglage: "sec-autorisation"),
+                new("Chiffrement du disque", Niveau.Information, "C: n'est pas chiffré : qui emporte le PC ou son disque lit tout. Utile d'abord sur un portable ; la clé de récupération se garde ailleurs.", "ms-settings:deviceencryption", "Voir dans Windows"),
+                new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué."),
+            ],
+            [new("Service remplaçable : Tableau de bord clavier", @"C:\Program Files\Tableau de bord clavier\service.exe tourne avec les droits du système, et n'importe quel programme peut le remplacer.",
+                "« Réparer » rend ces fichiers aux seuls administrateurs. Le logiciel marche comme avant ; sa prochaine mise à jour peut rouvrir la porte.", @"C:\Program Files\Tableau de bord clavier\service.exe") { Reparable = true }],
+            [new(Gravite.Attention, "Adresse dangereuse bloquée : cadeau-gratuit.exemple", "Demandée par navigateur.exe.", null, jour.AddDays(-3).AddHours(21.2)),
+             new(Gravite.Alerte, "Menace détectée : Exemple/Essai", "facture.zip, mis en quarantaine.", null, jour.AddDays(-19).AddHours(14.5))],
+            "Antivirus Exemple veille.", new Dictionary<string, bool> { ["pua"] = true });
     }
 
     public static IReadOnlyList<CoupurePassee> Coupures()

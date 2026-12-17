@@ -104,7 +104,7 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
         var contenu = JsonSerializer.Serialize(_etat, new JsonSerializerOptions { WriteIndented = true });
         foreach (var fichier in new[] { fichierEtat, Copie })
         {
-            File.WriteAllText(fichier + ".tmp", contenu);
+            Hygie.Coeur.Systeme.DossierDonnees.Ecrire(fichier + ".tmp", contenu);
             File.Move(fichier + ".tmp", fichier, overwrite: true);
         }
         Avarie = null;
@@ -231,6 +231,9 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
         EtatOuvert();
         if (!Directory.Exists(dossier.Chemin))
             throw new DirectoryNotFoundException(dossier.Chemin);
+        // La liste est dans le profil : un programme a pu y ajouter un dossier de Windows.
+        if (!Broyeur.EstAutorise(dossier.Chemin))
+            throw new InvalidOperationException($"{dossier.Chemin} : Hygie ne change pas les droits de ce dossier.");
         Laisses = [];
         Exception? refus = null;
         if (dossier.Chiffre && proteger)

@@ -207,6 +207,7 @@ public sealed class SondeAntenne(Contexte contexte, Func<EtatAntenne?> lire, Act
             _hors = null;
             return [];
         }
+        bool premiere = !_connue;
         (_connue, _sansReponse) = (true, 0);
         var avant = _memoire;
         var vus = etat.Alertes.Except(_memoire.Alertes).Select(a => new Vu(Gravite.Attention, $"Antenne Starlink : {a}", "C'est elle qui le signale.")).ToList();
@@ -214,7 +215,8 @@ public sealed class SondeAntenne(Contexte contexte, Func<EtatAntenne?> lire, Act
         // Motorisée, elle bouge d'elle-même ; perdue, elle ne sait pas où elle vise.
         if (etat is { Motorisee: false, Fiable: true } && Comparer(etat, maintenant) is { } vu)
             vus.Add(vu);
-        if (_memoire != avant)
+        // Dès la première réponse, même sans rien à retenir : c'est à ce fichier qu'Hygie sait qu'il y a une antenne ici.
+        if (premiere || _memoire != avant)
             contexte.Garder(_memoire);
         return vus;
     }

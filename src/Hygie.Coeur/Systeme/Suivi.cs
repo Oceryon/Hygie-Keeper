@@ -223,8 +223,9 @@ public static class Suivi
             Directory.CreateDirectory(Dossier);
             Oublier(maintenant);
             Fichier = Path.Combine(Dossier, $"hygie-{maintenant:yyyyMMdd-HHmmss}-{_mode}-{Environment.ProcessId}.log");
-            _ecrivain = new StreamWriter(new FileStream(Fichier, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete),
+            _ecrivain = new StreamWriter(DossierDonnees.Ouvrir(Fichier, FileShare.ReadWrite | FileShare.Delete),
                 new UTF8Encoding(encoderShouldEmitUTF8Identifier: true)) { AutoFlush = true };
+            _ecrivain.BaseStream.Seek(0, SeekOrigin.End);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

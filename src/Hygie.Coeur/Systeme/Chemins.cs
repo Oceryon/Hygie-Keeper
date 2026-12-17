@@ -72,12 +72,13 @@ public readonly record struct IdentiteFichier(uint Volume, ulong Numero, uint No
         {
             // Aucun droit demandé sur le contenu : un fichier ouvert ailleurs répond quand même.
             using var fichier = CreateFile(chemin, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
-            return !fichier.IsInvalid && GetFileInformationByHandle(fichier, out var i)
-                ? new IdentiteFichier(i.Volume, ((ulong)i.NumeroHaut << 32) | i.NumeroBas, i.Noms)
-                : null;
+            return fichier.IsInvalid ? null : Lire(fichier);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
+
+    public static IdentiteFichier? Lire(SafeFileHandle fichier) => GetFileInformationByHandle(fichier, out var i)
+        ? new IdentiteFichier(i.Volume, ((ulong)i.NumeroHaut << 32) | i.NumeroBas, i.Noms) : null;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct BY_HANDLE_FILE_INFORMATION

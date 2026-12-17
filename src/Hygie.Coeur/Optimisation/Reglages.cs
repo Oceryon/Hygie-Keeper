@@ -73,9 +73,10 @@ public sealed class GestionnaireReglages(SourcesRegistre sources, string? fichie
         var memoire = LireMemoire();
         var avant = memoire.GetValueOrDefault(reglage.Id)
             ?? reglage.Valeurs.Select(v => new ValeurAvant(v.Machine, v.Cle, v.Nom, null, false)).ToList();
-        foreach (var v in avant)
+        // Le fichier est dans le profil : il ne peut faire écrire que là où ce réglage écrit, et seulement un nombre ou un texte.
+        foreach (var v in avant.Where(v => reglage.Valeurs.Any(r => r.Machine == v.Machine && r.Cle == v.Cle && r.Nom == v.Nom)))
         {
-            if (v.Texte is null)
+            if (v.Texte is null || v.EstNombre && !int.TryParse(v.Texte, CultureInfo.InvariantCulture, out _))
             {
                 using var cle = Racine(v.Machine).OpenSubKey(v.Cle, writable: true);
                 cle?.DeleteValue(v.Nom, throwOnMissingValue: false);
@@ -116,7 +117,7 @@ public sealed class GestionnaireReglages(SourcesRegistre sources, string? fichie
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_fichier)!);
         var temporaire = _fichier + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(memoire, Options));
+        Hygie.Coeur.Systeme.DossierDonnees.Ecrire(temporaire, JsonSerializer.Serialize(memoire, Options));
         File.Move(temporaire, _fichier, overwrite: true);
     }
 }
@@ -133,10 +134,17 @@ public static class CatalogueReglages
     private const string Stockage = "Assistant de stockage";
     public const string Jeux = "Jeux";
 
+    /// <summary>Ceux-là se trouvent dans la page Sécurité. Ils remettent une protection ou en ajoutent une ; aucun n'en retire.</summary>
+    public const string Securite = "Sécurité";
+
     private const string Contenus = @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager";
     private const string Avance = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
     private const string Assistant = @"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy";
     private const string Enregistreur = @"Software\Microsoft\Windows\CurrentVersion\GameDVR";
+
+    private const string Autorisations = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System";
+
+    private static ValeurReglage M(string cle, string nom, object voulue, object? origine = null, Func<object, bool>? accepte = null) => new(true, cle, nom, voulue, origine, accepte);
 
     private static ValeurReglage U(string cle, string nom, object voulue, object? origine = null) => new(false, cle, nom, voulue, origine);
 
@@ -194,5 +202,40 @@ public static class CatalogueReglages
         new("jeu-enregistrement", Jeux, "Pas d'enregistrement vidéo par la Game Bar",
             "Coupe l'enregistrement en arrière-plan, qui coûte des images par seconde. La Game Bar ne filme plus du tout ; AMD ou NVIDIA le font encore par leur propre logiciel.",
             [U(Enregistreur, "HistoricalCaptureEnabled", 0, 0), U(Enregistreur, "AppCaptureEnabled", 0, 1), U(@"System\GameConfigStore", "GameDVR_Enabled", 0, 1)]),
+
+        new("sec-autorisation", Securite, "Windows demande avant tout geste d'administrateur",
+            "Le contrôle de compte, avec sa question posée sur un écran à part, qu'aucun programme ne peut cliquer à ta place.",
+            [M(Autorisations, "EnableLUA", 1, 1), M(Autorisations, "PromptOnSecureDesktop", 1, 1), M(Autorisations, "ConsentPromptBehaviorAdmin", 5, 5, v => v is 1 or 2 or 3 or 4)],
+            "S'il était entièrement coupé, il revient après un redémarrage."),
+        new("sec-lsa", Securite, "Mots de passe de Windows hors de portée",
+            "Le programme qui tient tes identifiants ouverts (LSA) refuse d'être lu par les autres, administrateurs compris : les lire est le premier geste d'un pirate entré sur un PC.",
+            [M(@"SYSTEM\CurrentControlSet\Control\Lsa", "RunAsPPL", 2, null, v => v is 1)], "Prend effet après un redémarrage."),
+        new("sec-wdigest", Securite, "Pas de mot de passe en clair en mémoire",
+            "Un vieux mode de connexion (WDigest) garde le mot de passe lisible. Éteint dans Windows depuis longtemps, les outils de piratage le rallument.",
+            [M(@"SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest", "UseLogonCredential", 0, 0)]),
+        new("sec-pilotes", Securite, "Pilotes vulnérables refusés",
+            "Windows refuse les pilotes connus pour leurs failles, que les rançongiciels installent pour éteindre l'antivirus. Un vieil utilitaire de carte mère peut cesser de marcher.",
+            [M(@"SYSTEM\CurrentControlSet\Control\CI\Config", "VulnerableDriverBlocklistEnable", 1, 1)], "Prend effet après un redémarrage."),
+        new("sec-processeur", Securite, "Protections du processeur (Spectre, Meltdown)",
+            "Des « accélérateurs » les coupent pour gagner quelques images par seconde ; une page web peut alors tenter de lire la mémoire.",
+            [M(@"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "FeatureSettingsOverride", 0, 0, v => v is int n && (n & 3) == 0)], "Prend effet après un redémarrage."),
+        new("sec-installations", Securite, "Pas d'installation en administrateur sans le demander",
+            "Un réglage d'entreprise (AlwaysInstallElevated) laisse n'importe quel fichier .msi s'installer avec tous les droits.",
+            [M(@"SOFTWARE\Policies\Microsoft\Windows\Installer", "AlwaysInstallElevated", 0, 0)]),
+        new("sec-smb1", Securite, "Pas de partage réseau à l'ancienne (SMB 1)",
+            "La porte d'entrée de WannaCry en 2017. Seuls de très vieux disques réseau et copieurs en ont encore besoin.",
+            [M(@"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters", "SMB1", 0, 0)], "Prend effet après un redémarrage."),
+        new("sec-bureau", Securite, "Bureau à distance : mot de passe avant tout écran",
+            "Sans cela, l'écran de connexion de ce PC s'affiche chez n'importe qui, et ses failles avec lui.",
+            [M(@"SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp", "UserAuthentication", 1, 1)]),
+        new("sec-llmnr", Securite, "Ne pas demander les noms à tout le réseau",
+            "Quand un nom est introuvable, Windows le demande à tous les appareils du réseau (LLMNR) : sur un Wi-Fi public, un inconnu répond et récolte de quoi deviner ton mot de passe. Chez toi, un vieil appareil peut ne plus se trouver par son nom.",
+            [M(@"SOFTWARE\Policies\Microsoft\Windows NT\DNSClient", "EnableMulticast", 0, 1)], "Prend effet après un redémarrage."),
+        new("sec-autorun", Securite, "Rien ne s'ouvre tout seul en branchant une clé",
+            "Plus de lecture automatique, quel que soit l'appareil : la clé s'ouvre dans l'Explorateur quand tu le décides.",
+            [M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoDriveTypeAutoRun", 255, 145)], "Prend effet à la prochaine ouverture de session."),
+        new("sec-macros", Securite, "Macros refusées dans les documents venus d'Internet",
+            "Word, Excel et PowerPoint (2016 et suivants) n'exécutent plus les macros d'un fichier reçu ou téléchargé, sans proposer de passer outre. Tes propres macros marchent toujours.",
+            [.. new[] { "word", "excel", "powerpoint" }.Select(a => U($@"Software\Policies\Microsoft\Office\16.0\{a}\Security", "blockcontentexecutionfrominternet", 1))], ExigeAdmin: true),
     ];
 }

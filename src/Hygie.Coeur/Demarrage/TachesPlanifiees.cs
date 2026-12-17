@@ -66,9 +66,16 @@ public static class TachesPlanifiees
         dynamic tache = repertoire.GetTask(nom);
         string xml = tache.Xml;
         var sauvegarde = Hygie.Coeur.Systeme.Sauvegardes.NouveauFichier("tache-" + nom, ".xml");
-        File.WriteAllText(sauvegarde, xml, System.Text.Encoding.Unicode);
+        Hygie.Coeur.Systeme.DossierDonnees.EcrireSauvegarde(sauvegarde, xml);
         repertoire.DeleteTask(nom, 0);
         return sauvegarde;
+    }
+
+    /// <summary>Passe à <paramref name="recevoir"/> toutes les tâches lisibles, hors celles de Windows.</summary>
+    internal static void Parcourir(Action<dynamic> recevoir)
+    {
+        if (Connecter() is { } service)
+            Parcourir(service.GetFolder("\\"), new Action<object>(t => recevoir(t)));
     }
 
     private static dynamic? Connecter()

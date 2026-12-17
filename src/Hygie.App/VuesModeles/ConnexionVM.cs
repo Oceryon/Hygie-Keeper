@@ -107,7 +107,9 @@ public sealed class ConnexionVM : ObservableObject
         Causes = HistoriqueConnexion.Causes(_montrees);
         TitreBarres = Periode.Valeur == Annee ? "Temps de coupure par mois" : "Temps de coupure par jour";
         Origine = (_depuis is { } d ? $"Connu depuis le {d.ToString("d MMMM yyyy", Francais)}. " : "")
-            + "L'heure et la durée viennent du journal de Windows ; la cause, d'une antenne Starlink interrogée sur le moment, donc seulement quand Hygie tournait. Un câble débranché ou un PC éteint ne comptent pas.";
+            + "L'heure et la durée viennent du journal de Windows"
+            + (AntenneStarlink.EstConnue ? " ; la cause, de l'antenne Starlink interrogée sur le moment, donc seulement quand Hygie tournait" : "")
+            + ". Un câble débranché ou un PC éteint ne comptent pas.";
         Barres = Dessiner(debut);
         foreach (var nom in (string[])[nameof(Nombre), nameof(Jours), nameof(Total), nameof(SansRelais), nameof(PlusLongue), nameof(DatePlusLongue), nameof(Causes), nameof(TitreBarres), nameof(Origine)])
             Signaler(nom);

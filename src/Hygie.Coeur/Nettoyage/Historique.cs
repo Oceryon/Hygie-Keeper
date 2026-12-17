@@ -20,7 +20,7 @@ public static class Historique
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
-            File.AppendAllText(Fichier,
+            Hygie.Coeur.Systeme.DossierDonnees.Ajouter(Fichier,
                 $"{DateTime.Now.ToString("s", CultureInfo.InvariantCulture)}\t{origine.Replace('\t', ' ')}\t{octets}\t{elements}\n");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

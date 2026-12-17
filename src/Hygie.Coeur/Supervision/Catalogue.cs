@@ -79,7 +79,7 @@ public static partial class CatalogueSupervision
                 var fichier = c.Apres.Length == 0 ? "" : Releves.Parties(c.Apres)[^1];
                 return c.Nature switch
                 {
-                    NatureChangement.Apparu => new(Gravite.Attention, $"Nouveau {genre} : {c.Cle}", fichier),
+                    NatureChangement.Apparu => new(Gravite.Attention, $"Nouveau {genre} : {c.Cle}", Signe(Hygie.Coeur.Securite.PointsFaibles.Complet(fichier, genre == "pilote"))),
                     NatureChangement.Disparu => new(Gravite.Information, $"{Majuscule(genre)} retiré : {c.Cle}"),
                     NatureChangement.Revenu => new(Gravite.Information, $"{Majuscule(genre)} de retour : {c.Cle}", fichier),
                     _ => new(Gravite.Information, $"{Majuscule(genre)} modifié : {c.Cle}", fichier),
@@ -135,10 +135,17 @@ public static partial class CatalogueSupervision
                     : x.Apres == Releves.Actif ? new(Gravite.Information, $"{x.Cle} : de nouveau actif")
                     : new(Gravite.Alerte, $"{x.Cle} : coupé", "Si ce n'est pas toi, rallume-le dans Sécurité Windows."),
                 auDepart: (cle, valeur) => valeur == Releves.Coupe ? new(Gravite.Attention, $"{cle} : coupé", "C'était déjà ainsi quand la supervision a commencé.") : null))
-            { NotifieDOrigine = true },
-        new("defender", Securite, "Menaces vues par l'antivirus", "Ce que Microsoft Defender détecte, ce qu'il en fait, et les exclusions qu'on lui ajoute.", Minute,
+            { NotifieDOrigine = true, Page = "Sécurité › Protections" },
+        new("defender", Securite, "Menaces vues par l'antivirus", "Ce que Microsoft Defender détecte ou bloque, ce qu'il en fait, et les exclusions qu'on lui ajoute. Sans effet à côté d'un autre antivirus, qui prévient lui-même.", Minute,
             c => new SondeJournal(c, "Microsoft-Windows-Windows Defender/Operational",
-                SondeJournal.Filtre(("Microsoft-Windows-Windows Defender", [1116, 1117, 5001, 5007, 5010, 5012])), Defender)) { NotifieDOrigine = true },
+                SondeJournal.Filtre(("Microsoft-Windows-Windows Defender", [.. Hygie.Coeur.Securite.AttaquesBloquees.NumerosDefender, 5001, 5007, 5010, 5012])), Defender)) { NotifieDOrigine = true, Page = "Sécurité › Attaques" },
+        new("exploitation", Securite, "Failles qu'on essaie d'utiliser", "Windows a arrêté une technique d'exploitation dans un programme, ou refusé un pilote dangereux. Rare : à prendre au sérieux.", Minute,
+            c => new SondesReunies(
+                new SondeJournal(c, Hygie.Coeur.Securite.AttaquesBloquees.Exploitation, Hygie.Coeur.Securite.AttaquesBloquees.FiltreExploitation, Hygie.Coeur.Securite.AttaquesBloquees.Decrire),
+                new SondeJournal(c.Annexe, Hygie.Coeur.Securite.AttaquesBloquees.Pilotes, Hygie.Coeur.Securite.AttaquesBloquees.FiltrePilotes, Hygie.Coeur.Securite.AttaquesBloquees.Decrire)))
+            { NotifieDOrigine = true, Page = "Sécurité › Attaques" },
+        Etat("failles", Securite, "Failles de tes logiciels", "Une faille connue vient toucher un logiciel installé ici, ou des attaquants se mettent à s'en servir. Demande la base de failles de la page Sécurité, prise une première fois.",
+            Horaire, Releves.Failles, Faille, rapprocher: (c, avant, _) => avant.ContainsKey(Releves.BasePresente) ? c : null) with { NotifieDOrigine = true, Page = "Sécurité" },
         new("capteurs", Securite, "Caméra, micro, position, écran", "Quelle application s'en sert, quand et combien de temps. La première fois d'une application est soulignée ; les suivantes font une ligne du journal.", DemiMinute,
             c => new SondeEtat(c, Releves.UsagesDesCapteurs, Capteur)) { NotifieDOrigine = true },
         new("ecoute", Securite, "Programme ouvert au réseau", "Un programme qui n'attendait personne se met à accepter des connexions venues d'ailleurs. Les trois premiers jours servent à connaître les habitués.", Courant,
@@ -200,15 +207,15 @@ public static partial class CatalogueSupervision
             { NotifieDOrigine = true, NecessiteAdmin = true, SeuilDOrigine = 65, Seuils = [50, 55, 60, 65, 70], Unite = "°C" },
         new("appareils", Pannes, "Appareils branchés", "USB et écrans branchés, Bluetooth associé. Un appareil jamais vu se distingue des habitués.", Rapide,
             c => new SondeAppareils(c, Releves.Appareils)),
-        new("internet", Pannes, "Coupures d'Internet", "Chaque coupure, sa durée, la connexion qui prend le relais, et sa cause si une antenne Starlink la donne. Une alerte à partir de ce nombre en une heure, puis un bilan. C'est l'avis de Windows : Hygie n'envoie rien pour le savoir.", Rapide, c =>
+        new("internet", Pannes, "Coupures d'Internet", "Chaque coupure, sa durée, la connexion qui prend le relais, et sa cause quand l'équipement sait la dire. Une alerte à partir de ce nombre en une heure, puis un bilan. C'est l'avis de Windows : Hygie n'envoie rien pour le savoir.", Rapide, c =>
             {
                 var journal = new JournalConnexions(Releves.Connecte);
                 return new SondeCoupures(c, journal.Depuis, JournalConnexions.Actifs,
                     // Seule une antenne déjà reconnue est interrogée : ailleurs, la question n'aurait pas de sens.
                     (debut, fin) => c.Mesures.Antenne.Vue is null ? "" : SondeCoupures.CauseParmi(c.Mesures.Antenne.Coupures(), debut, fin), journal.Compter, Produit.DonneesDEssai ? null : HistoriqueConnexion.Noter);
             }) { NotifieDOrigine = true, SeuilDOrigine = 3, Seuils = [2, 3, 5, 10], Unite = "coupures" },
-        new("antenne", Pannes, "Antenne Starlink déplacée", "L'antenne ne vise plus où elle visait, de plus de cet angle : coup de vent, choc, fixation qui lâche. Hygie lui demande son état sur le réseau local, sans rien régler ni demander où elle se trouve. Sans antenne, ce veilleur ne fait rien.", Minute,
-            c => new SondeAntenne(c, c.Mesures.Antenne.Lire, c.Mesures.Antenne.Oublier)) { NotifieDOrigine = true, SeuilDOrigine = 5, Seuils = [3, 5, 10, 20], Unite = "°" },
+        new("antenne", Pannes, "Antenne Starlink déplacée", "L'antenne ne vise plus où elle visait, de plus de cet angle : coup de vent, choc, fixation qui lâche. Hygie lui demande son état sur le réseau local, sans rien régler ni demander où elle se trouve.", Minute,
+            c => new SondeAntenne(c, c.Mesures.Antenne.Lire, c.Mesures.Antenne.Oublier)) { NotifieDOrigine = true, SeuilDOrigine = 5, Seuils = [3, 5, 10, 20], Unite = "°", Utile = () => AntenneStarlink.EstConnue },
         new("marche", Pannes, "Marche, arrêt et veille", "À quelle heure le PC s'est allumé, éteint, endormi et réveillé.", Minute,
             c => new SondeJournal(c, "System", SondeJournal.Filtre(("Microsoft-Windows-Kernel-General", [12, 13]), ("Microsoft-Windows-Kernel-Power", [42]), ("Microsoft-Windows-Power-Troubleshooter", [1])),
                 e => new(Gravite.Information, e.Id switch { 12 => "PC allumé", 13 => "PC éteint", 42 => "PC mis en veille", _ => "PC sorti de veille" }))),

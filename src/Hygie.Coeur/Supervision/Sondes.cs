@@ -8,6 +8,20 @@ public enum NatureChangement { Apparu, Disparu, Modifie, Revenu }
 
 public sealed record Changement(NatureChangement Nature, string Cle, string Avant, string Apres);
 
+/// <summary>Plusieurs sondes pour un même veilleur ; chacune a son fichier d'état.</summary>
+public sealed class SondesReunies(params Sonde[] sondes) : Sonde
+{
+    public override bool ARelire => sondes.Any(s => s.ARelire);
+
+    public override IEnumerable<Vu> Observer(DateTime maintenant) => sondes.SelectMany(s => s.Observer(maintenant)).ToList();
+
+    public override void Dispose()
+    {
+        foreach (var sonde in sondes)
+            sonde.Dispose();
+    }
+}
+
 /// <summary>
 /// Compare un état de Windows au précédent, gardé sur le disque : ce qui a changé pendant que l'application était
 /// fermée se voit donc aussi. Le premier passage ne fait que prendre ses repères.

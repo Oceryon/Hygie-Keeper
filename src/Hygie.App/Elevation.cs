@@ -35,7 +35,7 @@ public static class Elevation
 
     private static Process? Demander(string arguments)
     {
-        try { return Process.Start(new ProcessStartInfo(Environment.ProcessPath!, arguments) { UseShellExecute = true, Verb = "runas" }); }
+        try { return Process.Start(new ProcessStartInfo(OuvertureAdministrateur.Lanceur(Environment.ProcessPath!), arguments) { UseShellExecute = true, Verb = "runas" }); }
         catch (Win32Exception) { return null; }  // refusé dans la fenêtre de Windows : on reste tel quel
     }
 }

@@ -36,6 +36,12 @@ public sealed record Veilleur(string Id, string Groupe, string Nom, string Descr
     /// <summary>Page d'Hygie où agir sur ce que ce veilleur signale ; vide s'il n'y en a pas.</summary>
     public string Page { get; init; } = "";
 
+    /// <summary>Faux pour un veilleur qui n'a rien à surveiller sur ce PC ; nul, il sert partout.</summary>
+    internal Func<bool>? Utile { get; init; }
+
+    /// <summary>Un veilleur que l'utilisateur a réglé reste montré : il doit pouvoir revenir dessus.</summary>
+    public bool EstMontre(Preferences p) => Utile is null || p.Veilleurs.ContainsKey(Id) || Utile();
+
     public ReglageVeilleur DOrigine => new(ActifDOrigine, NotifieDOrigine, SeuilDOrigine);
 
     public ReglageVeilleur Reglage(Preferences p)
@@ -83,7 +89,7 @@ public sealed class Contexte(string dossier, string id, Func<int> seuil, Mesures
     {
         Directory.CreateDirectory(dossier);
         var temporaire = Fichier + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(etat));
+        Hygie.Coeur.Systeme.DossierDonnees.Ecrire(temporaire, JsonSerializer.Serialize(etat));
         File.Move(temporaire, Fichier, overwrite: true);
     }
 

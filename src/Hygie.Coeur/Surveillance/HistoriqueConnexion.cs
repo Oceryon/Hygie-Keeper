@@ -124,7 +124,7 @@ public static class HistoriqueConnexion
             if (!ensemble.SequenceEqual(gardees))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
-                File.WriteAllLines(Fichier + ".tmp", ensemble.Select(c => JsonSerializer.Serialize(c, EnClair)));
+                Hygie.Coeur.Systeme.DossierDonnees.EcrireLignes(Fichier + ".tmp", ensemble.Select(c => JsonSerializer.Serialize(c, EnClair)));
                 File.Move(Fichier + ".tmp", Fichier, overwrite: true);
             }
             return ensemble;

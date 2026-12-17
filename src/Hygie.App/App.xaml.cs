@@ -20,6 +20,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        Blindage.Poser();
         var arguments = OuvertureAdministrateur.Recevoir(e.Args, out bool parTache);
         bool Demande(string argument) => arguments.Contains(argument, StringComparer.OrdinalIgnoreCase);
 
@@ -52,20 +53,23 @@ public partial class App : Application
             Shutdown(InstanceUnique.FaireQuitter(TimeSpan.FromSeconds(15)) ? 0 : 1);
             return;
         }
-        if (!Produit.DonneesDEssai)
-            Migrer();
-        if (Demande(Migration.Argument) || Demande(Installation.ArgumentInscrire))
+        if (Demande(Installation.ArgumentInscrire))
         {
-            // Lancé par l'installateur : la reprise de NettoyeurPC est faite, reste à se déclarer à Windows.
-            if (Demande(Installation.ArgumentInscrire))
-            {
-                Installation.Inscrire(Environment.ProcessPath!);
-                Installation.Rattacher(Environment.ProcessPath!);
-                Installation.PoserRaccourci(Environment.ProcessPath!);
-            }
+            // Lancé par l'installateur, pour se déclarer à Windows.
+            Installation.Inscrire(Environment.ProcessPath!);
+            Installation.Rattacher(Environment.ProcessPath!);
+            Installation.PoserRaccourci(Environment.ProcessPath!);
             Shutdown(0);
             return;
         }
+        if (Privileges.EstAdministrateur())
+            try { DossierDonnees.Ancrer(Produit.Donnees); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(ex.Message, Produit.Nom, MessageBoxButton.OK, MessageBoxImage.Error);
+                Shutdown(1);
+                return;
+            }
         if (Demande(NettoyagePlanifie.Argument))
         {
             // Lancé par la tâche planifiée : pas de fenêtre, pas de question, un journal et l'historique.
@@ -107,9 +111,15 @@ public partial class App : Application
             Shutdown(0);
             return;
         }
+        if (!Produit.DonneesDEssai && Privileges.EstAdministrateur())
+            _ = Task.Run(() => Sceaux.Ranger(Sauvegardes.Dossier));
         // Planifiés avant la v1.15.1, les passages hebdomadaires n'ont pas encore ces droits : Windows en demanderait à chaque logiciel.
         if (!Produit.DonneesDEssai && OuvertureAdministrateur.Accordee)
-            _ = Task.Run(() => NettoyagePlanifie.Accorder(Environment.ProcessPath!, eleve: true));
+            _ = Task.Run(() =>
+            {
+                OuvertureAdministrateur.Renforcer(Environment.ProcessPath!);
+                NettoyagePlanifie.Accorder(Environment.ProcessPath!, eleve: true);
+            });
         DispatcherUnhandledException += Erreur;
         OuvrirSuivi("fenetre");
         SuiviFenetre.Brancher(this);
@@ -127,13 +137,16 @@ public partial class App : Application
         Theme.Suivre(this);
         _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()), () => Dispatcher.BeginInvoke(QuitterSurDemande));
         Ronde.Demarrer();
-        // Un essai automatique ne demande rien à Codeberg.
+        // Un essai automatique ne demande rien à Internet.
         if (!Produit.DonneesDEssai)
+        {
             VeilleVersion.Demarrer();
+            VeilleFailles.Demarrer();
+        }
         AppliquerZone();
 
         // La fenêtre s'ouvre ici et pas par StartupUri dans App.xaml : WPF refuse de remettre
-        // StartupUri à null, ce qui faisait planter les modes sans fenêtre (--migrer, --nettoyage-auto).
+        // StartupUri à null, ce qui faisait planter les modes sans fenêtre (--inscrire, --nettoyage-auto).
         if (!Demande(Installation.ArgumentZone) || _zone is null)
         {
             int page = Array.IndexOf(arguments, OuvertureAdministrateur.ArgumentPage);
@@ -261,6 +274,7 @@ public partial class App : Application
         _zone?.Dispose();
         Ronde.Arreter();
         VeilleVersion.Arreter();
+        VeilleFailles.Arreter();
         _instance?.Dispose();
         Suivi.Fermer($"code {e.ApplicationExitCode}");
         base.OnExit(e);
@@ -313,32 +327,13 @@ public partial class App : Application
         }
     }
 
-    /// <summary>Reprend une installation de NettoyeurPC (ancien nom) ; une erreur ne bloque pas le démarrage.</summary>
-    private static void Migrer()
-    {
-        try
-        {
-            var faits = Migration.Executer(Environment.ProcessPath!);
-            if (faits.Count == 0)
-                return;
-            using var journal = JournalNettoyage.Ouvrir();
-            journal.Ecrire("# reprise de NettoyeurPC");
-            foreach (var fait in faits)
-                journal.Ecrire(fait);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Journaliser(ex);
-        }
-    }
-
     internal static void Journaliser(Exception ex)
     {
         Suivi.NoterErreur("erreur inattendue", ex);
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FichierErreurs)!);
-            File.AppendAllText(FichierErreurs, $"--- {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n{ex}\n\n");
+            DossierDonnees.Ajouter(FichierErreurs, $"--- {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n{ex}\n\n");
         }
         catch (IOException)
         {

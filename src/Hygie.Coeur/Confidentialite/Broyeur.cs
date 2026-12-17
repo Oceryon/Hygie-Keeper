@@ -62,12 +62,10 @@ public static class Broyeur
     {
         try
         {
-            Ecraser(chemin);
-            var dossier = Path.GetDirectoryName(chemin)!;
-            var anonyme = Path.Combine(dossier, Convert.ToHexString(RandomNumberGenerator.GetBytes(8)));
-            File.Move(chemin, anonyme);
-            File.Delete(anonyme);
-            return true;
+            // Une seule poignée du début à la fin : impossible d'échanger le fichier entre l'écrasement et la suppression.
+            using var flux = Ecraser(chemin);
+            CheminReel.Renommer(flux.SafeFileHandle, Convert.ToHexString(RandomNumberGenerator.GetBytes(8)));
+            return CheminReel.EffacerOuvert(flux.SafeFileHandle);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -75,23 +73,42 @@ public static class Broyeur
         }
     }
 
-    /// <summary>Remplace tout le contenu par des octets aléatoires et force l'écriture sur le disque.</summary>
-    internal static void Ecraser(string chemin)
+    /// <summary>Remplace tout le contenu par des octets aléatoires, force l'écriture sur le disque, et rend le fichier encore ouvert.</summary>
+    internal static FileStream Ecraser(string chemin)
     {
+        const uint Ecrire = 0x40000000, Effacer = 0x10000, LireAttributs = 0x80;
         var info = new FileInfo(chemin);
         if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
             throw new IOException("Lien ou fichier en nuage : refusé.");
-        if (info.IsReadOnly)
+        if (info.IsReadOnly && (!CheminReel.Exige || CheminReel.EstDirect(chemin)))
             info.IsReadOnly = false;
-        using var flux = new FileStream(chemin, FileMode.Open, FileAccess.Write, FileShare.None, TailleBloc, FileOptions.WriteThrough);
-        var bloc = new byte[TailleBloc];
-        for (long reste = flux.Length; reste > 0; reste -= TailleBloc)
+        var poignee = CheminReel.Ouvrir(chemin, Ecrire | Effacer | LireAttributs, partage: 0);
+        if (poignee.IsInvalid)
+            throw new IOException("Fichier occupé ou refusé.");
+        // Écraser ne se rattrape pas : vérifié avec ou sans droits d'administrateur.
+        if (!CheminReel.EstDirect(poignee, chemin) || IdentiteFichier.Lire(poignee) is not { Noms: 1 })
         {
-            int n = (int)Math.Min(reste, TailleBloc);
-            RandomNumberGenerator.Fill(bloc.AsSpan(0, n));
-            flux.Write(bloc, 0, n);
+            poignee.Dispose();
+            throw new IOException("Ce chemin mène ailleurs : refusé.");
         }
-        flux.Flush(flushToDisk: true);
+        var flux = new FileStream(poignee, FileAccess.Write, TailleBloc);
+        try
+        {
+            var bloc = new byte[TailleBloc];
+            for (long reste = flux.Length; reste > 0; reste -= TailleBloc)
+            {
+                int n = (int)Math.Min(reste, TailleBloc);
+                RandomNumberGenerator.Fill(bloc.AsSpan(0, n));
+                flux.Write(bloc, 0, n);
+            }
+            flux.Flush(flushToDisk: true);
+            return flux;
+        }
+        catch
+        {
+            flux.Dispose();
+            throw;
+        }
     }
 
     private static void SupprimerArborescenceVide(DirectoryInfo racine)
@@ -102,7 +119,7 @@ public static class Broyeur
         {
             foreach (var sous in racine.GetDirectories())
                 SupprimerArborescenceVide(sous);
-            racine.Delete(recursive: false);
+            CheminReel.Supprimer(racine.FullName, dossier: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

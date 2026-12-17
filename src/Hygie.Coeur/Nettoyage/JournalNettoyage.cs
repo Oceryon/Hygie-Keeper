@@ -17,7 +17,8 @@ public sealed class JournalNettoyage : IDisposable
     {
         Chemin = chemin;
         // À la suite : deux passages dans la même seconde partagent leur fichier au lieu de s'effacer.
-        _ecrivain = new StreamWriter(chemin, append: true, System.Text.Encoding.UTF8);
+        _ecrivain = new StreamWriter(Systeme.DossierDonnees.Ouvrir(chemin), System.Text.Encoding.UTF8);
+        _ecrivain.BaseStream.Seek(0, SeekOrigin.End);
         _ecrivain.WriteLine($"# Nettoyage du {DateTime.Now:dd/MM/yyyy HH:mm:ss}");
         _ecrivain.WriteLine("# état\toctets\tchemin");
         Systeme.Suivi.Noter("journal", chemin);

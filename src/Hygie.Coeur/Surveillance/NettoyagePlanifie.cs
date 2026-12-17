@@ -91,7 +91,7 @@ public static class NettoyagePlanifie
         declencheur.WeeksInterval = (short)1;
 
         dynamic action = definition.Actions.Create(ActionExecutable);
-        action.Path = executable;
+        action.Path = eleve ? Systeme.OuvertureAdministrateur.Lanceur(executable) : executable;
         action.Arguments = argument;
 
         Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {jour} à {heure} h, {executable} {argument}");
@@ -146,10 +146,12 @@ public static class NettoyagePlanifie
                 dynamic dossier = Dossier();
                 dynamic definition = dossier.GetTask(nom).Definition;
                 int niveau = eleve ? 1 : 0;
-                if ((int)definition.Principal.RunLevel == niveau || (int)definition.Actions.Count != 1
-                    || !string.Equals((string)definition.Actions.Item(1).Path, executable, StringComparison.OrdinalIgnoreCase))
+                var voulu = eleve ? Systeme.OuvertureAdministrateur.Lanceur(executable) : executable;
+                if ((int)definition.Actions.Count != 1 || !Systeme.OuvertureAdministrateur.Vise((string)definition.Actions.Item(1).Path, executable)
+                    || (int)definition.Principal.RunLevel == niveau && string.Equals((string)definition.Actions.Item(1).Path, voulu, StringComparison.OrdinalIgnoreCase))
                     continue;
                 definition.Principal.RunLevel = niveau;
+                definition.Actions.Item(1).Path = voulu;
                 definition.RegistrationInfo.SecurityDescriptor = null;  // sinon l'ancien l'emporte
                 Recreer(dossier, nom, definition, Systeme.OuvertureAdministrateur.Verrou(modifiable: !eleve));
                 Systeme.Suivi.Noter("planificateur", $"« {nom} » passe {(eleve ? "en administrateur" : "avec des droits ordinaires")}");

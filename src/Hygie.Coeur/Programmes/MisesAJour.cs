@@ -12,6 +12,10 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
 
     /// <summary>winget écrit « Unknown » pour un logiciel qui n'a pas déclaré sa version à Windows.</summary>
     public bool VersionConnue => Version.Any(char.IsDigit);
+
+    /// <summary>Vrai si ce paquet est ce programme, par le nom que Windows affiche. winget coupe les noms trop longs par « … ».</summary>
+    public bool Designe(string programme) => Nom.EndsWith('…') ? programme.StartsWith(Nom[..^1], StringComparison.OrdinalIgnoreCase)
+        : programme.Equals(Nom, StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
@@ -42,6 +46,10 @@ public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
 /// </summary>
 public static partial class MisesAJour
 {
+    /// <summary>Un identifiant va dans une ligne de commande : lu dans les préférences, il pourrait y glisser d'autres options.</summary>
+    internal static string Verifie(string id) => Identifiant().IsMatch(id) ? id
+        : throw new InvalidOperationException($"« {id} » n'est pas un identifiant winget.");
+
     private const string Commune = "--disable-interactivity --accept-source-agreements";
 
     public static async Task<IReadOnlyList<MiseAJour>> ListerAsync(CancellationToken jeton = default)
@@ -75,7 +83,7 @@ public static partial class MisesAJour
     public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
     {
         // Sans --include-unknown, winget liste un logiciel de version inconnue mais refuse de le mettre à jour.
-        var (code, sortie) = await LancerAsync($"upgrade --id \"{id}\" --exact --include-unknown --silent --accept-package-agreements {Commune}", jeton);
+        var (code, sortie) = await LancerAsync($"upgrade --id \"{Verifie(id)}\" --exact --include-unknown --silent --accept-package-agreements {Commune}", jeton);
         return ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
     }
 
@@ -89,6 +97,7 @@ public static partial class MisesAJour
     internal static async Task<ResultatMiseAJour> ReinstallerAsync(string id, Action<string>? etape, Func<string, Task<(int Code, string Sortie)>> lancer,
         TimeSpan pause, CancellationToken jeton = default)
     {
+        Verifie(id);
         var dossier = Directory.CreateTempSubdirectory("hygie-telechargement-").FullName;
         try
         {
@@ -246,6 +255,9 @@ public static partial class MisesAJour
             return alias;
         throw new InvalidOperationException("winget est introuvable : installe « Programme d'installation d'application » depuis le Microsoft Store.");
     }
+
+    [GeneratedRegex(@"^[\w][^\s""\\/:*?<>|]*$")]
+    private static partial Regex Identifiant();
 
     [GeneratedRegex(@"^-{20,}$")]
     private static partial Regex Tirets();

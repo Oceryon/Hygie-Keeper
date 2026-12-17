@@ -21,14 +21,29 @@ Seule la dernière version est corrigée.
 9. Le nettoyage planifié est plus prudent que le manuel : catégories cochées par défaut seulement, et toute catégorie dont un logiciel est ouvert est sautée.
 10. Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
 
+## Face à un programme malveillant
+
+Hygie administrateur ne doit pas devenir l'escabeau d'un programme qui, lui, n'a aucun droit. Ce que l'utilisateur peut écrire, ce programme le peut aussi : réglages, sauvegardes, variables d'environnement, liens. Hygie s'en méfie donc.
+
+- Avant de supprimer ou d'écrire, elle demande à Windows où mène vraiment le fichier qu'elle tient ouvert. Un dossier échangé contre une jonction entre l'analyse et le nettoyage ne la détourne pas ; un fichier à plusieurs noms (lien physique) n'est jamais réécrit.
+- En administrateur, elle tient ses dossiers de données ouverts : on ne peut ni les renommer ni les remplacer. S'ils mènent déjà ailleurs, elle refuse de s'ouvrir.
+- Chaque sauvegarde prise en administrateur a son empreinte dans une partie du registre réservée aux administrateurs. Une sauvegarde sans ce sceau montre son contenu avant d'être restaurée, et « Annuler » est la réponse par défaut.
+- L'ouverture en administrateur passe par `Hygie.Lanceur.exe`, un programme natif : il retire les variables qui feraient charger un fichier étranger au moteur .NET, avant que celui-ci démarre.
+- Les outils de Windows se lancent par leur chemin complet, jamais par leur seul nom ; les bibliothèques se prennent dans System32 ou le dossier d'Hygie.
+- Un identifiant winget ou une adresse ne part dans une commande qu'après contrôle de sa forme.
+
+Les essais de `AttaquesTests.cs` jouent le rôle de ce programme.
+
 ## Vie privée
 
 Hygie n'envoie rien de ce qu'elle voit sur ton PC. Ses échanges avec Internet :
 
-- winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour ou que tu as planifié des mises à jour ;
+- winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour, que la page Sécurité trouve un logiciel à corriger ou que tu as planifié des mises à jour ;
 - Codeberg, une fois par jour, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, Codeberg voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper ».
 
-Un veilleur interroge l'antenne Starlink de la maison, si elle existe, à l'adresse locale 192.168.100.1. Hygie lit seulement son état et ses dernières coupures : elle ne règle rien, et ne demande ni n'affiche sa position géographique. La question ne franchit pas plus de quatre routeurs ; sans réponse, elle n'est reposée qu'une fois par heure. Couper le veilleur « Antenne Starlink déplacée » arrête tout échange avec elle.
+- le NIST (`nvd.nist.gov`) et la CISA (`cisa.gov`), seulement après ton premier « Chercher les failles », puis une fois par jour. Hygie prend leurs listes entières, les mêmes pour tout le monde, et compare ici : aucun nom de logiciel ne part. « Chaque jour » se coupe dans la page Sécurité. Le bouton « Fiche » ouvre la page d'une faille dans ton navigateur.
+
+Un veilleur interroge l'antenne Starlink de la maison, si elle existe, à l'adresse locale 192.168.100.1. Hygie lit seulement son état et ses dernières coupures : elle ne règle rien, et ne demande ni n'affiche sa position géographique. La question ne franchit pas plus de quatre routeurs ; sans réponse, elle n'est reposée qu'une fois par heure. Si une antenne a répondu, son veilleur apparaît dans la Supervision, et le couper arrête tout échange avec elle.
 
 La supervision ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom de fichier, ni dans le journal ni dans le suivi.
 
@@ -58,6 +73,8 @@ Cette signature ne remplace pas celle que Windows attend. Au premier télécharg
 
 ## Limites à connaître
 
+- La page Sécurité n'est pas un antivirus non plus. Elle ne connaît que les failles publiées, pour les logiciels que la base du NIST nomme clairement ; dans le doute, Hygie préfère ne pas rapprocher deux noms plutôt qu'alerter à tort.
+- « Points faibles » vérifie les droits sur les programmes, pas ce qu'ils contiennent : un fichier déjà remplacé le reste.
 - La supervision n'est pas un antivirus : elle signale, elle ne bloque rien, et elle ne voit que pendant qu'Hygie tourne.
 - Le verrou des Dossiers protégés est une autorisation de Windows : un administrateur la lève. [Étude du chiffrement](docs/etude-chiffrement.md).
 - Le Broyeur ne garantit rien sur un SSD ; la vraie protection y est BitLocker.

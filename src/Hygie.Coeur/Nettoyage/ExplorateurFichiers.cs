@@ -59,20 +59,8 @@ public static class ExplorateurFichiers
     /// <summary>Supprime un fichier s'il le peut ; rend faux sans lever d'exception sinon.</summary>
     public static bool SupprimerFichier(string chemin)
     {
-        try
-        {
-            var fichier = new FileInfo(chemin);
-            if (!fichier.Exists || EstPointAnalyse(fichier.Attributes))
-                return false;
-            if (fichier.IsReadOnly)
-                fichier.IsReadOnly = false;
-            fichier.Delete();
-            return true;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
+        try { return Systeme.CheminReel.Supprimer(chemin); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
     }
 
     /// <summary>
@@ -100,11 +88,9 @@ public static class ExplorateurFichiers
             {
                 if (ageMinimal is { } age && DateTime.UtcNow - sousDossier.CreationTimeUtc < age)
                     continue;
-                if (!sousDossier.EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0 }).Any())
-                {
-                    sousDossier.Delete(recursive: false);
+                if (!sousDossier.EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0 }).Any()
+                    && Systeme.CheminReel.Supprimer(sousDossier.FullName, dossier: true))
                     retires++;
-                }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

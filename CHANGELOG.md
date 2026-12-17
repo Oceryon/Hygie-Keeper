@@ -1,6 +1,39 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.22 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.23 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.23.0 (17/12/2026)
+
+Une page Sécurité, et un audit du code : Hygie s'ouvre en administrateur, elle doit tenir face à un programme malveillant déjà entré sur le PC. Installe cette version dès que possible.
+
+### Ajouté
+
+- Page Sécurité, onglet Failles : les logiciels installés comparés aux failles publiées par le NIST, et à celles que des attaquants utilisent d'après la CISA. Pour chacun, la version qui corrige et le bouton pour y aller. La liste est téléchargée en entier et comparée ici : personne n'apprend quels logiciels tu as. Les logiciels que leur éditeur ne corrige plus sont signalés aussi.
+- Onglet Protections : antivirus, pare-feu, correctifs de Windows, contrôle de compte, démarrage sécurisé, chiffrement… avec quoi faire quand il en manque une.
+- Onglet Renforcer : onze réglages de Windows et trois de Microsoft Defender, tous réversibles. Ceux de Defender ne se proposent que s'il est bien ton antivirus.
+- Onglet Points faibles : services, tâches et dossiers qui tournent avec tous les droits mais que n'importe quel programme peut remplacer. « Réparer » referme la porte quand c'est possible.
+- Onglet À reconnaître : ce qui agit sans que tu le lances et que Windows ne sait pas attribuer. Programmes et pilotes sans signature, scripts, adresses détournées, certificats ajoutés, exclusions de l'antivirus. « Je connais » range la ligne.
+- Onglet Attaques : ce que Windows et Defender ont bloqué depuis trois mois.
+- Page Mises à jour : celles qui corrigent une faille connue passent en tête, et un bouton les coche toutes.
+- Deux veilleurs : une faille connue touche un de tes logiciels, ou Windows arrête une tentative d'exploitation.
+- « Tout vérifier » regarde aussi les protections et les failles connues.
+
+### Modifié
+
+- La supervision dit qui a signé un programme qui s'ajoute au démarrage, aux tâches ou aux services.
+- Sans antenne Starlink à la maison, Hygie n'en parle plus nulle part.
+
+### Sûreté
+
+- Hygie ne suit plus un dossier remplacé en cours de route par un lien vers un autre : elle contrôle le fichier qu'elle tient ouvert, pas seulement son chemin.
+- Ses propres dossiers de données ne peuvent plus être détournés pendant qu'elle tourne en administrateur.
+- Les sauvegardes du registre portent un sceau. Restaurer une sauvegarde modifiée, ou faite par un autre programme, montre son contenu et demande confirmation.
+- En administrateur, Hygie passe par un petit lanceur qui écarte les variables d'environnement capables de lui faire charger un programme étranger.
+- Les outils de Windows se lancent par leur chemin complet, et les bibliothèques ne se cherchent plus dans le dossier courant.
+
+### Retiré
+
+- La reprise des réglages de « NettoyeurPC », l'ancien nom d'Hygie avant sa publication.
 
 ## 1.22.2 (17/12/2026)
 

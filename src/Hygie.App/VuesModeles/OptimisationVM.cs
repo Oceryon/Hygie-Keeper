@@ -19,7 +19,8 @@ public sealed class ReglageVM(Reglage reglage, GestionnaireReglages gestionnaire
     public string Nom => reglage.Nom;
     public string Description => string.Join(" ", new[] { reglage.Description, reglage.Effet }.Where(t => t.Length > 0));
     public bool ADescription => Description.Length > 0;
-    public bool Modifiable => estAdmin || !reglage.NecessiteAdmin;
+    /// <summary>Une protection déjà en place avant Hygie ne se retire pas ici : la décocher affaiblirait le PC.</summary>
+    public bool Modifiable => (estAdmin || !reglage.NecessiteAdmin) && !(reglage.Groupe == CatalogueReglages.Securite && EstApplique && !gestionnaire.EstMemorise(reglage));
 
     public string Etat
     {
@@ -50,9 +51,11 @@ public sealed class ReglageVM(Reglage reglage, GestionnaireReglages gestionnaire
 
     public void Rafraichir()
     {
-        Etat = !Modifiable ? "Administrateur"
-            : gestionnaire.EstMemorise(reglage) ? "Réglé par Hygie"
+        Etat = gestionnaire.EstMemorise(reglage) ? "Réglé par Hygie"
             : EstApplique ? "Déjà en place" : "";
+        if (!estAdmin && reglage.NecessiteAdmin && !(reglage.Groupe == CatalogueReglages.Securite && EstApplique))
+            Etat = "Administrateur";
+        Signaler(nameof(Modifiable));
         Signaler(nameof(EstApplique));
     }
 }
@@ -176,7 +179,7 @@ public sealed class OptimisationVM : Section
 
     public OptimisationVM()
     {
-        _reglages = CatalogueReglages.Tous.Select(r => new ReglageVM(r, _gestionnaire, EstAdmin)).ToList();
+        _reglages = CatalogueReglages.Tous.Where(r => r.Groupe != CatalogueReglages.Securite).Select(r => new ReglageVM(r, _gestionnaire, EstAdmin)).ToList();
         ReglagesWindows = new ListCollectionView(_reglages.Where(r => r.Groupe != CatalogueReglages.Jeux).ToList());
         ReglagesWindows.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ReglageVM.Groupe)));
         ReglagesJeux = _reglages.Where(r => r.Groupe == CatalogueReglages.Jeux).ToList();
@@ -260,7 +263,7 @@ public sealed class OptimisationVM : Section
         EtatDiagnostic = "TRIM en cours…";
         try
         {
-            using var defrag = Process.Start(new ProcessStartInfo("defrag.exe", string.Join(" ", lecteurs) + " /L")
+            using var defrag = Process.Start(new ProcessStartInfo(OutilsWindows.Chemin("defrag.exe"), string.Join(" ", lecteurs) + " /L")
             {
                 UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden,
             })!;

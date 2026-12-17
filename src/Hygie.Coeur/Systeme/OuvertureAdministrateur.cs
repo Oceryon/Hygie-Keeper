@@ -32,6 +32,27 @@ public static class OuvertureAdministrateur
     public static bool DossierSur(string executable) =>
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) is { Length: > 0 } programmes && Chemins.EstDans(Path.GetFullPath(executable), programmes);
 
+    /// <summary>Par où ouvrir Hygie en administrateur : son lanceur natif, ou elle-même si elle a été compilée sans lui.</summary>
+    public static string Lanceur(string executable) =>
+        Path.Combine(Path.GetDirectoryName(executable) ?? "", "Hygie.Lanceur.exe") is var lanceur && File.Exists(lanceur) ? lanceur : executable;
+
+    /// <summary>Vrai si ce chemin, lu dans une tâche, mène à cette Hygie, par son lanceur ou non.</summary>
+    internal static bool Vise(string chemin, string executable) =>
+        new[] { executable, Path.Combine(Path.GetDirectoryName(executable) ?? "", "Hygie.Lanceur.exe") }.Contains(chemin, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Les tâches créées avant la version 1.23 ouvrent Hygie sans passer par son lanceur. À appeler en administrateur.</summary>
+    public static void Renforcer(string executable)
+    {
+        if (Lanceur(executable) == executable)
+            return;
+        try
+        {
+            if (!string.Equals((string)Dossier().GetTask(Nom).Definition.Actions.Item(1).Path, Lanceur(executable), StringComparison.OrdinalIgnoreCase))
+                Activer(executable);
+        }
+        catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException or InvalidOperationException) { Suivi.NoterErreur("administrateur", e); }
+    }
+
     /// <summary>Vrai si la tâche existe, n'a pas été désactivée, et lance bien cet exécutable.</summary>
     public static bool Active(string executable)
     {
@@ -40,7 +61,7 @@ public static class OuvertureAdministrateur
             dynamic tache = Dossier().GetTask(Nom);
             dynamic definition = tache.Definition;
             return (bool)tache.Enabled && (int)definition.Principal.RunLevel == DroitsLesPlusEleves && (int)definition.Actions.Count == 1
-                && string.Equals((string)definition.Actions.Item(1).Path, executable, StringComparison.OrdinalIgnoreCase);
+                && Vise((string)definition.Actions.Item(1).Path, executable);
         }
         catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException) { return false; }
     }
@@ -69,7 +90,7 @@ public static class OuvertureAdministrateur
         definition.Settings.MultipleInstances = 0;        // une relance attend la fin de la précédente
         definition.Settings.Priority = 4;                 // normale ; une tâche tourne sinon au ralenti
         dynamic action = definition.Actions.Create(ActionExecutable);
-        action.Path = executable;
+        action.Path = Lanceur(executable);
         action.Arguments = $"{ArgumentTache} $(Arg0)";
         Suivi.Noter("planificateur", $"enregistre « {Nom} » : {executable}");
         Dossier(service).RegisterTaskDefinition(Nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, Verrou());

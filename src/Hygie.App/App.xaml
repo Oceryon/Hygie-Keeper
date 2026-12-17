@@ -16,6 +16,7 @@
             <DataTemplate DataType="{x:Type vm:BroyeurVM}"><vues:BroyeurVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:EspaceVM}"><vues:EspaceVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SupervisionVM}"><vues:SupervisionVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SecuriteVM}"><vues:SecuriteVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ProtectionVM}"><vues:ProtectionVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:HistoriqueVM}"><vues:HistoriqueVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ReglagesVM}"><vues:ReglagesVue /></DataTemplate>

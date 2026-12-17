@@ -14,7 +14,9 @@ public static class Produit
     /// <summary>Déplace le dossier de données, pour essayer l'application sans toucher aux vraies données.</summary>
     public const string VariableDonnees = "HYGIE_DONNEES";
 
-    public static bool DonneesDEssai { get; } = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(VariableDonnees));
+    /// <remarks>Ignorée par l'Hygie installée quand elle est administrateur : tout programme sait poser une variable, et celle-ci lèverait des précautions.</remarks>
+    public static bool DonneesDEssai { get; } = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(VariableDonnees))
+        && !(Privileges.EstAdministrateur() && OuvertureAdministrateur.DossierSur(Environment.ProcessPath!));
 
     /// <summary>%LocalAppData%\Hygie, sauf essai.</summary>
     public static string Donnees { get; } = DonneesDEssai

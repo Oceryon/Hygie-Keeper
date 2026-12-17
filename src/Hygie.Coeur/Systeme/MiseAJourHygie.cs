@@ -145,14 +145,10 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
             UseShellExecute = false,
             WorkingDirectory = Environment.SystemDirectory,
         };
-        // .NET charge du code désigné par ces variables, que tout programme sans droits sait poser.
-        foreach (var nom in demande.Environment.Keys.Where(EstVariableDotNet).ToList())
+        foreach (var nom in demande.Environment.Keys.Where(VariablesPiegees.EstPiegeuse).ToList())
             demande.Environment.Remove(nom);
         using var processus = Process.Start(demande);
     }
-
-    internal static bool EstVariableDotNet(string nom) =>
-        new[] { "COR_", "CORECLR_", "COMPLUS_", "DOTNET_" }.Any(p => nom.StartsWith(p, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Retire ce que la mise à jour précédente a laissé ; un installateur encore ouvert attendra la prochaine fois.</summary>
     public static void Vider(string dossier)

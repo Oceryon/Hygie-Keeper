@@ -19,6 +19,9 @@ namespace Hygie.Installateur
         [STAThread]
         private static int Main(string[] arguments)
         {
+            // Dans le dossier Téléchargements, n'importe quelle bibliothèque peut attendre à côté de ce programme :
+            // celles de Windows se prennent dans System32.
+            SetDefaultDllDirectories(0x800);
             try
             {
                 if (arguments.Length >= 2 && arguments[0] == Etapes.ArgumentCopier)
@@ -40,5 +43,8 @@ namespace Hygie.Installateur
             new Application().Run(fenetre);
             return fenetre.Reussie ? 0 : 1;
         }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern bool SetDefaultDllDirectories(uint options);
     }
 }

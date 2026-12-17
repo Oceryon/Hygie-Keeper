@@ -52,13 +52,13 @@ public static class MisesAJourPlanifiees
         if (!File.Exists(Journal) || new FileInfo(Journal).Length <= TailleMaximale)
             return;
         var lignes = File.ReadAllLines(Journal);
-        File.WriteAllLines(Journal, lignes.Skip(lignes.Length / 2));
+        Hygie.Coeur.Systeme.DossierDonnees.EcrireLignes(Journal, lignes.Skip(lignes.Length / 2));
     }
 
     private static void Noter(string ligne)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Journal)!);
         Raccourcir();
-        File.AppendAllText(Journal, $"{DateTime.Now:dd/MM/yyyy HH:mm}\t{ligne}\n");
+        Hygie.Coeur.Systeme.DossierDonnees.Ajouter(Journal, $"{DateTime.Now:dd/MM/yyyy HH:mm}\t{ligne}\n");
     }
 }

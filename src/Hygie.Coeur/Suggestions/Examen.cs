@@ -117,7 +117,7 @@ public static class Examen
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
-            File.WriteAllText(Fichier, JsonSerializer.Serialize(resultat));
+            Hygie.Coeur.Systeme.DossierDonnees.Ecrire(Fichier, JsonSerializer.Serialize(resultat));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

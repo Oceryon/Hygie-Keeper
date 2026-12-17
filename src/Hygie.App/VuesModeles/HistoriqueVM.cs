@@ -181,13 +181,22 @@ public sealed class HistoriqueVM : Section
     private async Task RestaurerAsync()
     {
         var s = Sauvegarde!.Sauvegarde;
-        if (MessageBox.Show($"Remettre en place cette sauvegarde ?\n\n{s.Contenu}\n\nCe qui existe aujourd'hui au même endroit prend les valeurs sauvegardées."
+        if (s.Douteuse)
+        {
+            if (MessageBox.Show("Cette sauvegarde ne porte pas le sceau d'Hygie : elle date d'avant la version 1.23, ou un autre programme l'a modifiée. "
+                    + "Restaurée en administrateur, elle écrirait partout où elle le demande.\n\nCe qu'elle contient :\n\n"
+                    + string.Join("\n", s.Detail.Take(15)) + (s.Detail.Count > 15 ? $"\n… et {Mots.Nombre(s.Detail.Count - 15, "autre ligne")}" : "")
+                    + "\n\nSi une de ces lignes ne te dit rien, réponds « Annuler ». La restaurer quand même ?",
+                    "Historique", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK)
+                return;
+        }
+        else if (MessageBox.Show($"Remettre en place cette sauvegarde ?\n\n{s.Contenu}\n\nCe qui existe aujourd'hui au même endroit prend les valeurs sauvegardées."
                 + (s.NecessiteAdmin && !Privileges.EstAdministrateur() ? "\n\nWindows demandera les droits administrateur." : ""),
                 "Historique", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
         try
         {
-            MessageSauvegardes = await Restauration.RestaurerAsync(s)
+            MessageSauvegardes = await Restauration.RestaurerAsync(s, accepteDouteuse: s.Douteuse)
                 ? $"Restauré : {s.Contenu}"
                 : "Élévation refusée : rien n'a été restauré.";
         }
