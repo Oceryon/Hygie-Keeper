@@ -71,6 +71,13 @@ public static class TachesPlanifiees
         return sauvegarde;
     }
 
+    /// <summary>Passe à <paramref name="recevoir"/> toutes les tâches lisibles, hors celles de Windows.</summary>
+    internal static void Parcourir(Action<dynamic> recevoir)
+    {
+        if (Connecter() is { } service)
+            Parcourir(service.GetFolder("\\"), new Action<object>(t => recevoir(t)));
+    }
+
     private static dynamic? Connecter()
     {
         var type = Type.GetTypeFromProgID("Schedule.Service");

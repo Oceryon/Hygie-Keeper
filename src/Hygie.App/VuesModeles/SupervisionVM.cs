@@ -298,7 +298,7 @@ public sealed class SupervisionVM : Section
         _periode = Periodes[1];
         _gravite = Gravites[0];
         _theme = Themes[0];
-        Veilleurs = CatalogueSupervision.Tous.Select(v => new VeilleurVM(v, _preferences)).ToList();
+        Veilleurs = CatalogueSupervision.Tous.Where(v => v.EstMontre(_preferences)).Select(v => new VeilleurVM(v, _preferences)).ToList();
         VeilleursParTheme = Veilleurs.GroupBy(v => v.Groupe).Select(g => new ThemeVM(g.Key, g.ToList(), BasculerGroupe)).ToList();
 
         EffacerCommande = new Commande(Effacer, () => EvenementsParJour.Count > 0);
@@ -471,7 +471,7 @@ public sealed class SupervisionVM : Section
 
     private void BasculerGroupe(string groupe, bool actif) => Regler(p =>
     {
-        foreach (var v in CatalogueSupervision.Tous.Where(v => v.Groupe == groupe))
+        foreach (var v in CatalogueSupervision.Tous.Where(v => v.Groupe == groupe && v.EstMontre(p)))
             v.Regler(p, v.Reglage(p) with { Actif = actif });
     });
 

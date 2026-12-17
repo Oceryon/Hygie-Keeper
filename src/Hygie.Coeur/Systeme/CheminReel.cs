@@ -173,20 +173,67 @@ public static class Emplacement
     /// Vrai si seul un administrateur peut remplacer ce programme, poser un fichier à côté (Windows le chargerait peut-être
     /// avec lui) ou échanger un des dossiers qui y mènent. Dans le doute, faux.
     /// </summary>
-    public static bool EstProtege(string programme)
+    public static bool EstProtege(string programme) => Juger(programme) == true;
+
+    /// <summary>Vrai si un programme sans droits peut prendre sa place. Dans le doute, faux aussi : on n'accuse pas sans preuve.</summary>
+    public static bool EstRemplacable(string programme) => Juger(programme) == false;
+
+    /// <summary>
+    /// Rend le programme, et les fichiers de son dossier, aux seuls administrateurs : ils reprennent les droits du dossier
+    /// qui les contient. Refuse si un de ces dossiers est lui-même ouvert, car le geste ne servirait à rien.
+    /// </summary>
+    /// <returns>Le nombre de fichiers repris.</returns>
+    /// <exception cref="InvalidOperationException">Le dossier lui-même est modifiable.</exception>
+    public static int Reprendre(string programme) => Reprendre(programme, new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null));
+
+    internal static int Reprendre(string programme, SecurityIdentifier maitre)
+    {
+        var dossier = Path.GetDirectoryName(Path.GetFullPath(programme))!;
+        if (!PeutReprendre(programme))
+            throw new InvalidOperationException($"{dossier} est lui-même ouvert aux programmes sans droits : c'est à l'installateur de ce logiciel de le corriger.");
+        int repris = 0;
+        foreach (var fichier in new DirectoryInfo(dossier).EnumerateFiles().Where(f => !f.Attributes.HasFlag(FileAttributes.ReparsePoint)))
+        {
+            if (DroitsSurs(fichier.GetAccessControl(Parties), Creer | Retirer | Posseder))
+                continue;
+            // Le propriétaire d'abord : c'est de lui que viennent une partie des droits hérités.
+            var droits = new FileSecurity();
+            droits.SetOwner(maitre);
+            fichier.SetAccessControl(droits);
+            droits = new FileSecurity();
+            droits.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
+            fichier.SetAccessControl(droits);
+            repris++;
+        }
+        return repris;
+    }
+
+    /// <summary>Vrai si seuls les fichiers sont ouverts, pas les dossiers qui y mènent.</summary>
+    public static bool PeutReprendre(string programme)
+    {
+        try { return Path.GetDirectoryName(Path.GetFullPath(programme)) is { } dossier && CheminReel.EstDirect(dossier) && DossiersSurs(new DirectoryInfo(dossier)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or SystemException) { return false; }
+    }
+
+    private static bool DossiersSurs(DirectoryInfo? dossier)
+    {
+        for (bool voisin = true; dossier is not null; dossier = dossier.Parent, voisin = false)
+            if (!DroitsSurs(dossier.GetAccessControl(Parties), RetirerDedans | Posseder | (voisin ? Creer : 0) | (dossier.Parent is null ? 0 : Retirer)))
+                return false;
+        return true;
+    }
+
+    /// <summary>Nul si Windows ne laisse pas lire les droits, comme pour les applications du Microsoft Store.</summary>
+    private static bool? Juger(string programme)
     {
         try
         {
             var complet = Path.GetFullPath(programme);
-            if (!File.Exists(complet) || !CheminReel.EstDirect(complet) || !DroitsSurs(new FileInfo(complet).GetAccessControl(Parties), Creer | Retirer | Posseder))
-                return false;
-            var dossier = new FileInfo(complet).Directory;
-            for (bool voisin = true; dossier is not null; dossier = dossier.Parent, voisin = false)
-                if (!DroitsSurs(dossier.GetAccessControl(Parties), RetirerDedans | Posseder | (voisin ? Creer : 0) | (dossier.Parent is null ? 0 : Retirer)))
-                    return false;
-            return true;
+            if (!File.Exists(complet) || !CheminReel.EstDirect(complet))
+                return null;
+            return DroitsSurs(new FileInfo(complet).GetAccessControl(Parties), Creer | Retirer | Posseder) && DossiersSurs(new FileInfo(complet).Directory);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or SystemException) { return false; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or SystemException) { return null; }
     }
 
     /// <summary>Vrai si n'importe quel programme de l'utilisateur peut créer un fichier dans ce dossier.</summary>

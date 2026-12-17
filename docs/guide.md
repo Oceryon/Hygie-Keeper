@@ -112,7 +112,7 @@ Elle ne voit que pendant qu'Hygie tourne. « La laisser tourner en fond » règl
 
 Le premier passage prend ses repères en silence. Les premiers jours, elle apprend : une journée calme ne veut pas dire qu'elle est en panne.
 
-**Internet.** Chaque coupure est notée avec sa durée et, s'il y en a une, la connexion qui a pris le relais. À partir de trois en une heure, une seule alerte, puis un bilan quand c'est fini. Avec une antenne Starlink, Hygie donne aussi la cause, et prévient si le vent ou un choc l'a déplacée, avec le geste pour la remettre. L'alerte s'affiche sur ce PC seulement.
+**Internet.** Chaque coupure est notée avec sa durée et, s'il y en a une, la connexion qui a pris le relais. À partir de trois en une heure, une seule alerte, puis un bilan quand c'est fini. Avec une antenne Starlink, Hygie donne aussi la cause, et prévient si le vent ou un choc l'a déplacée, avec le geste pour la remettre ; sans antenne, Hygie n'en parle nulle part. L'alerte s'affiche sur ce PC seulement.
 
 L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de passages, et Hygie en reprend les coupures. « Copier le relevé » en fait une liste datée à la seconde, à joindre à une réclamation ; le nom du réseau n'y figure pas. Un câble débranché ou un PC éteint ne comptent pas comme une panne.
 

@@ -5,6 +5,7 @@ using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Registre;
+using Hygie.Coeur.Securite;
 using Hygie.Coeur.Surveillance;
 
 namespace Hygie.Coeur.Systeme;
@@ -33,6 +34,8 @@ public static class VerificationGenerale
         Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
         new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerProposeesAsync(jeton)).Count)]),
         Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
+        Simple("Protections", "Sécurité › Protections", _ => [Protections(ProtectionsWindows.Examiner(DateTime.Now), Preferences.Lire())]),
+        Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
         Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()))]),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
     ];
@@ -79,6 +82,25 @@ public static class VerificationGenerale
         return octets < SeuilNettoyage
             ? new("Nettoyage", $"{FormatTaille.Texte(octets)} de fichiers temporaires : rien qui vaille un passage.", Niveau.Bon, "Nettoyage")
             : new("Nettoyage", $"{FormatTaille.Texte(octets)} récupérables.", Niveau.Information, "Nettoyage");
+    }
+
+    internal static PointVerifie Protections(IEnumerable<PointSecurite> points, Preferences preferences)
+    {
+        var manques = points.Where(p => p.Niveau == Niveau.Alerte && !EcartsSecurite.Contient(preferences, EcartsSecurite.Protection, p.Nom)).Select(p => p.Nom).ToList();
+        return manques.Count == 0 ? new("Protections", "Antivirus, pare-feu et défenses de Windows en place.", Niveau.Bon, "Sécurité › Protections")
+            : new("Protections", $"À revoir : {string.Join(", ", manques)}.", Niveau.Alerte, "Sécurité › Protections");
+    }
+
+    /// <summary>Muette tant que la base n'a pas été prise : c'est un choix, pas un manque.</summary>
+    internal static IReadOnlyList<PointVerifie> Failles(BaseFailles source, Preferences preferences)
+    {
+        if (source.Etat() is null)
+            return [];
+        var touches = EcartsSecurite.Filtrer(ExamenFailles.Examiner(source).Touches, preferences);
+        var exploites = touches.Where(t => t.Exploite).Select(t => t.Nom).ToList();
+        return [exploites.Count > 0 ? new("Failles connues", $"Des attaquants utilisent une faille de : {string.Join(", ", exploites)}.", Niveau.Alerte, "Sécurité")
+            : touches.Count > 0 ? new("Failles connues", $"{Mots.Nombre(touches.Count, "logiciel a une faille connue", "logiciels ont des failles connues")} : une mise à jour les corrige.", Niveau.Information, "Sécurité")
+            : new("Failles connues", "Aucune dans les logiciels reconnus.", Niveau.Bon, "Sécurité")];
     }
 
     internal static PointVerifie Orphelins(IEnumerable<ElementDemarrage> elements)

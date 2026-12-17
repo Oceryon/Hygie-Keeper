@@ -64,6 +64,12 @@ public sealed class Preferences
     /// <summary>Dernière version d'Hygie annoncée par une notification : une seule suffit.</summary>
     public string? VersionAnnoncee { get; set; }
 
+    /// <summary>Rafraîchir chaque jour la base de failles, une fois qu'elle a été prise.</summary>
+    public bool ChercherFailles { get; set; } = true;
+
+    /// <summary>Ce que la page Sécurité ne montre plus, et depuis quand : une faille publiée après y revient.</summary>
+    public Dictionary<string, DateTime> SecuriteEcartee { get; set; } = [];
+
     /// <summary>Suivi détaillé de l'application, gardé trente jours sur ce PC.</summary>
     public bool SuiviDetaille { get; set; } = true;
 

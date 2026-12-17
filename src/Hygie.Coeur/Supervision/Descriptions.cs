@@ -191,7 +191,7 @@ public static partial class CatalogueSupervision
         return OuvertureAdministrateur.DossierSur(executable) && new[]
             {
                 Installation.ArgumentZone, NettoyagePlanifie.Argument, NettoyagePlanifie.ArgumentMisesAJour, $"{OuvertureAdministrateur.ArgumentTache} $(Arg0)",
-            }.Any(a => commande.Equals($"\"{executable}\" {a}", StringComparison.OrdinalIgnoreCase));
+            }.Any(a => new[] { executable, OuvertureAdministrateur.Lanceur(executable) }.Any(e => commande.Equals($"\"{e}\" {a}", StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>
@@ -280,13 +280,27 @@ public static partial class CatalogueSupervision
         ? new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} a planté", $"Dans {SondeJournal.Propriete(e, 3)}.", SondeJournal.Propriete(e, 10) is { Length: > 0 } chemin ? chemin : null)
         : new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} ne répondait plus");
 
-    private static Vu? Defender(EventRecord e) => e.Id switch
+    internal static Vu? Faille(Changement c)
+    {
+        if (c.Cle == Releves.BasePresente)
+            return null;
+        if (c.Nature == NatureChangement.Disparu)
+            return new(Gravite.Information, $"{c.Cle} : plus de faille connue");
+        var (avant, apres) = (Releves.Parties(c.Avant), Releves.Parties(c.Apres));
+        if (apres[0].Length > 0 && (c.Nature == NatureChangement.Apparu || avant[0] != apres[0] && apres[0].Split(' ').Except(avant[0].Split(' ')).Any()))
+            return new(Gravite.Alerte, $"Des attaquants utilisent une faille de {c.Cle}", "Mets ce logiciel à jour maintenant, ou cesse de t'en servir d'ici là.");
+        return c.Nature != NatureChangement.Apparu ? null
+            : new(apres[1] == "grave" ? Gravite.Attention : Gravite.Information, $"Faille connue dans {c.Cle}", "La page Sécurité dit laquelle, et quelle version la corrige.");
+    }
+
+    internal static Vu? Defender(EventRecord e) => e.Id switch
     {
         1116 => new(Gravite.Alerte, $"Menace détectée : {SondeJournal.Propriete(e, 7)}", SondeJournal.Propriete(e, 21)),
         1117 => new(Gravite.Attention, $"Menace traitée : {SondeJournal.Propriete(e, 7)}", SondeJournal.Message(e)),
         // Tout réglage passe par 5007 ; seules les exclusions ouvrent une brèche.
         5007 => SondeJournal.Propriete(e, 3) is var valeur && valeur.Contains(@"\Exclusions\", StringComparison.OrdinalIgnoreCase)
             ? new(Gravite.Alerte, "L'antivirus ne regarde plus un emplacement", valeur) : null,
+        1121 or 1123 or 1126 or 1127 => Hygie.Coeur.Securite.AttaquesBloquees.Decrire(e),
         _ => new(Gravite.Alerte, "Protection de l'antivirus coupée", SondeJournal.Message(e)),
     };
 

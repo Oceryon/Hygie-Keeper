@@ -293,6 +293,21 @@ internal static partial class Releves
         return liste;
     }
 
+    /// <summary>Dit que la base a été prise : sans elle, l'absence de faille ne veut rien dire.</summary>
+    internal const string BasePresente = "base de failles";
+
+    /// <summary>Par logiciel touché : les failles que des attaquants utilisent, puis si l'une est grave.</summary>
+    public static Dictionary<string, string> Failles()
+    {
+        var source = new Hygie.Coeur.Securite.BaseFailles();
+        if (source.Etat() is null)
+            return [];
+        var liste = Hygie.Coeur.Securite.ExamenFailles.Examiner(source).Touches.ToDictionary(t => t.Nom,
+            t => $"{string.Join(' ', t.Failles.Where(f => f.Exploitee).Select(f => f.Id).Order(StringComparer.Ordinal))}{Separateur}{(t.Pire >= 7 ? "grave" : "")}");
+        liste[BasePresente] = "prise";
+        return liste;
+    }
+
     /// <summary>Autorités auxquelles ce PC fait confiance : une de plus peut lire les connexions chiffrées.</summary>
     public static Dictionary<string, string> Racines()
     {

@@ -4,6 +4,7 @@ using Hygie.Coeur.Espace;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Securite;
 using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Supervision;
 using Hygie.Coeur.Surveillance;
@@ -43,6 +44,7 @@ internal static class Demonstration
             new("Mémoire", "2 barrettes, à la vitesse prévue.", Niveau.Bon, "Optimisation"),
             new("Pilote graphique", "À jour.", Niveau.Bon, "Mises à jour"),
             new("TRIM des SSD", "Actif.", Niveau.Bon, "Optimisation"),
+            new("Protections", "Antivirus, pare-feu et défenses de Windows en place.", Niveau.Bon, "Sécurité › Protections"),
             new("Démarrage", "Aucune entrée orpheline.", Niveau.Bon, "Démarrage"),
             new("Mises à jour", "3 logiciels ont une version plus récente.", Niveau.Information, "Mises à jour"),
             new("Nettoyage", "2,4 Go récupérables parmi les catégories cochées.", Niveau.Information, "Nettoyage"),
@@ -108,11 +110,41 @@ internal static class Demonstration
                     programmes.Programmes.Add(p);
                 programmes.Resume = "11 programmes installés, 58 Go. 3 à revoir.";
                 break;
+            case SecuriteVM securite:
+                securite.Montrer(Securite(), [new("Navigateur Libre", "Boussole.Navigateur", "128.0", "129.1", "winget")]);
+                securite.Touches[0].EstOuvert = true;
+                break;
             case EspaceVM espace:
                 espace.Racine = @"D:\";
                 espace.Montrer(Disque());
                 break;
         }
+    }
+
+    private static ExamenSecurite Securite()
+    {
+        var jour = DateTime.Today;
+        Faille Une(int numero, double gravite, int jours, string correction, bool exploitee = false, bool rancon = false) => new($"CVE-{jour.Year}-{numero}", gravite, jour.AddDays(-jours), exploitee, rancon, correction);
+        return new(new(jour.AddDays(-20), jour.AddHours(8), 62076, 1850),
+            new([
+                    new("Navigateur Libre", "128.0", false, [Une(90001, 8.8, 6, "129.1", exploitee: true), Une(90002, 8.1, 6, "129.1"), Une(90003, 6.5, 12, "129.0")], "129.1"),
+                    new("Atelier Vidéo", "9.4.1", false, [Une(90004, 7.8, 41, "9.5")], "9.5"),
+                ],
+                Enumerable.Range(1, 12).Select(i => $"Logiciel {i}").ToList(), ["Jeu des Îles", "Lecteur Photo", "Tableau de bord clavier"]),
+            [new("Suite Bureautique 2016", new(2025, 10, 14), "Passe à une version encore corrigée. En attendant, n'ouvre pas de document reçu d'un inconnu.")],
+            [
+                new("Antivirus", Niveau.Bon, "Antivirus Exemple veille, signatures à jour. Microsoft Defender s'est mis en retrait, c'est normal."),
+                new("Pare-feu", Niveau.Bon, "Celui de Windows est actif sur tous les réseaux."),
+                new("Mises à jour de Windows", Niveau.Bon, "Dernier correctif le 9 décembre."),
+                new("Contrôle de compte", Niveau.Alerte, "Affaibli : un programme peut devenir administrateur sans que tu le voies.", Reglage: "sec-autorisation"),
+                new("Chiffrement du disque", Niveau.Information, "C: n'est pas chiffré : qui emporte le PC ou son disque lit tout. Utile d'abord sur un portable ; la clé de récupération se garde ailleurs.", "ms-settings:deviceencryption", "Voir dans Windows"),
+                new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué."),
+            ],
+            [new("Service remplaçable : Tableau de bord clavier", @"C:\Program Files\Tableau de bord clavier\service.exe tourne avec les droits du système, et n'importe quel programme peut le remplacer.",
+                "« Réparer » rend ces fichiers aux seuls administrateurs. Le logiciel marche comme avant ; sa prochaine mise à jour peut rouvrir la porte.", @"C:\Program Files\Tableau de bord clavier\service.exe") { Reparable = true }],
+            [new(Gravite.Attention, "Adresse dangereuse bloquée : cadeau-gratuit.exemple", "Demandée par navigateur.exe.", null, jour.AddDays(-3).AddHours(21.2)),
+             new(Gravite.Alerte, "Menace détectée : Exemple/Essai", "facture.zip, mis en quarantaine.", null, jour.AddDays(-19).AddHours(14.5))],
+            "Antivirus Exemple veille.", new Dictionary<string, bool> { ["pua"] = true });
     }
 
     public static IReadOnlyList<CoupurePassee> Coupures()

@@ -67,6 +67,9 @@ public sealed class AntenneStarlink : IDisposable
     })
     { Timeout = TimeSpan.FromSeconds(5), MaxResponseContentBufferSize = 4 << 20 };
 
+    /// <summary>Vrai si une antenne a déjà répondu sur ce PC : sans elle, Hygie n'en parle nulle part.</summary>
+    public static bool EstConnue => File.Exists(Path.Combine(Supervision.JournalSupervision.DossierParDefaut, "reperes", "antenne.json"));
+
     /// <summary>Dernière réponse reçue ; nul si elle n'a jamais répondu.</summary>
     public DateTime? Vue { get; private set; }
 

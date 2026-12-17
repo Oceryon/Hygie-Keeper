@@ -111,6 +111,8 @@ public partial class App : Application
             Shutdown(0);
             return;
         }
+        if (!Produit.DonneesDEssai && Privileges.EstAdministrateur())
+            _ = Task.Run(() => Sceaux.Ranger(Sauvegardes.Dossier));
         // Planifiés avant la v1.15.1, les passages hebdomadaires n'ont pas encore ces droits : Windows en demanderait à chaque logiciel.
         if (!Produit.DonneesDEssai && OuvertureAdministrateur.Accordee)
             _ = Task.Run(() =>
@@ -135,9 +137,12 @@ public partial class App : Application
         Theme.Suivre(this);
         _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()), () => Dispatcher.BeginInvoke(QuitterSurDemande));
         Ronde.Demarrer();
-        // Un essai automatique ne demande rien à Codeberg.
+        // Un essai automatique ne demande rien à Internet.
         if (!Produit.DonneesDEssai)
+        {
             VeilleVersion.Demarrer();
+            VeilleFailles.Demarrer();
+        }
         AppliquerZone();
 
         // La fenêtre s'ouvre ici et pas par StartupUri dans App.xaml : WPF refuse de remettre
@@ -269,6 +274,7 @@ public partial class App : Application
         _zone?.Dispose();
         Ronde.Arreter();
         VeilleVersion.Arreter();
+        VeilleFailles.Arreter();
         _instance?.Dispose();
         Suivi.Fermer($"code {e.ApplicationExitCode}");
         base.OnExit(e);

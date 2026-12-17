@@ -20,7 +20,7 @@ public static class DossierDonnees
     /// <exception cref="IOException">Un de ces dossiers mène déjà ailleurs.</exception>
     public static void Ancrer(string racine)
     {
-        foreach (var dossier in new[] { "", "journaux", "sauvegardes", "suivi", "supervision", "securite" }.Select(d => Path.Combine(racine, d)))
+        foreach (var dossier in new[] { "", "journaux", "sauvegardes", "suivi", "supervision", @"supervision\reperes", "securite" }.Select(d => Path.Combine(racine, d)))
         {
             Directory.CreateDirectory(dossier);
             var ancre = Path.Combine(dossier, ".ancre");
@@ -87,7 +87,7 @@ public static class DossierDonnees
 /// Empreintes des sauvegardes écrites par Hygie administrateur, gardées là où seul un administrateur écrit. Une
 /// sauvegarde modifiée depuis, ou fabriquée par un autre, ne porte pas de sceau.
 /// </summary>
-internal static class Sceaux
+public static class Sceaux
 {
     private const string Cle = @"SOFTWARE\Hygie\Sceaux";
 
@@ -96,7 +96,7 @@ internal static class Sceaux
 
     private static RegistryKey Machine => Racine ?? RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
 
-    public static void Poser(string fichier, byte[] contenu)
+    internal static void Poser(string fichier, byte[] contenu)
     {
         if (Racine is null && (!Privileges.EstAdministrateur() || Produit.DonneesDEssai))
             return;
@@ -109,7 +109,7 @@ internal static class Sceaux
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { Suivi.NoterErreur("sécurité", e); }
     }
 
-    public static bool Valide(string fichier, byte[] contenu)
+    internal static bool Valide(string fichier, byte[] contenu)
     {
         using var cle = Machine.OpenSubKey(Cle);
         return cle?.GetValue(Path.GetFileName(fichier)) is string attendu && attendu == Empreinte(contenu);
@@ -124,7 +124,7 @@ internal static class Sceaux
                 cle!.DeleteValue(nom, throwOnMissingValue: false);
     }
 
-    public static void Oublier() => Machine.DeleteSubKeyTree(@"SOFTWARE\Hygie", throwOnMissingSubKey: false);
+    internal static void Oublier() => Machine.DeleteSubKeyTree(@"SOFTWARE\Hygie", throwOnMissingSubKey: false);
 
-    public static string Empreinte(byte[] contenu) => Convert.ToHexString(SHA256.HashData(contenu));
+    internal static string Empreinte(byte[] contenu) => Convert.ToHexString(SHA256.HashData(contenu));
 }

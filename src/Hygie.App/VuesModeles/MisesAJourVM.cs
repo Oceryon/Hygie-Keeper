@@ -149,6 +149,26 @@ public sealed class MisesAJourVM : Section
         LireEcartees();
     }
 
+    private string? _demande;
+
+    /// <summary>Coche ce logiciel, dès que winget aura répondu.</summary>
+    public void Montrer(string id)
+    {
+        Onglet = 0;
+        _demande = id;
+        if (!Occupe)
+            Retrouver();
+    }
+
+    private void Retrouver()
+    {
+        if (_demande is null)
+            return;
+        foreach (var p in Paquets)
+            p.EstCoche |= p.Id.Equals(_demande, StringComparison.OrdinalIgnoreCase);
+        _demande = null;
+    }
+
     /// <summary>Le menu signale une nouvelle Hygie ; les autres logiciels se comptent dans la page.</summary>
     private void Compter() => Compte = VeilleVersion.Disponible is null ? "" : "1";
 
@@ -170,6 +190,7 @@ public sealed class MisesAJourVM : Section
             Paquets.Clear();
             foreach (var p in liste.OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase))
                 Paquets.Add(new MiseAJourVM(p));
+            Retrouver();
             Resume = liste.Count == 0
                 ? "Tout est à jour, d'après winget."
                 : $"{Mots.Nombre(liste.Count, "mise à jour disponible", "mises à jour disponibles")}. Coche ce que tu veux mettre à jour.";
