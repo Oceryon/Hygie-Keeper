@@ -137,6 +137,8 @@ public static class Installation
                 File.Delete(raccourci);
             if (donnees && Directory.Exists(Produit.Donnees))
                 Corbeille.Envoyer([Produit.Donnees]);
+            if (Privileges.EstAdministrateur())
+                Sceaux.Oublier();
         }
         racine.DeleteSubKeyTree(CleDesinstallation, throwOnMissingSubKey: false);
     }

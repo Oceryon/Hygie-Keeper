@@ -43,7 +43,7 @@ public sealed record DerniereVerification(DateTime Date, IReadOnlyList<PointVeri
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
-            File.WriteAllText(Fichier, JsonSerializer.Serialize(this));
+            DossierDonnees.Ecrire(Fichier, JsonSerializer.Serialize(this));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Suivi.NoterErreur("vérification", e); }
     }

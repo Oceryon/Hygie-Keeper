@@ -83,7 +83,7 @@ public sealed class Contexte(string dossier, string id, Func<int> seuil, Mesures
     {
         Directory.CreateDirectory(dossier);
         var temporaire = Fichier + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(etat));
+        Hygie.Coeur.Systeme.DossierDonnees.Ecrire(temporaire, JsonSerializer.Serialize(etat));
         File.Move(temporaire, Fichier, overwrite: true);
     }
 

@@ -99,7 +99,7 @@ public sealed class ConfidentialiteTests : IDisposable
         var original = new byte[3_000_000];
         File.WriteAllBytes(fichier, original);
 
-        Broyeur.Ecraser(fichier);
+        Broyeur.Ecraser(fichier).Dispose();
 
         var apres = File.ReadAllBytes(fichier);
         Assert.Equal(original.Length, apres.Length);

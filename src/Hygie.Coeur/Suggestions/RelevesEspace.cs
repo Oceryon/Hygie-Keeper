@@ -141,7 +141,7 @@ public static class RelevesEspace
     public static void Enregistrer(IReadOnlyList<Releve> releves)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Fichier)!);
-        File.WriteAllText(Fichier + ".tmp", JsonSerializer.Serialize(releves));
+        Hygie.Coeur.Systeme.DossierDonnees.Ecrire(Fichier + ".tmp", JsonSerializer.Serialize(releves));
         File.Move(Fichier + ".tmp", Fichier, overwrite: true);
     }
 

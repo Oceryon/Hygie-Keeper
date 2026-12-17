@@ -260,7 +260,7 @@ public sealed class OptimisationVM : Section
         EtatDiagnostic = "TRIM en cours…";
         try
         {
-            using var defrag = Process.Start(new ProcessStartInfo("defrag.exe", string.Join(" ", lecteurs) + " /L")
+            using var defrag = Process.Start(new ProcessStartInfo(OutilsWindows.Chemin("defrag.exe"), string.Join(" ", lecteurs) + " /L")
             {
                 UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden,
             })!;

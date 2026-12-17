@@ -149,7 +149,7 @@ public sealed class Preferences
             var temporaire = Fichier + ".tmp";
             Insister(() =>
             {
-                File.WriteAllText(temporaire, JsonSerializer.Serialize(p, Options));
+                DossierDonnees.Ecrire(temporaire, JsonSerializer.Serialize(p, Options));
                 File.Move(temporaire, Fichier, overwrite: true);
                 return true;
             });

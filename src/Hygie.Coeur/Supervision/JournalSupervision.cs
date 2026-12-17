@@ -24,7 +24,7 @@ public sealed class JournalSupervision(string dossier)
         {
             Directory.CreateDirectory(dossier);
             foreach (var mois in evenements.GroupBy(e => Fichier(e.Date)))
-                File.AppendAllLines(mois.Key, mois.Select(e => JsonSerializer.Serialize(e, EnClair)));
+                Hygie.Coeur.Systeme.DossierDonnees.Ajouter(mois.Key, string.Concat(mois.Select(e => JsonSerializer.Serialize(e, EnClair) + Environment.NewLine)));
         }
     }
 
@@ -68,7 +68,7 @@ public sealed class JournalSupervision(string dossier)
                 if (restantes.Count == 0)
                     File.Delete(fichier);
                 else if (restantes.Count < lignes.Length)
-                    File.WriteAllLines(fichier, restantes);
+                    Hygie.Coeur.Systeme.DossierDonnees.EcrireLignes(fichier, restantes);
             }
     }
 }

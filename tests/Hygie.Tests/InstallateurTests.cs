@@ -73,5 +73,5 @@ public sealed class InstallateurTests : IDisposable
     [InlineData("COR_PROFILER", true)]
     [InlineData("DOTNET_STARTUP_HOOKS", true)]
     [InlineData("PATH", false)]
-    public void Les_variables_qui_chargent_du_code_ne_passent_pas(string nom, bool retiree) => Assert.Equal(retiree, MiseAJourHygie.EstVariableDotNet(nom));
+    public void Les_variables_qui_chargent_du_code_ne_passent_pas(string nom, bool retiree) => Assert.Equal(retiree, VariablesPiegees.EstPiegeuse(nom));
 }

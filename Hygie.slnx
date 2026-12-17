@@ -3,6 +3,7 @@
     <Project Path="src/Hygie.App/Hygie.App.csproj" />
     <Project Path="src/Hygie.Coeur/Hygie.Coeur.csproj" />
     <Project Path="src/Hygie.Installateur/Hygie.Installateur.csproj" />
+    <Project Path="src/Hygie.Lanceur/Hygie.Lanceur.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Hygie.Tests/Hygie.Tests.csproj" />

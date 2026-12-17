@@ -67,7 +67,7 @@ namespace Hygie.Installateur
             _fermer.Click += (_, __) => Close();
             _dotnet = Bouton("Page de Microsoft", Survol);
             _dotnet.Visibility = Visibility.Collapsed;
-            _dotnet.Click += (_, __) => Process.Start(new ProcessStartInfo("explorer.exe", Etapes.PageDotNet) { UseShellExecute = false })?.Dispose();
+            _dotnet.Click += (_, __) => Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), Etapes.PageDotNet) { UseShellExecute = false })?.Dispose();
             var boutons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 26, 0, 0) };
             boutons.Children.Add(_dotnet);
             boutons.Children.Add(_fermer);

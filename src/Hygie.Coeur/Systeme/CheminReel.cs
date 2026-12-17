@@ -1,0 +1,211 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using Microsoft.Win32.SafeHandles;
+
+namespace Hygie.Coeur.Systeme;
+
+/// <summary>
+/// Vérifie qu'un fichier est bien là où son chemin le dit. Un programme sans droits peut remplacer un dossier de son
+/// profil par une jonction vers C:\Windows entre l'instant où Hygie regarde et celui où elle agit ; en administrateur,
+/// elle effacerait ou écrirait alors à la place de ce programme. La vérification porte donc sur le fichier déjà ouvert,
+/// et l'action passe par la même poignée : il n'y a plus d'instant où le remplacer.
+/// </summary>
+public static class CheminReel
+{
+    /// <summary>Sans droits d'administrateur, Hygie ne peut rien de plus que le programme qui la tromperait.</summary>
+    internal static bool Exige { get; set; } = Privileges.EstAdministrateur();
+
+    private static readonly string Profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    private static readonly Dictionary<string, string?> Bases = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Emplacement réel d'un fichier ou dossier ouvert, jonctions et liens suivis.</summary>
+    public static string? De(SafeFileHandle poignee)
+    {
+        var tampon = new char[32768];
+        uint n = GetFinalPathNameByHandle(poignee, tampon, (uint)tampon.Length, 0);
+        if (n == 0 || n >= tampon.Length)
+            return null;
+        var chemin = new string(tampon, 0, (int)n);
+        return chemin.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) ? @"\\" + chemin[8..]
+            : chemin.StartsWith(@"\\?\", StringComparison.Ordinal) ? chemin[4..] : chemin;
+    }
+
+    /// <summary>
+    /// Vrai si rien, sur ce chemin, ne mène ailleurs. Le profil et la racine du lecteur ont le droit d'être déplacés :
+    /// l'utilisateur ne peut pas les changer seul.
+    /// </summary>
+    public static bool EstDirect(SafeFileHandle poignee, string chemin)
+    {
+        if (De(poignee) is not { } reel)
+            return false;
+        var attendu = Long(Path.GetFullPath(chemin));
+        if (Chemins.Egaux(reel, attendu))
+            return true;
+        foreach (var depart in new[] { Profil, Path.GetPathRoot(attendu) ?? "" })
+            if (depart.Length > 0 && Chemins.EstDans(attendu, depart) && Base(depart) is { } vraie
+                && Chemins.Egaux(reel, Path.Combine(vraie, Path.GetRelativePath(depart, attendu))))
+                return true;
+        return false;
+    }
+
+    /// <summary>Le même, pour un chemin. À l'instant où la réponse arrive, elle peut déjà avoir changé : quand c'est possible, tenir le fichier ouvert.</summary>
+    public static bool EstDirect(string chemin)
+    {
+        using var poignee = Ouvrir(chemin, 0);
+        return !poignee.IsInvalid && EstDirect(poignee, chemin);
+    }
+
+    /// <summary>Supprime ce fichier, ou ce dossier vide, et rien d'autre. Faux si Windows refuse ou si le chemin mène ailleurs.</summary>
+    public static bool Supprimer(string chemin, bool dossier = false)
+    {
+        const uint Effacer = 0x10000, LireAttributs = 0x80, EcrireAttributs = 0x100;
+        using var poignee = Ouvrir(chemin, Effacer | LireAttributs | EcrireAttributs) is { IsInvalid: false } p ? p : Ouvrir(chemin, Effacer | LireAttributs);
+        if (poignee.IsInvalid || !GetFileInformationByHandleEx(poignee, AttributsEtEtiquette, out var infos, 8))
+            return false;
+        var attributs = (FileAttributes)infos.Attributs;
+        if (attributs.HasFlag(FileAttributes.ReparsePoint) || attributs.HasFlag(FileAttributes.Directory) != dossier)
+            return false;
+        if (Exige && !EstDirect(poignee, chemin))
+        {
+            Suivi.Noter("sécurité", $"laissé, son chemin mène ailleurs : {chemin}");
+            return false;
+        }
+        return EffacerOuvert(poignee);
+    }
+
+    /// <summary>Efface par la poignée : même en lecture seule, et tout de suite même si un autre programme le lit encore.</summary>
+    internal static bool EffacerOuvert(SafeFileHandle poignee)
+    {
+        uint options = 0x1 | 0x2 | 0x10;  // DELETE, POSIX_SEMANTICS, IGNORE_READONLY_ATTRIBUTE
+        if (SetFileInformationByHandle(poignee, DispositionEtendue, ref options, 4))
+            return true;
+        if (Marshal.GetLastWin32Error() is not (1 or 50 or 87))  // pas NTFS : clé USB, partage
+            return false;
+        uint oui = 1;
+        return SetFileInformationByHandle(poignee, Disposition, ref oui, 1);
+    }
+
+    /// <summary>Change le nom du fichier ouvert, sans le quitter de son dossier.</summary>
+    internal static void Renommer(SafeFileHandle poignee, string nom)
+    {
+        // FILE_RENAME_INFO : remplacer (aligné sur un pointeur), dossier, longueur, nom.
+        var octets = Encoding.Unicode.GetBytes(nom);
+        var bloc = new byte[IntPtr.Size * 2 + 4 + octets.Length + 2];
+        BitConverter.TryWriteBytes(bloc.AsSpan(IntPtr.Size * 2), octets.Length);
+        octets.CopyTo(bloc, IntPtr.Size * 2 + 4);
+        if (!SetFileInformationByHandle(poignee, Renommage, bloc, (uint)bloc.Length))
+            throw new IOException(new Win32Exception().Message);
+    }
+
+    /// <summary>Ouvre sans suivre un lien posé au bout du chemin, dossiers compris.</summary>
+    internal static SafeFileHandle Ouvrir(string chemin, uint acces, uint partage = 7)
+    {
+        var complet = Path.GetFullPath(chemin);
+        if (complet.Length > 2 && complet[1] == ':')
+            complet = @"\\?\" + complet;
+        return CreateFile(complet, acces, partage, IntPtr.Zero, 3, 0x02000000 | 0x00200000, IntPtr.Zero);
+    }
+
+    private static string? Base(string depart)
+    {
+        lock (Bases)
+        {
+            if (!Bases.TryGetValue(depart, out var vraie))
+            {
+                using var poignee = CreateFile(depart, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
+                Bases[depart] = vraie = poignee.IsInvalid ? null : De(poignee);
+            }
+            return vraie;
+        }
+    }
+
+    /// <summary>Noms courts (PRENOM~1) développés : Windows rend toujours les longs.</summary>
+    private static string Long(string chemin)
+    {
+        if (!chemin.Contains('~'))
+            return chemin;
+        var tampon = new char[32768];
+        uint n = GetLongPathName(chemin, tampon, (uint)tampon.Length);
+        return n == 0 || n >= tampon.Length ? chemin : new string(tampon, 0, (int)n);
+    }
+
+    private const int Renommage = 3, Disposition = 4, AttributsEtEtiquette = 9, DispositionEtendue = 21;
+
+    private struct FILE_ATTRIBUTE_TAG_INFO
+    {
+        public uint Attributs, Etiquette;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateFileW")]
+    private static extern SafeFileHandle CreateFile(string nom, uint acces, uint partage, IntPtr securite, uint creation, uint options, IntPtr modele);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "GetFinalPathNameByHandleW")]
+    private static extern uint GetFinalPathNameByHandle(SafeFileHandle fichier, [Out] char[] chemin, uint taille, uint options);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetLongPathNameW")]
+    private static extern uint GetLongPathName(string court, [Out] char[] chemin, uint taille);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandleEx(SafeFileHandle fichier, int genre, out FILE_ATTRIBUTE_TAG_INFO infos, uint taille);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle fichier, int genre, ref uint infos, uint taille);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle fichier, int genre, byte[] infos, uint taille);
+}
+
+/// <summary>Qui peut remplacer un programme ? Sert à Hygie administrateur avant d'en lancer un, et à la page Sécurité.</summary>
+public static class Emplacement
+{
+    private const int Creer = 0x2 | 0x4, RetirerDedans = 0x40, Retirer = 0x10000, Posseder = 0x40000 | 0x80000, Generiques = 0x10000000 | 0x40000000;
+
+    // Administrateurs, système, TrustedInstaller ; « Créateur propriétaire » ne désigne que celui qui possède déjà.
+    private static readonly string[] Surs = ["S-1-5-32-544", "S-1-5-18", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464", "S-1-3-0", "S-1-3-4"];
+
+    /// <summary>
+    /// Vrai si seul un administrateur peut remplacer ce programme, poser un fichier à côté (Windows le chargerait peut-être
+    /// avec lui) ou échanger un des dossiers qui y mènent. Dans le doute, faux.
+    /// </summary>
+    public static bool EstProtege(string programme)
+    {
+        try
+        {
+            var complet = Path.GetFullPath(programme);
+            if (!File.Exists(complet) || !CheminReel.EstDirect(complet) || !DroitsSurs(new FileInfo(complet).GetAccessControl(Parties), Creer | Retirer | Posseder))
+                return false;
+            var dossier = new FileInfo(complet).Directory;
+            for (bool voisin = true; dossier is not null; dossier = dossier.Parent, voisin = false)
+                if (!DroitsSurs(dossier.GetAccessControl(Parties), RetirerDedans | Posseder | (voisin ? Creer : 0) | (dossier.Parent is null ? 0 : Retirer)))
+                    return false;
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or SystemException) { return false; }
+    }
+
+    /// <summary>Vrai si n'importe quel programme de l'utilisateur peut créer un fichier dans ce dossier.</summary>
+    public static bool AccueilleDesFichiers(string dossier)
+    {
+        try { return Directory.Exists(dossier) && !DroitsSurs(new DirectoryInfo(dossier).GetAccessControl(Parties), 0x2 | Posseder); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
+    }
+
+    private const AccessControlSections Parties = AccessControlSections.Access | AccessControlSections.Owner;
+
+    internal static bool DroitsSurs(FileSystemSecurity droits, int interdits)
+    {
+        if (droits.GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier maitre || !Sur(maitre))
+            return false;
+        return !droits.GetAccessRules(true, true, typeof(SecurityIdentifier)).OfType<FileSystemAccessRule>()
+            .Any(r => r.AccessControlType == AccessControlType.Allow && !r.PropagationFlags.HasFlag(PropagationFlags.InheritOnly)
+                && ((int)r.FileSystemRights & (interdits | Generiques)) != 0 && !Sur((SecurityIdentifier)r.IdentityReference));
+    }
+
+    private static bool Sur(SecurityIdentifier compte) => Surs.Contains(compte.Value, StringComparer.Ordinal);
+}

@@ -159,10 +159,20 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
     public async Task<bool> DesinstallerAsync(ProgrammeInstalle programme, CancellationToken jeton = default)
     {
         var (executable, arguments) = Decouper(programme.CommandeDesinstallation);
-        using var processus = Process.Start(new ProcessStartInfo(executable, arguments) { UseShellExecute = true })
-            ?? throw new InvalidOperationException("Le désinstallateur n'a pas démarré.");
+        executable = LigneCommande.Resoudre(executable) ?? executable;
+        int premier;
+        if (Systeme.Privileges.EstAdministrateur() && !AuxDroitsDHygie(programme.Portee, executable))
+        {
+            Systeme.Suivi.Noter("désinstallation", $"{programme.Nom} : lancée avec des droits ordinaires, {executable} peut être remplacé par n'importe quel programme");
+            premier = await Task.Run(() => Systeme.Lancement.OrdinaireSuivi(executable, arguments), jeton)
+                ?? throw new InvalidOperationException("Le désinstallateur n'a pas démarré : la question de Windows a été refusée, ou est restée sans réponse.");
+        }
+        else
+            using (var processus = Process.Start(new ProcessStartInfo(executable, arguments) { UseShellExecute = true })
+                ?? throw new InvalidOperationException("Le désinstallateur n'a pas démarré."))
+                premier = processus.Id;
         long depart = System.Diagnostics.Stopwatch.GetTimestamp();
-        var suite = new SuiteDeProcessus(processus.Id, Supervision.TableProcessus.Lire);
+        var suite = new SuiteDeProcessus(premier, Supervision.TableProcessus.Lire);
         long sorti = 0, fini = 0;
         while (true)
         {
@@ -180,9 +190,16 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
                 break;
             await Task.Delay(400, jeton);
         }
-        Systeme.Suivi.NoterDuree("désinstallation", $"{programme.Nom} ({executable} {arguments}) : code {(processus.HasExited ? processus.ExitCode : "encore ouvert")}, {(sorti != 0 ? "retiré" : "toujours installé")}", depart, double.MaxValue);
+        Systeme.Suivi.NoterDuree("désinstallation", $"{programme.Nom} ({executable} {arguments}) : {(sorti != 0 ? "retiré" : "toujours installé")}", depart, double.MaxValue);
         return sorti != 0;
     }
+
+    /// <summary>
+    /// Hygie administrateur ne donne ses droits à un désinstallateur que si Windows garde sa commande et son fichier hors
+    /// de portée des autres programmes. Les autres démarrent avec des droits ordinaires et demandent les leurs eux-mêmes.
+    /// </summary>
+    internal static bool AuxDroitsDHygie(PorteeInstallation portee, string executable) =>
+        portee != PorteeInstallation.Utilisateur && Systeme.Emplacement.EstProtege(executable);
 
     internal static (string Executable, string Arguments) Decouper(string commande)
     {

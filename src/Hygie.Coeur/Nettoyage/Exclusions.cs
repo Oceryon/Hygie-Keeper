@@ -55,7 +55,7 @@ public static class Exclusions
         lock (Verrou)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_fichier)!);
-            File.WriteAllLines(_fichier, ["# Chemins qu'Hygie ne supprime jamais (un par ligne)", .. lignes]);
+            Hygie.Coeur.Systeme.DossierDonnees.EcrireLignes(_fichier, ["# Chemins qu'Hygie ne supprime jamais (un par ligne)", .. lignes]);
             _cache = null;
         }
     }

@@ -118,8 +118,10 @@ public sealed partial class SessionDeJeu(SourcesRegistre sources, string? fichie
             try
             {
                 using var cle = sources.Machine.CreateSubKey(CleMisesAJour);
-                foreach (var (nom, valeur) in avant)
-                    if (valeur is null)
+                // Le fichier est dans le profil : il ne peut toucher qu'à ces six dates, ni prolonger la pause au-delà de ce que Windows accepte.
+                foreach (var (nom, valeur) in avant.Where(v => Debuts.Concat(Fins).Contains(v.Key)))
+                    if (!DateTime.TryParse(valeur, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date)
+                        || date > DateTime.UtcNow.AddDays(35))
                         cle.DeleteValue(nom, throwOnMissingValue: false);
                     else
                         cle.SetValue(nom, valeur, RegistryValueKind.String);
@@ -239,7 +241,7 @@ public sealed partial class SessionDeJeu(SourcesRegistre sources, string? fichie
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_fichier)!);
         var temporaire = _fichier + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(etat));
+        Hygie.Coeur.Systeme.DossierDonnees.Ecrire(temporaire, JsonSerializer.Serialize(etat));
         File.Move(temporaire, _fichier, overwrite: true);
     }
 }

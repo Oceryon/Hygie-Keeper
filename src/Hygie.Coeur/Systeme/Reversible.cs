@@ -14,6 +14,13 @@ public static class Corbeille
     public static bool Envoyer(IEnumerable<string> chemins)
     {
         var liste = chemins.Where(c => File.Exists(c) || Directory.Exists(c)).ToList();
+        // Windows déplace par le chemin : en administrateur, il ne doit mener que là où il le dit.
+        if (CheminReel.Exige && liste.RemoveAll(c => !CheminReel.EstDirect(c)) is > 0 and var ailleurs)
+        {
+            Suivi.Noter("sécurité", $"{ailleurs} élément(s) laissé(s) : leur chemin mène ailleurs");
+            if (liste.Count == 0)
+                return false;
+        }
         if (liste.Count == 0)
             return true;
         var operation = new SHFILEOPSTRUCT
@@ -122,7 +129,7 @@ public static class Sauvegardes
         using (var cle = racine.OpenSubKey(sousCle))
             if (cle is not null)
                 EcrireCle(texte, cle);
-        File.WriteAllText(chemin, texte.ToString(), Encoding.Unicode);
+        DossierDonnees.EcrireSauvegarde(chemin, texte.ToString());
         return chemin;
     }
 
@@ -137,7 +144,7 @@ public static class Sauvegardes
             if (cle is not null)
                 texte.Append(LigneValeur(cle, nomValeur)).Append("\r\n");
         }
-        File.WriteAllText(chemin, texte.ToString(), Encoding.Unicode);
+        DossierDonnees.EcrireSauvegarde(chemin, texte.ToString());
         return chemin;
     }
 
@@ -161,7 +168,7 @@ public static class Sauvegardes
             foreach (var valeur in groupe.Select(e => e.Valeur!).Where(noms.Contains))
                 texte.Append(LigneValeur(cle, valeur)).Append("\r\n");
         }
-        File.WriteAllText(chemin, texte.ToString(), Encoding.Unicode);
+        DossierDonnees.EcrireSauvegarde(chemin, texte.ToString());
         return chemin;
     }
 

@@ -73,9 +73,10 @@ public sealed class GestionnaireReglages(SourcesRegistre sources, string? fichie
         var memoire = LireMemoire();
         var avant = memoire.GetValueOrDefault(reglage.Id)
             ?? reglage.Valeurs.Select(v => new ValeurAvant(v.Machine, v.Cle, v.Nom, null, false)).ToList();
-        foreach (var v in avant)
+        // Le fichier est dans le profil : il ne peut faire écrire que là où ce réglage écrit, et seulement un nombre ou un texte.
+        foreach (var v in avant.Where(v => reglage.Valeurs.Any(r => r.Machine == v.Machine && r.Cle == v.Cle && r.Nom == v.Nom)))
         {
-            if (v.Texte is null)
+            if (v.Texte is null || v.EstNombre && !int.TryParse(v.Texte, CultureInfo.InvariantCulture, out _))
             {
                 using var cle = Racine(v.Machine).OpenSubKey(v.Cle, writable: true);
                 cle?.DeleteValue(v.Nom, throwOnMissingValue: false);
@@ -116,7 +117,7 @@ public sealed class GestionnaireReglages(SourcesRegistre sources, string? fichie
     {
         Directory.CreateDirectory(Path.GetDirectoryName(_fichier)!);
         var temporaire = _fichier + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(memoire, Options));
+        Hygie.Coeur.Systeme.DossierDonnees.Ecrire(temporaire, JsonSerializer.Serialize(memoire, Options));
         File.Move(temporaire, _fichier, overwrite: true);
     }
 }
