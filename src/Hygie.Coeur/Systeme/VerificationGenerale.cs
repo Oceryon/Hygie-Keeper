@@ -23,6 +23,9 @@ public static class VerificationGenerale
     /// <summary>En dessous, nettoyer ne change rien de sensible.</summary>
     internal const long SeuilNettoyage = 500L * 1024 * 1024;
 
+    /// <summary>Chaque installateur laisse une trace ou deux : en dessous, l'Accueil en parlerait tous les jours pour rien.</summary>
+    internal const int SeuilRegistre = 50;
+
     public static IReadOnlyList<Verification> Toutes() =>
     [
         Simple("Santé des disques", "Supervision › En direct", _ => Disques(SanteDisques.Lire())),
@@ -88,5 +91,7 @@ public static class VerificationGenerale
 
     internal static PointVerifie EntreesRegistre(int nombre) => nombre == 0
         ? new("Registre", "Aucune entrée orpheline.", Niveau.Bon, "Registre")
+        : nombre < SeuilRegistre
+        ? new("Registre", $"{Mots.Nombre(nombre, "entrée orpheline")} : rien qui vaille un passage.", Niveau.Bon, "Registre")
         : new("Registre", $"{Mots.Nombre(nombre, "entrée orpheline")}. Du rangement, sans effet sur la vitesse.", Niveau.Information, "Registre");
 }

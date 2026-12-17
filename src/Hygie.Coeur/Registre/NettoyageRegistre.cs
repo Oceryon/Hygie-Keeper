@@ -143,6 +143,25 @@ public sealed class NettoyageRegistre(SourcesRegistre sources)
     }
 
     /// <summary>
+    /// Retire les noms que Windows a mémorisés pour des programmes de ce dossier. Pour les traces d'Hygie elle-même :
+    /// elles ne sont à personne d'autre, donc ni question ni sauvegarde.
+    /// </summary>
+    public static int Oublier(string dossier, RegistryKey? utilisateur = null)
+    {
+        var debut = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dossier)) + @"\";
+        int oubliees = 0;
+        foreach (var liste in ListesParChemin.Prepend(MuiCache))
+            using (var cle = (utilisateur ?? Registry.CurrentUser).OpenSubKey(liste, writable: true))
+                foreach (var nom in cle?.GetValueNames() ?? [])
+                    if (nom.StartsWith(debut, StringComparison.OrdinalIgnoreCase))
+                    {
+                        cle!.DeleteValue(nom, throwOnMissingValue: false);
+                        oubliees++;
+                    }
+        return oubliees;
+    }
+
+    /// <summary>
     /// Vrai seulement si l'absence est certaine : chemin complet, sur un disque fixe présent (pas une clé
     /// USB débranchée ni un lecteur réseau), dans un dossier que l'on a le droit de lire. Jamais
     /// pour un chemin du dossier de Windows.

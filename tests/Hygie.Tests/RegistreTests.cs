@@ -1,3 +1,4 @@
+using Hygie.Coeur.Optimisation;
 using Microsoft.Win32;
 using Hygie.Coeur.Registre;
 using Hygie.Coeur.Systeme;
@@ -64,6 +65,24 @@ public sealed class RegistreTests : IDisposable
         Ecrire(_utilisateur, MuiCache, _present + ".FriendlyAppName", "Présent");
         Ecrire(_utilisateur, MuiCache, "LangID", new byte[] { 1 });
     }
+
+    [Fact]
+    public void Oublie_les_traces_d_un_dossier_et_rien_d_autre()
+    {
+        foreach (var nom in new[] { @"C:\Depot\a.exe.FriendlyAppName", @"c:\depot\A.exe.ApplicationCompany", @"C:\Depot2\b.exe.FriendlyAppName", "LangID" })
+            Ecrire(_utilisateur, MuiCache, nom, "x");
+
+        Assert.Equal(2, NettoyageRegistre.Oublier(@"C:\Depot", _utilisateur));
+
+        using var apres = _utilisateur.OpenSubKey(MuiCache)!;
+        Assert.Equal([@"C:\Depot2\b.exe.FriendlyAppName", "LangID"], apres.GetValueNames().Order());
+    }
+
+    [Theory]
+    [InlineData(0, Niveau.Bon)]
+    [InlineData(4, Niveau.Bon)]
+    [InlineData(50, Niveau.Information)]
+    public void L_accueil_ne_signale_pas_une_poignee_d_entrees(int nombre, Niveau attendu) => Assert.Equal(attendu, VerificationGenerale.EntreesRegistre(nombre).Niveau);
 
     [Fact]
     public void Ne_trouve_que_ce_qui_pointe_vers_rien()

@@ -2,6 +2,13 @@
 
 La plus récente en haut. Les versions 0.1 à 1.22 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.22.2 (17/12/2026)
+
+### Corrigé
+
+- Après une mise à jour, Hygie efface du registre les traces de son propre installateur.
+- L'Accueil ne signale plus une poignée d'entrées orphelines : chaque logiciel installé en laisse une ou deux, sans effet. En dessous de cinquante, le point est vert ; la page Registre les montre toujours.
+
 ## 1.22.1 (16/12/2026)
 
 ### Corrigé
