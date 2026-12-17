@@ -34,6 +34,7 @@ public static partial class ARecognaitre
     public static IReadOnlyList<Inconnu> Chercher() => [.. Reunir(
         () => Programmes(Lances(), Signatures.Lire),
         () => Accroches(Releves.Accroches(), AppInitActif()),
+        () => CarteMere(Path.Combine(Environment.SystemDirectory, "wpbbin.exe"), Registry.LocalMachine, Signatures.Lire),
         AbonnementsWmi,
         () => Hosts(LireHosts()),
         () => Proxys(Registry.CurrentUser),
@@ -236,6 +237,18 @@ public static partial class ARecognaitre
                 detour ? "Un outil qui remplace le Gestionnaire des tâches ou le Bloc-notes fait cela, un virus aussi. Si tu n'en as pas installé, fais analyser le PC par ton antivirus."
                     : "Windows n'y met rien de tel. Quelques outils de personnalisation s'en servent ; sinon, fais analyser le PC par ton antivirus.", detour ? Niveau.Information : Niveau.Alerte);
         }
+    }
+
+    /// <summary>Le programme que le BIOS fait lancer à Windows. Signé par le fabricant, il échappait à la recherche des signatures.</summary>
+    internal static IEnumerable<Inconnu> CarteMere(string programme, RegistryKey machine, Func<string, Signature> lire)
+    {
+        using var cle = machine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Session Manager");
+        if (!File.Exists(programme) || cle?.GetValue("DisableWpbtExecution") is int and not 0)
+            yield break;
+        var signature = lire(programme);
+        yield return new($"carte mère {signature.Signataire}", "La carte mère lance un programme à chaque démarrage", $"Windows l'exécute avec tous les droits, sans demander. {signature.Phrase} {programme}".Replace("  ", " ", StringComparison.Ordinal),
+            "Le fabricant s'en sert pour proposer ses outils, ou un antivol sur un portable. Les pilotes n'en ont pas besoin : « La carte mère n'installe rien dans Windows », dans Renforcer, l'en empêche.",
+            signature.Etat is EtatSignature.Valide ? Niveau.Information : Niveau.Alerte, programme);
     }
 
     /// <summary>Un abonnement WMI lance une commande sur un événement, sans paraître ni au démarrage ni dans les tâches.</summary>

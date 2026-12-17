@@ -306,14 +306,29 @@ public static partial class CatalogueSupervision
 
     internal static Vu? Defender(EventRecord e) => e.Id switch
     {
-        1116 => new(Gravite.Alerte, $"Menace détectée : {SondeJournal.Propriete(e, 7)}", SondeJournal.Propriete(e, 21)),
-        1117 => new(Gravite.Attention, $"Menace traitée : {SondeJournal.Propriete(e, 7)}", SondeJournal.Message(e)),
+        1116 => new(Gravite.Alerte, $"Menace détectée : {SondeJournal.Propriete(e, 7)}", ObjetVise(SondeJournal.Propriete(e, 21))),
+        1117 => new(Gravite.Attention, $"Menace traitée : {SondeJournal.Propriete(e, 7)}", $"Defender a choisi : {SondeJournal.Propriete(e, 30).ToLower(CultureInfo.CurrentCulture)}. {ObjetVise(SondeJournal.Propriete(e, 21))}"),
         // Tout réglage passe par 5007 ; seules les exclusions ouvrent une brèche.
         5007 => SondeJournal.Propriete(e, 3) is var valeur && valeur.Contains(@"\Exclusions\", StringComparison.OrdinalIgnoreCase)
             ? new(Gravite.Alerte, "L'antivirus ne regarde plus un emplacement", valeur) : null,
         1121 or 1123 or 1126 or 1127 => Hygie.Coeur.Securite.AttaquesBloquees.Decrire(e),
         _ => new(Gravite.Alerte, "Protection de l'antivirus coupée", SondeJournal.Message(e)),
     };
+
+    /// <summary>
+    /// Ce que Defender a visé. Il note « file:_C:\... » pour un fichier, et « CmdLine:_... » pour une commande, parfois longue
+    /// de plusieurs écrans : sans un mot d'explication, une commande de développement y ressemble à un virus installé.
+    /// </summary>
+    internal static string ObjetVise(string brut)
+    {
+        const string Commande = "CmdLine:_";
+        if (!brut.StartsWith(Commande, StringComparison.OrdinalIgnoreCase))
+            return brut.StartsWith("file:_", StringComparison.OrdinalIgnoreCase) ? brut[6..] : brut;
+        var ligne = brut[Commande.Length..].Trim();
+        int fin = ligne.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+        var programme = fin < 0 ? "" : $" de {Path.GetFileName(ligne[..(fin + 4)].Trim('"'))}";
+        return $"Une commande{programme}, pas un fichier. Si tu ne l'as pas lancée, toi ou un de tes outils, cherche d'où elle vient. {(ligne.Length > 160 ? ligne[..160] + "…" : ligne)}";
+    }
 
     private static Vu ErreurGrave(EventRecord e) => e.ProviderName switch
     {

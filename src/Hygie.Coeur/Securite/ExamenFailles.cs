@@ -5,8 +5,13 @@ public sealed record Faille(string Id, double? Gravite, DateTime Date, bool Expl
 
 /// <summary>Un logiciel de ce PC touché par au moins une faille publiée, la plus grave en tête.</summary>
 /// <param name="Correction">Version à partir de laquelle plus aucune de ces failles ne le touche.</param>
-public sealed record LogicielTouche(string Nom, string Version, bool EstWindows, IReadOnlyList<Faille> Failles, string Correction)
+/// <param name="AutreCopie">Version d'une autre copie du même logiciel, elle sans faille connue ; vide s'il n'y en a pas.</param>
+public sealed record LogicielTouche(string Nom, string Version, bool EstWindows, IReadOnlyList<Faille> Failles, string Correction, string AutreCopie = "")
 {
+    /// <summary>Vrai si la base ne connaît pas de version plus sûre que celle-ci : en chercher une ne servirait à rien.</summary>
+    public bool SansCorrectif => Correction.Contains(' ') && Cibles.Numero(Correction[(Correction.LastIndexOf(' ') + 1)..]) is { } borne
+        && Cibles.Numero(Version) is { } ici && Cibles.Comparer(ici, borne) == 0;
+
     public bool Exploite => Failles.Any(f => f.Exploitee);
     public double Pire => Failles.Max(f => f.Gravite ?? 0);
 
@@ -51,10 +56,14 @@ public static class ExamenFailles
                     plage.Avant.Length > 0 ? plage.Avant : plage.Jusqua.Length > 0 ? $"plus récente que {plage.Jusqua}" : ""));
             }
 
+        string AutreCopie(Cible touchee) => parProduit.Values.Where(l => l.Contains(touchee)).SelectMany(l => l)
+            .Where(c => !failles.ContainsKey(c) && c.Esr == touchee.Esr && c.Version != touchee.Version && Cibles.Numero(c.Version) is not null)
+            .OrderByDescending(c => Cibles.Numero(c.Version)!, Comparer<long[]>.Create(Cibles.Comparer)).FirstOrDefault()?.Version ?? "";
+
         var reconnus = cibles.Where(c => c.Produits.Count > 0 || parProduit.Values.Any(l => l.Contains(c))).ToList();
         return new(
             failles.Select(f => new LogicielTouche(f.Key.Nom, f.Key.Version, f.Key.EstWindows,
-                    f.Value.OrderByDescending(x => x.Exploitee).ThenByDescending(x => x.Gravite ?? 0).ThenByDescending(x => x.Date).ToList(), Correction(f.Value)))
+                    f.Value.OrderByDescending(x => x.Exploitee).ThenByDescending(x => x.Gravite ?? 0).ThenByDescending(x => x.Date).ToList(), Correction(f.Value), AutreCopie(f.Key)))
                 .OrderByDescending(t => t.Exploite).ThenByDescending(t => t.Pire).ThenBy(t => t.Nom, StringComparer.CurrentCultureIgnoreCase).ToList(),
             reconnus.Select(c => c.Nom).Distinct().ToList(),
             cibles.Except(reconnus).Select(c => c.Nom).Distinct().Order(StringComparer.CurrentCultureIgnoreCase).ToList());
