@@ -25,11 +25,21 @@ $env:HYGIE_DONNEES = $donnees
 Add-Type -Path (Join-Path $bin 'Hygie.Coeur.dll')
 
 # --- Microsoft Defender ---
+# Sans règle posée, Windows rend une liste nulle, pas une liste vide.
+function Get-Regles($preferences) {
+    $regles = @{}
+    $ids = @($preferences.AttackSurfaceReductionRules_Ids | Where-Object { $_ })
+    for ($i = 0; $i -lt $ids.Count; $i++) { $regles[$ids[$i]] = @($preferences.AttackSurfaceReductionRules_Actions)[$i] }
+    $regles
+}
+function Get-Etat($preferences) {
+    $regles = Get-Regles $preferences
+    "$($preferences.PUAProtection) $($preferences.EnableNetworkProtection) $(@($regles.Keys | Sort-Object | ForEach-Object { "$_=$($regles[$_])" }))"
+}
 Test-Partie 'Defender' {
     if (-not [Hygie.Coeur.Securite.ProtectionsWindows]::DefenderVeille()) { Add-Content $Rapport 'SAUTÉ   Un autre antivirus protège ce PC' -Encoding UTF8; return }
     $avant = Get-MpPreference
-    $regles = @{}
-    for ($i = 0; $i -lt @($avant.AttackSurfaceReductionRules_Ids).Count; $i++) { $regles["$($avant.AttackSurfaceReductionRules_Ids[$i])"] = $avant.AttackSurfaceReductionRules_Actions[$i] }
+    $regles = Get-Regles $avant
     try {
         foreach ($r in [Hygie.Coeur.Securite.ReglagesDefender]::Tous) {
             [Hygie.Coeur.Securite.ReglagesDefender]::Regler($r.Id, $true)
@@ -40,14 +50,15 @@ Test-Partie 'Defender' {
     }
     finally {
         Set-MpPreference -PUAProtection $avant.PUAProtection -EnableNetworkProtection $avant.EnableNetworkProtection
-        foreach ($id in $regles.Keys) { if ($id) { Add-MpPreference -AttackSurfaceReductionRules_Ids $id -AttackSurfaceReductionRules_Actions $regles[$id] } }
+        foreach ($id in (Get-Regles (Get-MpPreference)).Keys | Where-Object { -not $regles.ContainsKey($_) }) { Remove-MpPreference -AttackSurfaceReductionRules_Ids $id }
+        foreach ($id in $regles.Keys) { Add-MpPreference -AttackSurfaceReductionRules_Ids $id -AttackSurfaceReductionRules_Actions $regles[$id] }
     }
     $apres = Get-MpPreference
     # Windows ne dit ses exclusions qu'à un administrateur : leur nombre doit être le même des deux côtés.
     $vraies = @(@($apres.ExclusionPath) + @($apres.ExclusionProcess) + @($apres.ExclusionExtension) | Where-Object { $_ } | Sort-Object -Unique).Count
     $lues = @([Hygie.Coeur.Securite.ARecognaitre]::Chercher() | Where-Object { $_.Cle -like 'exclusion *' }).Count
     Write-Verdict "Exclusions de Defender : $lues lues sur $vraies" ($lues -eq $vraies)
-    Write-Verdict 'Defender remis exactement comme avant' ("$($apres.PUAProtection) $($apres.EnableNetworkProtection) $(@($apres.AttackSurfaceReductionRules_Ids | Where-Object { $_ } | Sort-Object))" -eq "$($avant.PUAProtection) $($avant.EnableNetworkProtection) $(@($avant.AttackSurfaceReductionRules_Ids | Where-Object { $_ } | Sort-Object))")
+    Write-Verdict 'Defender remis exactement comme avant' ((Get-Etat $apres) -eq (Get-Etat $avant))
 }
 
 # --- Un programme de Program Files que tout le monde peut remplacer ---
@@ -73,6 +84,29 @@ Test-Partie 'Ancres' {
     $deplace = $true
     try { [IO.Directory]::Move("$donnees\journaux", "$donnees\ailleurs") } catch { $deplace = $false }
     Write-Verdict 'Dossier de données tenu : impossible de le renommer' (-not $deplace)
+}
+
+# --- Sceaux des sauvegardes, dans la partie du registre que seul un administrateur écrit ---
+Test-Partie 'Sceaux' {
+    $type = [Hygie.Coeur.Systeme.Sceaux]
+    $interne = [Reflection.BindingFlags]'NonPublic, Static'
+    $machine = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')
+    $existait = $null -ne $machine.OpenSubKey('SOFTWARE\Hygie')
+    $nom = "essai-$PID.reg"
+    $type.GetProperty('Racine', $interne).SetValue($null, $machine)
+    try {
+        $type.GetMethod('Poser', $interne).Invoke($null, @($nom, [byte[]](1, 2, 3)))
+        $valide = $type.GetMethod('Valide', $interne)
+        Write-Verdict 'Sauvegarde scellée : reconnue' $valide.Invoke($null, @($nom, [byte[]](1, 2, 3)))
+        Write-Verdict 'Sauvegarde modifiée après coup : refusée' (-not $valide.Invoke($null, @($nom, [byte[]](1, 2, 4))))
+        $droits = $machine.OpenSubKey('SOFTWARE\Hygie\Sceaux').GetAccessControl().GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])
+        $surs = 'S-1-5-18', 'S-1-5-32-544', 'S-1-3-0'
+        $ouverts = @($droits | Where-Object { $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -notin $surs -and ($_.RegistryRights -band [Security.AccessControl.RegistryRights]'SetValue, CreateSubKey, Delete, ChangePermissions, TakeOwnership') })
+        Write-Verdict 'Sceaux : seul un administrateur peut en écrire' ($ouverts.Count -eq 0)
+    }
+    finally {
+        if ($existait) { $machine.OpenSubKey('SOFTWARE\Hygie\Sceaux', $true)?.DeleteValue($nom, $false) } else { $machine.DeleteSubKeyTree('SOFTWARE\Hygie', $false) }
+    }
 }
 
 # --- Le lanceur, s'il est installé ---
