@@ -89,7 +89,7 @@ public sealed class GestionnaireDemarrage(SourcesDemarrage sources)
     /// </summary>
     public string? SupprimerOrphelin(ElementDemarrage element)
     {
-        if (!element.CibleIntrouvable)
+        if (!element.CibleIntrouvable || File.Exists(element.Executable))
             throw new InvalidOperationException("Seule une entrée dont le fichier a disparu peut être supprimée.");
         var source = Sources().FirstOrDefault(s => s.Origine == element.Origine)
             ?? throw new ArgumentException("Cet élément ne relève pas du registre ni des dossiers Démarrage.", nameof(element));

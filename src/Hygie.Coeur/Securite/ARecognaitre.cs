@@ -75,7 +75,7 @@ public static partial class ARecognaitre
             if (cle?.GetValue("ImagePath") is not string image || cle.GetValue("Type") is not int type || cle.GetValue("Start") is not int debut || debut > 3)
                 continue;
             bool pilote = (type & 0x30) == 0;
-            var commande = PointsFaibles.Complet(image, pilote);
+            var commande = LigneCommande.DeService(image, pilote);
             var affiche = cle.GetValue("DisplayName") as string is { } d ? ServicesTiers.Texte(d) ?? nom : nom;
             var par = $"{(pilote ? "le pilote" : "le service")} {affiche}";
             yield return new(par, pilote ? commande : LigneCommande.Resoudre(LigneCommande.Executable(commande)), commande, true);

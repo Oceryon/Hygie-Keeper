@@ -36,6 +36,26 @@
         <Border Style="{StaticResource Cadre}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
               <StackPanel>
+                <StackPanel Visibility="{Binding ADesDisparus, Converter={StaticResource SiVrai}}">
+                    <TextBlock Text="Restes de programmes désinstallés" Style="{StaticResource TitreGroupe}" />
+                    <TextBlock Margin="10,2,10,4" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
+                               Text="Windows garde ces services, pilotes et tâches, mais leur programme n'est plus là. Les retirer ne change rien à ce qui marche." />
+                    <ItemsControl ItemsSource="{Binding Disparus}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="10,6">
+                                    <Button DockPanel.Dock="Right" Content="Supprimer" Style="{StaticResource BoutonPetit}" Margin="16,0,0,0" VerticalAlignment="Top"
+                                            Command="{Binding SupprimerCommande}" ToolTip="Retire ce reste, après sauvegarde. Un service ou un pilote demande les droits d'administrateur." />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{Binding Fichier, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                                   FontFamily="{StaticResource ChasseFixe}" Foreground="{DynamicResource TexteDiscret}" ToolTip="{Binding Fichier, Mode=OneWay}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
                 <ItemsControl ItemsSource="{Binding VueElements}">
                     <ItemsControl.GroupStyle>
                         <GroupStyle>

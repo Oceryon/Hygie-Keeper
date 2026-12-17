@@ -1,5 +1,5 @@
 ﻿# Essaie ce qui ne marche qu'en administrateur : réglages de Microsoft Defender, droits repris sur un programme, sceaux des
-# sauvegardes, dossiers de données ancrés. Tout est remis comme avant, y compris en cas d'erreur.
+# sauvegardes, services et tâches orphelins, dossiers de données ancrés. Tout est remis comme avant, y compris en cas d'erreur.
 # Usage, depuis la racine du dépôt, après « dotnet build -c Release » : pwsh -NoProfile -File outils\essai-administrateur.ps1
 # Windows demande l'accord une fois. Le compte rendu s'affiche, et reste dans essai-administrateur.txt du dossier temporaire.
 param([switch]$Eleve, [string]$Rapport = (Join-Path ([IO.Path]::GetTempPath()) 'essai-administrateur.txt'))
@@ -75,6 +75,27 @@ Test-Partie 'Droits' {
         Write-Verdict "« Réparer » : $repris fichier repris, de nouveau protégé" ($repris -eq 1 -and [Hygie.Coeur.Systeme.Emplacement]::EstProtege($programme))
     }
     finally { Remove-Item -Recurse -Force $dossier }
+}
+
+# --- Un service et une tâche dont le programme n'existe pas ---
+Test-Partie 'Restes' {
+    $disparus = [Hygie.Coeur.Demarrage.LanceursDisparus]
+    $nom = "HygieEssai$PID"
+    $absent = Join-Path $env:SystemDrive "hygie-essai-$PID\service.exe"
+    $sauvegardes = @()
+    New-Service -Name $nom -BinaryPathName "`"$absent`"" -StartupType Disabled | Out-Null
+    Register-ScheduledTask -TaskName $nom -Action (New-ScheduledTaskAction -Execute $absent) | Out-Null
+    try {
+        $vus = @($disparus::Lister($true) | Where-Object { $_.Fichier -eq $absent })
+        Write-Verdict "Service et tâche sans programme : $($vus.Count) vus sur 2" ($vus.Count -eq 2)
+        Write-Verdict 'Place à prendre à la racine du disque : Hygie la voit' ([Hygie.Coeur.Systeme.Emplacement]::PeutNaitre($absent))
+        $sauvegardes = @($vus | ForEach-Object { $disparus::Supprimer($_) })
+        Write-Verdict 'Les deux sont sauvegardés puis retirés' (@($sauvegardes | Where-Object { (Get-Item $_).Length -gt 0 }).Count -eq 2 -and -not (Get-Service $nom -ErrorAction SilentlyContinue) -and -not (Get-ScheduledTask $nom -ErrorAction SilentlyContinue))
+    }
+    finally {
+        if (Get-Service $nom -ErrorAction SilentlyContinue) { & "$env:SystemRoot\System32\sc.exe" delete $nom | Out-Null }
+        if (Get-ScheduledTask $nom -ErrorAction SilentlyContinue) { Unregister-ScheduledTask $nom -Confirm:$false }
+    }
 }
 
 # --- Dossiers de données ---

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
 using System.Text;
 using Microsoft.Win32;
 
@@ -104,20 +105,55 @@ public static class ServicesTiers
     public static void ChangerDemarrage(string nom, TypeDemarrageService demarrage)
     {
         Systeme.Suivi.Noter("service", $"{nom} : démarrage {demarrage}");
+        Avec(nom, SERVICE_CHANGE_CONFIG, service => ChangeServiceConfig(service, SERVICE_NO_CHANGE, (uint)demarrage, SERVICE_NO_CHANGE,
+            null, null, IntPtr.Zero, null, null, null, null) ? 0 : throw new Win32Exception());
+    }
+
+    /// <summary>Retire un service ou un pilote du registre de Windows ; s'il tourne encore, il ne part qu'au redémarrage.</summary>
+    internal static void Supprimer(string nom)
+    {
+        Systeme.Suivi.Noter("service", $"{nom} : retiré");
+        Avec(nom, DELETE, service => DeleteService(service) ? 0 : throw new Win32Exception());
+    }
+
+    /// <summary>
+    /// Vrai si tous les comptes peuvent changer ce que lance ce service : il suffit alors de lui donner un autre programme.
+    /// Faux si Windows ne laisse pas lire les droits.
+    /// </summary>
+    internal static bool ReglableParTous(string nom)
+    {
+        try
+        {
+            return Avec(nom, READ_CONTROL, service =>
+            {
+                QueryServiceObjectSecurity(service, 4, null, 0, out uint taille);
+                var octets = new byte[taille];
+                return taille > 0 && QueryServiceObjectSecurity(service, 4, octets, taille, out _) && OuvreATous(new RawSecurityDescriptor(octets, 0));
+            });
+        }
+        catch (Win32Exception) { return false; }
+    }
+
+    /// <summary>Droits de changer la configuration, ou de se donner ce droit.</summary>
+    internal static bool OuvreATous(RawSecurityDescriptor droits)
+    {
+        const int Changer = 0x2 | 0x40000 | 0x80000 | 0x10000000 | 0x40000000;
+        // Une liste absente donne tout à tout le monde.
+        return droits.DiscretionaryAcl is not { } liste || liste.OfType<CommonAce>().Any(a =>
+            a.AceQualifier == AceQualifier.AccessAllowed && !a.AceFlags.HasFlag(AceFlags.InheritOnly) && (a.AccessMask & Changer) != 0 && Systeme.Emplacement.EstToutLeMonde(a.SecurityIdentifier));
+    }
+
+    private static T Avec<T>(string nom, uint acces, Func<IntPtr, T> agir)
+    {
         var gestionnaire = OpenSCManager(null, null, SC_MANAGER_CONNECT);
         if (gestionnaire == IntPtr.Zero)
             throw new Win32Exception();
         try
         {
-            var service = OpenService(gestionnaire, nom, SERVICE_CHANGE_CONFIG);
+            var service = OpenService(gestionnaire, nom, acces);
             if (service == IntPtr.Zero)
                 throw new Win32Exception();
-            try
-            {
-                if (!ChangeServiceConfig(service, SERVICE_NO_CHANGE, (uint)demarrage, SERVICE_NO_CHANGE,
-                        null, null, IntPtr.Zero, null, null, null, null))
-                    throw new Win32Exception();
-            }
+            try { return agir(service); }
             finally { CloseServiceHandle(service); }
         }
         finally { CloseServiceHandle(gestionnaire); }
@@ -125,22 +161,14 @@ public static class ServicesTiers
 
     private static bool EstEnCours(string nom)
     {
-        var gestionnaire = OpenSCManager(null, null, SC_MANAGER_CONNECT);
-        if (gestionnaire == IntPtr.Zero)
-            return false;
-        try
-        {
-            var service = OpenService(gestionnaire, nom, SERVICE_QUERY_STATUS);
-            if (service == IntPtr.Zero)
-                return false;
-            try { return QueryServiceStatus(service, out var etat) && etat.dwCurrentState == SERVICE_RUNNING; }
-            finally { CloseServiceHandle(service); }
-        }
-        finally { CloseServiceHandle(gestionnaire); }
+        try { return Avec(nom, SERVICE_QUERY_STATUS, service => QueryServiceStatus(service, out var etat) && etat.dwCurrentState == SERVICE_RUNNING); }
+        catch (Win32Exception) { return false; }
     }
 
     private const uint SC_MANAGER_CONNECT = 0x1;
     private const uint SERVICE_QUERY_STATUS = 0x4;
+    private const uint DELETE = 0x10000;
+    private const uint READ_CONTROL = 0x20000;
     private const uint SERVICE_CHANGE_CONFIG = 0x2;
     private const uint SERVICE_NO_CHANGE = 0xFFFFFFFF;
     private const uint SERVICE_RUNNING = 4;
@@ -163,6 +191,12 @@ public static class ServicesTiers
 
     [DllImport("advapi32.dll", SetLastError = true)]
     private static extern bool QueryServiceStatus(IntPtr service, out SERVICE_STATUS status);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool DeleteService(IntPtr service);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool QueryServiceObjectSecurity(IntPtr service, uint parties, byte[]? droits, uint taille, out uint necessaire);
 
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool ChangeServiceConfig(IntPtr service, uint type, uint start, uint error,

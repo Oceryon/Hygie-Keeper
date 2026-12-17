@@ -37,7 +37,7 @@ public static class VerificationGenerale
         Simple("Protections", "Sécurité › Protections", _ => [Protections(ProtectionsWindows.Examiner(DateTime.Now), Preferences.Lire())]),
         Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
         Simple("Lancements", "Sécurité › À reconnaître", _ => [Lancements(ARecognaitre.Chercher(), Preferences.Lire())]),
-        Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()))]),
+        Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()), LanceursDisparus.Lister(avecDemarrage: false).Count)]),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
     ];
 
@@ -112,12 +112,12 @@ public static class VerificationGenerale
             : new("Lancements", $"{string.Join(" ; ", alertes.Take(3))}{(alertes.Count > 3 ? "…" : "")}.", Niveau.Alerte, "Sécurité › À reconnaître");
     }
 
-    internal static PointVerifie Orphelins(IEnumerable<ElementDemarrage> elements)
+    internal static PointVerifie Orphelins(IEnumerable<ElementDemarrage> elements, int lanceurs = 0)
     {
-        int n = elements.Count(e => e.CibleIntrouvable);
+        int n = elements.Count(e => e.CibleIntrouvable) + lanceurs;
         return n == 0
-            ? new("Démarrage", "Chaque programme lancé au démarrage existe encore.", Niveau.Bon, "Démarrage")
-            : new("Démarrage", $"{Mots.Nombre(n, "entrée lance un programme disparu", "entrées lancent un programme disparu")}.", Niveau.Information, "Démarrage");
+            ? new("Démarrage", "Chaque programme que Windows doit lancer existe encore.", Niveau.Bon, "Démarrage")
+            : new("Démarrage", $"{Mots.Nombre(n, "entrée, service ou tâche lance un programme disparu", "entrées, services ou tâches lancent un programme disparu")}.", Niveau.Information, "Démarrage");
     }
 
     internal static PointVerifie EntreesRegistre(int nombre) => nombre == 0
