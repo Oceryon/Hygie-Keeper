@@ -121,7 +121,7 @@ public static class ProtectionsWindows
             : new("SmartScreen", Niveau.Bon, "Prévient avant d'ouvrir un programme inconnu.");
         yield return Valeur(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled") is 1
             ? new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué.")
-            : new("Démarrage sécurisé", Niveau.Alerte, "Coupé. Il se rallume dans le BIOS (Secure Boot) ; certains jeux en ligne l'exigent aussi.");
+            : new("Démarrage sécurisé", Niveau.Information, "Coupé. Il se rallume dans le BIOS (Secure Boot) ; certains jeux en ligne l'exigent aussi.");
         yield return Selon("sec-lsa", "Identifiants en mémoire", "Le programme qui garde tes mots de passe ouverts est protégé (LSA).", "Un pirate entré sur ce PC pourrait lire tes mots de passe en mémoire.");
         yield return Selon("sec-pilotes", "Pilotes vulnérables", "Windows refuse ceux dont les failles sont connues.", "La liste de refus est coupée : un rançongiciel peut s'en servir pour éteindre l'antivirus.");
 

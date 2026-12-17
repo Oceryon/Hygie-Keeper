@@ -6,18 +6,21 @@
 |---|---|
 | `src/Hygie.Coeur` | Toute la logique, sans interface ; se teste seule |
 | `src/Hygie.App` | Fenêtre WPF, modèles de vues, zone de notification, modes sans fenêtre |
+| `src/Hygie.Lanceur` | Petit programme natif qui ouvre Hygie en administrateur, sans variables piégées |
+| `src/Hygie.Installateur` | L'installateur à télécharger |
 | `tests/Hygie.Tests` | Essais xUnit du cœur, et contrôles des fichiers de vues |
 | `outils` | Installation, essai par clics, lecture du suivi, dessin de l'icône |
 | `docs` | Guide, cette page, étude du chiffrement, images |
 
 ## Le cœur
 
-Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`. `Systeme` réunit ce que tous partagent :
+Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`, `Securite`. `Systeme` réunit ce que tous partagent :
 
 - `Produit` : nom, version, dossier des données (déplaçable par `HYGIE_DONNEES`).
 - `Preferences` : un fichier JSON. `Preferences.Modifier` relit, change et réécrit sous verrou, entre fils et entre processus. Ne jamais écrire le fichier autrement.
 - `Corbeille` et `Sauvegardes` : les deux façons de rendre un retrait réversible.
 - `Lancement.Ouvrir` : tout ce qu'Hygie ouvre passe par là, pour que l'administrateur ne se transmette pas.
+- `CheminReel` et `DossierDonnees` : où mène vraiment un fichier ouvert, et l'écriture dans les dossiers d'Hygie. Tout ce qui écrit ou supprime passe par là.
 - `Suivi` : journal détaillé, sans nom de fichier pour le Broyeur et les Dossiers protégés.
 - `Mots` et `FormatTaille` : nombres accordés et tailles lisibles.
 
@@ -40,11 +43,15 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 `SondeEtat` peut se souvenir (`seSouvenir`) : ce qui part et revient à l'identique devient « de retour » au lieu de « nouveau ». Un travail long ne bloque pas le tour : `SondeGonflement` pèse les dossiers à côté et rend son avis au passage suivant.
 
-`SondeCoupures` et `SondeAntenne` (dans `SondesReseau.cs`) suivent la connexion. La première lit le journal NCSI de Windows par `JournalConnexions`, la seconde interroge l'antenne par `AntenneStarlink` : du gRPC minimal, lu champ par champ avec `Protobuf`, sans bibliothèque. Les numéros de champs viennent de l'antenne, qui se décrit elle-même ; s'ils changent, ces deux veilleurs se taisent. `FilDesCoupures` reconnaît les coupures, au fil de l'eau comme dans un an de journal ; `HistoriqueConnexion` les garde dans `connexion.jsonl`. `HYGIE_RESEAU=1` rejoue la journée du poste dans les essais.
+`SondeCoupures` et `SondeAntenne` (dans `SondesReseau.cs`) suivent la connexion. La première lit le journal NCSI de Windows par `JournalConnexions`, la seconde interroge l'antenne par `AntenneStarlink` : du gRPC minimal, lu champ par champ avec `Protobuf`, sans bibliothèque. Les numéros de champs viennent de l'antenne, qui se décrit elle-même ; s'ils changent, ces deux veilleurs se taisent. `FilDesCoupures` reconnaît les coupures, au fil de l'eau comme dans un an de journal ; `HistoriqueConnexion` les garde dans `connexion.jsonl`. `HYGIE_RESEAU=1` rejoue la journée du poste dans les essais. Un veilleur qui n'a rien à surveiller sur ce PC (`Utile`) tourne sans se montrer.
 
 ### Désinstaller
 
 `InventaireProgrammes.DesinstallerAsync` suit le désinstallateur et ceux qu'il lance (`SuiteDeProcessus`), puis croit la liste de Windows, pas le code de sortie. `RechercheRestes` trouve ce qui reste ; `RetraitDossier` part d'un dossier choisi à la main, avec les mêmes garde-fous. `ExtensionsNavigateur` lit les réglages des profils et n'y écrit jamais : le navigateur les signe.
+
+### Sécurité
+
+`BaseFailles` télécharge les fichiers annuels du NIST et la liste de la CISA, les lit élément par élément (un an pèse des centaines de mégaoctets une fois déplié) et garde moins d'un mégaoctet : une faille par ligne, avec ses plages de versions. `Cibles` relie un programme installé à son nom dans la base ; une ligne de sa table suffit pour un logiciel que le rapprochement automatique manque. `ExamenFailles` compare. `ProtectionsWindows`, `ReglagesDefender`, `PointsFaibles` et `AttaquesBloquees` lisent l'état de Windows ; les réglages réversibles sont dans `Optimisation/Reglages.cs`, groupe « Sécurité ».
 
 ### Suggestion, réglage, vérification
 
@@ -74,4 +81,4 @@ La fenêtre est dessinée par le processeur (`RenderMode.SoftwareOnly`, dans `Ap
 
 ## Données
 
-Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `releves.json`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.
+Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `releves.json`, `securite`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.

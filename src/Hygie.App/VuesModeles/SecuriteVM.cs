@@ -380,7 +380,7 @@ public sealed class SecuriteVM : Section
         Faibles = e.Faibles.Where(p => !EcartsSecurite.Contient(preferences, EcartsSecurite.Faible, p.Titre)).Select(Faible).ToList();
         Attaques = e.Attaques.Select(a => new AttaqueVM(a)).ToList();
 
-        int alertes = Touches.Count(t => t.EstAlerte) + manques;
+        int alertes = Touches.Count(t => t.EstAlerte) + manques + Faibles.Count;
         Compte = alertes == 0 ? "" : $"{alertes}";
         Etat = e.Base is { } b ? $"{b.Failles:N0} failles connues, base du {b.Fraiche.ToString("d MMMM 'à' HH:mm", Francais)}." : "";
         Signaler("");

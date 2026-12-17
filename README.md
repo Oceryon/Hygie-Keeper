@@ -4,7 +4,7 @@ Nettoyer, ranger et surveiller Windows 11, sans rien envoyer ailleurs et sans ri
 
 ![Page d'accueil : état du PC, disques, suggestions et place libérée](docs/images/accueil-sombre.png)
 
-Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, surveillance du système. Elle est gratuite, libre (GPL 3) et ne fait que ce qu'elle annonce :
+Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, failles de sécurité, surveillance du système. Elle est gratuite, libre (GPL 3) et ne fait que ce qu'elle annonce :
 
 - **Rien ne part sans ton accord.** Aperçu, confirmation, journal ; la Corbeille et une sauvegarde partout où un retour en arrière a un sens.
 - **Rien ne quitte le PC.** Pas de compte, pas de statistiques, pas de publicité.
@@ -24,7 +24,8 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 | Programmes | Dernière ouverture, taille, suggestion de désinstallation et sa raison, plusieurs à la suite, retrait des restes, programmes sans désinstallateur, extensions de navigateur |
 | Mises à jour | Logiciels par winget, à la demande ou chaque semaine ; pilotes par Windows Update |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu |
-| Supervision | 46 veilleurs notent ce qui se passe et ce qui change ; bilan de la semaine et historique des coupures d'Internet |
+| Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, attaques bloquées |
+| Supervision | Près de cinquante veilleurs notent ce qui se passe et ce qui change ; bilan de la semaine et historique des coupures d'Internet |
 | Confidentialité | Traces d'utilisation de Windows et des navigateurs, jamais les mots de passe |
 | Broyeur | Destruction de fichiers, limite des SSD dite à l'écran |
 | Dossiers protégés | Masquage, verrou par mot de passe, chiffrement de Windows en option |
@@ -35,7 +36,7 @@ Le détail, page par page : [guide d'utilisation](docs/guide.md).
 | | |
 |---|---|
 | ![Carte du disque](docs/images/espace-disque.png) | ![Programmes et suggestions de désinstallation](docs/images/programmes.png) |
-| ![Journal de la supervision](docs/images/supervision.png) | ![Accueil en thème clair](docs/images/accueil-clair.png) |
+| ![Failles connues des logiciels installés](docs/images/securite.png) | ![Journal de la supervision](docs/images/supervision.png) |
 
 Les images montrent un PC inventé.
 

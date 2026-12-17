@@ -13,7 +13,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ## Par où commencer
 
-1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, nettoyage possible, démarrage, registre. « Voir » mène à la page où agir.
+1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, protections, failles connues, nettoyage possible, démarrage, registre. « Voir » mène à la page où agir.
 2. **Suggestions** : réponds à chacune. « Dans un mois » la repousse, « Ne plus proposer » la fait taire.
 3. **Réglages**, onglet Nettoyage : choisis un jour et une heure, Hygie s'occupe du reste chaque semaine.
 
@@ -90,11 +90,25 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 - **Windows** : publicités, données de diagnostic, effets visuels. Décocher remet l'état d'avant.
 - **Jeux** : réglages de jeu, et une session qui ferme les programmes choisis, puis rouvre tout à la fin.
 
+### Sécurité
+
+![Failles connues des logiciels installés](images/securite.png)
+
+Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les laisserait entrer. Le nombre dans le menu compte ce qui demande une action : une faille dont des attaquants se servent, une protection qui manque ou un point faible.
+
+- **Failles** : « Chercher les failles » télécharge la liste publique des failles (environ 120 Mo la première fois, 7 Mo par jour ensuite), puis la compare aux logiciels installés. Chacun a sa gravité, la version qui corrige, et un bouton : « Mettre à jour » s'il est connu de winget, sinon sa ligne dans Programmes. « Ignorer » accepte les failles du jour ; une nouvelle fera revenir le logiciel.
+- **Protections** : ce qui est en place et ce qui manque. « Corriger » demande confirmation, et se défait dans Renforcer.
+- **Renforcer** : des défenses de Windows éteintes d'origine. Avec un autre antivirus que Microsoft Defender, les réglages de Defender ne sont pas proposés, ils n'auraient aucun effet.
+- **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer. « Réparer » rend les fichiers aux seuls administrateurs.
+- **Attaques** : ce que Windows et Defender ont arrêté depuis trois mois.
+
+Une liste vide ne prouve rien : la base ne connaît pas tous les logiciels, et les fiches récentes sont parfois incomplètes. Ceux qu'elle ne connaît pas sont nommés en bas de l'onglet Failles.
+
 ### Supervision
 
 ![Journal de la supervision](images/supervision.png)
 
-46 veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
+Près de cinquante veilleurs notent ce qui se passe et ce qui change : programme qui accapare le processeur, entrée de démarrage ajoutée, protection coupée, caméra utilisée, disque qui se remplit. Ce n'est pas un antivirus : elle signale, elle ne bloque rien.
 
 - **Événements** : le journal, par jour, avec filtres. L'engrenage d'une ligne mène au réglage du veilleur.
 - **Semaine** : le bilan, du lundi au dimanche. Ce qui mérite un regard, ce qui a changé, ce qu'Hygie a fait ; les flèches remontent dans le temps.

@@ -99,7 +99,7 @@ public static class VerificationGenerale
         var touches = EcartsSecurite.Filtrer(ExamenFailles.Examiner(source).Touches, preferences);
         var exploites = touches.Where(t => t.Exploite).Select(t => t.Nom).ToList();
         return [exploites.Count > 0 ? new("Failles connues", $"Des attaquants utilisent une faille de : {string.Join(", ", exploites)}.", Niveau.Alerte, "Sécurité")
-            : touches.Count > 0 ? new("Failles connues", $"{Mots.Nombre(touches.Count, "logiciel a une faille connue", "logiciels ont des failles connues")} : une mise à jour les corrige.", Niveau.Information, "Sécurité")
+            : touches.Count > 0 ? new("Failles connues", $"{Mots.Nombre(touches.Count, "logiciel a au moins une faille connue", "logiciels ont au moins une faille connue")}. La page dit comment la corriger.", Niveau.Information, "Sécurité")
             : new("Failles connues", "Aucune dans les logiciels reconnus.", Niveau.Bon, "Sécurité")];
     }
 

@@ -248,6 +248,29 @@ try {
     Write-Verdict "Nouvelle version cherchée : $(@($lus -match 'Dernière recherche')[0])" ([bool]($lus -match 'Dernière recherche'))
     Stop-Essai
 
+    # --- Sécurité : la vraie base du NIST, puis l'examen de ce PC ; rien n'y est corrigé ---
+    $f = Start-Page 'Sécurité' 400
+    $bouton = Find-Element $f 'Chercher les failles'
+    foreach ($i in 1..60) { if ($bouton.Current.IsEnabled) { break }; Start-Sleep -Milliseconds 500 }
+    Invoke-Bouton $bouton
+    foreach ($i in 1..180) { Start-Sleep 1; $lus = @(Get-Textes $f); if ($lus -match 'failles connues, base du|ne répondent pas') { break } }
+    Write-Verdict "Base de failles prise en $i s" ([bool]($lus -match 'failles connues, base du') -and (Test-Path "$donnees\securite\failles.gz"))
+    Write-Verdict 'Logiciels comparés à la base' ([bool](@(Get-Textes $f) -match 'à la base\. Les fiches'))
+    Select-Onglet 'Protections'
+    $lus = @(Get-Textes $f)
+    Write-Verdict 'Protections lues : antivirus, pare-feu, mises à jour' (($lus -contains 'Antivirus') -and ($lus -contains 'Pare-feu') -and ($lus -contains 'Mises à jour de Windows') -and -not ($lus -match 'Windows ne le dit pas'))
+    $c = New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, 'Ignorer')), (New-Object System.Windows.Automation.PropertyCondition($AE::IsOffscreenProperty, $false)))
+    if ($ignorer = $f.FindFirst('Descendants', $c)) {
+        Invoke-Bouton $ignorer
+        $ecartes = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SecuriteEcartee
+        Write-Verdict 'Ignorer : la réponse est gardée' (@($ecartes.PSObject.Properties).Count -eq 1)
+        Invoke-Bouton (Find-Element $f 'Tout remontrer')
+        $ecartes = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SecuriteEcartee
+        Write-Verdict 'Tout remontrer : la réponse est oubliée' (@($ecartes.PSObject.Properties).Count -eq 0)
+    }
+    foreach ($onglet in @('Renforcer', 'Points faibles', 'Attaques')) { Select-Onglet $onglet; Write-Verdict "$onglet : $(@(Get-Textes $f).Count) textes" (-not $script:p.HasExited) }
+    Stop-Essai
+
     # --- Suivi détaillé ---
     $f = Start-Page 'Réglages' 60
     Select-Onglet 'À propos'
