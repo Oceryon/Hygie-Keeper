@@ -72,6 +72,7 @@ public static class BilanSemaine
             ("programme installé", arrives.Except(remplaces)),
             ("programme désinstallé", partis.Where(p => !remplaces.Any(r => Releves.AVersionPres(p, r)))),
             ("programme mis à jour", majs),
+            ("logiciel débarrassé de ses failles connues", Noms(semaine, "failles", "", CatalogueSupervision.PlusDeFaille)),
             ("mise à jour de Windows posée", Noms(semaine, "misesajour", "Mise à jour posée : ")),
             ("nouvelle version de Windows ou d'un pilote", Noms(semaine, "versions", "", " : nouvelle version")),
         })
@@ -81,6 +82,7 @@ public static class BilanSemaine
                 yield return new(Mots.Nombre(liste.Count, verbe, verbe switch
                 {
                     "programme mis à jour" => "programmes mis à jour",
+                    "logiciel débarrassé de ses failles connues" => "logiciels débarrassés de leurs failles connues",
                     "mise à jour de Windows posée" => "mises à jour de Windows posées",
                     "nouvelle version de Windows ou d'un pilote" => "nouvelles versions de Windows ou de pilotes",
                     _ => null,

@@ -51,7 +51,7 @@ public static class PointsFaibles
         }
     }
 
-    private static RegistryKey? Ouvrir(RegistryKey parent, string nom)
+    internal static RegistryKey? Ouvrir(RegistryKey parent, string nom)
     {
         try { return parent.OpenSubKey(nom); }
         catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return null; }

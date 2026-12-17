@@ -12,12 +12,15 @@ Une page Sécurité, et un audit du code : Hygie s'ouvre en administrateur, elle
 - Onglet Protections : antivirus, pare-feu, correctifs de Windows, contrôle de compte, démarrage sécurisé, chiffrement… avec quoi faire quand il en manque une.
 - Onglet Renforcer : onze réglages de Windows et trois de Microsoft Defender, tous réversibles. Ceux de Defender ne se proposent que s'il est bien ton antivirus.
 - Onglet Points faibles : services, tâches et dossiers qui tournent avec tous les droits mais que n'importe quel programme peut remplacer. « Réparer » referme la porte quand c'est possible.
+- Onglet À reconnaître : ce qui agit sans que tu le lances et que Windows ne sait pas attribuer. Programmes et pilotes sans signature, scripts, adresses détournées, certificats ajoutés, exclusions de l'antivirus. « Je connais » range la ligne.
 - Onglet Attaques : ce que Windows et Defender ont bloqué depuis trois mois.
+- Page Mises à jour : celles qui corrigent une faille connue passent en tête, et un bouton les coche toutes.
 - Deux veilleurs : une faille connue touche un de tes logiciels, ou Windows arrête une tentative d'exploitation.
 - « Tout vérifier » regarde aussi les protections et les failles connues.
 
 ### Modifié
 
+- La supervision dit qui a signé un programme qui s'ajoute au démarrage, aux tâches ou aux services.
 - Sans antenne Starlink à la maison, Hygie n'en parle plus nulle part.
 
 ### Sûreté

@@ -9,6 +9,11 @@ public sealed record LogicielTouche(string Nom, string Version, bool EstWindows,
 {
     public bool Exploite => Failles.Any(f => f.Exploitee);
     public double Pire => Failles.Max(f => f.Gravite ?? 0);
+
+    /// <summary>Combien de ces failles cette version ferme. Celles dont la base ne donne pas la correction n'y sont pas.</summary>
+    public int Corrigees(string version) => Cibles.Numero(version) is not { } numero ? 0
+        : Failles.Count(f => f.Correction.Length > 0 && Cibles.Numero(f.Correction[(f.Correction.LastIndexOf(' ') + 1)..]) is { } borne
+            && Cibles.Comparer(numero, borne) is var ecart && (f.Correction.Contains(' ') ? ecart > 0 : ecart >= 0));
 }
 
 /// <param name="Reconnus">Logiciels dont la base parle, touchés ou non.</param>

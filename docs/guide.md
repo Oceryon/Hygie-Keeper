@@ -77,7 +77,7 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 ### Mises à jour
 
-**Logiciels** : ceux que winget connaît. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. « Arrêter après celle-ci » laisse finir l'installation en cours.
+**Logiciels** : ceux que winget connaît. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. « Arrêter après celle-ci » laisse finir l'installation en cours.
 
 **Pilotes** : ceux que Windows Update propose, avec un point de restauration avant. Le pilote graphique se prend de préférence chez le fabricant ; un bouton y mène.
 
@@ -94,13 +94,16 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 ![Failles connues des logiciels installés](images/securite.png)
 
-Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les laisserait entrer. Le nombre dans le menu compte ce qui demande une action : une faille dont des attaquants se servent, une protection qui manque ou un point faible.
+Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les laisserait entrer. Le nombre dans le menu compte ce qui demande une action : une faille dont des attaquants se servent, une protection qui manque, un point faible ou une alerte de l'onglet À reconnaître.
 
 - **Failles** : « Chercher les failles » télécharge la liste publique des failles (environ 120 Mo la première fois, 7 Mo par jour ensuite), puis la compare aux logiciels installés. Chacun a sa gravité, la version qui corrige, et un bouton : « Mettre à jour » s'il est connu de winget, sinon sa ligne dans Programmes. « Ignorer » accepte les failles du jour ; une nouvelle fera revenir le logiciel.
 - **Protections** : ce qui est en place et ce qui manque. « Corriger » demande confirmation, et se défait dans Renforcer.
 - **Renforcer** : des défenses de Windows éteintes d'origine. Avec un autre antivirus que Microsoft Defender, les réglages de Defender ne sont pas proposés, ils n'auraient aucun effet.
 - **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer. « Réparer » rend les fichiers aux seuls administrateurs.
+- **À reconnaître** : ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer. Programmes, services et pilotes sans signature, scripts, accroches de Windows, adresses détournées, certificats ajoutés ; en administrateur, les exclusions de Defender aussi. Le plus souvent, c'est toi ou un logiciel choisi : « Je connais » range la ligne. Le triangle orange signale ce qu'un logiciel honnête ne fait pas, comme un programme modifié après sa signature ou une commande cachée.
 - **Attaques** : ce que Windows et Defender ont arrêté depuis trois mois.
+
+![Ce qui se lance tout seul et que Windows ne sait pas attribuer](images/reconnaitre.png)
 
 Une liste vide ne prouve rien : la base ne connaît pas tous les logiciels, et les fiches récentes sont parfois incomplètes. Ceux qu'elle ne connaît pas sont nommés en bas de l'onglet Failles.
 

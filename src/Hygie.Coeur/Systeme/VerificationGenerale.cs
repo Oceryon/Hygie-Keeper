@@ -36,6 +36,7 @@ public static class VerificationGenerale
         Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
         Simple("Protections", "Sécurité › Protections", _ => [Protections(ProtectionsWindows.Examiner(DateTime.Now), Preferences.Lire())]),
         Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
+        Simple("Lancements", "Sécurité › À reconnaître", _ => [Lancements(ARecognaitre.Chercher(), Preferences.Lire())]),
         Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()))]),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
     ];
@@ -101,6 +102,14 @@ public static class VerificationGenerale
         return [exploites.Count > 0 ? new("Failles connues", $"Des attaquants utilisent une faille de : {string.Join(", ", exploites)}.", Niveau.Alerte, "Sécurité")
             : touches.Count > 0 ? new("Failles connues", $"{Mots.Nombre(touches.Count, "logiciel a au moins une faille connue", "logiciels ont au moins une faille connue")}. La page dit comment la corriger.", Niveau.Information, "Sécurité")
             : new("Failles connues", "Aucune dans les logiciels reconnus.", Niveau.Bon, "Sécurité")];
+    }
+
+    /// <summary>Seul ce qu'un logiciel honnête ne fait pas mérite l'Accueil ; le reste attend dans sa page.</summary>
+    internal static PointVerifie Lancements(IEnumerable<Inconnu> inconnus, Preferences preferences)
+    {
+        var alertes = inconnus.Where(i => i.Niveau == Niveau.Alerte && !EcartsSecurite.Contient(preferences, EcartsSecurite.Inconnu, i.Cle)).Select(i => i.Titre).ToList();
+        return alertes.Count == 0 ? new("Lancements", "Rien d'anormal dans ce qui se lance tout seul.", Niveau.Bon, "Sécurité › À reconnaître")
+            : new("Lancements", $"{string.Join(" ; ", alertes.Take(3))}{(alertes.Count > 3 ? "…" : "")}.", Niveau.Alerte, "Sécurité › À reconnaître");
     }
 
     internal static PointVerifie Orphelins(IEnumerable<ElementDemarrage> elements)

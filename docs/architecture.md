@@ -51,7 +51,7 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 ### Sécurité
 
-`BaseFailles` télécharge les fichiers annuels du NIST et la liste de la CISA, les lit élément par élément (un an pèse des centaines de mégaoctets une fois déplié) et garde moins d'un mégaoctet : une faille par ligne, avec ses plages de versions. `Cibles` relie un programme installé à son nom dans la base ; une ligne de sa table suffit pour un logiciel que le rapprochement automatique manque. `ExamenFailles` compare. `ProtectionsWindows`, `ReglagesDefender`, `PointsFaibles` et `AttaquesBloquees` lisent l'état de Windows ; les réglages réversibles sont dans `Optimisation/Reglages.cs`, groupe « Sécurité ».
+`BaseFailles` télécharge les fichiers annuels du NIST et la liste de la CISA, les lit élément par élément (un an pèse des centaines de mégaoctets une fois déplié) et garde moins d'un mégaoctet : une faille par ligne, avec ses plages de versions. `Cibles` relie un programme installé à son nom dans la base ; une ligne de sa table suffit pour un logiciel que le rapprochement automatique manque. `ExamenFailles` compare. `ProtectionsWindows`, `ReglagesDefender`, `PointsFaibles` et `AttaquesBloquees` lisent l'état de Windows. `ARecognaitre` réunit ce qui agit tout seul sans que Windows sache l'attribuer, et `Signatures` dit qui a signé un fichier, sans réseau ; chaque `Inconnu` a une clé, à laquelle répond « Je connais ». Les réglages réversibles sont dans `Optimisation/Reglages.cs`, groupe « Sécurité ».
 
 ### Suggestion, réglage, vérification
 

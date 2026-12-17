@@ -12,6 +12,10 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
 
     /// <summary>winget écrit « Unknown » pour un logiciel qui n'a pas déclaré sa version à Windows.</summary>
     public bool VersionConnue => Version.Any(char.IsDigit);
+
+    /// <summary>Vrai si ce paquet est ce programme, par le nom que Windows affiche. winget coupe les noms trop longs par « … ».</summary>
+    public bool Designe(string programme) => Nom.EndsWith('…') ? programme.StartsWith(Nom[..^1], StringComparison.OrdinalIgnoreCase)
+        : programme.Equals(Nom, StringComparison.OrdinalIgnoreCase);
 }
 
 public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)

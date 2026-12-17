@@ -79,7 +79,7 @@ public static partial class CatalogueSupervision
                 var fichier = c.Apres.Length == 0 ? "" : Releves.Parties(c.Apres)[^1];
                 return c.Nature switch
                 {
-                    NatureChangement.Apparu => new(Gravite.Attention, $"Nouveau {genre} : {c.Cle}", fichier),
+                    NatureChangement.Apparu => new(Gravite.Attention, $"Nouveau {genre} : {c.Cle}", Signe(Hygie.Coeur.Securite.PointsFaibles.Complet(fichier, genre == "pilote"))),
                     NatureChangement.Disparu => new(Gravite.Information, $"{Majuscule(genre)} retiré : {c.Cle}"),
                     NatureChangement.Revenu => new(Gravite.Information, $"{Majuscule(genre)} de retour : {c.Cle}", fichier),
                     _ => new(Gravite.Information, $"{Majuscule(genre)} modifié : {c.Cle}", fichier),

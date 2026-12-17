@@ -19,6 +19,8 @@
                         <WrapPanel>
                             <Button Content="Mettre à jour la sélection" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Margin="0,0,10,10" Command="{Binding MettreAJourCommande}" />
                             <Button Content="Tout cocher" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding ToutCocherCommande}" />
+                            <Button Content="Cocher ce qui corrige une faille" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding CocherCorrectifsCommande}"
+                                    Visibility="{Binding ADesCorrectifs, Converter={StaticResource SiVrai}}" ToolTip="D'après la base de failles de la page Sécurité" />
                             <Button Content="Suivre chaque semaine" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding SuivreCommande}"
                                     ToolTip="Ajoute les logiciels cochés à la liste mise à jour toute seule, plus bas" />
                             <Button Content="Ne plus proposer" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding EcarterCommande}"
@@ -99,7 +101,27 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="1.6*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTemplateColumn Header="Nom" Width="1.6*" MinWidth="140" SortMemberPath="Nom">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center" Margin="4,3">
+                                            <TextBlock Text="{Binding Nom, Mode=OneWay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nom, Mode=OneWay}" Foreground="{DynamicResource Texte}" />
+                                            <TextBlock Text="{Binding Faille, Mode=OneWay}" TextWrapping="Wrap" FontSize="12" Visibility="{Binding Faille, Converter={StaticResource SiTexte}}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding EstUrgente}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Installée" Binding="{Binding Version}" Width="95" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTextColumn Header="Disponible" Binding="{Binding Disponible}" Width="100" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTextColumn Header="Identifiant winget" Binding="{Binding Id}" Width="1.3*" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />

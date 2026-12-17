@@ -28,7 +28,7 @@
                     <TextBlock DockPanel.Dock="Left" Style="{StaticResource IconeEtat}" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                         <Button Content="{Binding Libelle}" Style="{StaticResource BoutonPetit}" Command="{Binding AgirCommande}" Visibility="{Binding Libelle, Converter={StaticResource SiTexte}}" />
-                        <Button Content="Ignorer" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0" Command="{Binding EcarterCommande}" Visibility="{Binding PeutEcarter, Converter={StaticResource SiVrai}}"
+                        <Button Content="{Binding Reponse, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0" Command="{Binding EcarterCommande}" Visibility="{Binding PeutEcarter, Converter={StaticResource SiVrai}}"
                                 ToolTip="Ne plus le montrer ici ni sur l'Accueil" />
                     </StackPanel>
                     <StackPanel>
@@ -62,7 +62,7 @@
                 <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}"
                         Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="Nécessaire pour corriger et renforcer, et pour lire tous les journaux" />
                 <Button DockPanel.Dock="Right" Content="Tout remontrer" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" Command="{Binding ReproposerCommande}"
-                        Visibility="{Binding ADesEcarts, Converter={StaticResource SiVrai}}" ToolTip="Oublie les réponses « Ignorer »" />
+                        Visibility="{Binding ADesEcarts, Converter={StaticResource SiVrai}}" ToolTip="Oublie les réponses « Ignorer » et « Je connais »" />
                 <TextBlock Text="Sécurité" Style="{StaticResource TitrePage}" />
             </DockPanel>
             <TextBlock Style="{StaticResource SousTitrePage}"
@@ -95,6 +95,9 @@
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="0,0,0,12" Visibility="{Binding RienDeConnu, Converter={StaticResource SiVrai}}">
                             <TextBlock Text="Aucune faille connue dans les logiciels que la base reconnaît." TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </Border>
+
+                        <Button Content="{Binding LibellePrets, Mode=OneWay}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE896;" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToutMettreAJourCommande}"
+                                Visibility="{Binding PlusieursPrets, Converter={StaticResource SiVrai}}" ToolTip="Les coche dans la page Mises à jour ; rien ne s'installe avant ton accord" />
 
                         <ItemsControl ItemsSource="{Binding Touches}" Focusable="False">
                             <ItemsControl.ItemTemplate>
@@ -194,6 +197,22 @@
                         <ItemsControl ItemsSource="{Binding Faibles}" ItemTemplate="{StaticResource ModelePoint}" Focusable="False" />
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Visibility="{Binding SansFaible, Converter={StaticResource SiVrai}}">
                             <TextBlock Text="Rien de tel sur ce PC : services, tâches planifiées, dossiers de programmes et variables ont été regardés." TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="À reconnaître">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,14,0">
+                        <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TexteDiscret}"
+                                   Text="Ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer : programmes sans signature, scripts, adresses détournées, certificats ajoutés. Le plus souvent, c'est toi ou un logiciel que tu as choisi : « Je connais » le range ; ce qui arrivera ensuite se montrera." />
+                        <ProgressBar IsIndeterminate="True" Margin="0,0,0,12" Visibility="{Binding ChercheInconnus, Converter={StaticResource SiVrai}}" />
+                        <Button Content="Je connais toute la liste" Style="{StaticResource BoutonBase}" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToutConnaitreCommande}"
+                                Visibility="{Binding PlusieursInconnus, Converter={StaticResource SiVrai}}" ToolTip="Sauf les lignes en alerte, qui demandent une réponse chacune" />
+                        <ItemsControl ItemsSource="{Binding Inconnus}" ItemTemplate="{StaticResource ModelePoint}" Focusable="False" />
+                        <Border Style="{StaticResource Cadre}" Padding="16,14" Visibility="{Binding SansInconnu, Converter={StaticResource SiVrai}}">
+                            <TextBlock Text="Rien d'inconnu : démarrage, tâches, services, pilotes, réseau et autorités de confiance ont été regardés." TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

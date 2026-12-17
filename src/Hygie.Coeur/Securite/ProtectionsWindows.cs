@@ -34,6 +34,7 @@ public static class ProtectionsWindows
         return
         [
             Lire("Antivirus", () => Juger(LireAntivirus())),
+            .. DefenderVeille() ? [Lire(Falsifications, () => Inviolable(ReglagesDefender.EstInviolable()))] : Array.Empty<PointSecurite>(),
             Lire("Pare-feu", PareFeu),
             Lire("Mises à jour de Windows", () => Correctifs(DernierCorrectif(), PauseJusquau(sources), maintenant)),
             .. DuRegistre(sources),
@@ -86,6 +87,15 @@ public static class ProtectionsWindows
         catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { return false; }
     }
 
+    private const string Falsifications = "Antivirus inviolable";
+
+    internal static PointSecurite Inviolable(bool? oui) => oui switch
+    {
+        true => new(Falsifications, Niveau.Bon, "Aucun programme ne peut éteindre Microsoft Defender à ta place."),
+        false => new(Falsifications, Niveau.Alerte, "La « Protection contre les falsifications » est coupée : un virus devenu administrateur éteint Microsoft Defender sans bruit.", "windowsdefender://threatsettings", "La rallumer"),
+        _ => new(Falsifications, Niveau.Information, "Windows ne le dit pas."),
+    };
+
     private static PointSecurite PareFeu()
     {
         const string Nom = "Pare-feu";
@@ -120,7 +130,7 @@ public static class ProtectionsWindows
             ? new("SmartScreen", Niveau.Alerte, "Coupé : un programme téléchargé et inconnu s'ouvre sans avertissement.", "windowsdefender://appbrowser", "Le rallumer")
             : new("SmartScreen", Niveau.Bon, "Prévient avant d'ouvrir un programme inconnu.");
         yield return Valeur(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled") is 1
-            ? new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué.")
+            ? DemarrageSecurise(Valeur(@"SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing", "UEFICA2023Status") as string)
             : new("Démarrage sécurisé", Niveau.Information, "Coupé. Il se rallume dans le BIOS (Secure Boot) ; certains jeux en ligne l'exigent aussi.");
         yield return Selon("sec-lsa", "Identifiants en mémoire", "Le programme qui garde tes mots de passe ouverts est protégé (LSA).", "Un pirate entré sur ce PC pourrait lire tes mots de passe en mémoire.");
         yield return Selon("sec-pilotes", "Pilotes vulnérables", "Windows refuse ceux dont les failles sont connues.", "La liste de refus est coupée : un rançongiciel peut s'en servir pour éteindre l'antivirus.");
@@ -154,6 +164,15 @@ public static class ProtectionsWindows
                 : new("Ouverture de session automatique", Niveau.Information, "Le PC s'ouvre sans mot de passe : quiconque l'allume est chez toi.", outil, "Comptes d'utilisateurs");
         }
     }
+
+    /// <summary>
+    /// Les certificats de 2011 expirent en 2026. Le PC démarre toujours, mais ne reçoit plus les corrections du démarrage
+    /// tant que Windows n'a pas posé ceux de 2023. Rien d'écrit : un Windows trop ancien pour le dire.
+    /// </summary>
+    internal static PointSecurite DemarrageSecurise(string? renouvellement) => renouvellement is null or "Updated"
+        ? new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué.")
+        : new("Démarrage sécurisé", Niveau.Information, "Allumé, mais avec les certificats de 2011, qui expirent en 2026. Le PC démarre normalement ; il lui manquera les prochaines corrections du démarrage. "
+            + "Windows Update pose les nouveaux de lui-même, parfois après une mise à jour du BIOS : regarde si le fabricant du PC en propose une.", WindowsUpdate, "Windows Update");
 
     private static PointSecurite IsolationDuNoyau()
     {

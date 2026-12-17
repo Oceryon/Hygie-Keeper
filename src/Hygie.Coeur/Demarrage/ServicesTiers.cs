@@ -91,7 +91,7 @@ public static class ServicesTiers
     }
 
     /// <summary>Les noms et descriptions sont souvent des renvois à une ressource (@fichier.dll,-123).</summary>
-    private static string? Texte(string? brut)
+    internal static string? Texte(string? brut)
     {
         if (string.IsNullOrWhiteSpace(brut))
             return null;

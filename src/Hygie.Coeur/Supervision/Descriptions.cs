@@ -154,7 +154,7 @@ public static partial class CatalogueSupervision
             // Les astuces de Windows : une tâche par message, sans programme à lancer.
             NatureChangement.Apparu when c.Apres.Length == 0 && nom.StartsWith(@"SoftLanding\", StringComparison.OrdinalIgnoreCase) =>
                 new(Gravite.Information, $"Nouvelle tâche planifiée : {nom}", "Windows s'en sert pour ses conseils et notifications ; elle ne lance aucun programme."),
-            NatureChangement.Apparu => new(Gravite.Attention, $"Nouvelle tâche planifiée : {nom}", c.Apres),
+            NatureChangement.Apparu => new(Gravite.Attention, $"Nouvelle tâche planifiée : {nom}", Signe(c.Apres)),
             NatureChangement.Disparu => new(Gravite.Information, $"Tâche planifiée retirée : {nom}"),
             NatureChangement.Revenu => new(Gravite.Information, $"Tâche planifiée de retour : {nom}", "La même qu'avant : des logiciels retirent et remettent la leur à chaque mise à jour."),
             _ => new(Gravite.Attention, $"Tâche planifiée modifiée : {nom}", Passage(c)),
@@ -238,6 +238,15 @@ public static partial class CatalogueSupervision
         private static partial Regex Numeros();
     }
 
+    /// <summary>La commande, précédée de qui a signé son programme : c'est ce qui aide à reconnaître un nouveau venu.</summary>
+    internal static string Signe(string commande)
+    {
+        var programme = Hygie.Coeur.Demarrage.LigneCommande.Resoudre(Hygie.Coeur.Demarrage.LigneCommande.Executable(commande));
+        // La signature de PowerShell ne dit rien du script qu'il lance.
+        return programme is null || Hygie.Coeur.Securite.ARecognaitre.EstInterprete(programme) || Hygie.Coeur.Securite.Signatures.Lire(programme).Phrase is not { Length: > 0 } phrase
+            ? commande : $"{phrase} {commande}";
+    }
+
     internal static Vu Demarrage(Changement c)
     {
         var nom = Releves.Parties(c.Cle)[^1];
@@ -245,7 +254,7 @@ public static partial class CatalogueSupervision
             return new(Gravite.Information, $"{nom} ne se lance plus au démarrage");
         var apres = c.Apres.Split(Releves.Separateur, 2);
         if (c.Nature == NatureChangement.Apparu)
-            return new(Gravite.Attention, $"{nom} se lance maintenant au démarrage", apres[^1]);
+            return new(Gravite.Attention, $"{nom} se lance maintenant au démarrage", Signe(apres[^1]));
         var avant = c.Avant.Split(Releves.Separateur, 2);
         return avant[0] != apres[0]
             ? new(Gravite.Information, $"{nom} au démarrage : {apres[0]}")
@@ -280,12 +289,14 @@ public static partial class CatalogueSupervision
         ? new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} a planté", $"Dans {SondeJournal.Propriete(e, 3)}.", SondeJournal.Propriete(e, 10) is { Length: > 0 } chemin ? chemin : null)
         : new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} ne répondait plus");
 
+    internal const string PlusDeFaille = " : plus de faille connue";
+
     internal static Vu? Faille(Changement c)
     {
         if (c.Cle == Releves.BasePresente)
             return null;
         if (c.Nature == NatureChangement.Disparu)
-            return new(Gravite.Information, $"{c.Cle} : plus de faille connue");
+            return new(Gravite.Information, $"{c.Cle}{PlusDeFaille}");
         var (avant, apres) = (Releves.Parties(c.Avant), Releves.Parties(c.Apres));
         if (apres[0].Length > 0 && (c.Nature == NatureChangement.Apparu || avant[0] != apres[0] && apres[0].Split(' ').Except(avant[0].Split(' ')).Any()))
             return new(Gravite.Alerte, $"Des attaquants utilisent une faille de {c.Cle}", "Mets ce logiciel à jour maintenant, ou cesse de t'en servir d'ici là.");

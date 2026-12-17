@@ -268,6 +268,18 @@ try {
         $ecartes = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SecuriteEcartee
         Write-Verdict 'Tout remontrer : la réponse est oubliée' (@($ecartes.PSObject.Properties).Count -eq 0)
     }
+    Select-Onglet 'À reconnaître'
+    $barre = New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::ProgressBar)), (New-Object System.Windows.Automation.PropertyCondition($AE::IsOffscreenProperty, $false)))
+    foreach ($i in 1..90) { if (-not $f.FindFirst('Descendants', $barre)) { break }; Start-Sleep 1 }
+    $connus = @(@(Get-Textes $f) -match '^(Sans signature|Script lancé|Signature non reconnue|Autorité de confiance|Rien d''inconnu)')
+    Write-Verdict "À reconnaître : lu en $i s au plus" ($connus.Count -gt 0)
+    $tous = try { Find-Element $f 'Je connais toute la liste' -secondes 3 } catch { $null }
+    if ($tous) {
+        Invoke-Bouton $tous
+        $ecartes = @((Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SecuriteEcartee.PSObject.Properties | Where-Object Name -like 'inconnu : *')
+        Write-Verdict "Je connais toute la liste : $($ecartes.Count) réponses gardées" ($ecartes.Count -gt 1)
+        Invoke-Bouton (Find-Element $f 'Tout remontrer')
+    }
     foreach ($onglet in @('Renforcer', 'Points faibles', 'Attaques')) { Select-Onglet $onglet; Write-Verdict "$onglet : $(@(Get-Textes $f).Count) textes" (-not $script:p.HasExited) }
     Stop-Essai
 

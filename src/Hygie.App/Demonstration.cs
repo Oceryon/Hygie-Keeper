@@ -99,7 +99,10 @@ internal static class Demonstration
                 accueil.Lecteurs.Add(new LecteurVM(@"D:\", "D: Données", "76 Go libres sur 931 Go", 92, true));
                 accueil.LecteurSysteme = accueil.Lecteurs[0];
                 break;
-            case MisesAJourVM:
+            case MisesAJourVM majs:
+                while (majs.Occupe)
+                    await Task.Delay(100);
+                majs.Ranger([.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget")], Securite().Failles!.Touches);
                 VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
                 break;
             case ProgrammesVM programmes:
@@ -111,7 +114,7 @@ internal static class Demonstration
                 programmes.Resume = "11 programmes installés, 58 Go. 3 à revoir.";
                 break;
             case SecuriteVM securite:
-                securite.Montrer(Securite(), [new("Navigateur Libre", "Boussole.Navigateur", "128.0", "129.1", "winget")]);
+                securite.Montrer(Securite(), Paquets, Inconnus());
                 securite.Touches[0].EstOuvert = true;
                 break;
             case EspaceVM espace:
@@ -120,6 +123,19 @@ internal static class Demonstration
                 break;
         }
     }
+
+    private static readonly IReadOnlyList<MiseAJour> Paquets =
+        [new("Navigateur Libre", "Boussole.Navigateur", "128.0", "129.1", "winget"), new("Atelier Vidéo", "StudioExemple.Atelier", "9.4.1", "9.5", "winget")];
+
+    private static IReadOnlyList<Inconnu> Inconnus() =>
+    [
+        new("a", "Script lancé tout seul : agenda.ps1", @"Par la tâche Sauvegarde de l'agenda. C:\Outils\agenda.ps1",
+            "Ouvre-le dans le Bloc-notes pour voir ce qu'il fait. S'il n'est pas de toi ni d'un logiciel que tu connais, désactive-le dans le Planificateur de tâches de Windows.", Chemin: @"C:\Outils\agenda.ps1"),
+        new("b", "Sans signature : service.exe", @"Se lance avec tous les droits. Par le service Tableau de bord clavier. Il se dit de « Exemple SA », sans preuve. C:\Program Files\Tableau de bord clavier\service.exe",
+            "Beaucoup de petits logiciels honnêtes ne signent pas. Si le nom ne te dit rien, cherche-le sur Internet avant de le garder.", Chemin: @"C:\Program Files\Tableau de bord clavier\service.exe"),
+        new("c", "1 adresse détournée par le fichier hosts", "serveur-maison.exemple vers 192.168.1.20.",
+            "Normal pour un serveur à toi ou un outil de développement. Un site connu dans cette liste mène à une copie piégée.", Chemin: @"C:\Windows\System32\drivers\etc\hosts"),
+    ];
 
     private static ExamenSecurite Securite()
     {

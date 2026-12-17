@@ -56,6 +56,27 @@ public static class ReglagesDefender
         static int Nombre(object? valeur) => Convert.ToInt32(valeur, CultureInfo.InvariantCulture);
     }
 
+    /// <summary>Dossiers, fichiers, programmes et extensions que Defender ne regarde pas. Windows ne les dit qu'à un administrateur.</summary>
+    internal static IEnumerable<string> Exclusions()
+    {
+        using var recherche = new ManagementObjectSearcher(Espace, $"SELECT * FROM {Classe}");
+        foreach (ManagementObject p in recherche.Get())
+            using (p)
+                foreach (var nom in new[] { "ExclusionPath", "ExclusionProcess", "ExclusionExtension" })
+                    foreach (var valeur in p[nom] as string[] ?? [])
+                        yield return valeur;
+    }
+
+    /// <summary>Vrai si Windows empêche un programme, même administrateur, d'éteindre Defender ; nul s'il ne le dit pas.</summary>
+    internal static bool? EstInviolable()
+    {
+        using var recherche = new ManagementObjectSearcher(Espace, "SELECT IsTamperProtected FROM MSFT_MpComputerStatus");
+        foreach (ManagementObject p in recherche.Get())
+            using (p)
+                return p["IsTamperProtected"] as bool?;
+        return null;
+    }
+
     /// <summary>1 bloque ; 2 ne fait qu'écrire dans un journal, et ne protège donc de rien.</summary>
     internal static Dictionary<string, bool> Interpreter(int indesirables, int reseau, string[]? regles, byte[]? actions)
     {

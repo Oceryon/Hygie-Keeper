@@ -43,6 +43,10 @@ Test-Partie 'Defender' {
         foreach ($id in $regles.Keys) { if ($id) { Add-MpPreference -AttackSurfaceReductionRules_Ids $id -AttackSurfaceReductionRules_Actions $regles[$id] } }
     }
     $apres = Get-MpPreference
+    # Windows ne dit ses exclusions qu'à un administrateur : leur nombre doit être le même des deux côtés.
+    $vraies = @(@($apres.ExclusionPath) + @($apres.ExclusionProcess) + @($apres.ExclusionExtension) | Where-Object { $_ } | Sort-Object -Unique).Count
+    $lues = @([Hygie.Coeur.Securite.ARecognaitre]::Chercher() | Where-Object { $_.Cle -like 'exclusion *' }).Count
+    Write-Verdict "Exclusions de Defender : $lues lues sur $vraies" ($lues -eq $vraies)
     Write-Verdict 'Defender remis exactement comme avant' ("$($apres.PUAProtection) $($apres.EnableNetworkProtection) $(@($apres.AttackSurfaceReductionRules_Ids | Where-Object { $_ } | Sort-Object))" -eq "$($avant.PUAProtection) $($avant.EnableNetworkProtection) $(@($avant.AttackSurfaceReductionRules_Ids | Where-Object { $_ } | Sort-Object))")
 }
 

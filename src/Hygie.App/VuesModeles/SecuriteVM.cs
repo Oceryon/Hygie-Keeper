@@ -69,12 +69,23 @@ public sealed class LogicielToucheVM : ObservableObject
         {
             var nombre = Logiciel.Failles.Count;
             var debut = $"{Mots.Nombre(nombre, "faille connue", "failles connues")}{(nombre > 1 ? ", la pire" : "")} de gravité {FailleVM.Gravite(Logiciel.Pire)}. ";
-            return debut + (Logiciel.EstWindows ? "Windows Update la corrige." : _paquet is { } p ? $"La version {p.Disponible} est prête."
+            return debut + (Logiciel.EstWindows ? "Windows Update la corrige." : _paquet is { } p ? Prete(p.Disponible)
                 : (Logiciel.Correction.Length == 0 ? "La base ne dit pas quelle version la corrige"
                     : Logiciel.Correction.Contains(' ') ? $"Prends une version {Logiciel.Correction}" : $"Prends la version {Logiciel.Correction} ou une plus récente")
                     + ", depuis le logiciel lui-même ou le site de son éditeur. S'il ne te sert plus, désinstalle-le.");
         }
     }
+
+    /// <summary>winget a parfois du retard sur l'éditeur : sa version n'est pas toujours celle qui corrige.</summary>
+    private string Prete(string version)
+    {
+        int corrigees = Logiciel.Corrigees(version), total = Logiciel.Failles.Count;
+        return corrigees == total ? $"La version {version}, prête à installer, {(total > 1 ? "les corrige toutes" : "la corrige")}."
+            : Logiciel.Correction.Length == 0 ? $"La version {version} est prête ; la base ne dit pas si elle corrige tout."
+            : $"La version {version} est prête, mais il faudra {(Logiciel.Correction.Contains(' ') ? $"une version {Logiciel.Correction}" : $"la {Logiciel.Correction}")} pour tout corriger.";
+    }
+
+    internal string? Paquet => _paquet?.Id;
 
     public string Suite => Logiciel.Failles.Count > Montrees ? $"… et {Mots.Nombre(Logiciel.Failles.Count - Montrees, "autre")}, moins graves." : "";
     public string Libelle => Logiciel.EstWindows ? "Windows Update" : _paquet is not null ? "Mettre à jour" : "Voir dans Programmes";
@@ -95,9 +106,7 @@ public sealed class LogicielToucheVM : ObservableObject
     /// <summary>winget répond après l'affichage : le bouton change alors de rôle.</summary>
     internal void Proposer(IReadOnlyList<MiseAJour> paquets)
     {
-        // winget coupe les noms trop longs par « … ».
-        _paquet = paquets.FirstOrDefault(p => p.IdComplet && (p.Nom.EndsWith('…') ? Logiciel.Nom.StartsWith(p.Nom[..^1], StringComparison.OrdinalIgnoreCase)
-            : Logiciel.Nom.Equals(p.Nom, StringComparison.OrdinalIgnoreCase)));
+        _paquet = paquets.FirstOrDefault(p => p.IdComplet && p.Designe(Logiciel.Nom));
         Signaler("");
     }
 
@@ -114,8 +123,9 @@ public sealed class LogicielToucheVM : ObservableObject
     public override string ToString() => Titre;
 }
 
-/// <summary>Une protection, un logiciel abandonné ou un point faible : un titre, une explication, un geste.</summary>
-public sealed class PointSecuriteVM(string nom, string detail, Niveau niveau, string conseil = "", string libelle = "", Func<Task>? geste = null, Action? ecarter = null) : ObservableObject
+/// <summary>Une protection, un logiciel abandonné, un point faible, un inconnu : un titre, une explication, un geste.</summary>
+/// <param name="reponse">Ce que dit le bouton qui range la ligne.</param>
+public sealed class PointSecuriteVM(string nom, string detail, Niveau niveau, string conseil = "", string libelle = "", Func<Task>? geste = null, Action? ecarter = null, string reponse = "Ignorer") : ObservableObject
 {
     private string _erreur = "";
 
@@ -125,6 +135,7 @@ public sealed class PointSecuriteVM(string nom, string detail, Niveau niveau, st
     public bool EstBon => niveau == Niveau.Bon;
     public bool EstAlerte => niveau == Niveau.Alerte;
     public string Libelle => geste is null ? "" : libelle;
+    public string Reponse => reponse;
     public bool PeutEcarter => ecarter is not null && niveau != Niveau.Bon;
     public string Erreur { get => _erreur; private set => Changer(ref _erreur, value); }
 
@@ -203,12 +214,13 @@ public sealed class SecuriteVM : Section
     private IReadOnlyList<MiseAJour> _paquets = [];
     private bool _occupe, _charge, _affichee;
     private string _etat = "", _erreur = "";
-    private bool _ignoresOuverts;
+    private bool _ignoresOuverts, _chercheInconnus;
+    private IReadOnlyList<Inconnu>? _inconnus;
 
     public override string Titre => "Sécurité";
     public override string Icone => "";
     public override ICommand Rafraichir => ExaminerCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Failles", "Protections", "Renforcer", "Points faibles", "Attaques"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Failles", "Protections", "Renforcer", "Points faibles", "À reconnaître", "Attaques"];
     public override IEnumerable<(string, string, Action)> Contenu => CatalogueReglages.Tous.Where(r => r.Groupe == CatalogueReglages.Securite)
         .Select(r => (r.Nom, r.Description, new Action(() => Onglet = OngletRenforcer)))
         .Concat(ReglagesDefender.Tous.Select(r => (r.Nom, $"Microsoft Defender {r.Description}", new Action(() => Onglet = OngletRenforcer))));
@@ -218,8 +230,14 @@ public sealed class SecuriteVM : Section
     public ICommand ChercherCommande { get; }
     public ICommand RelancerEnAdminCommande { get; }
     public ICommand ReproposerCommande { get; }
+    public ICommand ToutMettreAJourCommande { get; }
+    public ICommand ToutConnaitreCommande { get; }
 
     // --- Failles ---
+
+    /// <summary>Un seul se met à jour par son propre bouton.</summary>
+    public bool PlusieursPrets => Touches.Count(t => t.Paquet is not null) > 1;
+    public string LibellePrets => $"Mettre à jour les {Touches.Count(t => t.Paquet is not null)} d'un coup";
 
     public IReadOnlyList<LogicielToucheVM> Touches { get; private set; } = [];
     public IReadOnlyList<PointSecuriteVM> Abandonnes { get; private set; } = [];
@@ -249,6 +267,11 @@ public sealed class SecuriteVM : Section
     public string SansDefender { get; private set; } = "";
     public IReadOnlyList<PointSecuriteVM> Faibles { get; private set; } = [];
     public bool SansFaible => _examen is not null && Faibles.Count == 0;
+    public IReadOnlyList<PointSecuriteVM> Inconnus { get; private set; } = [];
+    public bool SansInconnu => _inconnus is not null && Inconnus.Count == 0;
+    /// <summary>Les alertes se répondent une par une.</summary>
+    public bool PlusieursInconnus => Inconnus.Count(i => !i.EstAlerte) > 1;
+    public bool ChercheInconnus { get => _chercheInconnus; private set => Changer(ref _chercheInconnus, value); }
     public IReadOnlyList<AttaqueVM> Attaques { get; private set; } = [];
     public bool SansAttaque => _examen is not null && Attaques.Count == 0;
     public bool ADesEcarts { get; private set; }
@@ -266,6 +289,12 @@ public sealed class SecuriteVM : Section
         ReproposerCommande = new Commande(() =>
         {
             Preferences.Modifier(p => p.SecuriteEcartee.Clear());
+            Montrer();
+        });
+        ToutMettreAJourCommande = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<MisesAJourVM>().Montrer(Touches.Select(t => t.Paquet).OfType<string>().ToList()));
+        ToutConnaitreCommande = new Commande(() =>
+        {
+            EcartsSecurite.Ecarter(EcartsSecurite.Inconnu, ARepondre(Preferences.Lire()).Where(i => i.Niveau != Niveau.Alerte).Select(i => i.Cle).ToList());
             Montrer();
         });
         VeilleFailles.Change += () =>
@@ -313,6 +342,7 @@ public sealed class SecuriteVM : Section
             _examen = await Task.Run(Lire);
             _examine = DateTime.Now;
             Montrer();
+            _ = ReconnaitreAsync();
             if (Touches.Any(t => !t.Logiciel.EstWindows))
                 _ = ChercherPaquetsAsync();
         }
@@ -322,6 +352,22 @@ public sealed class SecuriteVM : Section
         }
         finally { _charge = Occupe = false; }
     }
+
+    /// <summary>Lire des centaines de signatures prend quelques secondes : le reste de la page n'attend pas.</summary>
+    private async Task ReconnaitreAsync()
+    {
+        if (ChercheInconnus)
+            return;
+        ChercheInconnus = true;
+        try
+        {
+            _inconnus = await Task.Run(ARecognaitre.Chercher);
+            Montrer();
+        }
+        finally { ChercheInconnus = false; }
+    }
+
+    private IEnumerable<Inconnu> ARepondre(Preferences preferences) => (_inconnus ?? []).Where(i => !EcartsSecurite.Contient(preferences, EcartsSecurite.Inconnu, i.Cle));
 
     private static ExamenSecurite Lire()
     {
@@ -344,12 +390,14 @@ public sealed class SecuriteVM : Section
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { Suivi.NoterErreur("winget", e); }
         foreach (var t in Touches)
             t.Proposer(_paquets);
+        Signaler(nameof(PlusieursPrets));
+        Signaler(nameof(LibellePrets));
     }
 
     /// <summary>Pour les images de la documentation : un examen inventé.</summary>
-    internal void Montrer(ExamenSecurite examen, IReadOnlyList<MiseAJour> paquets)
+    internal void Montrer(ExamenSecurite examen, IReadOnlyList<MiseAJour> paquets, IReadOnlyList<Inconnu> inconnus)
     {
-        (_examen, _paquets) = (examen, paquets);
+        (_examen, _paquets, _inconnus) = (examen, paquets, inconnus);
         Montrer();
     }
 
@@ -378,9 +426,10 @@ public sealed class SecuriteVM : Section
         Defender = e.Defender is not { } reglages ? [] : ReglagesDefender.Tous.Select(r => new ReglageDefenderVM(r, reglages.GetValueOrDefault(r.Id), EstAdmin)).ToList();
         SansDefender = Defender.Count > 0 ? "" : $"{e.Antivirus} Les réglages de Microsoft Defender n'auraient aucun effet : ceux de ton antivirus sont dans sa propre fenêtre.";
         Faibles = e.Faibles.Where(p => !EcartsSecurite.Contient(preferences, EcartsSecurite.Faible, p.Titre)).Select(Faible).ToList();
+        Inconnus = ARepondre(preferences).Select(Presenter).ToList();
         Attaques = e.Attaques.Select(a => new AttaqueVM(a)).ToList();
 
-        int alertes = Touches.Count(t => t.EstAlerte) + manques + Faibles.Count;
+        int alertes = Touches.Count(t => t.EstAlerte) + manques + Faibles.Count + Inconnus.Count(i => i.EstAlerte);
         Compte = alertes == 0 ? "" : $"{alertes}";
         Etat = e.Base is { } b ? $"{b.Failles:N0} failles connues, base du {b.Fraiche.ToString("d MMMM 'à' HH:mm", Francais)}." : "";
         Signaler("");
@@ -422,6 +471,19 @@ public sealed class SecuriteVM : Section
         foreach (var r in Reglages)
             r.Rafraichir();
         await ExaminerAsync();
+    }
+
+    private PointSecuriteVM Presenter(Inconnu i)
+    {
+        (string libelle, Action? geste) = i switch
+        {
+            { Chemin: { } chemin } => ("Montrer", () => EnvoiCorbeille.Montrer(chemin)),
+            { Lien: "Démarrage" } => ("Page Démarrage", () => FenetrePrincipaleVM.Courante?.Aller<DemarrageVM>()),
+            { Lien: ARecognaitre.Planificateur } => ("Planificateur", () => Lancement.Ouvrir(Path.Combine(Environment.SystemDirectory, "taskschd.msc"))),
+            { Lien.Length: > 0 } => ("Réglage de Windows", () => Lancement.Ouvrir(i.Lien)),
+            _ => ("", default(Action)),
+        };
+        return new(i.Titre, i.Detail, i.Niveau, i.Conseil, libelle, geste is null ? null : () => { geste(); return Task.CompletedTask; }, () => Ecarter(EcartsSecurite.Inconnu, i.Cle), "Je connais");
     }
 
     private PointSecuriteVM Faible(PointFaible p)
