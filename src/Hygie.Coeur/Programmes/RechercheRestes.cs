@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
+using Hygie.Coeur.Demarrage;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Systeme;
 
@@ -10,9 +11,10 @@ public enum TypeReste
     Dossier,
     CleRegistre,
     Raccourci,
+    Lanceur,
 }
 
-public sealed record Reste(TypeReste Type, string Chemin, long Taille, string Raison, RegistryKey? Racine = null, string? SousCle = null);
+public sealed record Reste(TypeReste Type, string Chemin, long Taille, string Raison, RegistryKey? Racine = null, string? SousCle = null, LanceurDisparu? Lanceur = null);
 
 /// <summary>
 /// Restes laissés par un programme désinstallé. Prudence d'abord : on ne cherche que des noms exacts
@@ -20,8 +22,11 @@ public sealed record Reste(TypeReste Type, string Chemin, long Taille, string Ra
 /// sous Windows, jamais pour un programme de Microsoft, jamais une clé réservée du registre. Les dossiers
 /// partent à la Corbeille et les clés sont exportées en .reg avant suppression.
 /// </summary>
-public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IReadOnlyList<string> basesDossiers)
+/// <param name="lanceurs">Services, pilotes et tâches dont le programme a disparu.</param>
+public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IReadOnlyList<string> basesDossiers, Func<IReadOnlyList<LanceurDisparu>>? lanceurs = null)
 {
+    public static RechercheRestes Systeme(InventaireProgrammes inventaire) => new(inventaire, BasesSysteme(), () => LanceursDisparus.Lister(avecDemarrage: true));
+
     public static IReadOnlyList<string> BasesSysteme()
     {
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -63,12 +68,14 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
             .Select(p => Path.TrimEndingDirectorySeparator(p.DossierInstallation!) + Path.DirectorySeparatorChar)
             .ToList();
 
+        var lieux = new List<string>();
         void AjouterDossier(string chemin, string raison)
         {
             chemin = Path.TrimEndingDirectorySeparator(chemin);
             var prefixe = chemin + Path.DirectorySeparatorChar;
             if (autres.Any(a => a.StartsWith(prefixe, StringComparison.OrdinalIgnoreCase)))
                 return;
+            lieux.Add(chemin);
             if (Directory.Exists(chemin) && EstDossierSur(chemin) && vus.Add(chemin))
                 restes.Add(new Reste(TypeReste.Dossier, chemin, Taille(chemin), raison));
         }
@@ -82,6 +89,19 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
                 if (programme.Editeur is { } editeur && Nettoyer(editeur) is { Length: >= 3 } dossierEditeur)
                     AjouterDossier(Path.Combine(baseDossier, dossierEditeur, nom), "Dossier au nom du programme, chez son éditeur");
             }
+
+        // Un dossier d'éditeur où il ne reste plus un seul fichier part d'un bloc, avec ce qu'il contient.
+        if (programme.DossierInstallation is { } ancien && Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(ancien)) is { } parent
+            && basesDossiers.Any(b => Chemins.EstDans(parent, b)) && Directory.Exists(parent) && EstDossierSur(parent) && SansFichier(parent)
+            && !autres.Any(a => Chemins.EstDans(a, parent)))
+        {
+            restes.RemoveAll(r => Chemins.EstDans(r.Chemin, parent));
+            restes.Add(new Reste(TypeReste.Dossier, parent, 0, "Dossier de l'éditeur, vide"));
+        }
+
+        if (lanceurs is not null && lieux.Where(EstLieuSur).ToList() is { Count: > 0 } siens)
+            restes.AddRange(lanceurs().Where(l => siens.Any(d => Chemins.EstDans(l.Fichier, d)))
+                .Select(l => new Reste(TypeReste.Lanceur, l.Titre, 0, $"Lance encore {l.Fichier}, qui n'existe plus", Lanceur: l)));
 
         var sources = inventaire.Sources;
         void AjouterCle(RegistryKey racine, string sousCle, string raison)
@@ -122,6 +142,11 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
             cle.Racine!.DeleteSubKeyTree(cle.SousCle!, throwOnMissingSubKey: false);
             retires++;
         }
+        foreach (var lanceur in liste.Select(r => r.Lanceur).OfType<LanceurDisparu>())
+        {
+            sauvegardes.Add(LanceursDisparus.Supprimer(lanceur));
+            retires++;
+        }
         return (retires, sauvegardes);
     }
 
@@ -150,7 +175,10 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
     /// de Windows, et n'est ni une des bases fouillées, ni un dossier personnel ou commun, ni un dossier qui
     /// en contient un : un désinstallateur peut avoir déclaré « Téléchargements » comme dossier d'installation.
     /// </summary>
-    internal bool EstDossierSur(string chemin)
+    internal bool EstDossierSur(string chemin) => EstLieuSur(chemin) && (File.GetAttributes(chemin) & FileAttributes.ReparsePoint) == 0;
+
+    /// <summary>Les mêmes règles pour un dossier déjà parti.</summary>
+    private bool EstLieuSur(string chemin)
     {
         var complet = Path.GetFullPath(chemin);
         var racineLecteur = Path.GetPathRoot(complet) ?? "";
@@ -160,9 +188,14 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         if (complet.StartsWith(windows + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             return false;
-        if (Chemins.EmporteUnProtege(complet) || basesDossiers.Append(Path.GetTempPath()).Any(b => Chemins.EstDans(b, complet)))
-            return false;
-        return (File.GetAttributes(complet) & FileAttributes.ReparsePoint) == 0;
+        return !Chemins.EmporteUnProtege(complet) && !basesDossiers.Append(Path.GetTempPath()).Any(b => Chemins.EstDans(b, complet));
+    }
+
+    /// <summary>Un dossier qu'on ne peut pas lire n'est pas un dossier vide.</summary>
+    private static bool SansFichier(string dossier)
+    {
+        try { return !Directory.EnumerateFiles(dossier, "*", SearchOption.AllDirectories).Any(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
 
     private static long Taille(string dossier) =>

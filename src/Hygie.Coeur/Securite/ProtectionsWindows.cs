@@ -166,12 +166,12 @@ public static class ProtectionsWindows
     }
 
     /// <summary>
-    /// Les certificats de 2011 expirent en 2026. Le PC démarre toujours, mais ne reçoit plus les corrections du démarrage
+    /// Les certificats de 2011 ont expiré en 2026. Le PC démarre toujours, mais ne reçoit plus les corrections du démarrage
     /// tant que Windows n'a pas posé ceux de 2023. Rien d'écrit : un Windows trop ancien pour le dire.
     /// </summary>
     internal static PointSecurite DemarrageSecurise(string? renouvellement) => renouvellement is null or "Updated"
         ? new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué.")
-        : new("Démarrage sécurisé", Niveau.Information, "Allumé, mais avec les certificats de 2011, qui expirent en 2026. Le PC démarre normalement ; il lui manquera les prochaines corrections du démarrage. "
+        : new("Démarrage sécurisé", Niveau.Information, "Allumé, mais avec les certificats de 2011, arrivés à expiration en 2026. Le PC démarre normalement ; il lui manquera les prochaines corrections du démarrage. "
             + "Windows Update pose les nouveaux de lui-même, parfois après une mise à jour du BIOS : regarde si le fabricant du PC en propose une.", WindowsUpdate, "Windows Update");
 
     private static PointSecurite IsolationDuNoyau()

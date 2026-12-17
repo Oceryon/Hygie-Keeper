@@ -4,6 +4,7 @@ using Hygie.Coeur.Espace;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Demarrage;
 using Hygie.Coeur.Securite;
 using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Supervision;
@@ -113,6 +114,20 @@ internal static class Demonstration
                     programmes.Programmes.Add(p);
                 programmes.Resume = "11 programmes installés, 58 Go. 3 à revoir.";
                 break;
+            case DemarrageVM demarrage:
+                while (demarrage.Chargement)
+                    await Task.Delay(100);
+                demarrage.Elements.Clear();
+                demarrage.Elements.Add(new(new("Messagerie Claire", "messagerie", @"C:\Program Files\Messagerie Claire\messagerie.exe --reduit", null, "Pli", OrigineDemarrage.RegistreUtilisateur, true, false), demarrage));
+                demarrage.Elements.Add(new(new("Lecteur Photo", "lecteur", @"C:\Program Files\Lecteur Photo\lecteur.exe", null, "Exemple SA", OrigineDemarrage.RegistreUtilisateur, false, false), demarrage));
+                demarrage.Services.Clear();
+                demarrage.Montrer(
+                [
+                    new(GenreLanceur.Service, "EclairageClavier", "Éclairage du clavier", @"C:\Program Files (x86)\Exemple\Éclairage\service.exe"),
+                    new(GenreLanceur.Pilote, "ventilo64", "ventilo64", @"C:\Program Files (x86)\Exemple\Ventilateurs\ventilo64.sys"),
+                    new(GenreLanceur.Tache, @"\Exemple\Mise à jour", "Mise à jour", @"C:\Program Files (x86)\Exemple\maj.exe"),
+                ]);
+                break;
             case SecuriteVM securite:
                 securite.Montrer(Securite(), Paquets, Inconnus());
                 securite.Touches[0].EstOuvert = true;
@@ -157,7 +172,9 @@ internal static class Demonstration
                 new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué."),
             ],
             [new("Service remplaçable : Tableau de bord clavier", @"C:\Program Files\Tableau de bord clavier\service.exe tourne avec les droits du système, et n'importe quel programme peut le remplacer.",
-                "« Réparer » rend ces fichiers aux seuls administrateurs. Le logiciel marche comme avant ; sa prochaine mise à jour peut rouvrir la porte.", @"C:\Program Files\Tableau de bord clavier\service.exe") { Reparable = true }],
+                "« Réparer » rend ces fichiers aux seuls administrateurs. Le logiciel marche comme avant ; sa prochaine mise à jour peut rouvrir la porte.", @"C:\Program Files\Tableau de bord clavier\service.exe") { Reparable = true },
+             new("Service sans programme : Éclairage du clavier", @"C:\Exemple\Éclairage\service.exe n'existe plus, et n'importe quel programme peut prendre sa place. Windows le lancera : il tourne avec les droits du système.",
+                "Reste d'une désinstallation : retire-le dans la page Démarrage.") { Disparu = true }],
             [new(Gravite.Attention, "Adresse dangereuse bloquée : cadeau-gratuit.exemple", "Demandée par navigateur.exe.", null, jour.AddDays(-3).AddHours(21.2)),
              new(Gravite.Alerte, "Menace détectée : Exemple/Essai", "facture.zip, mis en quarantaine.", null, jour.AddDays(-19).AddHours(14.5))],
             "Antivirus Exemple veille.", new Dictionary<string, bool> { ["pua"] = true });

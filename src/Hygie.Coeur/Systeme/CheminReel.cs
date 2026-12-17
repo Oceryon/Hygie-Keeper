@@ -173,10 +173,10 @@ public static class Emplacement
     /// Vrai si seul un administrateur peut remplacer ce programme, poser un fichier à côté (Windows le chargerait peut-être
     /// avec lui) ou échanger un des dossiers qui y mènent. Dans le doute, faux.
     /// </summary>
-    public static bool EstProtege(string programme) => Juger(programme) == true;
+    public static bool EstProtege(string programme) => Juger(programme, servicesSurs: false) == true;
 
     /// <summary>Vrai si un programme sans droits peut prendre sa place. Dans le doute, faux aussi : on n'accuse pas sans preuve.</summary>
-    public static bool EstRemplacable(string programme) => Juger(programme) == false;
+    public static bool EstRemplacable(string programme) => Juger(programme, servicesSurs: true) == false;
 
     /// <summary>
     /// Rend le programme, et les fichiers de son dossier, aux seuls administrateurs : ils reprennent les droits du dossier
@@ -215,23 +215,23 @@ public static class Emplacement
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or SystemException) { return false; }
     }
 
-    private static bool DossiersSurs(DirectoryInfo? dossier)
+    private static bool DossiersSurs(DirectoryInfo? dossier, bool servicesSurs = false)
     {
         for (bool voisin = true; dossier is not null; dossier = dossier.Parent, voisin = false)
-            if (!DroitsSurs(dossier.GetAccessControl(Parties), RetirerDedans | Posseder | (voisin ? Creer : 0) | (dossier.Parent is null ? 0 : Retirer)))
+            if (!DroitsSurs(dossier.GetAccessControl(Parties), RetirerDedans | Posseder | (voisin ? Creer : 0) | (dossier.Parent is null ? 0 : Retirer), servicesSurs))
                 return false;
         return true;
     }
 
     /// <summary>Nul si Windows ne laisse pas lire les droits, comme pour les applications du Microsoft Store.</summary>
-    private static bool? Juger(string programme)
+    private static bool? Juger(string programme, bool servicesSurs)
     {
         try
         {
             var complet = Path.GetFullPath(programme);
             if (!File.Exists(complet) || !CheminReel.EstDirect(complet))
                 return null;
-            return DroitsSurs(new FileInfo(complet).GetAccessControl(Parties), Creer | Retirer | Posseder) && DossiersSurs(new FileInfo(complet).Directory);
+            return DroitsSurs(new FileInfo(complet).GetAccessControl(Parties), Creer | Retirer | Posseder, servicesSurs) && DossiersSurs(new FileInfo(complet).Directory, servicesSurs);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or SystemException) { return null; }
     }
@@ -239,20 +239,46 @@ public static class Emplacement
     /// <summary>Vrai si n'importe quel programme de l'utilisateur peut créer un fichier dans ce dossier.</summary>
     public static bool AccueilleDesFichiers(string dossier)
     {
-        try { return Directory.Exists(dossier) && !DroitsSurs(new DirectoryInfo(dossier).GetAccessControl(Parties), 0x2 | Posseder); }
+        try { return Directory.Exists(dossier) && !DroitsSurs(new DirectoryInfo(dossier).GetAccessControl(Parties), 0x2 | Posseder, servicesSurs: true); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
     }
 
+    /// <summary>
+    /// Vrai si n'importe quel programme peut faire naître ce fichier, absent aujourd'hui, en recréant au besoin les dossiers
+    /// qui y mènent. Tout compte a le droit de créer un dossier à la racine du disque.
+    /// </summary>
+    public static bool PeutNaitre(string programme)
+    {
+        try
+        {
+            var dossier = Path.GetDirectoryName(Path.GetFullPath(programme));
+            if (File.Exists(programme))
+                return false;
+            bool voisin = true;
+            for (; dossier is not null && !Directory.Exists(dossier); dossier = Path.GetDirectoryName(dossier))
+                voisin = false;
+            return dossier is not null && !DroitsSurs(new DirectoryInfo(dossier).GetAccessControl(Parties), (voisin ? 0x2 : 0x4) | Posseder, servicesSurs: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or SystemException) { return false; }
+    }
+
+    // Tout le monde, anonyme, présents devant l'écran, connectés, utilisateurs, invités, comptes locaux.
+    private static readonly string[] ToutLeMonde = ["S-1-1-0", "S-1-5-7", "S-1-5-4", "S-1-5-11", "S-1-5-32-545", "S-1-5-32-546", "S-1-2-0"];
+
+    internal static bool EstToutLeMonde(SecurityIdentifier compte) => ToutLeMonde.Contains(compte.Value, StringComparer.Ordinal);
+
     private const AccessControlSections Parties = AccessControlSections.Access | AccessControlSections.Owner;
 
-    internal static bool DroitsSurs(FileSystemSecurity droits, int interdits)
+    /// <param name="servicesSurs">Vrai pour se fier aussi aux comptes de service : aucun programme de l'utilisateur ne peut les prendre.</param>
+    internal static bool DroitsSurs(FileSystemSecurity droits, int interdits, bool servicesSurs = false)
     {
-        if (droits.GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier maitre || !Sur(maitre))
+        if (droits.GetOwner(typeof(SecurityIdentifier)) is not SecurityIdentifier maitre || !Sur(maitre, servicesSurs))
             return false;
         return !droits.GetAccessRules(true, true, typeof(SecurityIdentifier)).OfType<FileSystemAccessRule>()
             .Any(r => r.AccessControlType == AccessControlType.Allow && !r.PropagationFlags.HasFlag(PropagationFlags.InheritOnly)
-                && ((int)r.FileSystemRights & (interdits | Generiques)) != 0 && !Sur((SecurityIdentifier)r.IdentityReference));
+                && ((int)r.FileSystemRights & (interdits | Generiques)) != 0 && !Sur((SecurityIdentifier)r.IdentityReference, servicesSurs));
     }
 
-    private static bool Sur(SecurityIdentifier compte) => Surs.Contains(compte.Value, StringComparer.Ordinal);
+    private static bool Sur(SecurityIdentifier compte, bool services) => Surs.Contains(compte.Value, StringComparer.Ordinal)
+        || services && (compte.Value is "S-1-5-19" or "S-1-5-20" || compte.Value.StartsWith("S-1-5-80-", StringComparison.Ordinal) || compte.Value.StartsWith("S-1-5-99-", StringComparison.Ordinal));
 }

@@ -19,7 +19,7 @@ public sealed record ExamenDossier(string Nom, ProgrammeInstalle? Connu, string 
 public sealed class RetraitDossier(InventaireProgrammes inventaire, RechercheRestes recherche,
     Func<IReadOnlyList<RaccourciWindows>> raccourcis, Func<IReadOnlyList<string>> enCours, Func<string, bool> protege)
 {
-    public static RetraitDossier Systeme(InventaireProgrammes inventaire) => new(inventaire, new RechercheRestes(inventaire, RechercheRestes.BasesSysteme()),
+    public static RetraitDossier Systeme(InventaireProgrammes inventaire) => new(inventaire, RechercheRestes.Systeme(inventaire),
         () => RaccourcisWindows.Lister(CancellationToken.None),
         () => TableProcessus.Lire().Select(p => Processus.Chemin(p.Id)).OfType<string>().ToList(),
         dossier => SondeDossiers.Proteges().Concat(Exclusions.Lister()).Any(p => Chemins.EstDans(dossier, p) || Chemins.EstDans(p, dossier)));

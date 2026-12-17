@@ -1,6 +1,23 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.24 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.25 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.25.0 (17/12/2026)
+
+Ce que les désinstallateurs oublient, et des portes que la page Sécurité ne voyait pas.
+
+### Ajouté
+
+- Démarrage : les services, pilotes et tâches dont le programme n'existe plus, avec un bouton pour les retirer après sauvegarde. « Tout vérifier » les compte aussi.
+- Programmes : la recherche des restes trouve ceux du programme désinstallé, et le dossier de son éditeur quand il n'y reste plus un seul fichier.
+- Points faibles : le script qu'une tâche ou un service lance avec tous les droits, la bibliothèque que charge un service, le service que tout programme peut régler, et celui dont le programme a disparu d'un endroit où n'importe qui peut en remettre un.
+
+### Corrigé
+
+- À reconnaître et Points faibles : une tâche qui lance « powershell.exe » ou « python.exe » sans donner son chemin complet était ignorée. Des scripts jamais vus peuvent donc apparaître.
+- Points faibles : un dossier réservé à un service de Windows, comme celui de l'impression, n'est plus pris pour un dossier ouvert à tous.
+- Démarrage : une tâche qui lance plusieurs programmes n'est plus dite orpheline quand seul le premier a disparu.
+- Démarrage sécurisé : les certificats de 2011 ont expiré, Hygie n'en parle plus au futur.
 
 ## 1.24.0 (17/12/2026)
 

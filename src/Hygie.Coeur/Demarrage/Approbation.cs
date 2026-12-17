@@ -30,6 +30,16 @@ public static class Approbation
 /// <summary>Retrouve l'exécutable d'une ligne de commande de démarrage.</summary>
 public static class LigneCommande
 {
+    /// <summary>
+    /// La commande d'un service ou le chemin d'un pilote, variables et préfixes résolus. Les chemins de pilotes partent
+    /// souvent du dossier de Windows, sans le dire.
+    /// </summary>
+    internal static string DeService(string image, bool pilote)
+    {
+        image = Environment.ExpandEnvironmentVariables(ServicesTiers.NormaliserChemin(image)).Trim();
+        return pilote && !Path.IsPathFullyQualified(image) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), image.TrimStart('\\')) : image;
+    }
+
     public static string? Executable(string commande)
     {
         var texte = Environment.ExpandEnvironmentVariables(commande).Trim();
@@ -60,7 +70,7 @@ public static class LigneCommande
     }
 
     /// <summary>
-    /// Chemin absolu de l'exécutable, cherché dans System32 puis Windows s'il n'est pas qualifié ;
+    /// Chemin absolu de l'exécutable, cherché dans System32, dans Windows puis dans le PATH s'il n'est pas qualifié ;
     /// nul si on ne le trouve pas (on ne peut alors rien affirmer sur son existence).
     /// </summary>
     public static string? Resoudre(string? executable)
@@ -71,7 +81,9 @@ public static class LigneCommande
             return executable;
 
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        foreach (var dossier in new[] { Environment.SystemDirectory, windows })
+        // powershell.exe, pwsh.exe et python.exe ne se trouvent que par le PATH.
+        var path = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(Path.IsPathFullyQualified);
+        foreach (var dossier in path.Prepend(windows).Prepend(Environment.SystemDirectory))
         {
             var chemin = Path.Combine(dossier, executable);
             if (File.Exists(chemin))

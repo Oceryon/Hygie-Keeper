@@ -501,8 +501,10 @@ public sealed class SecuriteVM : Section
                 Suivi.Noter("sécurité", $"droits repris sur {Mots.Nombre(repris, "fichier")} : {p.Chemin}");
                 await ExaminerAsync();
             };
+        else if (p.Disparu)
+            geste = () => { FenetrePrincipaleVM.Courante?.Aller<DemarrageVM>(); return Task.CompletedTask; };
         else if (p.Chemin is not null)
             geste = () => { EnvoiCorbeille.Montrer(p.Chemin); return Task.CompletedTask; };
-        return new(p.Titre, p.Detail, Niveau.Alerte, p.Conseil, p.Reparable ? "Réparer" : "Montrer", geste, () => Ecarter(EcartsSecurite.Faible, p.Titre));
+        return new(p.Titre, p.Detail, Niveau.Alerte, p.Conseil, p.Reparable ? "Réparer" : p.Disparu ? "Page Démarrage" : "Montrer", geste, () => Ecarter(EcartsSecurite.Faible, p.Titre));
     }
 }

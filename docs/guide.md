@@ -61,6 +61,8 @@ Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait
 
 Décocher désactive sans supprimer, comme le Gestionnaire des tâches ; recocher suffit pour revenir en arrière. Pour un service, « Manuel » est le réglage sûr : il se lance quand un programme en a besoin. En administrateur, la page donne aussi la durée du dernier démarrage et les programmes que Windows a notés comme lents.
 
+« Restes de programmes désinstallés » montre les services, pilotes et tâches que Windows garde alors que leur programme n'est plus là. « Supprimer » en prend d'abord une copie, rangée dans le dossier des sauvegardes : un double-clic sur le fichier .reg remet un service au redémarrage suivant, et le Planificateur de tâches importe le fichier .xml.
+
 ### Programmes
 
 ![Programmes](images/programmes.png)
@@ -99,7 +101,7 @@ Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les l
 - **Failles** : « Chercher les failles » télécharge la liste publique des failles (environ 120 Mo la première fois, 7 Mo par jour ensuite), puis la compare aux logiciels installés. Chacun a sa gravité, la version qui corrige, et un bouton : « Mettre à jour » s'il est connu de winget, sinon sa ligne dans Programmes. « Ignorer » accepte les failles du jour ; une nouvelle fera revenir le logiciel.
 - **Protections** : ce qui est en place et ce qui manque. « Corriger » demande confirmation, et se défait dans Renforcer.
 - **Renforcer** : des défenses de Windows éteintes d'origine. « La carte mère n'installe rien dans Windows » arrête le programme que certains BIOS font lancer à chaque démarrage. Avec un autre antivirus que Microsoft Defender, les réglages de Defender ne sont pas proposés, ils n'auraient aucun effet.
-- **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer. « Réparer » rend les fichiers aux seuls administrateurs.
+- **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer, scripts compris, ou dont la place est à prendre parce que le programme a disparu. « Réparer » rend les fichiers aux seuls administrateurs.
 - **À reconnaître** : ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer. Programmes, services et pilotes sans signature, scripts, accroches de Windows, adresses détournées, certificats ajoutés ; en administrateur, les exclusions de Defender aussi. Le plus souvent, c'est toi ou un logiciel choisi : « Je connais » range la ligne. Le triangle orange signale ce qu'un logiciel honnête ne fait pas, comme un programme modifié après sa signature ou une commande cachée.
 - **Attaques** : ce que Windows et Defender ont arrêté depuis trois mois.
 

@@ -23,10 +23,23 @@ public static class TachesPlanifiees
             return elements;
         Parcourir(service.GetFolder("\\"), (Action<object>)(t =>
         {
-            if (Lire(t) is { } element)
+            if (Lire(t, false) is ElementDemarrage element)
                 elements.Add(element);
         }));
         return elements;
+    }
+
+    /// <summary>Les tâches dont le programme a disparu, quel que soit leur déclencheur.</summary>
+    /// <param name="avecDemarrage">Faux pour laisser celles du démarrage, que <see cref="Lister"/> rend déjà.</param>
+    public static IReadOnlyList<ElementDemarrage> Disparues(bool avecDemarrage)
+    {
+        var disparues = new List<ElementDemarrage>();
+        Parcourir(t =>
+        {
+            if (Lire(t, true) is ElementDemarrage { CibleIntrouvable: true } element && (avecDemarrage || Lire(t, false) is null))
+                disparues.Add(element);
+        });
+        return disparues;
     }
 
     /// <summary>Ce que lance chaque tâche, quel que soit son déclencheur, par chemin de tâche. Celles de Windows sont laissées.</summary>
@@ -56,7 +69,7 @@ public static class TachesPlanifiees
     /// <summary>Supprime une tâche orpheline après l'avoir exportée en XML (réimportable dans le Planificateur).</summary>
     public static string SupprimerOrpheline(ElementDemarrage element)
     {
-        if (element.Origine != OrigineDemarrage.TachePlanifiee || !element.CibleIntrouvable)
+        if (element.Origine != OrigineDemarrage.TachePlanifiee || !element.CibleIntrouvable || File.Exists(element.Executable))
             throw new InvalidOperationException("Seule une tâche dont le programme a disparu peut être supprimée.");
         dynamic service = Connecter() ?? throw new InvalidOperationException("Planificateur de tâches indisponible.");
         int separateur = element.Cle.LastIndexOf('\\');
@@ -107,7 +120,8 @@ public static class TachesPlanifiees
         }
     }
 
-    private static ElementDemarrage? Lire(dynamic tache)
+    /// <param name="toutes">Faux pour ne garder que celles du démarrage et de l'ouverture de session.</param>
+    private static ElementDemarrage? Lire(dynamic tache, bool toutes)
     {
         try
         {
@@ -119,7 +133,7 @@ public static class TachesPlanifiees
                 if (type is DeclencheurDemarrage or DeclencheurOuverture)
                     auDemarrage = true;
             }
-            if (!auDemarrage)
+            if (!auDemarrage && !toutes)
                 return null;
 
             string commande = Commande(definition);
@@ -129,7 +143,9 @@ public static class TachesPlanifiees
             string nom = tache.Name;
             string cheminTache = tache.Path;
             bool actif = tache.Enabled;
-            return GestionnaireDemarrage.Creer(nom, cheminTache, commande, OrigineDemarrage.TachePlanifiee, actif);
+            var element = GestionnaireDemarrage.Creer(nom, cheminTache, commande, OrigineDemarrage.TachePlanifiee, actif);
+            // Seule la première action est lue : si la tâche en a d'autres, elle sert peut-être encore.
+            return (int)definition.Actions.Count > 1 ? element with { CibleIntrouvable = false } : element;
         }
         catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException)
         {

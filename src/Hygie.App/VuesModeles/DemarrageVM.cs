@@ -116,8 +116,35 @@ public sealed class ElementDemarrageVM : ObservableObject
     }
 }
 
+/// <summary>Un service, un pilote ou une tâche dont le programme n'existe plus.</summary>
+public sealed class LanceurDisparuVM(LanceurDisparu lanceur, DemarrageVM parent)
+{
+    public string Titre => lanceur.Titre;
+    public string Fichier => lanceur.Fichier;
+
+    // Une tâche de l'utilisateur se retire sans droits ; Windows refuse les autres, et le dit.
+    public ICommand SupprimerCommande { get; } = new CommandeAsynchrone(() => SupprimerAsync(lanceur, parent), () => parent.EstAdmin || lanceur.Genre == GenreLanceur.Tache);
+
+    private static async Task SupprimerAsync(LanceurDisparu lanceur, DemarrageVM parent)
+    {
+        if (MessageBox.Show($"Supprimer ce reste ?\n\n{lanceur.Titre}\n{lanceur.Fichier}\n\nUne sauvegarde est prise avant (fichier .reg ou .xml, dans le dossier des sauvegardes).",
+                "Démarrage", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        try
+        {
+            await Task.Run(() => LanceursDisparus.Supprimer(lanceur));
+            parent.Retirer(lanceur);
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or SecurityException or COMException or IOException or InvalidOperationException or Win32Exception)
+        {
+            MessageBox.Show($"Suppression impossible.\n\n{e.Message}", "Démarrage", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+}
+
 public sealed class DemarrageVM : Section
 {
+    private IReadOnlyList<LanceurDisparu> _disparus = [];
     private bool _chargement;
     private string _resume = "";
     private string _duree = "";
@@ -174,6 +201,8 @@ public sealed class DemarrageVM : Section
     public GestionnaireDemarrage Gestionnaire { get; } = new(SourcesDemarrage.Systeme());
     public ObservableCollection<ElementDemarrageVM> Elements { get; } = [];
     public ObservableCollection<ServiceVM> Services { get; } = [];
+    public IReadOnlyList<LanceurDisparuVM> Disparus => [.. _disparus.Select(d => new LanceurDisparuVM(d, this))];
+    public bool ADesDisparus => _disparus.Count > 0;
     public ICommand OuvrirSauvegardesCommande { get; } = new Commande(() =>
     {
         Directory.CreateDirectory(Sauvegardes.Dossier);
@@ -237,11 +266,12 @@ public sealed class DemarrageVM : Section
             Elements.Clear();
             foreach (var e in elements)
                 Elements.Add(new ElementDemarrageVM(e, this));
-            var services = await Task.Run(() => ServicesTiers.Lister());
+            var (services, disparus) = await Task.Run(() => (ServicesTiers.Lister(), LanceursDisparus.Lister(avecDemarrage: false)));
             Services.Clear();
-            foreach (var s in services)
+            // Un service sans programme n'a pas de réglage à offrir : il est dit plus haut.
+            foreach (var s in services.Where(s => !disparus.Any(d => d.Genre == GenreLanceur.Service && d.Cle == s.Nom)))
                 Services.Add(new ServiceVM(s, EstAdmin));
-            MettreAJourResume();
+            Montrer(disparus);
         }
         finally
         {
@@ -255,12 +285,22 @@ public sealed class DemarrageVM : Section
         MettreAJourResume();
     }
 
+    public void Retirer(LanceurDisparu lanceur) => Montrer([.. _disparus.Where(d => d != lanceur)]);
+
+    internal void Montrer(IReadOnlyList<LanceurDisparu> disparus)
+    {
+        _disparus = disparus;
+        Signaler(nameof(Disparus));
+        Signaler(nameof(ADesDisparus));
+        MettreAJourResume();
+    }
+
     public void MettreAJourResume()
     {
         int actifs = Elements.Count(e => e.EstActif);
-        int introuvables = Elements.Count(e => e.CibleIntrouvable);
+        int introuvables = Elements.Count(e => e.CibleIntrouvable) + _disparus.Count;
         Resume = $"{Mots.Nombre(Elements.Count, "programme")} au démarrage, dont {Mots.Nombre(actifs, "actif")}."
-            + (introuvables > 0 ? $" {Mots.Nombre(introuvables, "pointe", "pointent")} vers un fichier qui n'existe plus." : "")
+            + (introuvables > 0 ? $" {Mots.Nombre(introuvables, "reste vise", "restes visent")} un programme qui n'existe plus." : "")
             + (Services.Count > 0 ? $" {Mots.Nombre(Services.Count, "service")} tiers." : "");
     }
 }

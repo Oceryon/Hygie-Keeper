@@ -85,6 +85,7 @@ public sealed class ResteVM(Reste reste, string? programme = null) : ObservableO
     {
         TypeReste.Dossier => $"{reste.Raison} · {FormatTaille.Texte(reste.Taille)} · vers la Corbeille",
         TypeReste.Raccourci => $"{reste.Raison} · vers la Corbeille",
+        TypeReste.Lanceur => $"{reste.Raison} · sauvegardé avant suppression",
         _ => $"{reste.Raison} · clé de registre, sauvegardée en .reg avant suppression",
     };
 
@@ -400,7 +401,7 @@ public sealed class ProgrammesVM : Section
         Restes.Clear();
         try
         {
-            var recherche = new RechercheRestes(_inventaire, RechercheRestes.BasesSysteme());
+            var recherche = RechercheRestes.Systeme(_inventaire);
             var vus = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var programme in programmes)
                 foreach (var r in await Task.Run(() => recherche.Chercher(programme)))
@@ -467,7 +468,7 @@ public sealed class ProgrammesVM : Section
     private async Task SupprimerRestesAsync()
     {
         var choisis = Restes.Where(r => r.EstCoche).Select(r => r.Reste).ToList();
-        var place = Corbeille.Prevoir(choisis.Where(r => r.Type != TypeReste.CleRegistre).Select(r => (r.Chemin, r.Taille)));
+        var place = Corbeille.Prevoir(choisis.Where(r => r.Type is TypeReste.Dossier or TypeReste.Raccourci).Select(r => (r.Chemin, r.Taille)));
         var refuses = choisis.Where(r => place.Refuses.Contains(r.Chemin)).ToList();
         choisis = choisis.Except(refuses).ToList();
         var refus = refuses.Count == 0 ? "" : $"Trop gros pour la Corbeille, Windows les effacerait pour de bon :\n{string.Join("\n", refuses.Select(r => r.Chemin))}\nHygie n'y touche pas.";
@@ -477,7 +478,7 @@ public sealed class ProgrammesVM : Section
             return;
         }
         if (MessageBox.Show($"Retirer {Mots.Nombre(choisis.Count, "élément")} de {_nomRestes} ?\n\n"
-                + "Dossiers et raccourcis partent à la Corbeille ; les clés de registre sont sauvegardées en .reg avant suppression."
+                + "Dossiers et raccourcis partent à la Corbeille ; le reste est sauvegardé avant suppression."
                 + (refus.Length > 0 ? $"\n\n{refus}" : "") + (place.ChasseAnciens ? "\n\nLa Corbeille est presque pleine : Windows en effacera les plus anciens éléments." : ""),
                 "Programmes", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
             return;
@@ -488,11 +489,12 @@ public sealed class ProgrammesVM : Section
             Restes.Clear();
             MessageRestes = $"{Mots.Nombre(retires, "élément retiré")}."
                 + (retires < choisis.Count ? $" {Mots.Nombre(choisis.Count - retires, "est resté", "sont restés")} en place : un fichier est ouvert, ou les droits manquent." : "")
-                + (sauvegardes.Count > 0 ? $" Les clés sauvegardées sont dans {Sauvegardes.Dossier}." : "");
+                + (sauvegardes.Count > 0 ? $" Les sauvegardes sont dans {Sauvegardes.Dossier}." : "");
         }
-        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException or InvalidOperationException
+            or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException)
         {
-            MessageRestes = $"Suppression incomplète : {e.Message} (les clés de la machine exigent les droits administrateur).";
+            MessageRestes = $"Suppression incomplète : {e.Message} (ce qui sert à toute la machine exige les droits administrateur).";
         }
         finally { Occupe = false; }
         await ChargerAsync();

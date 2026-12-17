@@ -47,7 +47,7 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 ### Désinstaller
 
-`InventaireProgrammes.DesinstallerAsync` suit le désinstallateur et ceux qu'il lance (`SuiteDeProcessus`), puis croit la liste de Windows, pas le code de sortie. `RechercheRestes` trouve ce qui reste ; `RetraitDossier` part d'un dossier choisi à la main, avec les mêmes garde-fous. `ExtensionsNavigateur` lit les réglages des profils et n'y écrit jamais : le navigateur les signe.
+`InventaireProgrammes.DesinstallerAsync` suit le désinstallateur et ceux qu'il lance (`SuiteDeProcessus`), puis croit la liste de Windows, pas le code de sortie. `RechercheRestes` trouve ce qui reste, services et tâches compris (`LanceursDisparus`) ; `RetraitDossier` part d'un dossier choisi à la main, avec les mêmes garde-fous. `ExtensionsNavigateur` lit les réglages des profils et n'y écrit jamais : le navigateur les signe.
 
 ### Sécurité
 
