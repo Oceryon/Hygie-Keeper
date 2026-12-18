@@ -9,6 +9,9 @@ public enum NaturePlantage { Plantage, NeRepondPlus, CoupureBrutale, EcranBleu }
 /// <summary>Un plantage tel que Windows l'a noté dans ses journaux.</summary>
 /// <param name="Programme">Le programme, ou « Windows » pour un arrêt du système.</param>
 /// <param name="Module">Le fichier où le programme s'est arrêté ; pour un écran bleu, le code d'arrêt.</param>
+/// <summary>Où mène le geste qui suit le conseil.</summary>
+public enum PistePlantage { Aucune, Pilotes, Memoire, WindowsUpdate, Disques, Dossier }
+
 /// <param name="Erreur">Pour un programme .NET, le type de l'erreur qui l'a fait tomber.</param>
 public sealed record Plantage(DateTime Date, NaturePlantage Nature, string Programme, string? Module = null, string? Chemin = null, string? Erreur = null);
 
@@ -18,6 +21,9 @@ public sealed record GroupePlantages(string Programme, NaturePlantage Nature, in
 {
     /// <summary>Ce qui dit le mieux où il s'est arrêté : l'erreur .NET, sinon le fichier, sinon le code d'arrêt.</summary>
     public string Ou => Erreur ?? Module ?? "";
+
+    /// <summary>Le geste qui suit le conseil : la page des pilotes, l'outil de mémoire, Windows Update, les disques, ou le dossier du programme.</summary>
+    public PistePlantage Piste => Plantages.Piste(Nature, Module, Chemin);
 
     public bool EstWindows => Nature is NaturePlantage.CoupureBrutale or NaturePlantage.EcranBleu;
 }
@@ -110,6 +116,21 @@ public static partial class Plantages
             })
             .OrderByDescending(g => g.Nombre).ThenByDescending(g => g.Dernier)
             .ToList();
+
+    internal static PistePlantage Piste(NaturePlantage nature, string? module, string? chemin) => nature switch
+    {
+        NaturePlantage.EcranBleu => module?.ToUpperInvariant() switch
+        {
+            "0X1A" or "0X50" or "0X4E" => PistePlantage.Memoire,
+            "0XEF" => PistePlantage.WindowsUpdate,
+            "0X154" or "0X7A" or "0X24" => PistePlantage.Disques,
+            "0X9F" or "0XD1" or "0XA" or "0X3B" or "0X7E" or "0X1E" or "0XC2" or "0X116" or "0X117" or "0X119" or "0X133" => PistePlantage.Pilotes,
+            _ => PistePlantage.Aucune,
+        },
+        NaturePlantage.CoupureBrutale => PistePlantage.Aucune,
+        _ when ModuleEnCause(module) is { } cause && cause.Contains("pilote", StringComparison.Ordinal) => PistePlantage.Pilotes,
+        _ => chemin is { Length: > 3 } && Path.IsPathFullyQualified(chemin) ? PistePlantage.Dossier : PistePlantage.Aucune,
+    };
 
     /// <summary>Que faire, d'après la nature et, pour un programme, le fichier où il s'arrête.</summary>
     internal static string Conseil(NaturePlantage nature, string programme, string? module, int nombre)

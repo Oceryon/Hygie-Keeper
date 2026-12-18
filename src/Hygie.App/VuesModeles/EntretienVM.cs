@@ -167,6 +167,43 @@ public sealed class GroupePlantagesVM(GroupePlantages g)
     public string Conseil => g.Conseil;
     public string? Chemin => g.Chemin;
     public bool EstWindows => g.EstWindows;
+
+    public string Geste => g.Piste switch
+    {
+        PistePlantage.Pilotes => "Voir les pilotes",
+        PistePlantage.Memoire => "Tester la mémoire",
+        PistePlantage.WindowsUpdate => "Réparer Windows",
+        PistePlantage.Disques => "Santé des disques",
+        PistePlantage.Dossier => "Son dossier",
+        _ => "",
+    };
+    public bool AGeste => Geste.Length > 0;
+    public ICommand GesteCommande => _geste ??= new Commande(Agir);
+    private ICommand? _geste;
+
+    private void Agir()
+    {
+        switch (g.Piste)
+        {
+            case PistePlantage.Pilotes:
+                FenetrePrincipaleVM.Courante?.Aller("Mises à jour › Pilotes");
+                break;
+            case PistePlantage.WindowsUpdate:
+                FenetrePrincipaleVM.Courante?.Aller("Mises à jour › Windows Update");
+                break;
+            case PistePlantage.Disques:
+                FenetrePrincipaleVM.Courante?.Aller("Supervision › En direct");
+                break;
+            case PistePlantage.Memoire:
+                if (MessageBox.Show("Tester la mémoire ?\n\nL'outil de Windows propose de redémarrer pour la tester (une dizaine de minutes), puis montre le résultat à l'ouverture de session. Enregistre ton travail avant.",
+                        "Plantages", MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK)
+                    Lancement.Ouvrir(OutilsWindows.Chemin("mdsched.exe"));
+                break;
+            case PistePlantage.Dossier when g.Chemin is { } chemin && System.IO.File.Exists(chemin):
+                Lancement.Ordinaire(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"/select,\"{chemin}\"");
+                break;
+        }
+    }
 }
 
 /// <summary>Les plantages des trente derniers jours, regroupés par programme.</summary>
@@ -252,20 +289,40 @@ public sealed class PartageVM(Partage partage, Func<PartageVM, Task> retirer) : 
     }
 }
 
-public sealed class WiFiVM(WiFiEnregistre reseau, Func<WiFiVM, Task> oublier) : ObservableObject
+public sealed class WiFiVM(WiFiEnregistre reseau, Func<WiFiVM, Task> oublier, Func<WiFiVM, Task> aLaDemande) : ObservableObject
 {
     private string _etat = "";
-    private readonly AvisWiFi _avis = WiFi.Juger(reseau, DateTime.Now);
-    private ICommand? _oublier;
+    private WiFiEnregistre _reseau = reseau;
+    private AvisWiFi _avis = WiFi.Juger(reseau, DateTime.Now);
+    private bool _oublie;
+    private ICommand? _oublier, _aLaDemande;
 
-    public WiFiEnregistre Reseau => reseau;
-    public string Nom => reseau.Nom;
-    public string Securite => reseau.Securite;
-    public string Connexion => reseau.Automatique ? "Automatique" : "À la demande";
-    public DateTime? DernierAcces => reseau.DernierAcces;
+    public WiFiEnregistre Reseau => _reseau;
+    public string Nom => _reseau.Nom;
+    public string Securite => _reseau.Securite;
+    public string Connexion => _reseau.Automatique ? "Automatique" : "À la demande";
+    public DateTime? DernierAcces => _reseau.DernierAcces;
     public string Avis => _etat.Length > 0 ? _etat : _avis.Texte;
-    public bool Alerte => _avis.Niveau == NiveauWiFi.Alerte && _etat.Length == 0;
-    public ICommand Oublier => _oublier ??= new CommandeAsynchrone(() => oublier(this));
+    public bool Alerte => _avis.Niveau == NiveauWiFi.Alerte && !_oublie;
+    public bool Automatique => _reseau.Automatique && !_oublie;
+    public ICommand Oublier => _oublier ??= new CommandeAsynchrone(() => oublier(this), () => !_oublie);
+    public ICommand ALaDemande => _aLaDemande ??= new CommandeAsynchrone(() => aLaDemande(this), () => Automatique);
+
+    public void NoterOublie(string etat)
+    {
+        _oublie = true;
+        Etat = etat;
+        Signaler(nameof(Automatique));
+    }
+
+    /// <summary>Le PC ne s'y connecte plus seul : l'avis se refait, un réseau ouvert n'est plus une alerte.</summary>
+    public void NoterALaDemande()
+    {
+        _reseau = _reseau with { Automatique = false };
+        _avis = WiFi.Juger(_reseau, DateTime.Now);
+        Etat = "";
+        Signaler("");
+    }
 
     public string Etat
     {
@@ -358,11 +415,39 @@ public sealed class ReseauVM : ObservableObject
             + (Assistance ? " L'Assistance à distance est autorisée : quelqu'un que tu invites peut prendre la main sur ce PC. Si tu ne t'en sers pas, ferme-la." : " L'Assistance à distance est fermée.");
         Reseaux.Clear();
         foreach (var w in reseaux)
-            Reseaux.Add(new WiFiVM(w, OublierAsync));
-        int alertes = Reseaux.Count(r => r.Alerte);
-        ResumeWiFi = reseaux.Count == 0 ? "Aucun réseau Wi-Fi mémorisé."
-            : $"{Mots.Nombre(reseaux.Count, "réseau mémorisé", "réseaux mémorisés")}" + (alertes > 0 ? $", dont {Mots.Nombre(alertes, "à risque", "à risque")}." : ", aucun à risque.")
-              + " Oublier un réseau efface aussi son mot de passe enregistré : il faudra le retaper pour s'y reconnecter. Hygie ne lit jamais ces mots de passe.";
+            Reseaux.Add(new WiFiVM(w, OublierAsync, ALaDemandeAsync));
+        ResumerWiFi();
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>Les réseaux Wi-Fi en alerte : ils comptent dans le nombre de la page Sécurité.</summary>
+    public int Alertes => Reseaux.Count(r => r.Alerte);
+
+    public event Action? AlertesChangees;
+
+    private void ResumerWiFi()
+    {
+        int alertes = Alertes;
+        ResumeWiFi = Reseaux.Count == 0 ? "Aucun réseau Wi-Fi mémorisé."
+            : $"{Mots.Nombre(Reseaux.Count, "réseau mémorisé", "réseaux mémorisés")}" + (alertes > 0 ? $", dont {Mots.Nombre(alertes, "à risque", "à risque")}." : ", aucun à risque.")
+              + " « À la demande » : le PC ne s'y connecte plus seul, le réseau reste mémorisé. « Oublier » efface aussi son mot de passe : il faudra le retaper. Hygie ne lit jamais ces mots de passe."
+              + (EstAdmin || Reseaux.All(r => r.DernierAcces is not null) ? "" : " Les dates de dernière connexion demandent les droits d'administrateur.");
+        AlertesChangees?.Invoke();
+    }
+
+    private async Task ALaDemandeAsync(WiFiVM reseau)
+    {
+        if (Demonstration.Active)
+            return;
+        var raison = await WiFi.ALaDemandeAsync(reseau.Reseau);
+        if (raison is null)
+        {
+            reseau.NoterALaDemande();
+            ResumerWiFi();
+        }
+        else
+            reseau.Etat = EstAdmin ? raison : "Refusé : relance Hygie en administrateur.";
+        Suivi.Noter("réseau", raison is null ? "Un réseau Wi-Fi passé à la demande." : $"Wi-Fi à la demande : {raison}");
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -406,7 +491,14 @@ public sealed class ReseauVM : ObservableObject
                 "Wi-Fi", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
         var raison = await Task.Run(() => WiFi.Oublier(reseau.Reseau));
-        reseau.Etat = raison ?? "Oublié.";
+        if (raison is null)
+        {
+            reseau.NoterOublie("Oublié.");
+            ResumerWiFi();
+        }
+        else
+            reseau.Etat = raison;
+        CommandManager.InvalidateRequerySuggested();
         Suivi.Noter("réseau", raison is null ? "Un réseau Wi-Fi oublié." : $"Wi-Fi : {raison}");
     }
 }

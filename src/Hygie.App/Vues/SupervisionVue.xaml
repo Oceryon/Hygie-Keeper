@@ -210,6 +210,8 @@
                                             <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0">
                                                 <TextBlock Text="{Binding Nombre, Mode=OneWay, StringFormat={}{0} fois}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                                 <TextBlock Text="{Binding Dernier, Mode=OneWay, StringFormat=dernier le {0:dd/MM HH:mm}}" HorizontalAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
+                                                <Button Content="{Binding Geste, Mode=OneWay}" Style="{StaticResource BoutonPetit}" HorizontalAlignment="Right" Margin="0,6,0,0" Command="{Binding GesteCommande}"
+                                                        Visibility="{Binding AGeste, Converter={StaticResource SiVrai}}" AutomationProperties.Name="{Binding Programme, StringFormat=Que faire pour {0}}" />
                                             </StackPanel>
                                             <StackPanel>
                                                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}">

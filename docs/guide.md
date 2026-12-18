@@ -108,12 +108,12 @@ Sur un portable, le Diagnostic montre aussi l'usure de la batterie : la part de 
 Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les laisserait entrer. Le nombre dans le menu compte ce qui demande une action : une faille dont des attaquants se servent, une protection qui manque, un point faible ou une alerte de l'onglet À reconnaître.
 
 - **Failles** : « Chercher les failles » télécharge la liste publique des failles (environ 120 Mo la première fois, 7 Mo par jour ensuite), puis la compare aux logiciels installés. Chacun a sa gravité, la version qui corrige, et un bouton : « Mettre à jour » s'il est connu de winget, sinon sa ligne dans Programmes. « Ignorer » accepte les failles du jour ; une nouvelle fera revenir le logiciel. En dessous, les logiciels que leur éditeur ne corrige plus. Pour un moteur .NET, Hygie dit quels programmes installés s'en servent encore : sans personne, il se désinstalle tout de suite.
-- **Protections** : ce qui est en place et ce qui manque. « Corriger » demande confirmation, et se défait dans Renforcer. Un BIOS de plus d'un an et demi se signale : les fabricants y corrigent des failles du processeur. Hygie donne le modèle et la version, et ouvre la page d'assistance du fabricant ; elle ne lui envoie rien.
+- **Protections** : ce qui est en place et ce qui manque, points de restauration compris. « Corriger » demande confirmation, et se défait dans Renforcer. Un BIOS de plus d'un an et demi se signale : les fabricants y corrigent des failles du processeur. Hygie donne le modèle et la version, et ouvre la page d'assistance du fabricant ; elle ne lui envoie rien.
 - **Renforcer** : des défenses de Windows éteintes d'origine. « La carte mère n'installe rien dans Windows » arrête le programme que certains BIOS font lancer à chaque démarrage. Avec un autre antivirus que Microsoft Defender, les réglages de Defender ne sont pas proposés, ils n'auraient aucun effet.
 - **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer, scripts compris, ou dont la place est à prendre parce que le programme a disparu. « Réparer » rend les fichiers aux seuls administrateurs.
 - **À reconnaître** : ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer. Programmes, services et pilotes sans signature, scripts, accroches de Windows, adresses détournées, certificats ajoutés ; en administrateur, les exclusions de Defender aussi. Le plus souvent, c'est toi ou un logiciel choisi : « Je connais » range la ligne. Le triangle orange signale ce qu'un logiciel honnête ne fait pas, comme un programme modifié après sa signature ou une commande cachée.
 - **Attaques** : ce que Windows et Defender ont arrêté depuis trois mois.
-- **Réseau** : les dossiers et imprimantes que ce PC partage, l'Assistance à distance, et les réseaux Wi-Fi mémorisés. Ne plus partager un dossier ne touche pas à son contenu. Un Wi-Fi ouvert que le PC rejoint tout seul est le plus risqué : n'importe qui peut créer un réseau du même nom. Oublier un réseau efface aussi son mot de passe enregistré ; Hygie ne le lit jamais.
+- **Réseau** : les dossiers et imprimantes que ce PC partage, l'Assistance à distance, et les réseaux Wi-Fi mémorisés. Ne plus partager un dossier ne touche pas à son contenu. Un Wi-Fi ouvert que le PC rejoint tout seul est le plus risqué : n'importe qui peut créer un réseau du même nom. « À la demande » l'empêche de s'y reconnecter seul, sans rien effacer. Oublier un réseau efface aussi son mot de passe enregistré ; Hygie ne le lit jamais. Les réseaux en alerte comptent dans le nombre du menu.
 
 ![Ce qui se lance tout seul et que Windows ne sait pas attribuer](images/reconnaitre.png)
 
@@ -130,7 +130,7 @@ Près de cinquante veilleurs notent ce qui se passe et ce qui change : programme
 - **Connexion** : les coupures d'Internet sur une semaine, un mois ou un an, avec leur durée et leur cause quand elle est connue.
 - **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques.
 - **Veilleurs** : chacun s'active, se règle et notifie ou non ; un thème entier se coupe d'un geste.
-- **Plantages** : trente jours de plantages, par programme, avec ce qui les explique le plus souvent ; les coupures brutales et les écrans bleus de Windows, avec ce que désigne leur code.
+- **Plantages** : trente jours de plantages, par programme, avec ce qui les explique le plus souvent et un bouton pour la suite (les pilotes, le test de la mémoire, le dossier du programme) ; les coupures brutales et les écrans bleus de Windows, avec ce que désigne leur code.
 
 ![Bilan de la semaine](images/semaine.png)
 

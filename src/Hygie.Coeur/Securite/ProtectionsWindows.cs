@@ -156,6 +156,11 @@ public static class ProtectionsWindows
             : !EnPlace("sec-bureau") ? Selon("sec-bureau", "Bureau à distance", "", "Ouvert, et l'écran de connexion s'affiche avant le mot de passe.")
             : new("Bureau à distance", Niveau.Information, "Ouvert. Si tu ne t'en sers pas, ferme-le.", "ms-settings:remotedesktop", "Le fermer");
 
+        if (PointsDeRestauration(Valeur(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "RPSessionInterval"),
+                Valeur(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "DisableSR"),
+                Valeur(@"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore", "DisableSR")) is { } restauration)
+            yield return restauration;
+
         const string Ouverture = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon";
         if (Valeur(Ouverture, "AutoAdminLogon") is "1" or 1)
         {
@@ -164,6 +169,22 @@ public static class ProtectionsWindows
                 ? new("Ouverture de session automatique", Niveau.Alerte, "Ton mot de passe Windows est écrit en clair dans le registre, lisible par n'importe quel programme.", outil, "Comptes d'utilisateurs")
                 : new("Ouverture de session automatique", Niveau.Information, "Le PC s'ouvre sans mot de passe : quiconque l'allume est chez toi.", outil, "Comptes d'utilisateurs");
         }
+    }
+
+    /// <summary>
+    /// La protection du système, d'où viennent les points de restauration : Windows en crée avant une mise à jour ou un
+    /// pilote, Hygie aussi avant de toucher au système. RPSessionInterval vaut 0 quand elle est coupée sur tous les
+    /// disques ; une stratégie peut aussi l'interdire. Rien d'écrit : Windows ne le dit pas, le point ne s'affiche pas.
+    /// </summary>
+    internal static PointSecurite? PointsDeRestauration(object? intervalle, object? coupee, object? interdite)
+    {
+        const string Nom = "Points de restauration";
+        var outil = Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe");
+        if (interdite is 1)
+            return new(Nom, Niveau.Alerte, "Interdits par une stratégie : Windows ne peut plus revenir en arrière après une installation qui tourne mal. Une règle d'entreprise, ou un outil de « débridage ».");
+        if (coupee is 1 || intervalle is 0)
+            return new(Nom, Niveau.Alerte, "Coupés : ni Windows ni Hygie ne peuvent plus revenir en arrière après une mise à jour ou un pilote qui tourne mal. Allume la protection du disque système (quelques Go suffisent).", outil, "Protection du système");
+        return intervalle is int ? new(Nom, Niveau.Bon, "Windows en crée avant les mises à jour et les pilotes ; Hygie aussi, avant de toucher au système.") : null;
     }
 
     /// <summary>

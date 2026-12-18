@@ -234,7 +234,7 @@
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
-                    <DataGrid app:Tri.Cle="imprimantes" ItemsSource="{Binding Liste}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune imprimante." MinRowHeight="34">
+                    <DataGrid app:Tri.Cle="imprimantes" ItemsSource="{Binding Liste}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune imprimante." RowHeight="NaN" MinRowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Imprimante" Binding="{Binding Nom, Mode=OneWay}" Width="1.5*" MinWidth="160" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Genre" Binding="{Binding Genre, Mode=OneWay}" Width="90" ElementStyle="{StaticResource CelluleTexte}" />

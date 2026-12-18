@@ -224,6 +224,14 @@ public sealed class SecuriteVM : Section
     public override ICommand Rafraichir => ExaminerCommande;
     public override IReadOnlyList<string> Onglets { get; } = ["Failles", "Protections", "Renforcer", "Points faibles", "À reconnaître", "Attaques", "Réseau"];
     public ReseauVM Reseau { get; } = new();
+    private int _alertesExamen;
+
+    /// <summary>Le nombre du menu : ce que l'examen trouve, plus les réseaux Wi-Fi en alerte.</summary>
+    private void Compter()
+    {
+        int alertes = _alertesExamen + Reseau.Alertes;
+        Compte = alertes == 0 ? "" : $"{alertes}";
+    }
     public override IEnumerable<(string, string, Action)> Contenu => CatalogueReglages.Tous.Where(r => r.Groupe == CatalogueReglages.Securite)
         .Select(r => (r.Nom, r.Description, new Action(() => Onglet = OngletRenforcer)))
         .Concat(ReglagesDefender.Tous.Select(r => (r.Nom, $"Microsoft Defender {r.Description}", new Action(() => Onglet = OngletRenforcer))));
@@ -288,6 +296,7 @@ public sealed class SecuriteVM : Section
         Reglages = CatalogueReglages.Tous.Where(r => r.Groupe == CatalogueReglages.Securite).Select(r => new ReglageVM(r, _gestionnaire, EstAdmin)).ToList();
         ExaminerCommande = new CommandeAsynchrone(ExaminerAsync);
         ChercherCommande = new CommandeAsynchrone(ChercherAsync, () => !Occupe);
+        Reseau.AlertesChangees += Compter;
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
         ReproposerCommande = new Commande(() =>
         {
@@ -339,6 +348,8 @@ public sealed class SecuriteVM : Section
         if (_charge)
             return;
         _charge = Occupe = true;
+        // Les réseaux Wi-Fi en alerte entrent dans le nombre du menu : ils se lisent avec l'examen.
+        Reseau.ChargerUneFois();
         if (_examen is null)
             Etat = "Examen de ce PC…";
         try
@@ -434,8 +445,8 @@ public sealed class SecuriteVM : Section
         Inconnus = ARepondre(preferences).Select(Presenter).ToList();
         Attaques = e.Attaques.Select(a => new AttaqueVM(a)).ToList();
 
-        int alertes = Touches.Count(t => t.EstAlerte) + manques + Faibles.Count + Inconnus.Count(i => i.EstAlerte);
-        Compte = alertes == 0 ? "" : $"{alertes}";
+        _alertesExamen = Touches.Count(t => t.EstAlerte) + manques + Faibles.Count + Inconnus.Count(i => i.EstAlerte);
+        Compter();
         Etat = e.Base is { } b ? $"{b.Failles:N0} failles connues, base du {b.Fraiche.ToString("d MMMM 'à' HH:mm", Francais)}." : "";
         Signaler("");
         CommandManager.InvalidateRequerySuggested();
