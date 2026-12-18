@@ -1,5 +1,7 @@
 using Hygie.Coeur.Entretien;
 using Hygie.Coeur.Reseau;
+using Hygie.Coeur.Optimisation;
+using Hygie.Coeur.Securite;
 using Microsoft.Win32;
 
 namespace Hygie.Tests;
@@ -414,5 +416,56 @@ public sealed class EntretienTests : IDisposable
         Assert.Contains("bonne forme", new EtatBatterie("b", 50_000, 45_000, 0).Avis, StringComparison.Ordinal);
         Assert.Contains("Très usée", new EtatBatterie("b", 50_000, 20_000, 900).Avis, StringComparison.Ordinal);
         Assert.DoesNotContain("cycles", new EtatBatterie("b", 50_000, 45_000, null).Detail, StringComparison.Ordinal);
+    }
+
+    // --- 1.30 ---
+
+    [Theory]
+    [InlineData(NaturePlantage.EcranBleu, "0x50", null, PistePlantage.Memoire)]
+    [InlineData(NaturePlantage.EcranBleu, "0x9F", null, PistePlantage.Pilotes)]
+    [InlineData(NaturePlantage.EcranBleu, "0xEF", null, PistePlantage.WindowsUpdate)]
+    [InlineData(NaturePlantage.EcranBleu, "0x154", null, PistePlantage.Disques)]
+    [InlineData(NaturePlantage.EcranBleu, "0x124", null, PistePlantage.Aucune)]
+    [InlineData(NaturePlantage.CoupureBrutale, null, null, PistePlantage.Aucune)]
+    [InlineData(NaturePlantage.Plantage, "amdxx64.dll", @"C:\Jeux\JeuExemple.exe", PistePlantage.Pilotes)]
+    [InlineData(NaturePlantage.Plantage, "ntdll.dll", @"C:\Jeux\JeuExemple.exe", PistePlantage.Dossier)]
+    [InlineData(NaturePlantage.Plantage, "coreclr.dll", @"C:\Programmes\Editeur.exe", PistePlantage.Dossier)]
+    [InlineData(NaturePlantage.NeRepondPlus, null, null, PistePlantage.Aucune)]
+    [InlineData(NaturePlantage.Plantage, "ntdll.dll", "Editeur.exe", PistePlantage.Aucune)]
+    public void Chaque_plantage_mene_au_bon_geste(NaturePlantage nature, string? module, string? chemin, PistePlantage attendue) =>
+        Assert.Equal(attendue, Plantages.Piste(nature, module, chemin));
+
+    [Theory]
+    [InlineData("Box-Exemple", true)]
+    [InlineData("Café de la gare", true)]
+    [InlineData("a\"b", false)]
+    [InlineData("fin\\", false)]
+    [InlineData("ligne\nsuite", false)]
+    [InlineData("", false)]
+    [InlineData("éééééééééééééééééé", false)]
+    public void Seul_un_nom_de_reseau_sur_passe_a_netsh(string nom, bool attendu) => Assert.Equal(attendu, WiFi.NomSur(nom));
+
+    [Fact]
+    public void La_connexion_a_la_demande_ne_touche_qu_au_mode_de_connexion() =>
+        Assert.Equal("wlan set profileparameter name=\"Box Exemple\" connectionmode=manual", WiFi.Arguments("Box Exemple"));
+
+    [Fact]
+    public void Un_reseau_ouvert_passe_a_la_demande_n_est_plus_une_alerte()
+    {
+        var ouvert = W("open", "none");
+        Assert.Equal(NiveauWiFi.Alerte, WiFi.Juger(ouvert, Jour).Niveau);
+        Assert.Equal(NiveauWiFi.Attention, WiFi.Juger(ouvert with { Automatique = false }, Jour).Niveau);
+    }
+
+    [Fact]
+    public void Des_points_de_restauration_coupes_sont_une_alerte()
+    {
+        Assert.Equal(Niveau.Bon, ProtectionsWindows.PointsDeRestauration(1, null, null)?.Niveau);
+        var coupes = ProtectionsWindows.PointsDeRestauration(0, null, null);
+        Assert.Equal(Niveau.Alerte, coupes?.Niveau);
+        Assert.EndsWith("SystemPropertiesProtection.exe", coupes?.Lien, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(Niveau.Alerte, ProtectionsWindows.PointsDeRestauration(1, 1, null)?.Niveau);
+        Assert.Equal(Niveau.Alerte, ProtectionsWindows.PointsDeRestauration(1, null, 1)?.Niveau);
+        Assert.Null(ProtectionsWindows.PointsDeRestauration(null, null, null));
     }
 }

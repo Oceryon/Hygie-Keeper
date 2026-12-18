@@ -274,18 +274,23 @@
                         </ItemsControl>
                         <TextBlock Text="Réseaux Wi-Fi mémorisés" Style="{StaticResource TitreCarte}" Margin="2,14,0,6" />
                         <TextBlock Text="{Binding ResumeWiFi}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
-                        <DataGrid app:Tri.Cle="wifi" ItemsSource="{Binding Reseaux}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun réseau Wi-Fi mémorisé." MinRowHeight="34" MaxHeight="460">
+                        <DataGrid app:Tri.Cle="wifi" ItemsSource="{Binding Reseaux}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun réseau Wi-Fi mémorisé." RowHeight="NaN" MinRowHeight="34" MaxHeight="460">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Réseau" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Sécurité" Binding="{Binding Securite, Mode=OneWay}" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Sécurité" Binding="{Binding Securite, Mode=OneWay}" Width="135" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Connexion" Binding="{Binding Connexion, Mode=OneWay}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Dernière fois" Binding="{Binding DernierAcces, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="100" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Avis" Binding="{Binding Avis, Mode=OneWay}" Width="1.6*" ElementStyle="{StaticResource CelluleLongue}" />
-                                <DataGridTemplateColumn Width="90" MinWidth="90">
+                                <DataGridTextColumn Header="Avis" Binding="{Binding Avis, Mode=OneWay}" Width="2.2*" ElementStyle="{StaticResource CelluleLongue}" />
+                                <DataGridTemplateColumn Width="200" MinWidth="200">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Button Content="Oublier" Style="{StaticResource BoutonPetit}" Command="{Binding Oublier}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Oublier le réseau {0}}" />
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                <Button Content="À la demande" Style="{StaticResource BoutonPetit}" Command="{Binding ALaDemande}" Margin="0,0,6,0"
+                                                        Visibility="{Binding Automatique, Converter={StaticResource SiVrai}}" ToolTip="Le PC ne s'y connecte plus seul ; le réseau reste mémorisé"
+                                                        AutomationProperties.Name="{Binding Nom, StringFormat=Connexion à la demande pour {0}}" />
+                                                <Button Content="Oublier" Style="{StaticResource BoutonPetit}" Command="{Binding Oublier}"
+                                                        AutomationProperties.Name="{Binding Nom, StringFormat=Oublier le réseau {0}}" />
+                                            </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>

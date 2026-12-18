@@ -359,7 +359,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="Historique" Style="{StaticResource TitreCarte}" Margin="2,10,0,6" />
-                        <DataGrid app:Tri.Cle="windows-update" ItemsSource="{Binding Historique}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour dans l'historique." MaxHeight="420">
+                        <DataGrid app:Tri.Cle="windows-update" ItemsSource="{Binding Historique}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour dans l'historique." RowHeight="NaN" MinRowHeight="34" MaxHeight="420">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Mise à jour" Binding="{Binding Titre, Mode=OneWay}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Le" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" ElementStyle="{StaticResource CelluleTexte}" />

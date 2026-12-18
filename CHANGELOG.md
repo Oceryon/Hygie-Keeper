@@ -1,6 +1,22 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.29 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.30 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.30.0 (18/12/2026)
+
+Les volets de la 1.29, en plus utiles.
+
+### Ajouté
+
+- Sécurité, onglet Réseau : « À la demande » pour un réseau Wi-Fi. Le PC ne s'y connecte plus tout seul, mais le réseau reste mémorisé, mot de passe compris : moins radical qu'« Oublier ». Un réseau ouvert passé à la demande n'est plus une alerte.
+- Les réseaux Wi-Fi en alerte comptent dans le nombre de la page Sécurité, dans le menu.
+- Supervision, onglet Plantages : un bouton suit chaque conseil. « Voir les pilotes » quand un pilote est en cause, « Tester la mémoire » (l'outil de Windows) pour un écran bleu qui la désigne, « Réparer Windows », « Santé des disques », ou « Son dossier » pour un programme.
+- Sécurité, onglet Protections : les points de restauration. Coupés, ni Windows ni Hygie ne peuvent revenir en arrière après une mise à jour ou un pilote qui tourne mal ; « Protection du système » ouvre le réglage de Windows.
+
+### Corrigé
+
+- Les avis longs (Wi-Fi, files d'impression, erreurs de Windows Update) étaient coupés en hauteur : la ligne s'agrandit maintenant pour les montrer en entier.
+- Sans droits d'administrateur, l'onglet Réseau dit pourquoi les dates de dernière connexion Wi-Fi manquent.
 
 ## 1.29.0 (18/12/2026)
 

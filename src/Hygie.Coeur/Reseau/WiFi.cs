@@ -89,6 +89,24 @@ public static class WiFi
     }
 
     /// <summary>Ce qui mérite d'être dit d'un réseau, le plus grave d'abord.</summary>
+    /// <summary>
+    /// Le PC ne rejoint plus ce réseau tout seul ; il reste mémorisé, mot de passe compris, et se rejoint d'un clic. Par
+    /// netsh, l'outil de Windows. Rend nul si c'est fait, sinon la raison.
+    /// </summary>
+    public static async Task<string?> ALaDemandeAsync(WiFiEnregistre reseau, CancellationToken jeton = default)
+    {
+        if (!NomSur(reseau.Nom))
+            return "Ce nom de réseau ne se passe pas à netsh sans risque : règle-le dans Paramètres, Wi-Fi.";
+        var (code, sortie) = await Systeme.OutilsWindows.ExecuterAsync("netsh.exe", Arguments(reseau.Nom), TimeSpan.FromSeconds(30), jeton);
+        return code == 0 ? null : sortie.Trim() is { Length: > 0 } s ? s : $"netsh a refusé (code {code}).";
+    }
+
+    internal static string Arguments(string nom) => $"wlan set profileparameter name=\"{nom}\" connectionmode=manual";
+
+    /// <summary>Un nom de réseau tient en 32 octets ; un guillemet ou un caractère de contrôle changerait le sens de la commande.</summary>
+    internal static bool NomSur(string nom) =>
+        nom.Length is > 0 and <= 32 && System.Text.Encoding.UTF8.GetByteCount(nom) <= 32 && !nom.Any(c => c == '"' || char.IsControl(c)) && !nom.EndsWith('\\');
+
     public static AvisWiFi Juger(WiFiEnregistre w, DateTime maintenant)
     {
         if (w.Ouvert && w.Automatique)
