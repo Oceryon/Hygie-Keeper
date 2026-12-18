@@ -26,7 +26,9 @@ internal static class Captures
         application.DispatcherUnhandledException += (_, e) =>
         {
             erreurs++;
-            rapport.WriteLine($"ERREUR {page} : {e.Exception}");
+            // Une erreur peut arriver après la fermeture du rapport, pendant que la fenêtre se ferme.
+            try { rapport.WriteLine($"ERREUR {page} : {e.Exception}"); }
+            catch (ObjectDisposedException) { }
             e.Handled = true;
             // Une vue cassée lève à chaque mesure, sans fin.
             if (erreurs == 20)

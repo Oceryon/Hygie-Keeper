@@ -192,6 +192,42 @@
                     </Border>
                 </DockPanel>
             </TabItem>
+            <TabItem Header="Plantages">
+                <DockPanel DataContext="{Binding Plantages}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                        <Button DockPanel.Dock="Left" Content="Moniteur de fiabilité" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding FiabiliteCommande}"
+                                ToolTip="L'outil de Windows qui trace jour par jour les plantages et les installations" />
+                        <Border />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Groupes}" Focusable="False" Margin="0,0,8,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0">
+                                                <TextBlock Text="{Binding Nombre, Mode=OneWay, StringFormat={}{0} fois}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{Binding Dernier, Mode=OneWay, StringFormat=dernier le {0:dd/MM HH:mm}}" HorizontalAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}">
+                                                    <Run Text="{Binding Programme, Mode=OneWay}" FontWeight="SemiBold" />
+                                                    <Run Text=" - " Foreground="{DynamicResource TexteDiscret}" />
+                                                    <Run Text="{Binding Nature, Mode=OneWay}" Foreground="{DynamicResource TexteDiscret}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Ou, Mode=OneWay, StringFormat=En cause : {0}}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Ou, Converter={StaticResource SiTexte}}" />
+                                                <TextBlock Text="{Binding Conseil, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

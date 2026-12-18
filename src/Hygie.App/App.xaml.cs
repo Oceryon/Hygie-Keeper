@@ -89,6 +89,15 @@ public partial class App : Application
             base.OnStartup(e);
             OuvrirSuivi("captures");
             SuiviFenetre.Brancher(this);
+            // Sans dossier d'essai, la démonstration écrirait dans les vraies données : elle s'arrête en le disant.
+            if (Demande(Demonstration.Argument) && !Produit.DonneesDEssai)
+            {
+                Directory.CreateDirectory(arguments[captures + 1]);
+                File.WriteAllText(Path.Combine(arguments[captures + 1], "rapport.txt"),
+                    $"La démonstration exige la variable {Produit.VariableDonnees} : rien n'a été produit.\n");
+                Shutdown(2);
+                return;
+            }
             // Un vrai veilleur noterait de vrais noms au milieu du PC inventé.
             if (Demande(Demonstration.Argument))
                 Demonstration.Preparer();

@@ -213,6 +213,60 @@ internal static class Demonstration
         ];
     }
 
+    public static (IReadOnlyList<Hygie.Coeur.Entretien.MiseAJourWindows>, IReadOnlyList<Hygie.Coeur.Entretien.AttenteWindowsUpdate>) WindowsUpdate()
+    {
+        var jour = DateTime.Today;
+        Hygie.Coeur.Entretien.MiseAJourWindows M(string titre, int jours, Hygie.Coeur.Entretien.IssueMiseAJour issue, uint code = 0) =>
+            new(titre, jour.AddDays(-jours).AddHours(3), issue, unchecked((int)code));
+        return (
+        [
+            M("Mise à jour cumulative pour Windows 11 (KB9900001)", 1, Hygie.Coeur.Entretien.IssueMiseAJour.Echouee, 0x800F0922),
+            M("Mise à jour cumulative pour Windows 11 (KB9900001)", 3, Hygie.Coeur.Entretien.IssueMiseAJour.Echouee, 0x800F0922),
+            M("Mise à jour de l'environnement de récupération (KB9900002)", 6, Hygie.Coeur.Entretien.IssueMiseAJour.Echouee, 0x80070643),
+            M("Mise à jour cumulative de .NET (KB9900003)", 6, Hygie.Coeur.Entretien.IssueMiseAJour.Reussie),
+            M("Outil de suppression de logiciels malveillants (KB9900004)", 12, Hygie.Coeur.Entretien.IssueMiseAJour.Reussie),
+            M("Mise à jour cumulative pour Windows 11 (KB9900005)", 33, Hygie.Coeur.Entretien.IssueMiseAJour.Reussie),
+        ],
+        [
+            new("Mise à jour cumulative pour Windows 11 (KB9900001)", "KB9900001", 820 * Mo, true),
+        ]);
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Entretien.Plantage> Plantages()
+    {
+        var maintenant = DateTime.Now;
+        var liste = new List<Hygie.Coeur.Entretien.Plantage>();
+        for (int i = 0; i < 6; i++)
+            liste.Add(new(maintenant.AddDays(-i * 4).AddHours(-2), Hygie.Coeur.Entretien.NaturePlantage.Plantage, "JeuExemple.exe", "amdxx64.dll", @"C:\Jeux\JeuExemple.exe"));
+        liste.Add(new(maintenant.AddDays(-2), Hygie.Coeur.Entretien.NaturePlantage.Plantage, "Editeur.exe", "KERNELBASE.dll", @"C:\Programmes\Editeur.exe", "System.IO.IOException"));
+        liste.Add(new(maintenant.AddDays(-9), Hygie.Coeur.Entretien.NaturePlantage.Plantage, "Editeur.exe", "KERNELBASE.dll", @"C:\Programmes\Editeur.exe", "System.IO.IOException"));
+        liste.Add(new(maintenant.AddDays(-5), Hygie.Coeur.Entretien.NaturePlantage.NeRepondPlus, "Lecteur.exe"));
+        liste.Add(new(maintenant.AddDays(-11), Hygie.Coeur.Entretien.NaturePlantage.EcranBleu, "Windows", "0x9F"));
+        liste.Add(new(maintenant.AddDays(-20), Hygie.Coeur.Entretien.NaturePlantage.CoupureBrutale, "Windows"));
+        return liste;
+    }
+
+    public static (Hygie.Coeur.Reseau.OuverturesReseau, IReadOnlyList<Hygie.Coeur.Reseau.WiFiEnregistre>) Reseau()
+    {
+        var jour = DateTime.Today;
+        return (new([new("Photos", @"D:\Photos", "", false)], 3, true),
+        [
+            new("Box-Exemple", "WPA3SAE", "AES", true, jour, true, Guid.Empty),
+            new("Gare-WiFi-Gratuit", "open", "none", true, jour.AddMonths(-2), false, Guid.Empty),
+            new("Hotel-Exemple", "WPA2PSK", "AES", true, jour.AddYears(-2), false, Guid.Empty),
+            new("Vieux-Routeur", "WPAPSK", "TKIP", false, jour.AddMonths(-7), false, Guid.Empty),
+        ]);
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Entretien.Imprimante> Imprimantes() =>
+    [
+        new("Imprimante Exemple 2000", "Pilote Exemple", "USB001", true, false, false, false, 2, 1, DateTime.Now.AddHours(-5)),
+        new("Ancienne imprimante du bureau", "Pilote Exemple", "WSD-0001", false, true, false, true, 0, 0, null),
+        new("Microsoft Print to PDF", "Microsoft Print To PDF", "PORTPROMPT:", false, false, true, false, 0, 0, null),
+    ];
+
+    public static IReadOnlyList<Hygie.Coeur.Entretien.EtatBatterie> Batteries() => [new("Batterie Exemple", 54_000, 41_500, 412)];
+
     public static IReadOnlyList<PeripheriqueEnPanne> Pannes() =>
     [
         new("Lecteur de cartes Exemple", "Unknown", 28, @"USB\VID_FFFF&PID_0004"),

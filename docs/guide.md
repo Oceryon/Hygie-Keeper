@@ -87,14 +87,19 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 **Anciens pilotes** : les versions qu'une mise à jour a remplacées et que Windows garde quand même. Les retirer ne change rien aux pilotes en service ; tu ne pourras plus revenir à ces versions depuis le Gestionnaire de périphériques.
 
+**Windows Update** : les mises à jour de Windows qui échouent encore, avec ce que veut dire leur erreur, puis l'historique. Une mise à jour réussie plus tard ne compte plus. « Chercher ce qui attend » demande à Windows Update ce qu'il a en réserve (il peut mettre une minute). Quand une mise à jour échoue sans cesse, « Réparer les fichiers de Windows » lance DISM puis le vérificateur de fichiers système, dans une fenêtre qui reste ouverte : compte de dix minutes à une demi-heure.
+
 **Hygie Keeper** : Hygie elle-même. Elle cherche une nouvelle version chaque jour et te prévient une fois. « Installer la version… » la télécharge, contrôle qu'elle vient bien de son auteur, puis Hygie se ferme et se rouvre. Si elle est en plein travail, elle te demande d'attendre. On y arrive aussi par le numéro de version, en bas à gauche, et par l'icône près de l'horloge.
 
 ### Optimisation
 
-- **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, veille prolongée, avec quoi faire. La veille prolongée réserve un fichier de la taille d'une bonne part de la mémoire ; sans démarrage rapide, la couper rend toute cette place.
+- **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, batterie d'un portable, veille prolongée, avec quoi faire. La veille prolongée réserve un fichier de la taille d'une bonne part de la mémoire ; sans démarrage rapide, la couper rend toute cette place.
 - **Fiche du PC** : de quoi est faite la machine, à copier pour demander de l'aide. Elle ne contient ni numéro de série, ni nom d'utilisateur, ni adresse.
 - **Windows** : publicités, données de diagnostic, effets visuels. Décocher remet l'état d'avant.
 - **Jeux** : réglages de jeu, et une session qui ferme les programmes choisis, puis rouvre tout à la fin.
+- **Imprimantes** : les files d'attente de chaque imprimante. Un document qui reste « en attente » sans jamais partir bloque souvent toute la file : « Débloquer l'impression » arrête le service d'impression, efface tout ce qui attend et le relance (droits d'administrateur nécessaires). Une imprimante qui n'existe plus se retire.
+
+Sur un portable, le Diagnostic montre aussi l'usure de la batterie : la part de sa capacité d'origine qu'elle garde, et ses cycles de charge. « Rapport complet » ouvre celui de Windows.
 
 ### Sécurité
 
@@ -108,6 +113,7 @@ Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les l
 - **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer, scripts compris, ou dont la place est à prendre parce que le programme a disparu. « Réparer » rend les fichiers aux seuls administrateurs.
 - **À reconnaître** : ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer. Programmes, services et pilotes sans signature, scripts, accroches de Windows, adresses détournées, certificats ajoutés ; en administrateur, les exclusions de Defender aussi. Le plus souvent, c'est toi ou un logiciel choisi : « Je connais » range la ligne. Le triangle orange signale ce qu'un logiciel honnête ne fait pas, comme un programme modifié après sa signature ou une commande cachée.
 - **Attaques** : ce que Windows et Defender ont arrêté depuis trois mois.
+- **Réseau** : les dossiers et imprimantes que ce PC partage, l'Assistance à distance, et les réseaux Wi-Fi mémorisés. Ne plus partager un dossier ne touche pas à son contenu. Un Wi-Fi ouvert que le PC rejoint tout seul est le plus risqué : n'importe qui peut créer un réseau du même nom. Oublier un réseau efface aussi son mot de passe enregistré ; Hygie ne le lit jamais.
 
 ![Ce qui se lance tout seul et que Windows ne sait pas attribuer](images/reconnaitre.png)
 
@@ -124,6 +130,7 @@ Près de cinquante veilleurs notent ce qui se passe et ce qui change : programme
 - **Connexion** : les coupures d'Internet sur une semaine, un mois ou un an, avec leur durée et leur cause quand elle est connue.
 - **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques.
 - **Veilleurs** : chacun s'active, se règle et notifie ou non ; un thème entier se coupe d'un geste.
+- **Plantages** : trente jours de plantages, par programme, avec ce qui les explique le plus souvent ; les coupures brutales et les écrans bleus de Windows, avec ce que désigne leur code.
 
 ![Bilan de la semaine](images/semaine.png)
 
