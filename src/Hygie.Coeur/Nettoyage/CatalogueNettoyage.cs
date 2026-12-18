@@ -37,6 +37,16 @@ public static class CatalogueNettoyage
                 "Microsoft", "Windows", "DeliveryOptimization", "Cache"))],
             necessiteAdmin: true),
 
+        new CategorieDossiers("installateurs-pilotes", "Fichiers d'installation des pilotes",
+            "Dossiers C:\\AMD et C:\\NVIDIA, où les installateurs d'AMD et de NVIDIA décompressent leurs fichiers : les pilotes installés n'en ont plus besoin. "
+            + "Fichiers de moins de 3 jours gardés (installation en cours).",
+            "Windows", () =>
+            [
+                new(Path.Combine(Path.GetPathRoot(Windows) ?? @"C:\", "AMD"), AgeMinimal: TimeSpan.FromDays(3)),
+                new(Path.Combine(Path.GetPathRoot(Windows) ?? @"C:\", "NVIDIA"), AgeMinimal: TimeSpan.FromDays(3)),
+            ],
+            cocheeParDefaut: false, necessiteAdmin: true),
+
         new CategorieDossiers("rapports-erreurs", "Rapports d'erreurs Windows",
             "Rapports de plantage déjà envoyés ou en attente d'envoi à Microsoft.",
             "Windows", () =>

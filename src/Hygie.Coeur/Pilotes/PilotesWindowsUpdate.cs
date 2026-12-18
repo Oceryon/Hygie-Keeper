@@ -134,7 +134,8 @@ public static class PilotesGraphiques
                     continue;
                 var nom = carte["Name"] as string ?? "Carte graphique";
                 DateTime? date = carte["DriverDate"] is string brut ? ManagementDateTimeConverter.ToDateTime(brut) : null;
-                pilotes.Add(new PiloteGraphique(nom, carte["DriverVersion"] as string ?? "", date, Radeon(nom), Page(id)));
+                pilotes.Add(new PiloteGraphique(nom, carte["DriverVersion"] as string ?? "", date, Radeon(nom),
+                    id.Contains("VEN_1002", StringComparison.OrdinalIgnoreCase) ? PilotesMateriel.PageRadeon(nom) ?? Page(id) : Page(id)));
             }
         return pilotes;
     }

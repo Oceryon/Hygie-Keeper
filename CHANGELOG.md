@@ -1,6 +1,23 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.26 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.27 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.27.0 (18/12/2026)
+
+Les pilotes : où trouver le bon, et ce que Windows garde des anciens.
+
+### Ajouté
+
+- Mises à jour, onglet Pilotes : la liste des pilotes de ton matériel qui ne viennent pas de Windows (carte graphique, chipset, son, réseau, Wi-Fi, Bluetooth, stockage), avec la version installée et un lien direct vers la page de téléchargement du fabricant quand elle se déduit du matériel : la page exacte d'une Radeon et du chipset AMD de la carte mère, celles d'Intel pour le Wi-Fi, le Bluetooth, l'Ethernet, le chipset et les graphiques, celle de Realtek pour ses cartes réseau, celle de NVIDIA ; sinon le site du fabricant de la carte mère ou du PC. Un second lien ouvre le catalogue de Microsoft Update sur ce matériel, quel qu'il soit.
+- « Chercher les dernières versions », sur demande seulement : le catalogue de Microsoft Update (l'identifiant du matériel, comme Windows Update) et NVIDIA (le nom de la carte) disent leur dernière version, et une version plus récente que la tienne ressort en couleur. Hygie se présente sous son nom : AMD, Intel et les fabricants de cartes mères refusent les programmes, leur page s'ouvre d'un clic.
+- Mises à jour, onglet Anciens pilotes : les versions que Windows garde après chaque mise à jour d'un pilote, souvent plusieurs centaines de Mo pour un pilote graphique. La plus récente reste toujours, une version dont un périphérique se sert n'est pas proposée, et Windows refuse de lui-même d'en retirer une en service.
+- Optimisation, Diagnostic : la veille prolongée. Sans démarrage rapide, son fichier ne sert qu'à elle : Hygie propose de la couper et rend sa place (souvent plus de 10 Go). Avec le démarrage rapide, elle propose de réduire le fichier, qui le garde. « Réactiver » la remet.
+- Nettoyage : les fichiers que les installateurs d'AMD et de NVIDIA décompressent dans C:\AMD et C:\NVIDIA. Non cochés d'avance.
+
+### Modifié
+
+- La page d'AMD du Diagnostic et de la Sécurité mène à celle du modèle de Radeon, quand son nom le permet.
+- En démonstration, le Diagnostic et la Fiche du PC ne montrent plus le vrai matériel.
 
 ## 1.26.0 (18/12/2026)
 

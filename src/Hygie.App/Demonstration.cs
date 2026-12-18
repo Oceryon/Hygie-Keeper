@@ -3,6 +3,7 @@ using Hygie.App.VuesModeles;
 using Hygie.Coeur.Espace;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
+using Hygie.Coeur.Pilotes;
 using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Demarrage;
 using Hygie.Coeur.Securite;
@@ -104,6 +105,9 @@ internal static class Demonstration
                 while (majs.Occupe)
                     await Task.Delay(100);
                 majs.Ranger([.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget")], Securite().Failles!.Touches);
+                majs.Pilotes.MontrerMateriel(PilotesMateriel());
+                MontrerVersions(majs.Pilotes);
+                majs.AnciensPilotes.Montrer(AnciensPilotes());
                 VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
                 break;
             case ProgrammesVM programmes:
@@ -180,6 +184,60 @@ internal static class Demonstration
             [new(Gravite.Attention, "Adresse dangereuse bloquée : cadeau-gratuit.exemple", "Demandée par navigateur.exe.", null, jour.AddDays(-3).AddHours(21.2)),
              new(Gravite.Alerte, "Menace détectée : Exemple/Essai", "facture.zip, mis en quarantaine.", null, jour.AddDays(-19).AddHours(14.5))],
             "Antivirus Exemple veille.", new Dictionary<string, bool> { ["pua"] = true });
+    }
+
+    public static IReadOnlyList<Constat> Constats() =>
+    [
+        new("Mémoire", "2 barrettes de 16 Go, 3200 MT/s en service, la vitesse prévue.", Niveau.Bon),
+        new("Pilote graphique", $"Carte graphique Exemple 3000 : Panneau Exemple 24.3, du {DateTime.Today.AddDays(-20):dd/MM/yyyy}.", Niveau.Bon),
+        new("TRIM des SSD", $"C: actif, dernier passage complet le {DateTime.Today.AddDays(-2):dd/MM/yyyy}.", Niveau.Bon),
+    ];
+
+    public static IReadOnlyList<ThemeFiche> Fiche() =>
+    [
+        new("Processeur", [new("Modèle", "Processeur Exemple 8 cœurs"), new("Cœurs", "8 cœurs, 16 fils")]),
+        new("Mémoire", [new("Installée", "32 Go"), new("Barrettes", "2 × 16 Go, 3200 MT/s")]),
+        new("Carte graphique", [new("Modèle", "Carte graphique Exemple 3000"), new("Pilote", "Panneau Exemple 24.3")]),
+        new("Carte mère", [new("Modèle", "Exemple SA, Carte Exemple"), new("BIOS", "1.20")]),
+    ];
+
+    public static IReadOnlyList<PiloteMateriel> PilotesMateriel()
+    {
+        var jour = DateTime.Today;
+        return
+        [
+            new(FamillePilote.Graphique, "Carte graphique Exemple 3000", "Exemple", "31.0.100.1", "Panneau Exemple 24.3", jour.AddDays(-20), @"PCI\VEN_FFFF&DEV_0001", new("Page d'Exemple", "https://example.com/pilotes")),
+            new(FamillePilote.Chipset, "Chipset Exemple", "Exemple", "5.2.0.14", "Logiciel du chipset", jour.AddMonths(-2), null, new("Page d'Exemple", "https://example.com/chipset")),
+            new(FamillePilote.Son, "Son haute définition Exemple", "Exemple Audio", "6.0.100.1", null, jour.AddMonths(-14), @"HDAUDIO\FUNC_01&VEN_FFFF&DEV_0002", new("Site de Exemple SA", "https://example.com/support")),
+            new(FamillePilote.WiFi, "Wi-Fi Exemple AX", "Exemple Réseau", "22.40.0.4", null, jour.AddMonths(-8), @"PCI\VEN_FFFF&DEV_0003", new("Page d'Exemple", "https://example.com/wifi")),
+        ];
+    }
+
+    /// <summary>Ce que « Chercher les dernières versions » afficherait pour la liste de démonstration.</summary>
+    public static void MontrerVersions(PilotesVM pilotes)
+    {
+        var jour = DateTime.Today;
+        VersionConnue?[] connues =
+        [
+            new("31.0.100.1", jour.AddDays(-20), "Catalogue Microsoft Update", null, false),
+            null,
+            new("6.0.120.1", jour.AddMonths(-3), "Catalogue Microsoft Update", null, true),
+            new("22.40.0.4", jour.AddMonths(-8), "Catalogue Microsoft Update", null, false),
+        ];
+        for (int i = 0; i < Math.Min(connues.Length, pilotes.Materiel.Count); i++)
+            pilotes.Materiel[i].Montrer(connues[i]);
+    }
+
+    public static IReadOnlyList<AncienPilote> AnciensPilotes()
+    {
+        var jour = DateTime.Today;
+        PaquetPilote Paquet(string publie, string origine, int build, int mois) => new(publie, origine, "Exemple SA", "SoftwareComponent", new Version(31, 0, build, 1), jour.AddMonths(-mois));
+        return
+        [
+            new(Paquet("oem37.inf", "exemple-graphique.inf", 90, 9), Paquet("oem62.inf", "exemple-graphique.inf", 100, 1), 412 * Mo),
+            new(Paquet("oem46.inf", "exemple-graphique.inf", 95, 4), Paquet("oem62.inf", "exemple-graphique.inf", 100, 1), 430 * Mo),
+            new(Paquet("oem7.inf", "exemple-securite.inf", 12, 7), Paquet("oem33.inf", "exemple-securite.inf", 14, 1), 1 * Mo),
+        ];
     }
 
     public static IReadOnlyList<CoupurePassee> Coupures()

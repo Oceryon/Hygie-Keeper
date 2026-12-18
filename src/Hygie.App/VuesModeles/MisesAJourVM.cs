@@ -58,14 +58,15 @@ public sealed class MisesAJourVM : Section
 
     public override string Titre => "Mises à jour";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Pilotes.ChercherCommande, _ => VersionHygie.ChercherCommande };
-    public override IReadOnlyList<string> Onglets { get; } = ["Logiciels", "Pilotes", "Hygie Keeper"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Pilotes.ChercherCommande, 2 => VersionHygie.ChercherCommande, _ => AnciensPilotes.ChercherCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Logiciels", "Pilotes", "Hygie Keeper", "Anciens pilotes"];
 
     public ObservableCollection<MiseAJourVM> Paquets { get; } = [];
 
     public MisesAJourPlanifieesVM Planifiees { get; } = new();
     public PilotesVM Pilotes { get; } = new();
     public VersionHygieVM VersionHygie { get; } = new();
+    public AnciensPilotesVM AnciensPilotes { get; } = new();
 
     /// <summary>Le Store met à jour lui-même ses applications empaquetées : on ouvre sa page plutôt que de la refaire.</summary>
     public ICommand OuvrirStoreCommande { get; } = new Commande(() =>
@@ -165,6 +166,7 @@ public sealed class MisesAJourVM : Section
             _chargee = true;
             _ = ChargerAsync();
             Pilotes.ChargerUneFois();
+            AnciensPilotes.ChargerUneFois();
         }
         Planifiees.Lire();
         LireEcartees();

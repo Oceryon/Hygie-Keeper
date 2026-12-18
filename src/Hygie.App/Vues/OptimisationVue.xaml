@@ -79,6 +79,16 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
+                        <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{Binding Veille.Bouton}" Style="{StaticResource BoutonBase}" Command="{Binding VeilleCommande}" VerticalAlignment="Center" Margin="16,0,0,0"
+                                        Visibility="{Binding AVeilleAction, Converter={StaticResource SiVrai}}" ToolTip="Par powercfg, l'outil de Windows ; exige les droits administrateur" />
+                                <StackPanel>
+                                    <TextBlock Text="Veille prolongée" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{Binding Veille.Texte}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Relancer le TRIM" Style="{StaticResource BoutonBase}" Command="{Binding TrimCommande}"
                                     ToolTip="Rend au SSD la liste des blocs libres (defrag /L). Aucune défragmentation." />

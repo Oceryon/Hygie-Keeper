@@ -91,6 +91,7 @@ public sealed class OptimisationVM : Section
     private string _etatDiagnostic = "";
     private string _etatSession = "";
     private string _etatFiche = "";
+    private AvisVeille _veille = new("Lecture…", ActionVeille.Aucune, "");
 
     public override string Titre => "Optimisation";
     public override string Icone => "\uE9F5";
@@ -116,6 +117,20 @@ public sealed class OptimisationVM : Section
     public ICommand SessionCommande { get; }
     public ICommand ParcourirCommande { get; }
     public ICommand RetirerProgrammeCommande { get; }
+    public ICommand VeilleCommande { get; }
+
+    /// <summary>Le fichier de veille prolongée, et le seul geste proposé.</summary>
+    public AvisVeille Veille
+    {
+        get => _veille;
+        private set
+        {
+            Changer(ref _veille, value);
+            Signaler(nameof(AVeilleAction));
+        }
+    }
+
+    public bool AVeilleAction => Veille.Action != ActionVeille.Aucune;
 
     /// <summary>De quoi est fait le PC ; lu une fois, au premier passage sur la page.</summary>
     public ObservableCollection<ThemeFiche> Fiche { get; } = [];
@@ -197,6 +212,7 @@ public sealed class OptimisationVM : Section
         CopierFicheCommande = new Commande(() => EtatFiche = PressePapiers.Copier(FichePc.EnTexte(Fiche))
             ? "Copiée. Elle ne contient ni numéro de série, ni nom d'utilisateur, ni adresse."
             : "Le presse-papiers est occupé par un autre programme : réessaie.", () => Fiche.Count > 0);
+        VeilleCommande = new CommandeAsynchrone(AppliquerVeilleAsync, () => !_occupe && EstAdmin && AVeilleAction);
         RetirerProgrammeCommande = new Commande(o =>
         {
             Preferences.Modifier(p => p.ProgrammesSession.Remove(((ProgrammeSessionVM)o!).Chemin));
@@ -215,15 +231,45 @@ public sealed class OptimisationVM : Section
         _mode = Modes.FirstOrDefault(m => m.Id == actif);
         Signaler(nameof(Mode));
         LireSession();
+        _ = LireVeilleAsync();
         _ = ExaminerAsync();
         if (Fiche.Count == 0)
             _ = LireFicheAsync();
     }
 
+    private async Task LireVeilleAsync() => Veille = VeilleProlongee.Juger(Demonstration.Active
+        ? new EtatVeille(true, false, false, 12_800L * 1024 * 1024)
+        : await Task.Run(VeilleProlongee.Lire));
+
+    private async Task AppliquerVeilleAsync()
+    {
+        var action = Veille.Action;
+        if (action == ActionVeille.Desactiver && MessageBox.Show("Couper la veille prolongée ? Le fichier hiberfil.sys est effacé et sa place rendue. "
+                + "« Réactiver » le recrée à tout moment.", "Veille prolongée", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        _occupe = true;
+        try
+        {
+            var refus = await VeilleProlongee.AppliquerAsync(action);
+            await LireVeilleAsync();
+            if (refus is not null)
+                EtatDiagnostic = $"Windows a refusé : {refus}";
+        }
+        catch (Exception e) when (e is TimeoutException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            EtatDiagnostic = $"powercfg n'a pas abouti : {e.Message.Trim()}";
+        }
+        finally
+        {
+            _occupe = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
     private async Task LireFicheAsync()
     {
         EtatFiche = "Lecture…";
-        var fiche = await Task.Run(FichePc.Lire);
+        var fiche = Demonstration.Active ? Demonstration.Fiche() : await Task.Run(FichePc.Lire);
         Fiche.Clear();
         foreach (var theme in fiche)
             Fiche.Add(theme);
@@ -238,7 +284,8 @@ public sealed class OptimisationVM : Section
         _occupe = true;
         try
         {
-            var constats = await Task.Run(() => Diagnostic.Examiner(DateTime.Now));
+            // En démonstration, rien du vrai PC : ces images peuvent être publiées.
+            var constats = Demonstration.Active ? Demonstration.Constats() : await Task.Run(() => Diagnostic.Examiner(DateTime.Now));
             Constats.Clear();
             foreach (var c in constats)
                 Constats.Add(new ConstatVM(c));
