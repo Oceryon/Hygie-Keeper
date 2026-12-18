@@ -67,6 +67,19 @@ public static class Bios
             + "La mise à jour se fait souvent depuis une clé USB ; le PC ne doit pas s'éteindre pendant l'écriture.", fabricant?.Lien ?? "", fabricant is null ? "" : $"Site de {fabricant.Value.Nom}");
     }
 
+    /// <summary>
+    /// Le fabricant chez qui chercher les pilotes du matériel soudé à la carte (son, réseau) : celui du PC pour un PC de
+    /// marque, celui de la carte mère pour un PC monté soi-même. Null s'il n'est pas connu.
+    /// </summary>
+    public static (string Nom, string Lien)? Assistance(CarteMere? carte)
+    {
+        if (carte is null)
+            return null;
+        var pc = Connu(carte.FabricantPc);
+        bool parLePc = pc is not null && Rempli(carte.ModelePc) && !carte.ModelePc.Equals(carte.Modele, StringComparison.OrdinalIgnoreCase);
+        return parLePc ? pc : Connu(carte.Fabricant) ?? pc;
+    }
+
     private static (string Nom, string Lien)? Connu(string marque) =>
         Fabricants.FirstOrDefault(f => marque.Split([' ', ',', '.'], StringSplitOptions.RemoveEmptyEntries).Any(m => m.Equals(f.Motif, StringComparison.OrdinalIgnoreCase))
             || (f.Motif.Length > 3 && marque.Contains(f.Motif, StringComparison.OrdinalIgnoreCase))) is { Nom: not null } trouve ? (trouve.Nom, trouve.Lien) : null;

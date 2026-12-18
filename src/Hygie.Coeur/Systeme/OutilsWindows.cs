@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
+using System.Text;
 
 namespace Hygie.Coeur.Systeme;
 
@@ -33,6 +35,43 @@ public static class OutilsWindows
     /// l'utilisateur, où n'importe quel programme peut l'avoir remplacé.
     /// </summary>
     public static string Chemin(string outil) => Path.Combine(Environment.SystemDirectory, outil);
+
+    /// <summary>
+    /// Lance un outil de System32 sans fenêtre, avec les droits d'Hygie, et attend sa fin. Sa sortie est lue dans la page
+    /// de codes du système, celle qu'emploient pnputil et powercfg quand on la redirige.
+    /// </summary>
+    public static async Task<(int Code, string Sortie)> ExecuterAsync(string outil, string arguments, TimeSpan limite, CancellationToken jeton = default)
+    {
+        var page = PageDuSysteme();
+        var info = new ProcessStartInfo(Chemin(outil), arguments)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = page,
+            StandardErrorEncoding = page,
+            WorkingDirectory = Environment.SystemDirectory,
+        };
+        using var processus = Process.Start(info) ?? throw new InvalidOperationException($"{outil} n'a pas pu être lancé.");
+        using var delai = CancellationTokenSource.CreateLinkedTokenSource(jeton);
+        delai.CancelAfter(limite);
+        var sortie = processus.StandardOutput.ReadToEndAsync(delai.Token);
+        var erreurs = processus.StandardError.ReadToEndAsync(delai.Token);
+        try { await processus.WaitForExitAsync(delai.Token); }
+        catch (OperationCanceledException) when (!jeton.IsCancellationRequested)
+        {
+            throw new TimeoutException($"{outil} n'a pas répondu en {limite.TotalMinutes:0} minutes.");
+        }
+        return (processus.ExitCode, await sortie + await erreurs);
+    }
+
+    private static Encoding PageDuSysteme()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        try { return Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.ANSICodePage); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException) { return Encoding.Latin1; }
+    }
 
     private static bool LancerEnAdmin(string programme, string arguments) => Lancer(programme, arguments, admin: true);
 

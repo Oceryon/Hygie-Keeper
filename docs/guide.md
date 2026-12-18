@@ -83,13 +83,15 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 **Logiciels** : ceux que winget connaît. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. « Arrêter après celle-ci » laisse finir l'installation en cours.
 
-**Pilotes** : ceux que Windows Update propose, avec un point de restauration avant. Le pilote graphique se prend de préférence chez le fabricant ; un bouton y mène.
+**Pilotes** : en haut, les pilotes de ton matériel qui ne viennent pas de Windows, avec leur version et la page de téléchargement de leur fabricant ; « Catalogue » ouvre celui de Microsoft Update sur ce matériel. « Chercher les dernières versions » demande la dernière au catalogue de Microsoft et, pour une carte NVIDIA, à NVIDIA ; une version plus récente que la tienne ressort en couleur. AMD et Intel ne laissent pas un programme lire leur site : ouvre leur page, elle a parfois plus récent que le catalogue. Un pilote du catalogue arrive en fichier .cab : décompresse-le, puis clic droit sur le .inf, « Installer ». En bas, les pilotes que Windows Update propose, avec un point de restauration avant.
+
+**Anciens pilotes** : les versions qu'une mise à jour a remplacées et que Windows garde quand même. Les retirer ne change rien aux pilotes en service ; tu ne pourras plus revenir à ces versions depuis le Gestionnaire de périphériques.
 
 **Hygie Keeper** : Hygie elle-même. Elle cherche une nouvelle version chaque jour et te prévient une fois. « Installer la version… » la télécharge, contrôle qu'elle vient bien de son auteur, puis Hygie se ferme et se rouvre. Si elle est en plein travail, elle te demande d'attendre. On y arrive aussi par le numéro de version, en bas à gauche, et par l'icône près de l'horloge.
 
 ### Optimisation
 
-- **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, avec quoi faire.
+- **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, veille prolongée, avec quoi faire. La veille prolongée réserve un fichier de la taille d'une bonne part de la mémoire ; sans démarrage rapide, la couper rend toute cette place.
 - **Fiche du PC** : de quoi est faite la machine, à copier pour demander de l'aide. Elle ne contient ni numéro de série, ni nom d'utilisateur, ni adresse.
 - **Windows** : publicités, données de diagnostic, effets visuels. Décocher remet l'état d'avant.
 - **Jeux** : réglages de jeu, et une session qui ferme les programmes choisis, puis rouvre tout à la fin.
