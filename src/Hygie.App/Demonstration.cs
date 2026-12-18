@@ -105,7 +105,7 @@ internal static class Demonstration
                 while (majs.Occupe)
                     await Task.Delay(100);
                 majs.Ranger([.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget")], Securite().Failles!.Touches);
-                majs.Pilotes.MontrerMateriel(PilotesMateriel());
+                majs.Pilotes.MontrerMateriel(PilotesMateriel(), Pannes());
                 MontrerVersions(majs.Pilotes);
                 majs.AnciensPilotes.Montrer(AnciensPilotes());
                 VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
@@ -213,6 +213,11 @@ internal static class Demonstration
         ];
     }
 
+    public static IReadOnlyList<PeripheriqueEnPanne> Pannes() =>
+    [
+        new("Lecteur de cartes Exemple", "Unknown", 28, @"USB\VID_FFFF&PID_0004"),
+    ];
+
     /// <summary>Ce que « Chercher les dernières versions » afficherait pour la liste de démonstration.</summary>
     public static void MontrerVersions(PilotesVM pilotes)
     {
@@ -221,8 +226,9 @@ internal static class Demonstration
         [
             new("31.0.100.1", jour.AddDays(-20), "Catalogue Microsoft Update", null, false),
             null,
-            new("6.0.120.1", jour.AddMonths(-3), "Catalogue Microsoft Update", null, true),
+            new("6.0.120.1", jour.AddMonths(-3), "Catalogue Microsoft Update", null, true, "00000000-0000-0000-0000-000000000001", 13 * Mo),
             new("22.40.0.4", jour.AddMonths(-8), "Catalogue Microsoft Update", null, false),
+            new("3.1.0.7", jour.AddMonths(-30), "Catalogue Microsoft Update", null, true, "00000000-0000-0000-0000-000000000002", 1 * Mo),
         ];
         for (int i = 0; i < Math.Min(connues.Length, pilotes.Materiel.Count); i++)
             pilotes.Materiel[i].Montrer(connues[i]);

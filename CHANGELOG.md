@@ -1,6 +1,20 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.27 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.28 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.28.0 (18/12/2026)
+
+Les pilotes, suite : installer la version du catalogue, et le matériel en erreur.
+
+### Ajouté
+
+- Mises à jour, onglet Pilotes : quand le catalogue de Microsoft Update a une version plus récente, « Installer » la prend. Le fichier vient des serveurs de Windows Update, en https ; Hygie vérifie que c'est bien celui que le catalogue annonce (même empreinte, taille plafonnée), le pose dans un dossier que seuls les administrateurs modifient, puis c'est Windows qui l'installe, après avoir vérifié sa signature et qu'il convient à ce matériel. Un point de restauration est créé d'abord. Demande les droits d'administrateur.
+- Matériel en erreur : ce que le Gestionnaire de périphériques signale (pas de pilote, pilote qui ne démarre pas, matériel désactivé…), dit en mots, avec le catalogue de Microsoft cherché sur l'identifiant du matériel. Un matériel sans pilote rejoint aussi la liste, et « Installer » lui en propose un quand le catalogue en a.
+
+### Modifié
+
+- La recherche dans le catalogue écarte les pilotes réservés à une version de Windows plus récente que celle du PC.
+- Une ligne qui peut s'installer ne montre plus le lien « Catalogue » : « Installer » y prend déjà le pilote.
 
 ## 1.27.0 (18/12/2026)
 

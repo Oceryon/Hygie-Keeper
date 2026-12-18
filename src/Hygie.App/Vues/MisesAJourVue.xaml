@@ -178,20 +178,44 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Télécharger" Width="SizeToCells" MinWidth="200" CanUserSort="False">
+                            <DataGridTemplateColumn Header="Télécharger" Width="250" MinWidth="250" CanUserSort="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="Installer" Style="{StaticResource BoutonPetit}" Margin="0,0,6,0" Command="{Binding InstallerCommande}" FontWeight="SemiBold"
+                                                    Visibility="{Binding PeutInstaller, Converter={StaticResource SiVrai}}"
+                                                    ToolTip="Prend la version du catalogue de Microsoft Update ; Windows vérifie la signature et qu'elle convient à ce matériel" />
                                             <Button Content="{Binding TextePage}" Style="{StaticResource BoutonPetit}" Command="{Binding OuvrirPageCommande}"
                                                     Visibility="{Binding APage, Converter={StaticResource SiVrai}}" ToolTip="Ouvre la page de téléchargement du fabricant" />
                                             <Button Content="Catalogue" Style="{StaticResource BoutonPetit}" Margin="6,0,0,0" Command="{Binding OuvrirCatalogueCommande}"
-                                                    Visibility="{Binding ACatalogue, Converter={StaticResource SiVrai}}" ToolTip="Ouvre le catalogue Microsoft Update sur ce matériel" />
+                                                    Visibility="{Binding MontrerCatalogue, Converter={StaticResource SiVrai}}" ToolTip="Ouvre le catalogue Microsoft Update sur ce matériel" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18" Visibility="{Binding Pilotes.APannes, Converter={StaticResource SiVrai}}">
+                        <TextBlock Text="Matériel en erreur" Style="{StaticResource TitreCarte}" Margin="2,0,0,6" />
+                        <TextBlock Margin="2,0,0,8" TextWrapping="Wrap" Foreground="{DynamicResource Texte}"
+                                   Text="Ce que le Gestionnaire de périphériques signale en erreur. Un matériel sans pilote rejoint aussi la liste du dessus : le catalogue de Microsoft en a souvent un." />
+                        <ItemsControl ItemsSource="{Binding Pilotes.Pannes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,8">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Catalogue" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Command="{Binding OuvrirCatalogueCommande}"
+                                                    Visibility="{Binding ACatalogue, Converter={StaticResource SiVrai}}" ToolTip="Ouvre le catalogue Microsoft Update sur ce matériel" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{Binding Probleme}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                     <TextBlock DockPanel.Dock="Top" Text="Proposés par Windows Update" Style="{StaticResource TitreCarte}" Margin="2,0,0,8" />
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                         <Button DockPanel.Dock="Left" Content="Installer la sélection" Style="{StaticResource BoutonPrincipal}" Command="{Binding Pilotes.InstallerCommande}" />
