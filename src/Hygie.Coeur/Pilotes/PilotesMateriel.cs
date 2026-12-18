@@ -35,7 +35,21 @@ public sealed record PiloteMateriel(FamillePilote Famille, string Materiel, stri
 }
 
 /// <summary>La dernière version qu'une source connaît, comparée à celle installée.</summary>
-public sealed record VersionConnue(string Version, DateTime? Date, string Source, string? Page, bool PlusRecente);
+/// <param name="IdCatalogue">Ligne du catalogue de Microsoft Update qui la porte : Hygie sait alors l'installer.</param>
+/// <param name="Taille">Taille du fichier, d'après le catalogue.</param>
+public sealed record VersionConnue(string Version, DateTime? Date, string Source, string? Page, bool PlusRecente, string? IdCatalogue = null, long? Taille = null);
+
+/// <summary>Une ligne du catalogue de Microsoft Update.</summary>
+public sealed record LigneDuCatalogue(string Version, DateTime? Date, string Id, long? Taille);
+
+/// <summary>Un périphérique que Windows signale en erreur dans le Gestionnaire de périphériques.</summary>
+/// <param name="Code">Code d'erreur du Gestionnaire de périphériques (28 : aucun pilote).</param>
+public sealed record PeripheriqueEnPanne(string Nom, string Classe, int Code, string? IdentifiantMateriel)
+{
+    public string Probleme => PilotesMateriel.Probleme(Code);
+    public bool SansPilote => Code == 28;
+    public string? Catalogue => IdentifiantMateriel is { Length: > 0 } id ? PilotesMateriel.AdresseCatalogue(id) : null;
+}
 
 /// <summary>
 /// Les pilotes du matériel qui ne viennent pas de Windows, avec la page exacte où le fabricant publie le suivant.
@@ -213,7 +227,8 @@ public static partial class PilotesMateriel
     }
 
     /// <summary>La dernière version connue de NVIDIA ou du catalogue de Microsoft. Null si aucune source ne répond.</summary>
-    public static async Task<VersionConnue?> ChercherAsync(PiloteMateriel pilote, HttpClient client, bool windows11, CancellationToken jeton = default)
+    /// <param name="build">Numéro de version de ce Windows : un pilote réservé à un Windows plus récent est écarté.</param>
+    public static async Task<VersionConnue?> ChercherAsync(PiloteMateriel pilote, HttpClient client, bool windows11, CancellationToken jeton = default, int build = int.MaxValue)
     {
         try
         {
@@ -222,8 +237,12 @@ public static partial class PilotesMateriel
             if (pilote.IdentifiantMateriel is not { Length: > 0 } id)
                 return null;
             foreach (var essai in Raccourcis(id))
-                if (Catalogue(await client.GetStringAsync(AdresseCatalogue(essai), jeton), windows11) is { } trouve)
-                    return Comparer(trouve.Version, pilote.Version, trouve.Date, "Catalogue Microsoft Update", AdresseCatalogue(essai));
+                if (Catalogue(await client.GetStringAsync(AdresseCatalogue(essai), jeton), windows11, build) is { } trouve)
+                    return Comparer(trouve.Version, pilote.Version, trouve.Date, "Catalogue Microsoft Update", AdresseCatalogue(essai)) with
+                    {
+                        IdCatalogue = trouve.Id,
+                        Taille = trouve.Taille,
+                    };
             return null;
         }
         catch (Exception e) when (e is HttpRequestException or JsonException or System.Xml.XmlException || e is TaskCanceledException && !jeton.IsCancellationRequested)
@@ -249,22 +268,45 @@ public static partial class PilotesMateriel
 
     /// <summary>
     /// La plus récente version du catalogue pour ce Windows. Chaque ligne du tableau : titre, produits, classe, date
-    /// (mois/jour/année), version, taille.
+    /// (mois/jour/année), version, taille (lisible, puis en octets).
     /// </summary>
-    internal static (string Version, DateTime? Date)? Catalogue(string html, bool windows11)
+    internal static LigneDuCatalogue? Catalogue(string html, bool windows11, int build = int.MaxValue)
     {
         var produit = windows11 ? "Windows 11" : "Windows 10";
-        (Version Version, string Texte, DateTime? Date)? meilleure = null;
+        (Version Version, LigneDuCatalogue Ligne)? meilleure = null;
         foreach (Match ligne in LigneCatalogue().Matches(html))
         {
             var cellules = Cellule().Matches(ligne.Groups["contenu"].Value).Select(c => WebUtility.HtmlDecode(Balise().Replace(c.Groups[1].Value, " ")).Trim()).ToList();
-            if (cellules.Count < 6 || !cellules[2].Contains(produit, StringComparison.OrdinalIgnoreCase) || !Version.TryParse(cellules[5], out var version))
+            if (cellules.Count < 6 || !cellules[2].Contains(produit, StringComparison.OrdinalIgnoreCase) || BuildMinimal(cellules[2]) > build
+                || !Version.TryParse(cellules[5], out var version))
                 continue;
             DateTime? date = DateTime.TryParseExact(cellules[4], "M/d/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+            long? taille = cellules.Count > 6 && Octets().Match(cellules[6]) is { Success: true } o && long.TryParse(o.Value, out var n) ? n : null;
             if (meilleure is null || version > meilleure.Value.Version)
-                meilleure = (version, cellules[5], date);
+                meilleure = (version, new(cellules[5], date, ligne.Groups["id"].Value, taille));
         }
-        return meilleure is { } m ? (m.Texte, m.Date) : null;
+        return meilleure?.Ligne;
+    }
+
+    /// <summary>
+    /// Le plus ancien Windows 11 auquel une ligne s'adresse (« version 24H2 and later »), en numéro de build. Une ligne
+    /// peut en citer plusieurs : la plus ancienne compte. Zéro si la ligne n'en dit rien de connu.
+    /// </summary>
+    internal static int BuildMinimal(string produits)
+    {
+        var moins = int.MaxValue;
+        foreach (Match m in VersionWindows().Matches(produits))
+            moins = Math.Min(moins, m.Groups[1].Value.ToUpperInvariant() switch
+            {
+                "21H2" => 22000,
+                "22H2" => 22621,
+                "23H2" => 22631,
+                "24H2" => 26100,
+                "25H2" => 26200,
+                "26H1" => 28000,
+                _ => 0,
+            });
+        return moins == int.MaxValue ? 0 : moins;
     }
 
     private static async Task<VersionConnue?> NvidiaAsync(PiloteMateriel pilote, HttpClient client, bool windows11, CancellationToken jeton)
@@ -319,8 +361,62 @@ public static partial class PilotesMateriel
         return (texte, date, page);
     }
 
+    /// <summary>Sans pilote installé, toute version est plus récente.</summary>
     internal static VersionConnue Comparer(string derniere, string installee, DateTime? date, string source, string? page) =>
-        new(derniere, date, source, page, Version.TryParse(derniere, out var a) && Version.TryParse(installee, out var b) && a > b);
+        new(derniere, date, source, page, Version.TryParse(derniere, out var a) && (installee.Length == 0 || Version.TryParse(installee, out var b) && a > b));
+
+    // --- Périphériques en erreur ---
+
+    /// <summary>Les périphériques branchés que Windows signale en erreur. Rien ne part sur Internet.</summary>
+    public static IReadOnlyList<PeripheriqueEnPanne> EnPanne()
+    {
+        var trouves = new List<(PeripheriqueEnPanne, bool)>();
+        using var recherche = new ManagementObjectSearcher(
+            "SELECT Name, PNPClass, ConfigManagerErrorCode, HardwareID, Present FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0");
+        foreach (ManagementObject p in recherche.Get())
+            using (p)
+            {
+                var id = p["HardwareID"] is string[] { Length: > 0 } ids ? ids[0] : null;
+                trouves.Add((new(Texte(p["Name"]), Texte(p["PNPClass"]), Convert.ToInt32(p["ConfigManagerErrorCode"] ?? 0, CultureInfo.InvariantCulture), id),
+                    p["Present"] is not false));
+            }
+        return Filtrer(trouves);
+    }
+
+    /// <summary>Écarte ce qui n'est pas branché (code 45) et ce qui n'a pas de nom.</summary>
+    internal static IReadOnlyList<PeripheriqueEnPanne> Filtrer(IEnumerable<(PeripheriqueEnPanne Peripherique, bool Present)> trouves) =>
+        trouves.Where(t => t.Present && t.Peripherique.Code is not (0 or 45) && t.Peripherique.Nom.Length > 0)
+            .Select(t => t.Peripherique).DistinctBy(p => (p.Nom, p.IdentifiantMateriel)).OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    /// <summary>Un périphérique sans pilote, en ligne de la liste : le catalogue de Microsoft en a souvent un.</summary>
+    public static PiloteMateriel SansPilote(PeripheriqueEnPanne p) =>
+        new(Famille(new PeripheriquePilote(p.Nom, p.Classe, "", "", null, p.IdentifiantMateriel ?? "", p.IdentifiantMateriel ?? "")), p.Nom, "", "", null, null,
+            p.IdentifiantMateriel, null);
+
+    /// <summary>Le problème que dit le code d'erreur du Gestionnaire de périphériques, en mots.</summary>
+    public static string Probleme(int code) => code switch
+    {
+        1 => "Mal configuré : réinstaller son pilote règle souvent le problème.",
+        3 => "Son pilote est peut-être endommagé, ou la mémoire manque.",
+        10 => "Il ne peut pas démarrer : souvent un pilote qui ne lui convient pas.",
+        12 => "Il ne trouve pas assez de ressources libres : un conflit avec un autre matériel.",
+        14 => "Il marchera après un redémarrage de Windows.",
+        18 => "Son pilote est à réinstaller.",
+        19 => "Sa configuration dans le registre est endommagée.",
+        21 => "Windows est en train de le retirer.",
+        22 => "Désactivé dans le Gestionnaire de périphériques.",
+        24 => "Absent, mal branché, ou sans tous ses pilotes.",
+        28 => "Aucun pilote installé.",
+        29 => "Désactivé par le BIOS de la carte mère.",
+        31 => "Windows n'arrive pas à charger son pilote.",
+        32 => "Le service de son pilote est désactivé.",
+        37 or 39 or 40 or 41 => "Son pilote est absent, endommagé ou refusé au démarrage.",
+        43 => "Windows l'a arrêté : il a signalé un problème.",
+        47 => "Préparé pour être retiré : débranche-le et rebranche-le.",
+        48 => "Son pilote est bloqué : Windows le sait incompatible.",
+        52 => "Windows ne peut pas vérifier la signature de son pilote.",
+        _ => $"Erreur {code} du Gestionnaire de périphériques.",
+    };
 
     // --- Outils ---
 
@@ -371,7 +467,7 @@ public static partial class PilotesMateriel
     [GeneratedRegex(@"\b(RTX|GTX)\s?(\d{2})\d{2}\b", RegexOptions.IgnoreCase)]
     private static partial Regex FamilleGeForce();
 
-    [GeneratedRegex(@"<tr id=""[0-9a-fA-F-]+_R\d+""[^>]*>(?<contenu>.*?)</tr>", RegexOptions.Singleline)]
+    [GeneratedRegex(@"<tr id=""(?<id>[0-9a-fA-F-]+)_R\d+""[^>]*>(?<contenu>.*?)</tr>", RegexOptions.Singleline)]
     private static partial Regex LigneCatalogue();
 
     [GeneratedRegex(@"<td[^>]*>(.*?)</td>", RegexOptions.Singleline)]
@@ -379,4 +475,10 @@ public static partial class PilotesMateriel
 
     [GeneratedRegex(@"<[^>]+>")]
     private static partial Regex Balise();
+
+    [GeneratedRegex(@"\b\d{4,}\b(?!.*\b\d{4,}\b)")]
+    private static partial Regex Octets();
+
+    [GeneratedRegex(@"version (\d{2}H\d) and later", RegexOptions.IgnoreCase)]
+    private static partial Regex VersionWindows();
 }

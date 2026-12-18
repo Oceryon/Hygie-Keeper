@@ -181,8 +181,9 @@ public sealed class PilotesMaterielTests
     [Fact]
     public void Lit_la_plus_recente_version_du_catalogue_pour_ce_Windows()
     {
-        Assert.Equal(("24.40.0.4", new DateTime(2026, 4, 12)), PilotesMateriel.Catalogue(Catalogue, windows11: true)!.Value);
-        Assert.Equal("24.90.0.1", PilotesMateriel.Catalogue(Catalogue, windows11: false)!.Value.Version);
+        var onze = PilotesMateriel.Catalogue(Catalogue, windows11: true)!;
+        Assert.Equal(("24.40.0.4", new DateTime(2026, 4, 12)), (onze.Version, onze.Date));
+        Assert.Equal("24.90.0.1", PilotesMateriel.Catalogue(Catalogue, windows11: false)!.Version);
         Assert.Null(PilotesMateriel.Catalogue("<html>Aucun résultat</html>", true));
     }
 

@@ -34,19 +34,61 @@ public sealed class PiloteVM(PilotePropose pilote) : ObservableObject
     }
 }
 
+/// <summary>Un périphérique en erreur, et le catalogue de Microsoft cherché sur son identifiant.</summary>
+public sealed class PanneVM(PeripheriqueEnPanne panne)
+{
+    public string Nom => panne.Nom;
+    public string Probleme => panne.Probleme;
+    public bool ACatalogue => panne.Catalogue is not null;
+    public ICommand OuvrirCatalogueCommande { get; } = new Commande(() => Lancement.Ouvrir(panne.Catalogue!), () => panne.Catalogue is not null);
+}
+
 public sealed class PiloteMaterielVM : ObservableObject
 {
     private string _derniere = "";
     private string _derniereDetail = "Clique « Chercher les dernières versions ».";
     private bool _enRetard;
+    private bool _peutInstaller;
     private string? _page;
 
-    public PiloteMaterielVM(PiloteMateriel pilote)
+    /// <param name="installer">Installe la version du catalogue ; null pour une ligne qui ne s'installe pas.</param>
+    public PiloteMaterielVM(PiloteMateriel pilote, Func<PiloteMaterielVM, Task>? installer = null, Func<bool>? libre = null)
     {
         Pilote = pilote;
         _page = pilote.Page?.Adresse;
         OuvrirPageCommande = new Commande(() => Lancement.Ouvrir(_page!), () => _page is not null);
         OuvrirCatalogueCommande = new Commande(() => Lancement.Ouvrir(Pilote.Catalogue!), () => Pilote.Catalogue is not null);
+        InstallerCommande = new CommandeAsynchrone(() => installer!(this), () => installer is not null && PeutInstaller && (libre?.Invoke() ?? true));
+    }
+
+    public ICommand InstallerCommande { get; }
+
+    /// <summary>La dernière version trouvée, quand elle l'a été.</summary>
+    public VersionConnue? Connue { get; private set; }
+
+    /// <summary>Le catalogue de Microsoft a une version plus récente, et Hygie sait la prendre.</summary>
+    public bool PeutInstaller
+    {
+        get => _peutInstaller;
+        private set
+        {
+            if (Changer(ref _peutInstaller, value))
+                Signaler(nameof(MontrerCatalogue));
+        }
+    }
+
+    /// <summary>Le lien vers le catalogue, sauf quand « Installer » y prend déjà le pilote.</summary>
+    public bool MontrerCatalogue => ACatalogue && !PeutInstaller;
+
+    /// <summary>Ce que l'installation a donné.</summary>
+    public void Installation(InstallationPilote resultat)
+    {
+        DerniereDetail = resultat.Message;
+        if (!resultat.Reussie)
+            return;
+        Derniere = resultat.Redemarrage ? "Installée : redémarre" : "Installée";
+        EnRetard = false;
+        PeutInstaller = false;
     }
 
     public PiloteMateriel Pilote { get; }
@@ -62,8 +104,9 @@ public sealed class PiloteMaterielVM : ObservableObject
         FamillePilote.Stockage => "Stockage",
         _ => "Autre",
     };
-    public string Installee => Pilote.VersionCommerciale ?? Pilote.Version;
-    public string InstalleeDetail => Pilote.VersionCommerciale is { } c ? $"{c}, pilote {Pilote.Version}" : $"Pilote {Pilote.Version}";
+    public string Installee => Pilote.Version.Length == 0 ? "Aucun pilote" : Pilote.VersionCommerciale ?? Pilote.Version;
+    public string InstalleeDetail => Pilote.Version.Length == 0 ? "Windows signale ce matériel sans pilote."
+        : Pilote.VersionCommerciale is { } c ? $"{c}, pilote {Pilote.Version}" : $"Pilote {Pilote.Version}";
     public DateTime? Date => Pilote.Date;
     public string TextePage => Pilote.Page?.Nom ?? "";
     public bool APage => Pilote.Page is not null;
@@ -91,6 +134,8 @@ public sealed class PiloteMaterielVM : ObservableObject
 
     public void Montrer(VersionConnue? connue)
     {
+        Connue = connue;
+        PeutInstaller = connue is { PlusRecente: true, IdCatalogue: not null };
         if (connue is null)
         {
             Derniere = "Voir la page";
@@ -103,6 +148,7 @@ public sealed class PiloteMaterielVM : ObservableObject
         var installee = Pilote.EstNvidia ? PilotesMateriel.VersionNvidia(Pilote.Version) : Pilote.Version;
         Derniere = connue.PlusRecente ? connue.Version : connue.Version == installee ? "À jour" : "Tu as plus récent";
         DerniereDetail = connue.PlusRecente ? $"Version {connue.Version}{date}, plus récente que la tienne, d'après {connue.Source}."
+                + (PeutInstaller ? " « Installer » la prend dans le catalogue." : "")
             : connue.Version == installee ? $"Même version que {connue.Source}. Le site du fabricant en a parfois une plus récente."
             : $"{connue.Source} n'a que la {connue.Version}{date}, plus ancienne que la tienne.";
         EnRetard = connue.PlusRecente;
@@ -116,12 +162,15 @@ public sealed class PilotesVM : ObservableObject
     private string _resume = "Windows Update n'a pas encore été interrogé.";
     private string _resumeMateriel = "Lecture des pilotes…";
     private bool _chercheVersions;
+    private bool _installeMateriel;
     private bool _occupe;
     private bool _charge;
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<PiloteVM> Pilotes { get; } = [];
     public ObservableCollection<PiloteMaterielVM> Materiel { get; } = [];
+    public ObservableCollection<PanneVM> Pannes { get; } = [];
+    public bool APannes => Pannes.Count > 0;
     public ICommand ChercherCommande { get; }
     public ICommand InstallerCommande { get; }
     public ICommand RelancerEnAdminCommande { get; }
@@ -144,7 +193,7 @@ public sealed class PilotesVM : ObservableObject
         ChercherCommande = new CommandeAsynchrone(ChercherAsync, () => !_occupe);
         InstallerCommande = new CommandeAsynchrone(InstallerAsync, () => !_occupe && EstAdmin && Pilotes.Any(p => p.EstCoche));
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
-        ChercherVersionsCommande = new CommandeAsynchrone(ChercherVersionsAsync, () => !_chercheVersions && Materiel.Count > 0);
+        ChercherVersionsCommande = new CommandeAsynchrone(ChercherVersionsAsync, () => !_chercheVersions && !_installeMateriel && Materiel.Count > 0);
     }
 
     public async void ChargerUneFois()
@@ -154,7 +203,13 @@ public sealed class PilotesVM : ObservableObject
         _charge = true;
         try
         {
-            MontrerMateriel(Demonstration.Active ? Demonstration.PilotesMateriel() : await Task.Run(PilotesMateriel.Lire));
+            if (Demonstration.Active)
+                MontrerMateriel(Demonstration.PilotesMateriel(), Demonstration.Pannes());
+            else
+            {
+                var (liste, pannes) = await Task.Run(() => (PilotesMateriel.Lire(), PilotesMateriel.EnPanne()));
+                MontrerMateriel(liste, pannes);
+            }
         }
         catch (Exception e) when (e is System.Management.ManagementException or COMException)
         {
@@ -164,14 +219,23 @@ public sealed class PilotesVM : ObservableObject
         await ChercherAsync();
     }
 
-    public void MontrerMateriel(IEnumerable<PiloteMateriel> pilotes)
+    /// <param name="pannes">Les périphériques en erreur : ceux sans pilote rejoignent aussi la liste, le catalogue en a souvent un.</param>
+    public void MontrerMateriel(IEnumerable<PiloteMateriel> pilotes, IEnumerable<PeripheriqueEnPanne>? pannes = null)
     {
+        var enPanne = pannes?.ToList() ?? [];
         Materiel.Clear();
-        foreach (var p in pilotes)
-            Materiel.Add(new PiloteMaterielVM(p));
+        foreach (var p in pilotes.Concat(enPanne.Where(x => x.SansPilote).Select(PilotesMateriel.SansPilote)))
+            Materiel.Add(new PiloteMaterielVM(p, InstallerMaterielAsync, () => !_installeMateriel && !_chercheVersions));
+        Pannes.Clear();
+        foreach (var p in enPanne)
+            Pannes.Add(new PanneVM(p));
+        Signaler(nameof(APannes));
+        var fabricants = Materiel.Count(m => m.Pilote.Version.Length > 0);
+        var sans = Materiel.Count - fabricants;
         ResumeMateriel = Materiel.Count == 0
                 ? "Tout ton matériel utilise des pilotes de Windows : Windows Update s'en occupe."
-                : $"{Mots.Nombre(Materiel.Count, "pilote")} de ton matériel ne vien{(Materiel.Count > 1 ? "nen" : "")}t pas de Windows. "
+                : (fabricants == 0 ? "" : $"{Mots.Nombre(fabricants, "pilote")} de ton matériel ne vien{(fabricants > 1 ? "nen" : "")}t pas de Windows. ")
+                  + (sans == 0 ? "" : $"{Mots.Nombre(sans, "matériel")} n'{(sans > 1 ? "ont" : "a")} aucun pilote. ")
                   + "« Chercher les dernières versions » demande au catalogue de Microsoft Update (l'identifiant de chaque matériel, comme Windows Update) "
                   + "et à NVIDIA (le nom de la carte). AMD, Intel et les fabricants de cartes mères refusent qu'un programme lise leur site : "
                   + "leur page s'ouvre d'un clic, et une version plus récente que celle du catalogue y est souvent.";
@@ -208,23 +272,70 @@ public sealed class PilotesVM : ObservableObject
         try
         {
             using var client = PilotesMateriel.Client();
-            bool windows11 = Environment.OSVersion.Version.Build >= 22000;
+            int build = Environment.OSVersion.Version.Build;
+            bool windows11 = build >= 22000;
             int faites = 0, retards = 0;
             foreach (var p in Materiel)
             {
                 ResumeMateriel = $"Recherche : {p.Materiel} ({++faites} sur {Materiel.Count})…";
-                var connue = await PilotesMateriel.ChercherAsync(p.Pilote, client, windows11);
+                var connue = await PilotesMateriel.ChercherAsync(p.Pilote, client, windows11, build: build);
                 p.Montrer(connue);
                 retards += connue?.PlusRecente == true ? 1 : 0;
             }
             ResumeMateriel = retards == 0
                 ? "Aucune version plus récente dans le catalogue de Microsoft ni chez NVIDIA. Les pages d'AMD et d'Intel en ont parfois une : ouvre-les pour comparer."
-                : $"{Mots.Nombre(retards, "pilote")} {(retards > 1 ? "ont" : "a")} une version plus récente. Prends-la sur la page du fabricant, ou dans le catalogue de Microsoft "
-                  + "(fichier .cab : clic droit sur le .inf extrait, « Installer »).";
+                : $"{Mots.Nombre(retards, "pilote")} {(retards > 1 ? "ont" : "a")} une version plus récente. « Installer » prend celle du catalogue de Microsoft ; "
+                  + "sinon, la page du fabricant.";
         }
         finally
         {
             _chercheVersions = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    /// <summary>
+    /// Installe la version du catalogue de Microsoft Update : point de restauration, téléchargement depuis Windows
+    /// Update, contrôle de l'empreinte, puis Windows installe s'il juge le pilote valable pour ce matériel.
+    /// </summary>
+    private async Task InstallerMaterielAsync(PiloteMaterielVM pilote)
+    {
+        if (pilote.Connue is not { IdCatalogue: { } id } connue)
+            return;
+        if (!EstAdmin)
+        {
+            ResumeMateriel = "Installer un pilote demande les droits d'administrateur : « Relancer en administrateur », plus bas, puis « Chercher les dernières versions ».";
+            return;
+        }
+        var taille = connue.Taille is { } t ? $" ({FormatTaille.Texte(t)})" : "";
+        if (MessageBox.Show($"Installer la version {connue.Version}{taille} de « {pilote.Materiel} » depuis le catalogue de Microsoft Update ?\n\n"
+                + "Le fichier vient des serveurs de Windows Update. Hygie vérifie qu'il est bien celui que le catalogue annonce ; Windows contrôle ensuite sa signature "
+                + "et ne l'installe que s'il convient à ce matériel. Un point de restauration est créé d'abord. L'écran, le son ou le réseau peuvent se couper un instant.",
+                "Pilotes", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK)
+            return;
+        _installeMateriel = true;
+        CommandManager.InvalidateRequerySuggested();
+        try
+        {
+            ResumeMateriel = "Création d'un point de restauration…";
+            if (await Task.Run(() => PointDeRestauration.Assurer("Hygie : avant l'installation d'un pilote")) is { } raison
+                && MessageBox.Show($"Pas de point de restauration : {raison}\n\nInstaller quand même ? En cas de souci, le Gestionnaire de périphériques permet de revenir au pilote précédent.",
+                    "Pilotes", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            {
+                ResumeMateriel = "Rien n'a été installé.";
+                return;
+            }
+            using var client = PilotesMateriel.Client();
+            client.Timeout = TimeSpan.FromMinutes(30);
+            var avance = new Progress<string>(etape => ResumeMateriel = $"{pilote.Materiel} : {etape}");
+            var resultat = await InstallationCatalogue.InstallerAsync(id, connue.Taille, client, avance);
+            pilote.Installation(resultat);
+            ResumeMateriel = $"{pilote.Materiel} : {resultat.Message}";
+            Suivi.Noter("pilotes du catalogue", $"{pilote.Materiel} {connue.Version} : {resultat.Message}");
+        }
+        finally
+        {
+            _installeMateriel = false;
             CommandManager.InvalidateRequerySuggested();
         }
     }
