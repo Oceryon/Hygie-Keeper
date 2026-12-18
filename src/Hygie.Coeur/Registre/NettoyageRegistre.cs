@@ -18,10 +18,12 @@ public sealed record FamilleRegistre(string Id, string Nom, string Description, 
 /// Une entrée qui pointe vers rien. <paramref name="Valeur"/> nul : toute la clé est à retirer ; sinon
 /// seulement cette valeur (chaîne vide pour la valeur par défaut).
 /// </summary>
-public sealed record EntreeRegistre(FamilleRegistre Famille, RegistryKey Racine, string SousCle, string? Valeur, string Cible, bool NecessiteAdmin)
+/// <param name="Morceau">Pour une liste séparée par des points-virgules, comme le PATH : seul ce morceau part, la valeur reste.</param>
+public sealed record EntreeRegistre(FamilleRegistre Famille, RegistryKey Racine, string SousCle, string? Valeur, string Cible, bool NecessiteAdmin, string? Morceau = null)
 {
     public string Emplacement => Valeur switch
     {
+        _ when Morceau is not null => $@"{Racine.Name}\{SousCle} → {Valeur} : {Morceau}",
         null => $@"{Racine.Name}\{SousCle}",
         "" => $@"{Racine.Name}\{SousCle} (par défaut)",
         _ => $@"{Racine.Name}\{SousCle} → {Valeur}",
@@ -49,8 +51,18 @@ public sealed class NettoyageRegistre(SourcesRegistre sources)
         "Cache des noms affichés (MUICache) pour des programmes disparus.");
     public static readonly FamilleRegistre ProgrammesRecents = new("recents", "Programmes récents et compatibilité",
         "Utilisation et réglages de compatibilité mémorisés pour des programmes disparus.");
+    public static readonly FamilleRegistre DossiersDuPath = new("path", "Dossiers disparus du PATH",
+        "Dossiers où ton compte cherche des commandes, mais qui n'existent plus : souvent ceux d'une version qu'une mise à jour a remplacée. Seul le PATH de ton compte est touché.");
 
-    public static IReadOnlyList<FamilleRegistre> Familles { get; } = [CheminsApplications, OuvrirAvec, Extensions, NomsMemorises, ProgrammesRecents];
+    public static IReadOnlyList<FamilleRegistre> Familles { get; } = [CheminsApplications, OuvrirAvec, Extensions, NomsMemorises, ProgrammesRecents, DossiersDuPath];
+
+    private const string Environnement = "Environment";
+
+    /// <summary>
+    /// Dossiers que leur outil met dans le PATH avant de les créer, au premier usage : les retirer casserait la
+    /// première commande installée ensuite.
+    /// </summary>
+    private static readonly string[] CreesALaDemande = [@"\.dotnet\tools", @"\AppData\Roaming\npm"];
 
     private const string Classes = @"Software\Classes";
     private const string AppPaths = @"Software\Microsoft\Windows\CurrentVersion\App Paths";
@@ -107,8 +119,33 @@ public sealed class NettoyageRegistre(SourcesRegistre sources)
                 if (CibleAbsente(nom))
                     entrees.Add(new(ProgrammesRecents, sources.Utilisateur, liste, nom, nom, false));
             });
+        entrees.AddRange(DossiersDisparus(sources.Utilisateur));
         return entrees;
     }
+
+    /// <summary>
+    /// Le PATH de ce compte, lu sans développer les variables : un morceau se retire tel qu'il est écrit. Celui de la
+    /// machine vit sous HKLM\SYSTEM, où ce nettoyage ne va jamais.
+    /// </summary>
+    internal static IEnumerable<EntreeRegistre> DossiersDisparus(RegistryKey utilisateur)
+    {
+        using var cle = Ouvrir(utilisateur, Environnement);
+        if (cle?.GetValue("Path", null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not string path)
+            yield break;
+        // Un même dossier écrit deux fois, avec et sans barre finale, ne fait qu'une ligne : le retrait emporte les deux.
+        foreach (var morceau in path.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).DistinctBy(Normal, StringComparer.OrdinalIgnoreCase))
+        {
+            var dossier = Path.TrimEndingDirectorySeparator(Environment.ExpandEnvironmentVariables(morceau));
+            if (!CreesALaDemande.Any(d => dossier.EndsWith(d, StringComparison.OrdinalIgnoreCase)) && CibleAbsente(dossier))
+                yield return new(DossiersDuPath, utilisateur, Environnement, "Path", dossier, false, morceau);
+        }
+    }
+
+    /// <summary>Le PATH sans ce dossier, écrit comme avant : variables non développées, autres morceaux intacts, vides compris.</summary>
+    internal static string SansMorceau(string liste, string morceau) =>
+        string.Join(';', liste.Split(';').Where(m => !Normal(m).Equals(Normal(morceau), StringComparison.OrdinalIgnoreCase)));
+
+    private static string Normal(string morceau) => Path.TrimEndingDirectorySeparator(morceau.Trim());
 
     /// <summary>Exporte, puis retire. Une entrée refusée par Windows est laissée et comptée.</summary>
     public static BilanRegistre Retirer(IEnumerable<EntreeRegistre> entrees, JournalNettoyage? journal = null)
@@ -120,12 +157,23 @@ public sealed class NettoyageRegistre(SourcesRegistre sources)
                 groupe.Key ? "registre-machine" : "registre-utilisateur"));
 
         int retirees = 0;
+        bool environnement = false;
         foreach (var e in liste)
         {
             bool fait = false;
             try
             {
-                if (e.Valeur is null)
+                if (e.Morceau is not null)
+                {
+                    using var cle = e.Racine.OpenSubKey(e.SousCle, writable: true);
+                    if (cle?.GetValue(e.Valeur, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is string texte)
+                    {
+                        // Un PATH écrit en REG_SZ garde son genre : le changer ferait développer ses variables autrement.
+                        cle.SetValue(e.Valeur, SansMorceau(texte, e.Morceau), cle.GetValueKind(e.Valeur!));
+                        environnement = true;
+                    }
+                }
+                else if (e.Valeur is null)
                     e.Racine.DeleteSubKeyTree(e.SousCle, throwOnMissingSubKey: false);
                 else
                 {
@@ -139,6 +187,9 @@ public sealed class NettoyageRegistre(SourcesRegistre sources)
                 retirees++;
             journal?.Ecrire($"{(fait ? "supprimé" : "ignoré")}\t0\t{e.Emplacement}");
         }
+        // Les programmes ouverts ensuite, l'Explorateur compris, relisent alors le PATH.
+        if (environnement)
+            Environnements.Annoncer();
         return new BilanRegistre(retirees, liste.Count - retirees, sauvegardes);
     }
 

@@ -40,6 +40,7 @@ public static class ProtectionsWindows
             .. DuRegistre(sources),
             Lire("Isolation du noyau", IsolationDuNoyau),
             Lire("Chiffrement du disque", Chiffrement),
+            .. Bios.Juger(Bios.Lire(sources.Machine), maintenant) is { } bios ? [bios] : Array.Empty<PointSecurite>(),
             Lire("Comptes d'origine", ComptesDOrigine),
             Lire("Protection de la mémoire (DEP)", () => GetSystemDEPPolicy() == 0
                 ? new("Protection de la mémoire (DEP)", Niveau.Alerte, "Coupée : un programme piégé exécute ce qu'il veut. Dans un terminal administrateur : bcdedit /set nx OptIn, puis redémarre.")

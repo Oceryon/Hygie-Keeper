@@ -120,7 +120,7 @@ public sealed class RegistreVM : Section
                 .ToList();
             Resume = entrees.Count == 0
                 ? "Rien à retirer : aucune entrée ne pointe vers un fichier disparu."
-                : $"{Mots.Nombre(entrees.Count, "entrée pointe", "entrées pointent")} vers un fichier ou un type disparu. Ouvre une famille pour voir son détail.";
+                : $"{Mots.Nombre(entrees.Count, "entrée pointe", "entrées pointent")} vers un fichier, un dossier ou un type disparu. Ouvre une famille pour voir son détail.";
         }
         finally { _occupe = false; }
     }
