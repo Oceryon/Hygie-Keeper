@@ -545,6 +545,12 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         <Setter Property="app:Habillage.BulleSiCoupe" Value="True" />
     </Style>
+    <!-- Un avis ou une explication se lit en entier : la ligne s'allonge plutôt que de couper. -->
+    <Style x:Key="CelluleLongue" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,6" />
+    </Style>
     <Style x:Key="CelluleNombre" TargetType="TextBlock" BasedOn="{StaticResource CelluleTexte}">
         <Setter Property="TextAlignment" Value="Right" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />

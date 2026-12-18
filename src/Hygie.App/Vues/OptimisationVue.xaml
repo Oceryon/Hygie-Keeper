@@ -79,6 +79,25 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
+                        <ItemsControl ItemsSource="{Binding Batteries}" Focusable="False" Visibility="{Binding ABatterie, Converter={StaticResource SiVrai}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Rapport complet" Style="{StaticResource BoutonBase}" VerticalAlignment="Center" Margin="16,0,0,0"
+                                                    Command="{Binding DataContext.RapportBatterieCommande, ElementName=Racine}" ToolTip="Le rapport de batterie de Windows (powercfg), ouvert dans le navigateur" />
+                                            <StackPanel>
+                                                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Texte}">
+                                                    <Run Text="Batterie : " /><Run Text="{Binding Sante, Mode=OneWay}" /><Run Text=" % de sa capacité d'origine" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Detail, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                                                <TextBlock Text="{Binding Avis, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource Texte}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="{Binding Veille.Bouton}" Style="{StaticResource BoutonBase}" Command="{Binding VeilleCommande}" VerticalAlignment="Center" Margin="16,0,0,0"
@@ -204,6 +223,34 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Imprimantes">
+                <DockPanel DataContext="{Binding Imprimantes}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Left" Content="Débloquer l'impression" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE749;" Command="{Binding DebloquerCommande}"
+                                ToolTip="Arrête le service d'impression, vide les files, le relance ; exige les droits administrateur" />
+                        <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
+                        <Button DockPanel.Dock="Left" Content="Paramètres des imprimantes" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ParametresCommande}" />
+                        <Border />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
+                    <DataGrid app:Tri.Cle="imprimantes" ItemsSource="{Binding Liste}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune imprimante." MinRowHeight="34">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Imprimante" Binding="{Binding Nom, Mode=OneWay}" Width="1.5*" MinWidth="160" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Genre" Binding="{Binding Genre, Mode=OneWay}" Width="90" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="File d'attente" Binding="{Binding File, Mode=OneWay}" Width="1.3*" ElementStyle="{StaticResource CelluleLongue}" />
+                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTemplateColumn Width="90" MinWidth="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Retirer" Style="{StaticResource BoutonPetit}" Command="{Binding Retirer}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                AutomationProperties.Name="{Binding Nom, StringFormat='Retirer {0}'}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
         </TabControl>
     </DockPanel>

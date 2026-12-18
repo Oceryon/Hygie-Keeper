@@ -320,6 +320,56 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
+            <TabItem Header="Windows Update">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding WindowsUpdate}">
+                    <StackPanel Margin="0,0,8,0">
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Content="Ouvrir Windows Update" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE895;" Command="{Binding OuvrirReglagesCommande}" />
+                            <Button Content="Relire l'historique" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
+                            <Button Content="Réparer les fichiers de Windows" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ReparerCommande}"
+                                    ToolTip="DISM puis le vérificateur de fichiers système (sfc) : le remède quand une mise à jour échoue sans cesse" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
+                        <ItemsControl ItemsSource="{Binding Echecs}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Dernier, Mode=OneWay, StringFormat=dernier échec le {0:dd/MM/yyyy}}" VerticalAlignment="Top" Margin="16,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" />
+                                                <TextBlock Text="{Binding Explication, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{Binding Echecs, Mode=OneWay, StringFormat=Tentatives échouées : {0}}" Margin="0,2,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="En attente" Style="{StaticResource TitreCarte}" Margin="2,10,0,6" />
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Left" Content="Chercher ce qui attend" Style="{StaticResource BoutonBase}" Command="{Binding ChercherAttenteCommande}" />
+                            <TextBlock Text="{Binding Attente}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{DynamicResource Texte}" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding EnAttente}" Focusable="False" Margin="0,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Titre, Mode=OneWay}" TextWrapping="Wrap" Margin="6,2" Foreground="{DynamicResource Texte}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Historique" Style="{StaticResource TitreCarte}" Margin="2,10,0,6" />
+                        <DataGrid app:Tri.Cle="windows-update" ItemsSource="{Binding Historique}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour dans l'historique." MaxHeight="420">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Mise à jour" Binding="{Binding Titre, Mode=OneWay}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Le" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Issue" Binding="{Binding Issue, Mode=OneWay}" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Ce que veut dire l'erreur" Binding="{Binding Explication, Mode=OneWay}" Width="1.5*" ElementStyle="{StaticResource CelluleLongue}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

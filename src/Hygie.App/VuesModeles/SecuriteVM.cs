@@ -222,7 +222,8 @@ public sealed class SecuriteVM : Section
     public override string Titre => "Sécurité";
     public override string Icone => "";
     public override ICommand Rafraichir => ExaminerCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Failles", "Protections", "Renforcer", "Points faibles", "À reconnaître", "Attaques"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Failles", "Protections", "Renforcer", "Points faibles", "À reconnaître", "Attaques", "Réseau"];
+    public ReseauVM Reseau { get; } = new();
     public override IEnumerable<(string, string, Action)> Contenu => CatalogueReglages.Tous.Where(r => r.Groupe == CatalogueReglages.Securite)
         .Select(r => (r.Nom, r.Description, new Action(() => Onglet = OngletRenforcer)))
         .Concat(ReglagesDefender.Tous.Select(r => (r.Nom, $"Microsoft Defender {r.Description}", new Action(() => Onglet = OngletRenforcer))));
@@ -310,6 +311,7 @@ public sealed class SecuriteVM : Section
     public override void Activer()
     {
         _affichee = true;
+        Reseau.ChargerUneFois();
         foreach (var r in Reglages)
             r.Rafraichir();
         if (!Demonstration.Active && DateTime.Now - _examine > Validite)

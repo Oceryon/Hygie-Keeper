@@ -1,0 +1,539 @@
+using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Input;
+using Microsoft.Win32;
+using Hygie.Coeur.Entretien;
+using Hygie.Coeur.Reseau;
+using Hygie.Coeur.Systeme;
+
+namespace Hygie.App.VuesModeles;
+
+// --- Windows Update ---
+
+public sealed class LigneMiseAJourVM(MiseAJourWindows m)
+{
+    public string Titre => m.Titre;
+    public DateTime Date => m.Date;
+    public string Issue => m.Issue switch
+    {
+        IssueMiseAJour.Reussie => "Installée",
+        IssueMiseAJour.ReussieAvecErreurs => "Installée, avec des erreurs",
+        IssueMiseAJour.Echouee => "Échec",
+        IssueMiseAJour.Annulee => "Annulée",
+        _ => "En cours",
+    };
+    public bool Echec => m.Issue == IssueMiseAJour.Echouee;
+    public string Explication => m.Issue == IssueMiseAJour.Echouee ? WindowsUpdate.Explication(m.Code) : "";
+}
+
+/// <summary>Windows Update : ce qui échoue encore, ce qui attend, et l'historique.</summary>
+public sealed class WindowsUpdateVM : ObservableObject
+{
+    private string _resume = "Lecture de l'historique de Windows Update…";
+    private string _attente = "Clique « Chercher ce qui attend » : Windows Update peut mettre une minute à répondre.";
+    private bool _occupe;
+    private bool _charge;
+
+    public ObservableCollection<EchecWindowsUpdate> Echecs { get; } = [];
+    public ObservableCollection<LigneMiseAJourVM> Historique { get; } = [];
+    public ObservableCollection<AttenteWindowsUpdate> EnAttente { get; } = [];
+    public bool AEchecs => Echecs.Count > 0;
+    public ICommand ActualiserCommande { get; }
+    public ICommand ChercherAttenteCommande { get; }
+    public ICommand OuvrirReglagesCommande { get; } = new Commande(() => Lancement.Ouvrir("ms-settings:windowsupdate"));
+    public ICommand ReparerCommande { get; }
+
+    public string Resume
+    {
+        get => _resume;
+        private set => Changer(ref _resume, value);
+    }
+
+    public string Attente
+    {
+        get => _attente;
+        private set => Changer(ref _attente, value);
+    }
+
+    public WindowsUpdateVM()
+    {
+        ActualiserCommande = new CommandeAsynchrone(LireAsync, () => !_occupe);
+        ChercherAttenteCommande = new CommandeAsynchrone(ChercherAttenteAsync, () => !_occupe && !Demonstration.Active);
+        ReparerCommande = new Commande(Reparer);
+    }
+
+    public void ChargerUneFois()
+    {
+        if (_charge)
+            return;
+        _charge = true;
+        if (Demonstration.Active)
+        {
+            var (historique, attente) = Demonstration.WindowsUpdate();
+            Montrer(historique, redemarrage: false);
+            MontrerAttente(attente);
+        }
+        else
+            _ = LireAsync();
+    }
+
+    private async Task LireAsync()
+    {
+        _occupe = true;
+        try
+        {
+            var (historique, redemarrage) = await Task.Run(() => (WindowsUpdate.Historique(), WindowsUpdate.RedemarrageAttendu(Registry.LocalMachine)));
+            Montrer(historique, redemarrage);
+        }
+        catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        {
+            Resume = $"Windows Update n'a pas répondu : {e.Message.Trim()}";
+        }
+        finally
+        {
+            _occupe = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    public void Montrer(IReadOnlyList<MiseAJourWindows> historique, bool redemarrage)
+    {
+        Echecs.Clear();
+        foreach (var e in WindowsUpdate.Echecs(historique))
+            Echecs.Add(e);
+        Historique.Clear();
+        foreach (var m in historique.OrderByDescending(m => m.Date).Take(60))
+            Historique.Add(new LigneMiseAJourVM(m));
+        Signaler(nameof(AEchecs));
+        var derniere = historique.Where(m => m.Issue == IssueMiseAJour.Reussie).Select(m => (DateTime?)m.Date).Max();
+        Resume = (redemarrage ? "Windows attend un redémarrage pour finir d'installer des mises à jour. " : "")
+            + (Echecs.Count == 0 ? "Aucune mise à jour n'échoue en ce moment." : $"{Mots.Nombre(Echecs.Count, "mise à jour échoue", "mises à jour échouent")} encore : voici ce que veut dire leur erreur.")
+            + (derniere is { } d ? $" Dernière installation réussie le {d:dd/MM/yyyy}." : "");
+    }
+
+    private async Task ChercherAttenteAsync()
+    {
+        _occupe = true;
+        Attente = "Windows Update cherche…";
+        try
+        {
+            MontrerAttente(await Task.Run(WindowsUpdate.EnAttente));
+        }
+        catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        {
+            Attente = $"Windows Update n'a pas répondu : {e.Message.Trim()}";
+        }
+        finally
+        {
+            _occupe = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    public void MontrerAttente(IReadOnlyList<AttenteWindowsUpdate> attente)
+    {
+        EnAttente.Clear();
+        foreach (var a in attente)
+            EnAttente.Add(a);
+        Attente = attente.Count == 0 ? "Rien n'attend : Windows est à jour."
+            : $"{Mots.Nombre(attente.Count, "mise à jour attend", "mises à jour attendent")}. Windows Update les installe de lui-même ; « Ouvrir Windows Update » pour le faire tout de suite.";
+    }
+
+    private static void Reparer()
+    {
+        if (MessageBox.Show("Réparer les fichiers de Windows ?\n\nDISM remet d'aplomb les composants de Windows depuis Windows Update, puis le vérificateur de fichiers système répare ce qui en dépend. "
+                + "Compte de dix minutes à une demi-heure ; la fenêtre reste ouverte pour lire le résultat. Windows demande les droits d'administrateur.",
+                "Windows Update", MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK)
+            OutilsWindows.ReparationDeWindows();
+    }
+}
+
+// --- Plantages ---
+
+public sealed class GroupePlantagesVM(GroupePlantages g)
+{
+    public string Programme => g.Programme;
+    public string Nature => g.Nature switch
+    {
+        NaturePlantage.NeRepondPlus => "Se fige",
+        NaturePlantage.CoupureBrutale => "Coupure brutale",
+        NaturePlantage.EcranBleu => "Écran bleu",
+        _ => "Plante",
+    };
+    public int Nombre => g.Nombre;
+    public DateTime Dernier => g.Dernier;
+    public string Ou => g.Ou;
+    public string Conseil => g.Conseil;
+    public string? Chemin => g.Chemin;
+    public bool EstWindows => g.EstWindows;
+}
+
+/// <summary>Les plantages des trente derniers jours, regroupés par programme.</summary>
+public sealed class PlantagesVM : ObservableObject
+{
+    public const int Jours = 30;
+    private string _resume = "Lecture des journaux de Windows…";
+    private bool _occupe;
+    private bool _charge;
+
+    public ObservableCollection<GroupePlantagesVM> Groupes { get; } = [];
+    public ICommand ActualiserCommande { get; }
+    public ICommand FiabiliteCommande { get; } = new Commande(() => Lancement.Ordinaire(OutilsWindows.Chemin("perfmon.exe"), "/rel"));
+
+    public string Resume
+    {
+        get => _resume;
+        private set => Changer(ref _resume, value);
+    }
+
+    public PlantagesVM() => ActualiserCommande = new CommandeAsynchrone(LireAsync, () => !_occupe);
+
+    public void ChargerUneFois()
+    {
+        if (_charge)
+            return;
+        _charge = true;
+        if (Demonstration.Active)
+            Montrer(Demonstration.Plantages());
+        else
+            _ = LireAsync();
+    }
+
+    private async Task LireAsync()
+    {
+        _occupe = true;
+        try
+        {
+            Montrer(await Task.Run(() => Plantages.Lire(DateTime.Now.AddDays(-Jours))));
+        }
+        catch (Exception e) when (e is System.Diagnostics.Eventing.Reader.EventLogException or UnauthorizedAccessException)
+        {
+            Resume = $"Windows n'a pas donné ses journaux : {e.Message.Trim()}";
+        }
+        finally
+        {
+            _occupe = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    public void Montrer(IReadOnlyList<Plantage> plantages)
+    {
+        var groupes = Plantages.Regrouper(plantages);
+        Groupes.Clear();
+        foreach (var g in groupes)
+            Groupes.Add(new GroupePlantagesVM(g));
+        int programmes = groupes.Where(g => !g.EstWindows).Sum(g => g.Nombre), windows = groupes.Where(g => g.EstWindows).Sum(g => g.Nombre);
+        Resume = plantages.Count == 0 ? $"Aucun plantage en {Jours} jours."
+            : $"En {Jours} jours : " + string.Join(", ", new[]
+                {
+                    programmes > 0 ? Mots.Nombre(programmes, "plantage") + " de programme" + (programmes > 1 ? "s" : "") : null,
+                    windows > 0 ? Mots.Nombre(windows, "arrêt brutal", "arrêts brutaux") + " de Windows" : null,
+                }.OfType<string>()) + ". Le plus fréquent en tête, avec ce qui l'explique le plus souvent.";
+    }
+}
+
+// --- Réseau : partages, Assistance à distance, Wi-Fi ---
+
+public sealed class PartageVM(Partage partage, Func<PartageVM, Task> retirer) : ObservableObject
+{
+    private string _etat = "";
+    public Partage Partage => partage;
+    public string Nom => partage.Nom;
+    public string Chemin => partage.Imprimante ? "Imprimante" : partage.Chemin;
+    public ICommand Retirer => _retirer ??= new CommandeAsynchrone(() => retirer(this));
+    private ICommand? _retirer;
+
+    public string Etat
+    {
+        get => _etat;
+        set => Changer(ref _etat, value);
+    }
+}
+
+public sealed class WiFiVM(WiFiEnregistre reseau, Func<WiFiVM, Task> oublier) : ObservableObject
+{
+    private string _etat = "";
+    private readonly AvisWiFi _avis = WiFi.Juger(reseau, DateTime.Now);
+    private ICommand? _oublier;
+
+    public WiFiEnregistre Reseau => reseau;
+    public string Nom => reseau.Nom;
+    public string Securite => reseau.Securite;
+    public string Connexion => reseau.Automatique ? "Automatique" : "À la demande";
+    public DateTime? DernierAcces => reseau.DernierAcces;
+    public string Avis => _etat.Length > 0 ? _etat : _avis.Texte;
+    public bool Alerte => _avis.Niveau == NiveauWiFi.Alerte && _etat.Length == 0;
+    public ICommand Oublier => _oublier ??= new CommandeAsynchrone(() => oublier(this));
+
+    public string Etat
+    {
+        get => _etat;
+        set
+        {
+            if (Changer(ref _etat, value))
+            {
+                Signaler(nameof(Avis));
+                Signaler(nameof(Alerte));
+            }
+        }
+    }
+}
+
+/// <summary>Ce que le PC ouvre au réseau, et les réseaux Wi-Fi qu'il a retenus.</summary>
+public sealed class ReseauVM : ObservableObject
+{
+    private string _resumePartages = "Lecture…";
+    private string _resumeWiFi = "Lecture…";
+    private bool _assistance;
+    private bool _charge;
+
+    public bool EstAdmin { get; } = Privileges.EstAdministrateur();
+    public ObservableCollection<PartageVM> Partages { get; } = [];
+    public ObservableCollection<WiFiVM> Reseaux { get; } = [];
+    public ICommand ActualiserCommande { get; }
+    public ICommand FermerAssistanceCommande { get; }
+
+    public string ResumePartages
+    {
+        get => _resumePartages;
+        private set => Changer(ref _resumePartages, value);
+    }
+
+    public string ResumeWiFi
+    {
+        get => _resumeWiFi;
+        private set => Changer(ref _resumeWiFi, value);
+    }
+
+    public bool Assistance
+    {
+        get => _assistance;
+        private set => Changer(ref _assistance, value);
+    }
+
+    public ReseauVM()
+    {
+        ActualiserCommande = new CommandeAsynchrone(LireAsync);
+        FermerAssistanceCommande = new Commande(FermerAssistance, () => Assistance && EstAdmin && !Demonstration.Active);
+    }
+
+    public void ChargerUneFois()
+    {
+        if (_charge)
+            return;
+        _charge = true;
+        if (Demonstration.Active)
+        {
+            var (ouvertures, reseaux) = Demonstration.Reseau();
+            Montrer(ouvertures, reseaux);
+        }
+        else
+            _ = LireAsync();
+    }
+
+    private async Task LireAsync()
+    {
+        try
+        {
+            var (ouvertures, reseaux) = await Task.Run(() => (Hygie.Coeur.Reseau.Partages.Lire(), WiFi.Lire()));
+            Montrer(ouvertures, reseaux);
+        }
+        catch (Exception e) when (e is System.Management.ManagementException or COMException or UnauthorizedAccessException)
+        {
+            ResumePartages = $"Windows n'a pas répondu : {e.Message.Trim()}";
+        }
+    }
+
+    public void Montrer(OuverturesReseau ouvertures, IReadOnlyList<WiFiEnregistre> reseaux)
+    {
+        Partages.Clear();
+        foreach (var p in ouvertures.Partages)
+            Partages.Add(new PartageVM(p, RetirerAsync));
+        Assistance = ouvertures.AssistanceADistance;
+        ResumePartages = (ouvertures.Partages.Count == 0 ? "Ce PC ne partage aucun dossier ni aucune imprimante sur le réseau."
+                : $"{Mots.Nombre(ouvertures.Partages.Count, "partage")} : les autres appareils du réseau peuvent y accéder, selon les droits donnés. Ne plus partager ne touche pas aux fichiers.")
+            + (ouvertures.Administratifs > 0 ? $" Les {Mots.Nombre(ouvertures.Administratifs, "partage administratif", "partages administratifs")} (C$, ADMIN$…) sont créés par Windows et réservés aux administrateurs : ils restent." : "")
+            + (Assistance ? " L'Assistance à distance est autorisée : quelqu'un que tu invites peut prendre la main sur ce PC. Si tu ne t'en sers pas, ferme-la." : " L'Assistance à distance est fermée.");
+        Reseaux.Clear();
+        foreach (var w in reseaux)
+            Reseaux.Add(new WiFiVM(w, OublierAsync));
+        int alertes = Reseaux.Count(r => r.Alerte);
+        ResumeWiFi = reseaux.Count == 0 ? "Aucun réseau Wi-Fi mémorisé."
+            : $"{Mots.Nombre(reseaux.Count, "réseau mémorisé", "réseaux mémorisés")}" + (alertes > 0 ? $", dont {Mots.Nombre(alertes, "à risque", "à risque")}." : ", aucun à risque.")
+              + " Oublier un réseau efface aussi son mot de passe enregistré : il faudra le retaper pour s'y reconnecter. Hygie ne lit jamais ces mots de passe.";
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private async Task RetirerAsync(PartageVM partage)
+    {
+        if (!EstAdmin)
+        {
+            partage.Etat = "Droits d'administrateur nécessaires.";
+            return;
+        }
+        if (Demonstration.Active || MessageBox.Show($"Ne plus partager « {partage.Nom} » sur le réseau ?\n\nLe dossier et son contenu ne changent pas ; les autres appareils n'y auront plus accès.",
+                "Réseau", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        var raison = await Task.Run(() => Hygie.Coeur.Reseau.Partages.Retirer(partage.Partage));
+        partage.Etat = raison ?? "Plus partagé.";
+        Suivi.Noter("réseau", $"Partage {partage.Nom} : {partage.Etat}");
+    }
+
+    private void FermerAssistance()
+    {
+        if (MessageBox.Show("Fermer l'Assistance à distance ?\n\nPlus personne ne pourra être invité à prendre la main sur ce PC. Elle se rouvre dans Paramètres, Système, Assistance à distance.",
+                "Réseau", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        try
+        {
+            Hygie.Coeur.Reseau.Partages.FermerAssistance(Registry.LocalMachine);
+            Assistance = false;
+            ResumePartages = ResumePartages.Replace(" L'Assistance à distance est autorisée : quelqu'un que tu invites peut prendre la main sur ce PC. Si tu ne t'en sers pas, ferme-la.",
+                " L'Assistance à distance est fermée.");
+            Suivi.Noter("réseau", "Assistance à distance fermée.");
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or System.IO.IOException)
+        {
+            ResumePartages = $"Windows a refusé : {e.Message.Trim()}";
+        }
+    }
+
+    private async Task OublierAsync(WiFiVM reseau)
+    {
+        if (Demonstration.Active || MessageBox.Show($"Oublier le réseau « {reseau.Nom} » ?\n\nWindows efface aussi son mot de passe enregistré : il faudra le retaper pour s'y reconnecter.",
+                "Wi-Fi", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        var raison = await Task.Run(() => WiFi.Oublier(reseau.Reseau));
+        reseau.Etat = raison ?? "Oublié.";
+        Suivi.Noter("réseau", raison is null ? "Un réseau Wi-Fi oublié." : $"Wi-Fi : {raison}");
+    }
+}
+
+// --- Imprimantes ---
+
+public sealed class ImprimanteVM(Imprimante imprimante, Func<ImprimanteVM, Task> retirer) : ObservableObject
+{
+    private string _etat = "";
+    private ICommand? _retirer;
+
+    public Imprimante Imprimante => imprimante;
+    public string Nom => imprimante.Nom + (imprimante.ParDefaut ? " (par défaut)" : "");
+    public string Genre => imprimante.Virtuelle ? "Virtuelle" : imprimante.Reseau ? "Réseau" : "Locale";
+    public string File => imprimante.Documents == 0 ? "Vide"
+        : $"{Mots.Nombre(imprimante.Documents, "document")}" + (imprimante.EnErreur > 0 ? $", {imprimante.EnErreur} en erreur" : "")
+          + (imprimante.PlusAncien is { } d ? $", depuis le {d:dd/MM HH:mm}" : "");
+    public bool Bloquee => imprimante.Bloquee(DateTime.Now);
+    public string Etat => _etat.Length > 0 ? _etat : imprimante.HorsLigne ? "Hors ligne" : Bloquee ? "File bloquée" : "Prête";
+    public ICommand Retirer => _retirer ??= new CommandeAsynchrone(() => retirer(this));
+
+    public void Noter(string etat)
+    {
+        _etat = etat;
+        Signaler(nameof(Etat));
+    }
+}
+
+/// <summary>Les imprimantes, et le remède à une impression bloquée.</summary>
+public sealed class ImprimantesVM : ObservableObject
+{
+    private string _resume = "Lecture des imprimantes…";
+    private bool _occupe;
+    private bool _charge;
+
+    public bool EstAdmin { get; } = Privileges.EstAdministrateur();
+    public ObservableCollection<ImprimanteVM> Liste { get; } = [];
+    public ICommand ActualiserCommande { get; }
+    public ICommand DebloquerCommande { get; }
+    public ICommand ParametresCommande { get; } = new Commande(() => Lancement.Ouvrir("ms-settings:printers"));
+
+    public string Resume
+    {
+        get => _resume;
+        private set => Changer(ref _resume, value);
+    }
+
+    public ImprimantesVM()
+    {
+        ActualiserCommande = new CommandeAsynchrone(LireAsync, () => !_occupe);
+        DebloquerCommande = new CommandeAsynchrone(DebloquerAsync, () => !_occupe && EstAdmin && !Demonstration.Active);
+    }
+
+    public void ChargerUneFois()
+    {
+        if (_charge)
+            return;
+        _charge = true;
+        if (Demonstration.Active)
+            Montrer(Demonstration.Imprimantes());
+        else
+            _ = LireAsync();
+    }
+
+    private async Task LireAsync()
+    {
+        _occupe = true;
+        try
+        {
+            Montrer(await Task.Run(Imprimantes.Lire));
+        }
+        catch (Exception e) when (e is System.Management.ManagementException or COMException or UnauthorizedAccessException)
+        {
+            Resume = $"Windows n'a pas répondu : {e.Message.Trim()}";
+        }
+        finally
+        {
+            _occupe = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    public void Montrer(IReadOnlyList<Imprimante> imprimantes)
+    {
+        Liste.Clear();
+        foreach (var i in imprimantes)
+            Liste.Add(new ImprimanteVM(i, RetirerAsync));
+        int bloquees = Liste.Count(i => i.Bloquee), reelles = imprimantes.Count(i => !i.Virtuelle);
+        Resume = (reelles == 0 ? "Aucune imprimante sur papier : seulement les imprimantes virtuelles de Windows (PDF, XPS)." : $"{Mots.Nombre(reelles, "imprimante")} sur papier.")
+            + (bloquees > 0 ? $" {Mots.Nombre(bloquees, "file bloquée", "files bloquées")} : « Débloquer l'impression » arrête le service d'impression, vide les files et le relance."
+                : " Si un document reste « en attente » sans jamais partir, « Débloquer l'impression » règle presque toujours le problème.")
+            + " Une imprimante qui n'existe plus se retire d'un clic.";
+    }
+
+    private async Task DebloquerAsync()
+    {
+        if (MessageBox.Show("Débloquer l'impression ?\n\nLe service d'impression s'arrête, tous les documents en attente sont effacés, puis il redémarre. Il faudra relancer l'impression de ce qui n'était pas sorti.",
+                "Imprimantes", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        _occupe = true;
+        try
+        {
+            Resume = "Arrêt du service d'impression…";
+            var (effaces, erreur) = await Imprimantes.DebloquerAsync();
+            Suivi.Noter("imprimantes", erreur ?? $"Impression débloquée, {effaces} fichier(s) de file effacé(s).");
+            if (erreur is not null)
+            {
+                Resume = erreur;
+                return;
+            }
+            Montrer(await Task.Run(Imprimantes.Lire));
+            Resume = $"Impression débloquée : {Mots.Nombre(effaces, "document effacé", "documents effacés")} de la file. " + Resume;
+        }
+        finally
+        {
+            _occupe = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    private async Task RetirerAsync(ImprimanteVM imprimante)
+    {
+        if (Demonstration.Active || MessageBox.Show($"Retirer l'imprimante « {imprimante.Imprimante.Nom} » de Windows ?\n\nSes documents en attente sont perdus. Si elle existe encore, Windows la retrouvera dans Paramètres, Imprimantes.",
+                "Imprimantes", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
+            return;
+        var raison = await Task.Run(() => Imprimantes.Retirer(imprimante.Imprimante));
+        imprimante.Noter(raison is null ? "Retirée" : EstAdmin ? raison : "Refusé : droits d'administrateur nécessaires");
+        Suivi.Noter("imprimantes", raison ?? "Une imprimante retirée.");
+    }
+}

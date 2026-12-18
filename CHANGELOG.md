@@ -1,6 +1,22 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.28 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.29 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.29.0 (18/12/2026)
+
+Quatre nouveaux onglets et une carte : Windows Update, plantages, réseau, imprimantes, batterie.
+
+### Ajouté
+
+- Mises à jour, onglet Windows Update : les mises à jour de Windows qui échouent encore (une réussite plus tard efface les échecs d'avant), avec ce que veut dire leur code d'erreur et quoi essayer ; l'historique, sans les dizaines de mises à jour quotidiennes de l'antivirus ; un redémarrage en attente ; « Chercher ce qui attend », sur demande, parce que Windows Update peut mettre une minute à répondre. « Réparer les fichiers de Windows » lance DISM puis le vérificateur de fichiers système, le remède quand une mise à jour échoue sans cesse.
+- Supervision, onglet Plantages : trente jours de plantages, regroupés par programme, le plus fréquent en tête ; les programmes qui se figent, les coupures brutales et les écrans bleus de Windows. Le fichier où un programme s'arrête dit souvent d'où vient le problème (un pilote graphique, le moteur .NET, un pilote), et le code d'un écran bleu désigne le plus souvent la mémoire, un pilote, le disque ou la carte graphique. Pour un programme .NET, l'erreur qui l'a fait tomber. « Moniteur de fiabilité » ouvre l'outil de Windows.
+- Sécurité, onglet Réseau : les dossiers et imprimantes que ce PC partage, avec « Ne plus partager » (les fichiers ne changent pas) ; les partages administratifs de Windows, comptés à part ; l'Assistance à distance, à fermer d'un clic si tu ne t'en sers pas. Les réseaux Wi-Fi mémorisés : leur sécurité, leur dernière connexion, et un avis sur ceux qui posent problème (ouvert et rejoint tout seul, WEP, ancien chiffrement, inutilisé depuis plus d'un an). « Oublier » efface le réseau et son mot de passe ; Hygie ne lit jamais ces mots de passe.
+- Optimisation, onglet Imprimantes : les files d'attente, une file bloquée signalée, et « Débloquer l'impression », qui arrête le service d'impression, vide les files et le relance. Une imprimante qui n'existe plus se retire d'un clic.
+- Optimisation, Diagnostic, sur un portable : l'usure de la batterie (sa capacité actuelle contre celle d'origine, les cycles de charge) et le rapport complet de Windows. Un PC fixe ne voit rien.
+
+### Corrigé
+
+- Outil de captures (développement) : sans dossier d'essai, la démonstration s'arrête en le disant au lieu de planter, et une erreur pendant la fermeture n'écrit plus dans un rapport déjà fermé.
 
 ## 1.28.0 (18/12/2026)
 

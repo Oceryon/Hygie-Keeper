@@ -96,7 +96,17 @@ public sealed class OptimisationVM : Section
     public override string Titre => "Optimisation";
     public override string Icone => "\uE9F5";
     public override ICommand Rafraichir => ExaminerCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Diagnostic", "Fiche du PC", "Windows", "Jeux"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Diagnostic", "Fiche du PC", "Windows", "Jeux", "Imprimantes"];
+    public ImprimantesVM Imprimantes { get; } = new();
+
+    /// <summary>Les batteries d'un portable ; vide sur un PC fixe, et la carte reste cachée.</summary>
+    public ObservableCollection<Hygie.Coeur.Entretien.EtatBatterie> Batteries { get; } = [];
+    public bool ABatterie => Batteries.Count > 0;
+    public ICommand RapportBatterieCommande { get; } = new CommandeAsynchrone(async () =>
+    {
+        if (await Hygie.Coeur.Entretien.Batterie.RapportAsync() is { } rapport)
+            Lancement.Ouvrir(rapport);
+    });
     public override IEnumerable<(string, string, Action)> Contenu =>
         _reglages.Select(r => (r.Nom, $"{r.Groupe} {r.Description}", new Action(() => Onglet = r.Groupe == CatalogueReglages.Jeux ? OngletJeux : OngletWindows)))
             .Append(("Mode d'alimentation", "haute performance batterie énergie", () => Onglet = 0))
@@ -232,9 +242,26 @@ public sealed class OptimisationVM : Section
         Signaler(nameof(Mode));
         LireSession();
         _ = LireVeilleAsync();
+        _ = LireBatterieAsync();
+        Imprimantes.ChargerUneFois();
         _ = ExaminerAsync();
         if (Fiche.Count == 0)
             _ = LireFicheAsync();
+    }
+
+    private bool _batterieLue;
+
+    private async Task LireBatterieAsync()
+    {
+        if (_batterieLue)
+            return;
+        _batterieLue = true;
+        var liste = Demonstration.Active ? Demonstration.Batteries()
+            : await Task.Run(Hygie.Coeur.Entretien.Batterie.Presente) ? await Hygie.Coeur.Entretien.Batterie.LireAsync() : [];
+        Batteries.Clear();
+        foreach (var b in liste)
+            Batteries.Add(b);
+        Signaler(nameof(ABatterie));
     }
 
     private async Task LireVeilleAsync() => Veille = VeilleProlongee.Juger(Demonstration.Active

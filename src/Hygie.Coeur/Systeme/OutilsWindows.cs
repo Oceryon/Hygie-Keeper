@@ -31,6 +31,14 @@ public static class OutilsWindows
         LancerEnAdmin("cmd.exe", $"/d /k \"{Chemin("dism.exe")}\" /online /cleanup-image /startcomponentcleanup");
 
     /// <summary>
+    /// Réparation des fichiers de Windows : DISM remet le magasin de composants d'aplomb depuis Windows Update, puis le
+    /// vérificateur de fichiers système (sfc) répare ce qui en dépend. Fenêtre laissée ouverte pour lire le résultat ;
+    /// compter de dix minutes à une demi-heure.
+    /// </summary>
+    public static bool ReparationDeWindows() =>
+        LancerEnAdmin("cmd.exe", $"/d /k \"\"{Chemin("dism.exe")}\" /online /cleanup-image /restorehealth && \"{Chemin("sfc.exe")}\" /scannow\"");
+
+    /// <summary>
     /// Un outil se lance par son chemin entier : par son seul nom, Windows regarderait d'abord dans le registre de
     /// l'utilisateur, où n'importe quel programme peut l'avoir remplacé.
     /// </summary>

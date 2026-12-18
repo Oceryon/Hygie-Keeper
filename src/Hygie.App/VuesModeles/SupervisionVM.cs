@@ -181,7 +181,7 @@ public sealed record ChoixVM(string Nom, int Valeur)
 
 public sealed class SupervisionVM : Section
 {
-    private const int OngletEvenements = 0, OngletSemaine = 1, OngletConnexion = 2, OngletDirect = 3, OngletVeilleurs = 4, Maximum = 2000;
+    private const int OngletEvenements = 0, OngletSemaine = 1, OngletConnexion = 2, OngletDirect = 3, OngletVeilleurs = 4, OngletPlantages = 5, Maximum = 2000;
 
     private readonly DispatcherTimer _minuteur = new() { Interval = TimeSpan.FromSeconds(5) };
     private Preferences _preferences = Preferences.Lire();
@@ -202,12 +202,13 @@ public sealed class SupervisionVM : Section
 
     public override string Titre => "Supervision";
     public override string Icone => "";
-    public override IReadOnlyList<string> Onglets { get; } = ["Événements", "Semaine", "Connexion", "En direct", "Veilleurs"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Événements", "Semaine", "Connexion", "En direct", "Veilleurs", "Plantages"];
     public override IEnumerable<(string, string, Action)> Contenu => Veilleurs.Select(v => (v.Nom, $"{v.Groupe} {v.Description}", new Action(() => AllerRegler(v.Veilleur))));
 
     public EnDirectVM EnDirect { get; } = new();
     public SemaineVM Semaine { get; } = new();
     public ConnexionVM Connexion { get; } = new();
+    public PlantagesVM Plantages { get; } = new();
 
     // --- Événements ---
 
@@ -353,6 +354,8 @@ public sealed class SupervisionVM : Section
             Semaine.Charger();
         else if (Onglet == OngletConnexion)
             Connexion.Charger();
+        else if (Onglet == OngletPlantages)
+            Plantages.ChargerUneFois();
         Battre();
     }
 

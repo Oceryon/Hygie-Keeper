@@ -244,6 +244,56 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem Header="Réseau">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Reseau}">
+                    <StackPanel Margin="0,0,8,0">
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                            <Border />
+                        </DockPanel>
+                        <TextBlock Text="Ce que ce PC ouvre au réseau" Style="{StaticResource TitreCarte}" Margin="2,0,0,6" />
+                        <TextBlock Text="{Binding ResumePartages}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
+                        <Button Content="Fermer l'Assistance à distance" Style="{StaticResource BoutonBase}" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding FermerAssistanceCommande}"
+                                Visibility="{Binding Assistance, Converter={StaticResource SiVrai}}" />
+                        <ItemsControl ItemsSource="{Binding Partages}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Cadre}" Padding="14,8" Margin="0,0,0,6">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Ne plus partager" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding Retirer}"
+                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Ne plus partager {0}}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{Binding Chemin, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Réseaux Wi-Fi mémorisés" Style="{StaticResource TitreCarte}" Margin="2,14,0,6" />
+                        <TextBlock Text="{Binding ResumeWiFi}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
+                        <DataGrid app:Tri.Cle="wifi" ItemsSource="{Binding Reseaux}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun réseau Wi-Fi mémorisé." MinRowHeight="34" MaxHeight="460">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Réseau" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Sécurité" Binding="{Binding Securite, Mode=OneWay}" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Connexion" Binding="{Binding Connexion, Mode=OneWay}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Dernière fois" Binding="{Binding DernierAcces, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="100" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Avis" Binding="{Binding Avis, Mode=OneWay}" Width="1.6*" ElementStyle="{StaticResource CelluleLongue}" />
+                                <DataGridTemplateColumn Width="90" MinWidth="90">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Oublier" Style="{StaticResource BoutonPetit}" Command="{Binding Oublier}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Oublier le réseau {0}}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>
