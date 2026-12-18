@@ -23,7 +23,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ![Accueil en thème clair](images/accueil-clair.png)
 
-L'état du PC reste affiché d'une ouverture à l'autre, avec sa date. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
+« Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. L'état du PC reste affiché d'une ouverture à l'autre, avec sa date. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
 
 ### Suggestions
 
@@ -79,6 +79,8 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 
 L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, et quelles pages elles peuvent lire. « Toutes les pages » comprend ce que tu tapes ; c'est normal pour un bloqueur de publicités, moins pour un jeu. Le retrait se fait dans le navigateur, seul à pouvoir les enlever proprement : « Gérer dans le navigateur » l'ouvre et copie l'adresse de la bonne page.
 
+L'onglet **Clic droit** montre ce que les programmes ajoutent au menu du clic droit de l'Explorateur. Une entrée dont le fichier a disparu ralentit l'ouverture du menu : masque-la. « Masquer » ne désinstalle rien et ne demande aucun droit ; l'Explorateur en tient compte à sa prochaine ouverture, et « Remettre » la rétablit. Sous Windows 11, la plupart ne se voient qu'après « Afficher plus d'options ».
+
 ### Mises à jour
 
 **Logiciels** : ceux que winget connaît. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. « Arrêter après celle-ci » laisse finir l'installation en cours.
@@ -93,11 +95,12 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 ### Optimisation
 
-- **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, batterie d'un portable, veille prolongée, avec quoi faire. La veille prolongée réserve un fichier de la taille d'une bonne part de la mémoire ; sans démarrage rapide, la couper rend toute cette place.
+- **Diagnostic** : mémoire bridée, pilote ancien, TRIM, mode d'alimentation, batterie d'un portable, veille prolongée, écran réglé sous sa fréquence ou sa définition, câble réseau trop lent, avec quoi faire. La veille prolongée réserve un fichier de la taille d'une bonne part de la mémoire ; sans démarrage rapide, la couper rend toute cette place.
 - **Fiche du PC** : de quoi est faite la machine, à copier pour demander de l'aide. Elle ne contient ni numéro de série, ni nom d'utilisateur, ni adresse.
 - **Windows** : publicités, données de diagnostic, effets visuels. Décocher remet l'état d'avant.
 - **Jeux** : réglages de jeu, et une session qui ferme les programmes choisis, puis rouvre tout à la fin.
 - **Imprimantes** : les files d'attente de chaque imprimante. Un document qui reste « en attente » sans jamais partir bloque souvent toute la file : « Débloquer l'impression » arrête le service d'impression, efface tout ce qui attend et le relance (droits d'administrateur nécessaires). Une imprimante qui n'existe plus se retire.
+- **Veille** : pour un PC qui se rallume tout seul. Les appareils autorisés à le réveiller, et les réveils du dernier mois avec ce qui les a causés. « Ne plus réveiller » retire ce droit à une souris ou une carte réseau (droits d'administrateur nécessaires) ; un minuteur se coupe dans les options d'alimentation.
 
 Sur un portable, le Diagnostic montre aussi l'usure de la batterie : la part de sa capacité d'origine qu'elle garde, et ses cycles de charge. « Rapport complet » ouvre celui de Windows.
 

@@ -111,8 +111,9 @@ public sealed class ProgrammesVM : Section
 
     public override string Titre => "Programmes";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Store.ActualiserCommande, _ => Extensions.ActualiserCommande };
-    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Microsoft Store", "Extensions"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Store.ActualiserCommande, 2 => Extensions.ActualiserCommande, _ => ClicDroit.ActualiserCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Microsoft Store", "Extensions", "Clic droit"];
+    public ClicDroitVM ClicDroit { get; } = new();
 
     public ObservableCollection<ProgrammeVM> Programmes { get; } = [];
     public ICollectionView VueProgrammes { get; }
@@ -273,6 +274,7 @@ public sealed class ProgrammesVM : Section
     {
         Store.ChargerUneFois();
         Extensions.ChargerUneFois();
+        ClicDroit.ChargerUneFois();
     }
 
     private void SignalerCoches()

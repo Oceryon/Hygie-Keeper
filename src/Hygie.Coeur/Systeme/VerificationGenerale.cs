@@ -1,6 +1,7 @@
 using System.Management;
 using System.Runtime.InteropServices;
 using Hygie.Coeur.Demarrage;
+using Hygie.Coeur.Entretien;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Programmes;
@@ -33,6 +34,7 @@ public static class VerificationGenerale
         Simple("Place libre", "Espace disque", _ => Place(DisquesPleins.Chercher(Preferences.Lire().SeuilDisque), Preferences.Lire().SeuilDisque)),
         Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
         new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerProposeesAsync(jeton)).Count)]),
+        Simple("Windows Update", PageWindowsUpdate, _ => [MisesAJourWindows(WindowsUpdate.Echecs(WindowsUpdate.Historique()), WindowsUpdate.RedemarrageAttendu(Microsoft.Win32.Registry.LocalMachine))]),
         Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
         Simple("Protections", "Sécurité › Protections", _ => [Protections(ProtectionsWindows.Examiner(DateTime.Now), Preferences.Lire())]),
         Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
@@ -49,7 +51,8 @@ public static class VerificationGenerale
             long depart = System.Diagnostics.Stopwatch.GetTimestamp();
             try { points = await Task.Run(() => v.Examiner(jeton), jeton); }
             catch (Exception e) when (e is ManagementException or COMException or IOException or UnauthorizedAccessException
-                or InvalidOperationException or System.ComponentModel.Win32Exception or System.Security.SecurityException)
+                or InvalidOperationException or System.ComponentModel.Win32Exception or System.Security.SecurityException
+                or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or ErreurMiseAJour or HttpRequestException)
             {
                 points = [new PointVerifie(v.Sujet, $"Non vérifié : {e.Message.Trim()}", Niveau.Information, v.Page)];
             }
@@ -76,6 +79,26 @@ public static class VerificationGenerale
     internal static PointVerifie Logiciels(int nombre) => nombre == 0
         ? new("Mises à jour", "Logiciels à jour, d'après winget.", Niveau.Bon, "Mises à jour")
         : new("Mises à jour", $"{Mots.Nombre(nombre, "logiciel a une version plus récente", "logiciels ont une version plus récente")}.", Niveau.Information, "Mises à jour");
+
+    public const string PageWindowsUpdate = "Mises à jour › Windows Update", PageHygie = "Mises à jour › Hygie Keeper";
+
+    /// <summary>Une mise à jour de Windows qui échoue plusieurs fois de suite ne passera pas toute seule.</summary>
+    internal static PointVerifie MisesAJourWindows(IReadOnlyList<EchecWindowsUpdate> echecs, bool redemarrage)
+    {
+        var attente = redemarrage ? " Windows attend aussi un redémarrage pour finir d'installer." : "";
+        if (echecs.Count > 0)
+            return new("Windows Update", $"{Mots.Nombre(echecs.Count, "mise à jour de Windows échoue", "mises à jour de Windows échouent")} : "
+                + string.Join(", ", echecs.Take(3).Select(e => e.Kb ?? e.Titre)) + (echecs.Count > 3 ? "…" : "") + "." + attente,
+                echecs.Any(e => e.Echecs >= 2) ? Niveau.Alerte : Niveau.Information, PageWindowsUpdate);
+        return redemarrage
+            ? new("Windows Update", "Windows attend un redémarrage pour finir d'installer ses mises à jour.", Niveau.Information, PageWindowsUpdate)
+            : new("Windows Update", "Aucune mise à jour de Windows n'échoue.", Niveau.Bon, PageWindowsUpdate);
+    }
+
+    /// <summary>La version d'Hygie elle-même, cherchée quand on demande de tout vérifier.</summary>
+    public static PointVerifie VersionHygie(string? nouvelle, string actuelle) => nouvelle is null
+        ? new("Hygie Keeper", $"Version {actuelle}, la dernière.", Niveau.Bon, PageHygie)
+        : new("Hygie Keeper", $"La version {nouvelle} est disponible (tu as la {actuelle}).", Niveau.Information, PageHygie);
 
     internal static PointVerifie Nettoyage(IEnumerable<ICategorieNettoyage> categories, bool estAdmin, CancellationToken jeton)
     {

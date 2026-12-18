@@ -96,7 +96,8 @@ public sealed class OptimisationVM : Section
     public override string Titre => "Optimisation";
     public override string Icone => "\uE9F5";
     public override ICommand Rafraichir => ExaminerCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Diagnostic", "Fiche du PC", "Windows", "Jeux", "Imprimantes"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Diagnostic", "Fiche du PC", "Windows", "Jeux", "Imprimantes", "Veille"];
+    public VeilleVM Veilles { get; } = new();
     public ImprimantesVM Imprimantes { get; } = new();
 
     /// <summary>Les batteries d'un portable ; vide sur un PC fixe, et la carte reste cachée.</summary>
@@ -244,6 +245,7 @@ public sealed class OptimisationVM : Section
         _ = LireVeilleAsync();
         _ = LireBatterieAsync();
         Imprimantes.ChargerUneFois();
+        Veilles.ChargerUneFois();
         _ = ExaminerAsync();
         if (Fiche.Count == 0)
             _ = LireFicheAsync();

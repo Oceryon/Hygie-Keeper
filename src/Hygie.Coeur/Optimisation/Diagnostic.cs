@@ -37,6 +37,12 @@ public static partial class Diagnostic
                     : new Constat("Pilote graphique", $"{g.Carte} : {g.Logiciel ?? "pilote " + g.Version}, du {g.Date:dd/MM/yyyy}.", Niveau.Bon));
         });
         Essayer("TRIM des SSD", () => constats.AddRange(Trim(maintenant)));
+        Essayer("Écrans", () => constats.AddRange(Ecrans().Select(Ecran)));
+        Essayer("Câble réseau", () =>
+        {
+            if (Filaire(LiensFilaires()) is { } lien)
+                constats.Add(lien);
+        });
         return constats;
 
         void Essayer(string sujet, Action examen)

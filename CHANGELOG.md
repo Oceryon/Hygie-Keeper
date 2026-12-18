@@ -1,6 +1,17 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.30 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.31 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.31.0 (19/12/2026)
+
+« Tout vérifier » regarde aussi Hygie et Windows Update ; deux nouveaux onglets, clic droit et veille.
+
+### Ajouté
+
+- Accueil : « Tout vérifier » cherche la nouvelle version d'Hygie (sauf si la recherche est coupée dans les Réglages), comme la recherche quotidienne, et allume le menu quand il y en a une. Il signale aussi une mise à jour de Windows qui échoue, ou un redémarrage que Windows attend pour finir d'installer.
+- Programmes, onglet Clic droit : les entrées que les programmes ajoutent au menu du clic droit de l'Explorateur, et celles dont le fichier a disparu, qui ralentissent l'ouverture du menu. « Masquer » les retire de ton menu sans rien désinstaller ni demander de droits, « Remettre » les rétablit. Celles de Windows ne sont pas montrées.
+- Optimisation, onglet Veille : les appareils qui peuvent sortir le PC de veille (souris, clavier, carte réseau), et les réveils notés par Windows depuis un mois, ceux de la nuit mis en avant avec leur cause probable. « Ne plus réveiller » retire ce droit à un appareil (droits d'administrateur nécessaires), « Rendre le réveil » le lui redonne.
+- Optimisation, Diagnostic : un écran réglé sous sa fréquence (60 Hz pour un écran qui monte à 144 Hz) ou sous sa définition, et un câble réseau qui ne passe qu'à 100 Mb/s, souvent un câble ou une prise abîmés.
 
 ## 1.30.0 (18/12/2026)
 
