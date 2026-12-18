@@ -70,7 +70,7 @@ public sealed class LogicielToucheVM : ObservableObject
             var nombre = Logiciel.Failles.Count;
             var debut = $"{Mots.Nombre(nombre, "faille connue", "failles connues")}{(nombre > 1 ? ", la pire" : "")} de gravité {FailleVM.Gravite(Logiciel.Pire)}. ";
             return debut + (Logiciel.EstWindows ? "Windows Update la corrige." : _paquet is { } p ? Prete(p.Disponible)
-                : Logiciel.SansCorrectif ? $"La base ne connaît pas encore de version qui les corrige toutes. Guette la prochaine, et n'ouvre pas avec lui de fichier douteux."
+                : Logiciel.SansCorrectif ? $"La base ne connaît pas encore de version qui les corrige toutes. Guette la prochaine, et n'ouvre pas avec lui de fichier douteux. S'il ne te sert plus, désinstalle-le."
                 : (Logiciel.Correction.Length == 0 ? "La base ne dit pas quelle version la corrige"
                     : Logiciel.Correction.Contains(' ') ? $"Prends une version {Logiciel.Correction}" : $"Prends la version {Logiciel.Correction} ou une plus récente")
                     + ", depuis le logiciel lui-même ou le site de son éditeur. S'il ne te sert plus, désinstalle-le.")
@@ -416,7 +416,8 @@ public sealed class SecuriteVM : Section
         foreach (var t in Touches)
             t.Proposer(_paquets);
         Abandonnes = e.Abandonnes.Where(a => !EcartsSecurite.Contient(preferences, EcartsSecurite.Fin, a.Nom))
-            .Select(a => new PointSecuriteVM(a.Nom, $"Plus aucun correctif depuis le {a.Fin.ToString("d MMMM yyyy", Francais)}.", Niveau.Information, a.Conseil, ecarter: () => Ecarter(EcartsSecurite.Fin, a.Nom))).ToList();
+            .Select(a => new PointSecuriteVM(a.Nom, $"Plus aucun correctif depuis le {a.Fin.ToString("d MMMM yyyy", Francais)}.", Niveau.Information, a.Conseil,
+                a.Nom.StartsWith("Windows ", StringComparison.Ordinal) ? "Windows Update" : "Voir dans Programmes", () => VoirAbandonne(a.Nom), () => Ecarter(EcartsSecurite.Fin, a.Nom))).ToList();
         Reconnus = e.Failles is { } f ? $"{Mots.Nombre(f.Reconnus.Count, "logiciel comparé", "logiciels comparés")} à la base. Les fiches récentes n'y sont pas toutes complètes : rien de trouvé ne veut pas dire rien à craindre." : "";
         Ignores = e.Failles is { } g ? string.Join(", ", g.Ignores) : "";
         LibelleIgnores = e.Failles is { } h ? $"{Mots.Nombre(h.Ignores.Count, "logiciel dont la base ne parle pas", "logiciels dont la base ne parle pas")}" : "";
@@ -436,6 +437,19 @@ public sealed class SecuriteVM : Section
         Etat = e.Base is { } b ? $"{b.Failles:N0} failles connues, base du {b.Fraiche.ToString("d MMMM 'à' HH:mm", Francais)}." : "";
         Signaler("");
         CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>
+    /// Windows se met à jour par Windows Update. Un moteur .NET se cherche par son numéro, que portent toutes ses pièces
+    /// (« Microsoft Windows Desktop Runtime - 8.0.22 », « ASP.NET Core 8.0.22 Shared Framework ») ; le reste, par son nom.
+    /// </summary>
+    private static Task VoirAbandonne(string nom)
+    {
+        if (nom.StartsWith("Windows ", StringComparison.Ordinal))
+            Lancement.Ouvrir("ms-settings:windowsupdate");
+        else
+            FenetrePrincipaleVM.Courante?.Aller<ProgrammesVM>().Montrer(UsagesDotNet.Designe(nom) is not null ? nom[(nom.LastIndexOf(' ') + 1)..] : nom);
+        return Task.CompletedTask;
     }
 
     private void Ecarter(string genre, string nom)

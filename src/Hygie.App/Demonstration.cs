@@ -162,7 +162,8 @@ internal static class Demonstration
                     new("Atelier Vidéo", "9.4.1", false, [Une(90004, 7.8, 41, "9.5")], "9.5"),
                 ],
                 Enumerable.Range(1, 12).Select(i => $"Logiciel {i}").ToList(), ["Jeu des Îles", "Lecteur Photo", "Tableau de bord clavier"]),
-            [new("Suite Bureautique 2016", new(2025, 10, 14), "Passe à une version encore corrigée. En attendant, n'ouvre pas de document reçu d'un inconnu.")],
+            [new("Suite Bureautique 2016", new(2025, 10, 14), "Passe à une version encore corrigée. En attendant, n'ouvre pas de document reçu d'un inconnu."),
+             new(".NET 6.0.36", new(2024, 11, 12), UsagesDotNet.Conseil(["Atelier Vidéo"]))],
             [
                 new("Antivirus", Niveau.Bon, "Antivirus Exemple veille, signatures à jour. Microsoft Defender s'est mis en retrait, c'est normal."),
                 new("Pare-feu", Niveau.Bon, "Celui de Windows est actif sur tous les réseaux."),
@@ -170,6 +171,7 @@ internal static class Demonstration
                 new("Contrôle de compte", Niveau.Alerte, "Affaibli : un programme peut devenir administrateur sans que tu le voies.", Reglage: "sec-autorisation"),
                 new("Chiffrement du disque", Niveau.Information, "C: n'est pas chiffré : qui emporte le PC ou son disque lit tout. Utile d'abord sur un portable ; la clé de récupération se garde ailleurs.", "ms-settings:deviceencryption", "Voir dans Windows"),
                 new("Démarrage sécurisé", Niveau.Bon, "Le PC refuse de démarrer sur un système trafiqué."),
+                Bios.Juger(new("Exemple SA", "Station Exemple", "Exemple SA", "Carte Exemple", "1.20", jour.AddMonths(-26)), jour)!,
             ],
             [new("Service remplaçable : Tableau de bord clavier", @"C:\Program Files\Tableau de bord clavier\service.exe tourne avec les droits du système, et n'importe quel programme peut le remplacer.",
                 "« Réparer » rend ces fichiers aux seuls administrateurs. Le logiciel marche comme avant ; sa prochaine mise à jour peut rouvrir la porte.", @"C:\Program Files\Tableau de bord clavier\service.exe") { Reparable = true },

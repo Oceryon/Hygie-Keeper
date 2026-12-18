@@ -41,6 +41,8 @@ Vider le cache d'un navigateur par habitude ne rend pas le PC plus rapide : il s
 
 Les entrées qui pointent vers un fichier vérifiablement absent. C'est du rangement : Windows ne sera pas plus rapide après. Une sauvegarde est prise avant chaque retrait et se restaure depuis l'Historique.
 
+La famille « Dossiers disparus du PATH » retire de la liste des dossiers où ton compte cherche des commandes ceux qui n'existent plus, souvent laissés par une ancienne version d'un programme que winget a mis à jour. Seul ce dossier part, le reste du PATH reste écrit tel quel ; celui de la machine n'est jamais touché. Les dossiers que .NET et npm déclarent avant de les créer sont laissés.
+
 ### Espace disque
 
 ![Carte du disque](images/espace-disque.png)
@@ -98,8 +100,8 @@ L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, e
 
 Hygie ne cherche pas de virus : ton antivirus le fait. Elle regarde ce qui les laisserait entrer. Le nombre dans le menu compte ce qui demande une action : une faille dont des attaquants se servent, une protection qui manque, un point faible ou une alerte de l'onglet À reconnaître.
 
-- **Failles** : « Chercher les failles » télécharge la liste publique des failles (environ 120 Mo la première fois, 7 Mo par jour ensuite), puis la compare aux logiciels installés. Chacun a sa gravité, la version qui corrige, et un bouton : « Mettre à jour » s'il est connu de winget, sinon sa ligne dans Programmes. « Ignorer » accepte les failles du jour ; une nouvelle fera revenir le logiciel.
-- **Protections** : ce qui est en place et ce qui manque. « Corriger » demande confirmation, et se défait dans Renforcer.
+- **Failles** : « Chercher les failles » télécharge la liste publique des failles (environ 120 Mo la première fois, 7 Mo par jour ensuite), puis la compare aux logiciels installés. Chacun a sa gravité, la version qui corrige, et un bouton : « Mettre à jour » s'il est connu de winget, sinon sa ligne dans Programmes. « Ignorer » accepte les failles du jour ; une nouvelle fera revenir le logiciel. En dessous, les logiciels que leur éditeur ne corrige plus. Pour un moteur .NET, Hygie dit quels programmes installés s'en servent encore : sans personne, il se désinstalle tout de suite.
+- **Protections** : ce qui est en place et ce qui manque. « Corriger » demande confirmation, et se défait dans Renforcer. Un BIOS de plus d'un an et demi se signale : les fabricants y corrigent des failles du processeur. Hygie donne le modèle et la version, et ouvre la page d'assistance du fabricant ; elle ne lui envoie rien.
 - **Renforcer** : des défenses de Windows éteintes d'origine. « La carte mère n'installe rien dans Windows » arrête le programme que certains BIOS font lancer à chaque démarrage. Avec un autre antivirus que Microsoft Defender, les réglages de Defender ne sont pas proposés, ils n'auraient aucun effet.
 - **Points faibles** : ce qui tourne avec tous les droits et que n'importe quel programme peut remplacer, scripts compris, ou dont la place est à prendre parce que le programme a disparu. « Réparer » rend les fichiers aux seuls administrateurs.
 - **À reconnaître** : ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer. Programmes, services et pilotes sans signature, scripts, accroches de Windows, adresses détournées, certificats ajoutés ; en administrateur, les exclusions de Defender aussi. Le plus souvent, c'est toi ou un logiciel choisi : « Je connais » range la ligne. Le triangle orange signale ce qu'un logiciel honnête ne fait pas, comme un programme modifié après sa signature ou une commande cachée.

@@ -1,6 +1,22 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.25 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.26 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.26.0 (18/12/2026)
+
+Ce que les mises à jour laissent derrière elles, et le BIOS.
+
+### Ajouté
+
+- Registre : les dossiers du PATH de ton compte qui n'existent plus, souvent ceux d'une version qu'une mise à jour a remplacée. Le retrait ne touche qu'à ces dossiers, garde le reste tel qu'il est écrit, et se sauvegarde comme le reste du registre.
+- Sécurité, onglet Protections : l'âge du BIOS. Au-delà d'un an et demi, Hygie donne le modèle et la version, et ouvre la page d'assistance du fabricant. Le modèle ne part pas sur Internet : c'est toi qui le cherches sur la page.
+- Sécurité, onglet Failles : un moteur .NET que Microsoft ne corrige plus dit quels programmes s'en servent encore. Sans personne, il se désinstalle tout de suite.
+- Chaque logiciel que son éditeur ne corrige plus a un bouton vers sa ligne dans Programmes, ou vers Windows Update pour Windows.
+
+### Modifié
+
+- Office plus corrigé : Hygie cite aussi les suites gratuites, ONLYOFFICE et LibreOffice.
+- Failles : quand aucune version ne corrige encore, Hygie rappelle qu'un logiciel qui ne sert plus se désinstalle.
 
 ## 1.25.0 (17/12/2026)
 

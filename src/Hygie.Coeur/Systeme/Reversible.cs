@@ -165,7 +165,7 @@ public static class Sauvegardes
             }
             texte.Append("\r\n[").Append(cle.Name).Append("]\r\n");
             var noms = cle.GetValueNames();
-            foreach (var valeur in groupe.Select(e => e.Valeur!).Where(noms.Contains))
+            foreach (var valeur in groupe.Select(e => e.Valeur!).Distinct(StringComparer.OrdinalIgnoreCase).Where(noms.Contains))
                 texte.Append(LigneValeur(cle, valeur)).Append("\r\n");
         }
         DossierDonnees.EcrireSauvegarde(chemin, texte.ToString());

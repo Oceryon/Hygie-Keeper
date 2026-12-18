@@ -11,7 +11,7 @@ public sealed record LogicielAbandonne(string Nom, DateTime Fin, string Conseil)
 /// </summary>
 public static class FinsDeSuivi
 {
-    private const string Office = "Passe à Microsoft 365, à une version d'Office encore corrigée, ou à LibreOffice. En attendant, n'ouvre pas de document reçu d'un inconnu.";
+    private const string Office = "Passe à Microsoft 365, à une version d'Office encore corrigée, ou à une suite gratuite comme ONLYOFFICE ou LibreOffice. En attendant, n'ouvre pas de document reçu d'un inconnu.";
     private const string DotNet = "Un programme s'en sert peut-être encore : mets ce programme à jour, puis désinstalle cette version dans la page Programmes.";
     private const string Python = "Installe une version plus récente, puis retire celle-ci.";
     private const string Retirer = "Plus rien n'en a besoin aujourd'hui : désinstalle-le dans la page Programmes.";
@@ -49,6 +49,19 @@ public static class FinsDeSuivi
             .Where(x => x.Trouvee.Nom is not null && x.Trouvee.Fin < maintenant)
             .Select(x => new LogicielAbandonne(x.Nom, x.Trouvee.Fin, x.Trouvee.Conseil)).OrderBy(a => a.Fin).ToList();
 
-    public static IReadOnlyList<LogicielAbandonne> Chercher(DateTime maintenant) => Chercher(
-        Cibles.Systeme().Select(c => c.Nom).Concat(new Programmes.InventaireProgrammes(Programmes.SourcesProgrammes.Systeme()).Lister().Select(p => p.Nom)), maintenant);
+    public static IReadOnlyList<LogicielAbandonne> Chercher(DateTime maintenant)
+    {
+        var abandonnes = Chercher(Cibles.Systeme().Select(c => c.Nom).Concat(new Programmes.InventaireProgrammes(Programmes.SourcesProgrammes.Systeme()).Lister().Select(p => p.Nom)), maintenant);
+        // Parcourir Program Files coûte une seconde : seulement quand un moteur .NET est en cause.
+        return abandonnes.Any(a => UsagesDotNet.Designe(a.Nom) is not null) ? Preciser(abandonnes, UsagesDotNet.Lire(UsagesDotNet.Racines())) : abandonnes;
+    }
+
+    /// <summary>Un moteur .NET abandonné dit qui s'en sert encore : sans personne, il se retire tout de suite.</summary>
+    internal static IReadOnlyList<LogicielAbandonne> Preciser(IReadOnlyList<LogicielAbandonne> abandonnes, IReadOnlyDictionary<MoteurDotNet, IReadOnlyList<string>> usages) =>
+        abandonnes.Select(a => UsagesDotNet.Designe(a.Nom) is { } moteur ? a with { Conseil = UsagesDotNet.Conseil(Demandeurs(moteur, usages)) } : a).ToList();
+
+    /// <summary>Un programme ASP.NET Core demande aussi le moteur .NET de même version ; l'inverse n'est pas vrai.</summary>
+    private static IReadOnlyList<string> Demandeurs(MoteurDotNet moteur, IReadOnlyDictionary<MoteurDotNet, IReadOnlyList<string>> usages) =>
+        usages.Where(u => u.Key.Majeur == moteur.Majeur && (!moteur.AspNet || u.Key.AspNet)).SelectMany(u => u.Value)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
 }
