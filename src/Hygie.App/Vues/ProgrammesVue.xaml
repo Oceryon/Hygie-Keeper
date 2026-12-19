@@ -206,6 +206,31 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
+            <TabItem Header="Clic droit">
+                <DockPanel DataContext="{Binding ClicDroit}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                        <Border />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
+                    <DataGrid app:Tri.Cle="clic-droit" ItemsSource="{Binding Entrees}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune entrée ajoutée par un programme." RowHeight="NaN" MinRowHeight="34">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Entrée" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="150" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Où" Binding="{Binding Ou, Mode=OneWay}" Width="170" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="Fichier" Binding="{Binding Fichier, Mode=OneWay}" Width="1.6*" ElementStyle="{StaticResource CelluleLongue}" />
+                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}" Width="120" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTemplateColumn Width="110" MinWidth="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding Bouton, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Command="{Binding Basculer}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                AutomationProperties.Name="{Binding Nom, StringFormat='Masquer ou remettre {0}'}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

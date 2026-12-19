@@ -191,7 +191,30 @@ internal static class Demonstration
         new("Mémoire", "2 barrettes de 16 Go, 3200 MT/s en service, la vitesse prévue.", Niveau.Bon),
         new("Pilote graphique", $"Carte graphique Exemple 3000 : Panneau Exemple 24.3, du {DateTime.Today.AddDays(-20):dd/MM/yyyy}.", Niveau.Bon),
         new("TRIM des SSD", $"C: actif, dernier passage complet le {DateTime.Today.AddDays(-2):dd/MM/yyyy}.", Niveau.Bon),
+        new("Écran 1", "2560 × 1440 à 60 Hz, alors qu'il peut aller jusqu'à 144 Hz.", Niveau.Alerte,
+            "Paramètres, Système, Affichage, Affichage avancé : choisis la fréquence d'actualisation la plus haute."),
+        new("Câble réseau", "Branché à 1 Gb/s.", Niveau.Bon),
     ];
+
+    public static IReadOnlyList<Hygie.Coeur.Programmes.EntreeClicDroit> ClicDroit() =>
+    [
+        new("Ancien archiveur", "{00000000-0000-0000-0000-0000000000A1}", ["Fichiers", "Dossiers"], @"C:\Program Files\Ancien archiveur\menu64.dll", true, false),
+        new("Archiveur Exemple", "{00000000-0000-0000-0000-0000000000A2}", ["Fichiers", "Dossiers", "Lecteurs"], @"C:\Program Files\Archiveur Exemple\menu.dll", false, false),
+        new("Partage Exemple", "{00000000-0000-0000-0000-0000000000A3}", ["Fichiers"], @"C:\Program Files\Partage Exemple\extension.dll", false, true),
+        new("Éditeur Exemple", "{00000000-0000-0000-0000-0000000000A4}", ["Fichiers", "Fond des dossiers"], null, false, false),
+    ];
+
+    public static (IReadOnlyList<string>, IReadOnlyList<Hygie.Coeur.Optimisation.Reveil>) Reveils()
+    {
+        var jour = DateTime.Today;
+        return (["Souris Exemple", "Clavier Exemple", "Carte réseau Exemple"],
+        [
+            new(jour.AddDays(-1).AddHours(3).AddMinutes(12), "Carte réseau Exemple"),
+            new(jour.AddDays(-2).AddHours(8), "Bouton d'alimentation"),
+            new(jour.AddDays(-4).AddHours(2).AddMinutes(40), "Souris Exemple"),
+            new(jour.AddDays(-6).AddHours(9), "Bouton d'alimentation"),
+        ]);
+    }
 
     public static IReadOnlyList<ThemeFiche> Fiche() =>
     [

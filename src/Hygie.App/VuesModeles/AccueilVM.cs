@@ -229,10 +229,10 @@ public sealed class AccueilVM : Section
         Bons.Clear();
         Progression = 0;
         Etat(null);
-        var verifications = VerificationGenerale.Toutes();
+        var verifications = VerificationGenerale.Toutes().Append(new Verification("Hygie Keeper", VerificationGenerale.PageHygie, async _ => [await VersionAsync()])).ToList();
         int faites = 0;
         TitreEtat = "Vérification…";
-        Verdict = "Disques, matériel, mises à jour, nettoyage, démarrage et registre. Rien n'est modifié.";
+        Verdict = "Disques, matériel, mises à jour (Hygie et Windows compris), nettoyage, démarrage et registre. Rien n'est modifié.";
         try
         {
             await VerificationGenerale.ExecuterAsync(verifications, points => System.Windows.Application.Current.Dispatcher.Invoke(() =>
@@ -240,11 +240,32 @@ public sealed class AccueilVM : Section
                 Ranger(points);
                 Progression = 100.0 * ++faites / verifications.Count;
             }), CancellationToken.None);
-            var lue = new DerniereVerification(DateTime.Now, Points.Concat(Bons).Select(p => p.Point).ToList());
+            // La version d'Hygie ne se garde pas : une fois installée, l'annonce resterait affichée.
+            var lue = new DerniereVerification(DateTime.Now, Points.Concat(Bons).Select(p => p.Point).Where(p => p.Page != VerificationGenerale.PageHygie).ToList());
             await Task.Run(lue.Enregistrer);
             Conclure(lue.Date);
         }
         finally { Verifie = false; }
+    }
+
+    /// <summary>
+    /// « Tout vérifier » est une demande explicite : Hygie cherche sa nouvelle version, sauf si la recherche est coupée
+    /// dans les Réglages. Le résultat allume aussi le menu, comme la recherche quotidienne.
+    /// </summary>
+    private static async Task<PointVerifie> VersionAsync()
+    {
+        if (Demonstration.Active)
+            return VerificationGenerale.VersionHygie(null, Produit.Version);
+        if (!Preferences.Lire().ChercherVersions)
+            return new("Hygie Keeper", $"Version {Produit.Version} ; la recherche des nouvelles versions est coupée dans les Réglages.", Niveau.Bon, VerificationGenerale.PageHygie);
+        try
+        {
+            return VerificationGenerale.VersionHygie((await VeilleVersion.ChercherAsync())?.Version, Produit.Version);
+        }
+        catch (ErreurMiseAJour e)
+        {
+            return new("Hygie Keeper", $"Nouvelle version non cherchée : {e.Message.Trim()}", Niveau.Information, VerificationGenerale.PageHygie);
+        }
     }
 
     private void Ranger(IReadOnlyList<PointVerifie> points)
@@ -274,10 +295,12 @@ public sealed class AccueilVM : Section
             Etat(null);
             TitreEtat = "Un coup d'œil ?";
             Verdict = (derniere is null ? "" : $"La dernière vérification date du {derniere.Date:d MMMM}. ")
-                + "Hygie passe en revue disques, matériel, mises à jour, nettoyage, démarrage et registre. Rien n'est modifié.";
+                + "Hygie passe en revue disques, matériel, mises à jour (Hygie et Windows compris), nettoyage, démarrage et registre. Rien n'est modifié.";
             return;
         }
         Ranger(derniere.Points);
+        if (VeilleVersion.Disponible is { } nouvelle)
+            Ranger([VerificationGenerale.VersionHygie(nouvelle.Version, Produit.Version)]);
         Conclure(derniere.Date);
     }
 

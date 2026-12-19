@@ -31,6 +31,12 @@ function Find-Element($racine, [string]$nom, $type = [System.Windows.Automation.
     do { $e = $racine.FindAll('Descendants', $c); if ($e.Count -gt $rang) { return $e[$rang] }; Start-Sleep -Milliseconds 300 } while ((Get-Date) -lt $fin)
     throw "« $nom » introuvable"
 }
+# Attend que l'écran montre ce qu'on cherche : un temps fixe échoue dès que le PC est chargé.
+function Wait-Condition([scriptblock]$test, [int]$secondes = 30) {
+    $fin = (Get-Date).AddSeconds($secondes)
+    do { if (& $test) { return $true }; Start-Sleep -Milliseconds 500 } while ((Get-Date) -lt $fin)
+    $false
+}
 function Invoke-Bouton($e) { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 700 }
 function Select-Onglet([string]$nom) { (Find-Element $f $nom ([System.Windows.Automation.ControlType]::TabItem)).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1 }
 function Get-Textes($racine) {
@@ -111,10 +117,9 @@ try {
     Start-Sleep 3
     $zone = Find-Element $f 'Dossier ou lecteur à analyser' ([System.Windows.Automation.ControlType]::Edit)
     $zone.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($medias); Start-Sleep 1
-    Invoke-Bouton (Find-Element $f 'Analyser'); Start-Sleep 2
+    Invoke-Bouton (Find-Element $f 'Analyser')
     Select-Onglet 'Types'
-    $t = Get-Textes $f
-    Write-Verdict 'Onglet Types : Vidéos et Images' (($t -contains 'Vidéos') -and ($t -contains 'Images et photos'))
+    Write-Verdict 'Onglet Types : Vidéos et Images' (Wait-Condition { $t = Get-Textes $f; ($t -contains 'Vidéos') -and ($t -contains 'Images et photos') })
     Select-Onglet 'Gros fichiers'
     $cases = $f.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::CheckBox)))
     $cases[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 1
@@ -137,8 +142,7 @@ try {
     Write-Verdict 'La confirmation ne nomme que le fichier d''essai' (($question -like '*essai-hygie-clic.mkv*') -and ($question -notlike '*garde.jpg*') -and ($question -like '*1 élément*'))
     if ($question -like '*presque pleine*') { throw 'Corbeille presque pleine : essai abandonné sans rien envoyer' }
     if ($question -like '*essai-hygie-clic.mkv*' -and $question -notlike '*garde.jpg*') { $null = [Essai.Fenetre]::PostMessage([IntPtr]$bouton.Current.NativeWindowHandle, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) }
-    Start-Sleep 3
-    Write-Verdict 'Le fichier coché est parti, l''autre est resté' ((-not (Test-Path "$medias\essai-hygie-clic.mkv")) -and (Test-Path "$medias\garde.jpg"))
+    Write-Verdict 'Le fichier coché est parti, l''autre est resté' ((Wait-Condition { -not (Test-Path "$medias\essai-hygie-clic.mkv") }) -and (Test-Path "$medias\garde.jpg"))
     $journal = Get-ChildItem "$donnees\journaux" -Filter *.log | Select-Object -First 1 | Get-Content -Encoding UTF8
     Write-Verdict 'Le fichier était bien dans la Corbeille' (Remove-DeLaCorbeille "$medias\essai-hygie-clic.mkv")
     $s = Get-Suivi
@@ -176,9 +180,9 @@ try {
     $coches | ForEach-Object { (Find-Element $f "Cocher $_" $case).GetCurrentPattern($bascule).Toggle() }; Start-Sleep 1
     Write-Verdict 'Deux lignes cochées : le bouton annonce « Désinstaller les 2 »' ((Find-Element $f 'Désinstaller les 2' -secondes 5).Current.IsEnabled)
     Invoke-Bouton (Find-Element $f 'Tout décocher')
-    Write-Verdict '« Tout décocher » : plus rien à désinstaller' ((Find-Element $f 'Désinstaller' -secondes 5).Current.IsEnabled -eq $false)
-    Select-Onglet 'Extensions'; Start-Sleep 2
-    Write-Verdict 'Onglet Extensions : la liste est lue' (@(Get-Textes $f) -match '^(\d+ extensions?,|Aucune extension)').Count
+    Write-Verdict '« Tout décocher » : plus rien à désinstaller' (Wait-Condition { (Find-Element $f 'Désinstaller' -secondes 5).Current.IsEnabled -eq $false } 15)
+    Select-Onglet 'Extensions'
+    Write-Verdict 'Onglet Extensions : la liste est lue' (Wait-Condition { (@(Get-Textes $f) -match '^(\d+ extensions?,|Aucune extension)').Count -gt 0 })
     Select-Onglet 'Programmes'
     (Find-Element $f 'Seulement les suggestions' ([System.Windows.Automation.ControlType]::CheckBox)).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 1
     $avis = @(Get-Colonne 6)
@@ -228,13 +232,17 @@ try {
     $f = Start-Page 'Accueil' 60
     $champ = (Find-Element $f 'Chercher une page, un réglage ou une catégorie' ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
     foreach ($essai in @(@('demar', 'Démarrage'), @('exclusion', 'Réglages'), @('dossiers vides', 'Espace disque'))) {
-        $champ.SetValue($essai[0]); Start-Sleep 1
+        $champ.SetValue($essai[0])
         $c = New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)),
             (New-Object System.Windows.Automation.PropertyCondition($AE::AutomationIdProperty, 'ListeReponses')))
-        $reponses = $f.FindFirst('Descendants', $c)
-        if (-not $reponses) { $reponses = $AE::RootElement.FindFirst('Descendants', $c) }
-        $textes = if ($reponses) { Get-Textes $reponses } else { @() }
-        Write-Verdict "Chercher « $($essai[0]) » propose $($essai[1])" ([bool]($textes -match $essai[1]))
+        $attendu = $essai[1]
+        $trouve = Wait-Condition {
+            $reponses = $f.FindFirst('Descendants', $c)
+            if (-not $reponses) { $reponses = $AE::RootElement.FindFirst('Descendants', $c) }
+            $textes = if ($reponses) { Get-Textes $reponses } else { @() }
+            [bool]($textes -match $attendu)
+        } 15
+        Write-Verdict "Chercher « $($essai[0]) » propose $($essai[1])" $trouve
     }
     $champ.SetValue('')
     (Find-Element $f 'Réglages' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
@@ -244,7 +252,7 @@ try {
     $f = Start-Page 'Mises à jour' 60
     Select-Onglet 'Hygie Keeper'
     Invoke-Bouton (Find-Element $f 'Chercher maintenant')
-    foreach ($i in 1..35) { Start-Sleep 1; $lus = @(Get-Textes $f); if ($lus -match 'Dernière recherche|Codeberg ne répond pas') { break } }
+    foreach ($i in 1..60) { Start-Sleep 1; $lus = @(Get-Textes $f); if ($lus -match 'Dernière recherche|Codeberg ne répond pas') { break } }
     Write-Verdict "Nouvelle version cherchée : $(@($lus -match 'Dernière recherche')[0])" ([bool]($lus -match 'Dernière recherche'))
     Stop-Essai
 
