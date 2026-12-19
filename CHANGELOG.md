@@ -2,6 +2,12 @@
 
 La plus récente en haut. Les versions 0.1 à 1.31 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.31.1 (19/12/2026)
+
+### Corrigé
+
+- Mises à jour, onglet Logiciels : Hygie proposait de mettre à jour Microsoft Edge, puis de le réinstaller, et les deux échouaient toujours. winget ne sait pas mettre à jour l'Edge livré avec Windows, et Windows refuse qu'on le désinstalle. Edge se met à jour tout seul, quand Microsoft propose la version à ton PC : la ligne le dit maintenant, ne se coche plus, et ne compte plus ni dans « Tout vérifier », ni dans les mises à jour de la semaine. Même chose pour WebView2, le composant d'Edge dont d'autres programmes se servent.
+
 ## 1.31.0 (19/12/2026)
 
 « Tout vérifier » regarde aussi Hygie et Windows Update ; deux nouveaux onglets, clic droit et veille.

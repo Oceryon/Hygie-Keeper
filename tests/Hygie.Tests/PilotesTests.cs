@@ -34,13 +34,14 @@ public sealed class PilotesTests
         try
         {
             var demandes = new List<string>();
-            var bilan = await MisesAJourPlanifiees.ExecuterAsync(["Editeur.Bon", "editeur.casse", "Editeur.DejaAJour"],
+            var bilan = await MisesAJourPlanifiees.ExecuterAsync(["Editeur.Bon", "editeur.casse", "Editeur.DejaAJour", "Microsoft.Edge"],
                 () => Task.FromResult<IReadOnlyList<MiseAJour>>(
                 [
                     new("Bon", "Editeur.Bon", "1", "2", "winget"),
                     new("Cassé", "Editeur.Casse", "1", "2", "winget"),
                     new("Pas suivi", "Editeur.Autre", "1", "2", "winget"),
                     new("Tronqué", "Editeur.B…", "1", "2", "winget"),
+                    new("Microsoft Edge", "Microsoft.Edge", "1", "2", "winget"),
                 ]),
                 id =>
                 {

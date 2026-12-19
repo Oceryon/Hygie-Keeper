@@ -10,7 +10,7 @@ namespace Hygie.App.VuesModeles;
 public sealed class MiseAJourVM(MiseAJour paquet) : ObservableObject
 {
     private bool _estCoche;
-    private string _etat = paquet.IdComplet ? "" : "Identifiant tronqué par winget : à mettre à jour à la main";
+    private string _etat = paquet.Empechement;
 
     public MiseAJour Paquet => paquet;
     public string Nom => paquet.Nom;
@@ -18,7 +18,7 @@ public sealed class MiseAJourVM(MiseAJour paquet) : ObservableObject
     public string Version => paquet.Version;
     public string Disponible => paquet.Disponible;
     public string Source => paquet.Source == "msstore" ? "Microsoft Store" : paquet.Source;
-    public bool Selectionnable => paquet.IdComplet;
+    public bool Selectionnable => paquet.ADemander;
 
     public bool EstCoche
     {
@@ -84,7 +84,7 @@ public sealed class MisesAJourVM : Section
     public ICommand ActualiserCommande { get; }
     public ICommand ToutCocherCommande { get; }
     public ICommand CocherCorrectifsCommande { get; }
-    public bool ADesCorrectifs => Paquets.Any(p => p.Faille.Length > 0);
+    public bool ADesCorrectifs => Paquets.Any(p => p.Selectionnable && p.Faille.Length > 0);
     public ICommand MettreAJourCommande { get; }
     public ICommand ReinstallerCommande { get; }
 
@@ -241,10 +241,11 @@ public sealed class MisesAJourVM : Section
         foreach (var l in lignes.OrderByDescending(l => l.EstUrgente).ThenByDescending(l => l.Faille.Length > 0).ThenBy(l => l.Nom, StringComparer.CurrentCultureIgnoreCase))
             Paquets.Add(l);
         Signaler(nameof(ADesCorrectifs));
-        int correctifs = Paquets.Count(p => p.Faille.Length > 0);
-        Resume = liste.Count == 0
-            ? "Tout est à jour, d'après winget."
-            : $"{Mots.Nombre(liste.Count, "mise à jour disponible", "mises à jour disponibles")}{(correctifs == 0 ? "" : $", dont {Mots.Nombre(correctifs, "corrige", "corrigent")} des failles connues")}. Coche ce que tu veux mettre à jour.";
+        var aFaire = Paquets.Where(p => !p.Paquet.SeMetAJourSeul).ToList();
+        int correctifs = aFaire.Count(p => p.Faille.Length > 0);
+        Resume = aFaire.Count == 0
+            ? liste.Count == 0 ? "Tout est à jour, d'après winget." : "Rien à mettre à jour ici : ce qui reste le fait tout seul."
+            : $"{Mots.Nombre(aFaire.Count, "mise à jour disponible", "mises à jour disponibles")}{(correctifs == 0 ? "" : $", dont {Mots.Nombre(correctifs, "corrige", "corrigent")} des failles connues")}. Coche ce que tu veux mettre à jour.";
     }
 
     private void ToutCocher()

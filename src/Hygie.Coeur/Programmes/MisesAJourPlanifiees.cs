@@ -25,7 +25,7 @@ public static class MisesAJourPlanifiees
         using var passage = PassageMisesAJour.Commencer();
         var faites = new List<string>();
         var echouees = new List<string>();
-        foreach (var p in disponibles.Where(p => p.IdComplet && suivis.Contains(p.Id, StringComparer.OrdinalIgnoreCase)))
+        foreach (var p in disponibles.Where(p => p.ADemander && suivis.Contains(p.Id, StringComparer.OrdinalIgnoreCase)))
         {
             var resultat = await (mettreAJour ?? (id => MisesAJour.MettreAJourAsync(id)))(p.Id);
             (resultat.Reussi ? faites : echouees).Add(p.Nom);
