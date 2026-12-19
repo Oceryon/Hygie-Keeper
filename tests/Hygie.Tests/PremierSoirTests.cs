@@ -153,6 +153,27 @@ public sealed class PremierSoirTests : IDisposable
         Assert.Contains("À installer à la main (identifiant Editeur.Outil)", resultat.Message);
     }
 
+    [Theory]
+    [InlineData("Microsoft.Edge", true)]
+    [InlineData("microsoft.edge", true)]
+    [InlineData("Microsoft.EdgeWebView2Runtime", true)]
+    [InlineData("Microsoft.Edge.Beta", false)]
+    [InlineData("Editeur.Outil", false)]
+    public async Task Edge_se_met_a_jour_seul_et_ne_se_reinstalle_jamais(string id, bool seul)
+    {
+        var paquet = new MiseAJour("Nom", id, "1", "2", "winget");
+        Assert.Equal(seul, paquet.SeMetAJourSeul);
+        Assert.Equal(!seul, paquet.ADemander);
+        Assert.Equal(seul, paquet.Empechement.Length > 0);
+        int commandes = 0;
+        Task<ResultatMiseAJour> Essai() => MisesAJour.ReinstallerAsync(id, null, _ => { commandes++; return Task.FromResult((5, "refus")); }, TimeSpan.Zero);
+        if (seul)
+            await Assert.ThrowsAsync<InvalidOperationException>(Essai);
+        else
+            await Essai();
+        Assert.Equal(seul ? 0 : 1, commandes);
+    }
+
     [Fact]
     public void Un_logiciel_sans_version_n_est_plus_propose_une_fois_pose()
     {

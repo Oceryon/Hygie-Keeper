@@ -104,7 +104,7 @@ internal static class Demonstration
             case MisesAJourVM majs:
                 while (majs.Occupe)
                     await Task.Delay(100);
-                majs.Ranger([.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget")], Securite().Failles!.Touches);
+                majs.Ranger([.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget"), new("Microsoft Edge", "Microsoft.Edge", "128.0", "128.1", "winget")], Securite().Failles!.Touches);
                 majs.Pilotes.MontrerMateriel(PilotesMateriel(), Pannes());
                 MontrerVersions(majs.Pilotes);
                 majs.AnciensPilotes.Montrer(AnciensPilotes());

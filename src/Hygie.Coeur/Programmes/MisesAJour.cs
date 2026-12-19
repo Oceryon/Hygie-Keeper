@@ -10,6 +10,22 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
     /// <summary>winget tronque les colonnes trop longues par « … » : un identifiant tronqué ne se cible pas.</summary>
     public bool IdComplet => !Id.EndsWith('…');
 
+    /// <summary>
+    /// Edge et WebView2 ont leur propre module de mise à jour, et Windows refuse qu'on les désinstalle. winget ne sait pas
+    /// les mettre à jour (son paquet Edge est un MSI, celui de Windows non), et leur version n'arrive que par vagues.
+    /// </summary>
+    public bool SeMetAJourSeul => Id.Equals("Microsoft.Edge", StringComparison.OrdinalIgnoreCase)
+        || Id.Equals("Microsoft.EdgeWebView2Runtime", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>winget peut le mettre à jour si on le lui demande.</summary>
+    public bool ADemander => IdComplet && !SeMetAJourSeul;
+
+    /// <summary>Pourquoi ce paquet ne se coche pas ; vide s'il se coche.</summary>
+    public string Empechement => !IdComplet ? "Identifiant tronqué par winget : à mettre à jour à la main"
+        : !SeMetAJourSeul ? ""
+        : "Se met à jour tout seul, quand Microsoft propose cette version à ton PC : rien à faire."
+            + (Id.Equals("Microsoft.Edge", StringComparison.OrdinalIgnoreCase) ? " Pour vérifier : dans Edge, menu …, Aide et commentaires, À propos de Microsoft Edge." : "");
+
     /// <summary>winget écrit « Unknown » pour un logiciel qui n'a pas déclaré sa version à Windows.</summary>
     public bool VersionConnue => Version.Any(char.IsDigit);
 
@@ -98,6 +114,8 @@ public static partial class MisesAJour
         TimeSpan pause, CancellationToken jeton = default)
     {
         Verifie(id);
+        if (new MiseAJour(id, id, "", "", "").SeMetAJourSeul)
+            throw new InvalidOperationException("Windows refuse qu'on le désinstalle, et il se met à jour tout seul : rien n'a changé.");
         var dossier = Directory.CreateTempSubdirectory("hygie-telechargement-").FullName;
         try
         {

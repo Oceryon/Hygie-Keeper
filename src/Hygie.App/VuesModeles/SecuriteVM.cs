@@ -400,7 +400,7 @@ public sealed class SecuriteVM : Section
 
     private async Task ChercherPaquetsAsync()
     {
-        try { _paquets = await MisesAJour.ListerProposeesAsync(); }
+        try { _paquets = (await MisesAJour.ListerProposeesAsync()).Where(p => !p.SeMetAJourSeul).ToList(); }
         // Sans winget, les conseils restent ceux du site de l'éditeur.
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { Suivi.NoterErreur("winget", e); }
         foreach (var t in Touches)
