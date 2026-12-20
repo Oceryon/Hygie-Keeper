@@ -150,6 +150,12 @@ public sealed class AccueilVM : Section
             if (_affichee)
                 ChargerSupervision();
         };
+        VeilleLogiciels.Change += () =>
+        {
+            ChargerSuggestions();
+            if (_affichee && !Verifie)
+                MontrerDerniere();
+        };
         VerifierCommande = new CommandeAsynchrone(VerifierAsync, () => !Verifie);
         PointDeRestaurationCommande = new Commande(() => MessageOutils = OutilsWindows.CreerPointDeRestauration("Hygie")
             ? "Point de restauration demandé : la fenêtre PowerShell dit s'il a été créé (Windows n'en fait qu'un par 24 h, et seulement si la Protection du système est active)."
@@ -296,12 +302,23 @@ public sealed class AccueilVM : Section
             TitreEtat = "Un coup d'œil ?";
             Verdict = (derniere is null ? "" : $"La dernière vérification date du {derniere.Date:d MMMM}. ")
                 + "Hygie passe en revue disques, matériel, mises à jour (Hygie et Windows compris), nettoyage, démarrage et registre. Rien n'est modifié.";
+            // Les mises à jour se savent sans rien vérifier d'autre.
+            Ranger(Attendues().Where(p => p.Niveau != Niveau.Bon).ToList());
             return;
         }
-        Ranger(derniere.Points);
-        if (VeilleVersion.Disponible is { } nouvelle)
-            Ranger([VerificationGenerale.VersionHygie(nouvelle.Version, Produit.Version)]);
+        // Le nombre de logiciels retenu ce jour-là s'efface devant celui qu'on connaît maintenant.
+        Ranger(derniere.Points.Where(p => !VeilleLogiciels.Connue || p.Page != VerificationGenerale.PageLogiciels).Concat(Attendues()).ToList());
         Conclure(derniere.Date);
+    }
+
+    private static IReadOnlyList<PointVerifie> Attendues()
+    {
+        var points = new List<PointVerifie>();
+        if (VeilleVersion.Disponible is { } nouvelle)
+            points.Add(VerificationGenerale.VersionHygie(nouvelle.Version, Produit.Version));
+        if (VeilleLogiciels.Connue)
+            points.Add(VerificationGenerale.Logiciels(VeilleLogiciels.Liste.Count));
+        return points;
     }
 
     private void Conclure(DateTime date)
@@ -360,22 +377,25 @@ public sealed class AccueilVM : Section
     private void ChargerSuggestions()
     {
         Suggestions.Clear();
-        if (Examen.Dernier() is not { } dernier)
+        var attendues = VeilleLogiciels.Suggestions();
+        var dernier = Examen.Dernier();
+        if (dernier is null && attendues.Count == 0)
         {
             NombreSuggestions = "À voir";
             ResumeSuggestions = "Des décisions à prendre pour garder ce PC propre : vieux téléchargements, programmes oubliés, dossiers qui gonflent.";
             return;
         }
-        var restantes = Reponses.Filtrer(dernier.Suggestions, Preferences.Lire().SuggestionsEcartees, DateTime.Now);
+        var restantes = Reponses.Filtrer([.. attendues, .. dernier?.Suggestions ?? []], Preferences.Lire().SuggestionsEcartees, DateTime.Now);
         foreach (var s in restantes.Take(3))
             Suggestions.Add(new(s.Titre, s.Taille > 0 ? FormatTaille.Texte(s.Taille) : ""));
         NombreSuggestions = restantes.Count == 0 ? "Aucune" : $"{restantes.Count:N0}";
         SuggestionsComptees?.Invoke(restantes.Count);
+        var examen = dernier is null ? "" : $", d'après l'examen du {dernier.Date:d MMMM}";
         ResumeSuggestions = restantes.Count switch
         {
-            0 => $"Rien à proposer, d'après l'examen du {dernier.Date:d MMMM}.",
+            0 => "Rien à proposer" + examen + ".",
             <= 3 => "",
-            _ => $"et {Mots.Nombre(restantes.Count - 3, "autre")}, d'après l'examen du {dernier.Date:d MMMM}.",
+            _ => $"et {Mots.Nombre(restantes.Count - 3, "autre")}{examen}.",
         };
     }
 

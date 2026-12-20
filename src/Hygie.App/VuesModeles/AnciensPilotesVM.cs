@@ -38,7 +38,7 @@ public sealed class AnciensPilotesVM : ObservableObject
 {
     private string _resume = "Lecture du magasin de pilotes…";
     private bool _occupe;
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<AncienPiloteVM> Anciens { get; } = [];
@@ -59,11 +59,10 @@ public sealed class AnciensPilotesVM : ObservableObject
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
     }
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (_occupe || !_lecture.Reprendre())
             return;
-        _charge = true;
         if (Demonstration.Active)
             Montrer(Demonstration.AnciensPilotes());
         else
@@ -91,9 +90,11 @@ public sealed class AnciensPilotesVM : ObservableObject
 
     public void Montrer(IReadOnlyList<AncienPilote> liste)
     {
+        // Une version que l'utilisateur a choisi de garder ne se recoche pas toute seule.
+        var gardees = Anciens.Where(a => !a.EstCoche).Select(a => a.Ancien.Paquet).ToHashSet();
         Anciens.Clear();
         foreach (var a in liste)
-            Anciens.Add(new AncienPiloteVM(a));
+            Anciens.Add(new AncienPiloteVM(a) { EstCoche = !gardees.Contains(a.Paquet) });
         Resume = liste.Count == 0
                 ? "Aucune ancienne version : Windows ne garde que les pilotes en service."
                 : $"{Mots.Nombre(liste.Count, "ancienne version")} remplacée{(liste.Count > 1 ? "s" : "")} par une plus récente, {FormatTaille.Texte(liste.Sum(a => a.Taille))} en tout. "

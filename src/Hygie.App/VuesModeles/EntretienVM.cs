@@ -33,7 +33,7 @@ public sealed class WindowsUpdateVM : ObservableObject
     private string _resume = "Lecture de l'historique de Windows Update…";
     private string _attente = "Clique « Chercher ce qui attend » : Windows Update peut mettre une minute à répondre.";
     private bool _occupe;
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public ObservableCollection<EchecWindowsUpdate> Echecs { get; } = [];
     public ObservableCollection<LigneMiseAJourVM> Historique { get; } = [];
@@ -63,11 +63,10 @@ public sealed class WindowsUpdateVM : ObservableObject
         ReparerCommande = new Commande(Reparer);
     }
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (_occupe || !_lecture.Reprendre())
             return;
-        _charge = true;
         if (Demonstration.Active)
         {
             var (historique, attente) = Demonstration.WindowsUpdate();
@@ -212,7 +211,7 @@ public sealed class PlantagesVM : ObservableObject
     public const int Jours = 30;
     private string _resume = "Lecture des journaux de Windows…";
     private bool _occupe;
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public ObservableCollection<GroupePlantagesVM> Groupes { get; } = [];
     public ICommand ActualiserCommande { get; }
@@ -226,11 +225,10 @@ public sealed class PlantagesVM : ObservableObject
 
     public PlantagesVM() => ActualiserCommande = new CommandeAsynchrone(LireAsync, () => !_occupe);
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (_occupe || !_lecture.Reprendre())
             return;
-        _charge = true;
         if (Demonstration.Active)
             Montrer(Demonstration.Plantages());
         else
@@ -344,7 +342,7 @@ public sealed class ReseauVM : ObservableObject
     private string _resumePartages = "Lecture…";
     private string _resumeWiFi = "Lecture…";
     private bool _assistance;
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<PartageVM> Partages { get; } = [];
@@ -376,11 +374,10 @@ public sealed class ReseauVM : ObservableObject
         FermerAssistanceCommande = new Commande(FermerAssistance, () => Assistance && EstAdmin && !Demonstration.Active);
     }
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (!_lecture.Reprendre())
             return;
-        _charge = true;
         if (Demonstration.Active)
         {
             var (ouvertures, reseaux) = Demonstration.Reseau();
@@ -532,7 +529,7 @@ public sealed class ImprimantesVM : ObservableObject
 {
     private string _resume = "Lecture des imprimantes…";
     private bool _occupe;
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<ImprimanteVM> Liste { get; } = [];
@@ -552,11 +549,10 @@ public sealed class ImprimantesVM : ObservableObject
         DebloquerCommande = new CommandeAsynchrone(DebloquerAsync, () => !_occupe && EstAdmin && !Demonstration.Active);
     }
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (_occupe || !_lecture.Reprendre())
             return;
-        _charge = true;
         if (Demonstration.Active)
             Montrer(Demonstration.Imprimantes());
         else

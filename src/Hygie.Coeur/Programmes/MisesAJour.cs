@@ -17,11 +17,18 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
     public bool SeMetAJourSeul => Id.Equals("Microsoft.Edge", StringComparison.OrdinalIgnoreCase)
         || Id.Equals("Microsoft.EdgeWebView2Runtime", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Discord télécharge ses versions et les pose quand on le rouvre. L'installateur de winget irait dans un autre dossier
+    /// que celui d'où il tourne : Hygie l'annonce, sans l'installer.
+    /// </summary>
+    public bool SInstalleALaReouverture => Id.Equals("Discord.Discord", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>winget peut le mettre à jour si on le lui demande.</summary>
-    public bool ADemander => IdComplet && !SeMetAJourSeul;
+    public bool ADemander => IdComplet && !SeMetAJourSeul && !SInstalleALaReouverture;
 
     /// <summary>Pourquoi ce paquet ne se coche pas ; vide s'il se coche.</summary>
     public string Empechement => !IdComplet ? "Identifiant tronqué par winget : à mettre à jour à la main"
+        : SInstalleALaReouverture ? "Il pose lui-même sa mise à jour : quitte-le (clic droit sur son icône près de l'horloge, Quitter), puis rouvre-le"
         : !SeMetAJourSeul ? ""
         : "Se met à jour tout seul, quand Microsoft propose cette version à ton PC : rien à faire."
             + (Id.Equals("Microsoft.Edge", StringComparison.OrdinalIgnoreCase) ? " Pour vérifier : dans Edge, menu …, Aide et commentaires, À propos de Microsoft Edge." : "");
@@ -70,8 +77,30 @@ public static partial class MisesAJour
 
     public static async Task<IReadOnlyList<MiseAJour>> ListerAsync(CancellationToken jeton = default)
     {
-        var (code, sortie) = await ExecuterAsync($"upgrade --include-unknown {Commune}", jeton);
-        return Interpreter(code, sortie);
+        var depart = DateTime.Now;
+        int processus = 0;
+        var (code, sortie) = await ExecuterAsync($"upgrade --include-unknown {Commune}", jeton, p => processus = p);
+        var liste = Interpreter(code, sortie);
+        return await CompleterAsync(liste, Rattachements.Chercher(processus, depart),
+            id => ExecuterAsync($"list --id \"{Verifie(id)}\" --exact --source winget --upgrade-available --include-unknown {Commune}", jeton));
+    }
+
+    /// <summary>Ajoute ceux dont winget n'a rien dit, faute de savoir quelle fiche choisir. Un échec ici ne doit pas coûter la liste.</summary>
+    internal static async Task<IReadOnlyList<MiseAJour>> CompleterAsync(IReadOnlyList<MiseAJour> liste, IReadOnlyList<string> tus, Func<string, Task<(int Code, string Sortie)>> demander)
+    {
+        var complete = liste.ToList();
+        foreach (var id in tus.Where(id => !liste.Any(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))))
+        {
+            try
+            {
+                var (code, sortie) = await demander(id);
+                complete.AddRange(Interpreter(code, sortie).Where(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))
+                    // Une seule source demandée : winget ne la redit pas.
+                    .Select(p => p with { Source = "winget" }));
+            }
+            catch (InvalidOperationException e) { Systeme.Suivi.NoterErreur("winget", e); }
+        }
+        return complete;
     }
 
     /// <summary>Les mêmes, sans les logiciels que l'utilisateur ne veut plus voir, ni ceux dont on sait qu'ils sont à jour.</summary>
@@ -79,7 +108,32 @@ public static partial class MisesAJour
     {
         var liste = await ListerAsync(jeton);
         var preferences = Systeme.Preferences.Lire();
-        return liste.Where(p => AProposer(p, preferences)).ToList();
+        var proposees = liste.Where(p => AProposer(p, preferences)).ToList();
+        Lecture.Noter();
+        Annoncer(proposees);
+        return proposees;
+    }
+
+    /// <summary>La dernière liste lue, moins ceux qui se mettent à jour seuls ; nulle tant que winget n'a pas répondu.</summary>
+    public static IReadOnlyList<MiseAJour>? Proposees { get; private set; }
+
+    /// <summary>De quand date cette liste, quelle que soit la page qui l'a demandée. Un échec ne compte pas : il se retente.</summary>
+    public static Systeme.Fraicheur Lecture { get; } = new(TimeSpan.FromHours(6));
+
+    /// <summary>Levé après chaque lecture et chaque retrait, dans le fil qui l'a faite.</summary>
+    public static event Action? ProposeesChangees;
+
+    internal static void Annoncer(IEnumerable<MiseAJour> liste)
+    {
+        Proposees = liste.Where(p => !p.SeMetAJourSeul).ToList();
+        ProposeesChangees?.Invoke();
+    }
+
+    /// <summary>Mis à jour ou écarté : il n'attend plus, sans redemander à winget.</summary>
+    public static void Oublier(IReadOnlyList<string> ids)
+    {
+        if (Proposees is { } liste)
+            Annoncer(liste.Where(p => !ids.Contains(p.Id, StringComparer.OrdinalIgnoreCase)));
     }
 
     // Les deux seuls codes non nuls qui veulent dire « rien à mettre à jour » (winget error <code>).
@@ -233,7 +287,7 @@ public static partial class MisesAJour
             .Select(l => l[(l.LastIndexOf('\r') + 1)..].Trim())
             .LastOrDefault(l => l.Length > 1 && !l.All(c => "-\\|/█▒ ".Contains(c))) ?? "";
 
-    private static async Task<(int Code, string Sortie)> ExecuterAsync(string arguments, CancellationToken jeton)
+    private static async Task<(int Code, string Sortie)> ExecuterAsync(string arguments, CancellationToken jeton, Action<int>? lance = null)
     {
         var info = new ProcessStartInfo(Executable(), arguments)
         {
@@ -246,6 +300,7 @@ public static partial class MisesAJour
         };
         long depart = Stopwatch.GetTimestamp();
         using var processus = Process.Start(info) ?? throw new InvalidOperationException("winget n'a pas pu être lancé.");
+        lance?.Invoke(processus.Id);
         var sortie = processus.StandardOutput.ReadToEndAsync(jeton);
         var erreurs = processus.StandardError.ReadToEndAsync(jeton);
         await processus.WaitForExitAsync(jeton);

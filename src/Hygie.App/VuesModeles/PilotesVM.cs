@@ -164,7 +164,8 @@ public sealed class PilotesVM : ObservableObject
     private bool _chercheVersions;
     private bool _installeMateriel;
     private bool _occupe;
-    private bool _charge;
+    // Windows Update met longtemps à répondre, et un pilote ne sort pas toutes les heures.
+    private readonly Fraicheur _lecture = new(TimeSpan.FromHours(6));
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<PiloteVM> Pilotes { get; } = [];
@@ -196,11 +197,10 @@ public sealed class PilotesVM : ObservableObject
         ChercherVersionsCommande = new CommandeAsynchrone(ChercherVersionsAsync, () => !_chercheVersions && !_installeMateriel && Materiel.Count > 0);
     }
 
-    public async void ChargerUneFois()
+    public async void ChargerSiPerime()
     {
-        if (_charge)
+        if (_occupe || _chercheVersions || _installeMateriel || !_lecture.Reprendre())
             return;
-        _charge = true;
         try
         {
             if (Demonstration.Active)

@@ -11,7 +11,8 @@ public sealed class ExtensionsVM : ObservableObject
 {
     private ExtensionNavigateur? _selection;
     private string _resume = "";
-    private bool _occupe, _charge;
+    private readonly Fraicheur _lecture = new();
+    private bool _occupe;
 
     public ObservableCollection<ExtensionNavigateur> Extensions { get; } = [];
     public ICommand ActualiserCommande { get; }
@@ -35,24 +36,27 @@ public sealed class ExtensionsVM : ObservableObject
         private set => Changer(ref _resume, value);
     }
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (!_charge)
+        if (!_occupe && _lecture.EstPerimee)
             _ = ChargerAsync();
     }
 
     private async Task ChargerAsync()
     {
-        _charge = _occupe = true;
+        _lecture.Noter();
+        _occupe = true;
         try { Montrer(Demonstration.Active ? Demonstration.Extensions() : await Task.Run(ExtensionsNavigateur.Lister)); }
         finally { _occupe = false; }
     }
 
     private void Montrer(IReadOnlyList<ExtensionNavigateur> liste)
     {
+        var choisie = Selection;
         Extensions.Clear();
         foreach (var e in liste)
             Extensions.Add(e);
+        Selection = Extensions.FirstOrDefault(e => e == choisie);
         int partout = liste.Count(e => e is { ToutLire: true, Active: true });
         Resume = liste.Count == 0 ? "Aucune extension trouvée."
             : $"{Mots.Nombre(liste.Count, "extension")}, {liste.Count(e => e.Active)} en service."

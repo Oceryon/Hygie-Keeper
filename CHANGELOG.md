@@ -2,6 +2,20 @@
 
 La plus récente en haut. Les versions 0.1 à 1.31 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.31.2 (20/12/2026)
+
+### Ajouté
+
+- Les mises à jour qui attendent se voient sans ouvrir leur page : sur l'Accueil, en tête des Suggestions, et par un nombre à côté de Mises à jour dans le menu. Cela vaut pour Hygie elle-même et pour les logiciels que winget connaît, qu'elle cherche maintenant quatre fois par jour. Rien ne s'installe sans toi, et la recherche se coupe dans Mises à jour, onglet Logiciels.
+- Une mise à jour faite disparaît aussitôt de l'Accueil et des Suggestions. « Ne plus proposer » une version d'Hygie ne fait taire que celle-là.
+
+### Corrigé
+
+- Une nouvelle version d'Hygie trouvée la veille n'était plus annoncée nulle part après une réouverture, jusqu'à la recherche du lendemain. Hygie cherche maintenant à chaque ouverture.
+- Mises à jour, onglet Logiciels : une mise à jour de Discord ou de Brave n'était jamais annoncée. Le catalogue de winget a deux fiches pour chacun (la version normale, et celle pour processeur ARM ou d'essai) ; ne sachant laquelle choisir, winget se tait. Hygie repère ces cas et l'interroge un par un. Discord pose lui-même ses versions quand on le rouvre : Hygie l'annonce et le dit, sans l'installer.
+- Mises à jour, onglet Logiciels : la liste de winget ne se lisait qu'une fois par lancement. Hygie restant allumée des jours, elle finissait par ne plus rien dire de vrai. Elle se relit maintenant quand tu reviens sur la page après une demi-heure, et toute seule si la page reste à l'écran. L'heure de lecture est écrite au-dessus ; ce que tu avais coché le reste. Si winget ne répond pas, la liste précédente reste affichée, et c'est dit.
+- Même défaut, même remède pour les programmes installés, les applications du Store, les extensions, le clic droit, le démarrage, Windows Update, les anciens pilotes, les plantages, le réseau, les imprimantes et les réveils. Les pilotes proposés par Windows Update, longs à chercher, se relisent après six heures.
+
 ## 1.31.1 (19/12/2026)
 
 ### Corrigé

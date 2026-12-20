@@ -251,8 +251,18 @@ public sealed class DemarrageVM : Section
         _ = ChargerAsync();
     }
 
+    private readonly Fraicheur _lecture = new();
+
+    /// <summary>Un programme a pu s'inscrire au démarrage depuis la dernière visite.</summary>
+    public override void Activer()
+    {
+        if (!Chargement && _lecture.EstPerimee)
+            _ = ChargerAsync();
+    }
+
     private async Task ChargerAsync()
     {
+        _lecture.Noter();
         Chargement = true;
         Resume = "Lecture du démarrage…";
         try

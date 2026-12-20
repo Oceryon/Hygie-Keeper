@@ -39,6 +39,8 @@
                     <Border DockPanel.Dock="Bottom" Style="{StaticResource Cadre}" Padding="14,10,4,10" Margin="0,10,0,0" MaxHeight="{Binding ActualHeight, ElementName=Logiciels, Converter={StaticResource HauteurRestante}, ConverterParameter=300}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,0,10,0">
+                            <CheckBox IsChecked="{Binding ChercherSeule}" Style="{StaticResource Interrupteur}" Margin="0,0,0,10" Content="Chercher quatre fois par jour et le dire dans l'Accueil et les Suggestions"
+                                      ToolTip="Rien ne s'installe. Coupé, la liste ne se lit que sur cette page ou par « Tout vérifier »" />
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="Mises à jour du Microsoft Store" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirStoreCommande}"
                                         ToolTip="Le Store met à jour lui-même ses applications ; ce bouton ouvre sa page" />

@@ -320,7 +320,7 @@ public sealed class SecuriteVM : Section
     public override void Activer()
     {
         _affichee = true;
-        Reseau.ChargerUneFois();
+        Reseau.ChargerSiPerime();
         foreach (var r in Reglages)
             r.Rafraichir();
         if (!Demonstration.Active && DateTime.Now - _examine > Validite)
@@ -349,7 +349,7 @@ public sealed class SecuriteVM : Section
             return;
         _charge = Occupe = true;
         // Les réseaux Wi-Fi en alerte entrent dans le nombre du menu : ils se lisent avec l'examen.
-        Reseau.ChargerUneFois();
+        Reseau.ChargerSiPerime();
         if (_examen is null)
             Etat = "Examen de ce PC…";
         try

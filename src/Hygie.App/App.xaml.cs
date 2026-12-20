@@ -150,6 +150,7 @@ public partial class App : Application
         if (!Produit.DonneesDEssai)
         {
             VeilleVersion.Demarrer();
+            VeilleLogiciels.Demarrer();
             VeilleFailles.Demarrer();
         }
         AppliquerZone();
@@ -283,6 +284,7 @@ public partial class App : Application
         _zone?.Dispose();
         Ronde.Arreter();
         VeilleVersion.Arreter();
+        VeilleLogiciels.Arreter();
         VeilleFailles.Arreter();
         _instance?.Dispose();
         Suivi.Fermer($"code {e.ApplicationExitCode}");

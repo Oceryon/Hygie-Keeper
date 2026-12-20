@@ -8,7 +8,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 - **Filtrer** la liste affichée : Ctrl + F.
 - **Relire** la page : F5.
 - **Revenir** à la page précédente : Alt + Gauche.
-- Le nombre à côté de Suggestions dit ce qui attend une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
+- Le nombre à côté de Mises à jour dit combien de logiciels ont une version plus récente, Hygie comprise ; celui de Suggestions, ce qui attend une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
 - Les droits d'Hygie s'affichent sous son nom. Avec des droits ordinaires, ce qui touche tout le PC est grisé, et « Relancer en administrateur » le débloque.
 
 ## Par où commencer
@@ -23,7 +23,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ![Accueil en thème clair](images/accueil-clair.png)
 
-« Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. L'état du PC reste affiché d'une ouverture à l'autre, avec sa date. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
+« Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. L'état du PC reste affiché d'une ouverture à l'autre, avec sa date ; les mises à jour qui attendent s'y montrent même sans rien vérifier. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
 
 ### Suggestions
 
@@ -83,7 +83,7 @@ L'onglet **Clic droit** montre ce que les programmes ajoutent au menu du clic dr
 
 ### Mises à jour
 
-**Logiciels** : ceux que winget connaît. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. Microsoft Edge ne se coche pas : il se met à jour tout seul, parfois quelques jours après que winget annonce la version. « Arrêter après celle-ci » laisse finir l'installation en cours.
+**Logiciels** : ceux que winget connaît. La liste se relit toute seule au bout d'une demi-heure, sans toucher à ce que tu as coché ; l'heure de lecture est écrite au-dessus. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. Microsoft Edge ne se coche pas : il se met à jour tout seul, parfois quelques jours après que winget annonce la version. « Arrêter après celle-ci » laisse finir l'installation en cours.
 
 **Pilotes** : en haut, les pilotes de ton matériel qui ne viennent pas de Windows, avec leur version et la page de téléchargement de leur fabricant ; « Catalogue » ouvre celui de Microsoft Update sur ce matériel. « Chercher les dernières versions » demande la dernière au catalogue de Microsoft et, pour une carte NVIDIA, à NVIDIA ; une version plus récente que la tienne ressort en couleur. AMD et Intel ne laissent pas un programme lire leur site : ouvre leur page, elle a parfois plus récent que le catalogue. Quand le catalogue a plus récent, « Installer » le prend : Hygie vérifie que le fichier est bien celui que Microsoft annonce, crée un point de restauration, et Windows l'installe s'il convient à ton matériel (droits d'administrateur nécessaires). Ce que le Gestionnaire de périphériques signale en erreur apparaît sous la liste, expliqué en mots ; un matériel sans pilote rejoint aussi la liste. En bas, les pilotes que Windows Update propose, avec un point de restauration avant.
 

@@ -138,6 +138,12 @@ public sealed class SuggestionsVM : Section
 
     public SuggestionsVM()
     {
+        // Ce qu'on est en train de cocher ne se décoche pas tout seul : la page se refera à la prochaine visite.
+        VeilleLogiciels.Change += () =>
+        {
+            if (!Suggestions.Any(s => s.Elements.Any(e => e.EstCoche)))
+                Montrer();
+        };
         ExaminerCommande = new CommandeAsynchrone(ExaminerAsync, () => !EnCours);
         ToutReproposerCommande = new Commande(() => Ecarter(Reponses.ToutReproposer));
         ConseilSuivantCommande = new Commande(() =>
@@ -234,7 +240,7 @@ public sealed class SuggestionsVM : Section
             return;
         var ouvertes = Suggestions.Where(s => s.EstOuverte).Select(s => s.Id).ToHashSet();
         var ecartees = Preferences.Lire().SuggestionsEcartees;
-        var restantes = Reponses.Filtrer(_examen.Suggestions, ecartees, DateTime.Now);
+        var restantes = Reponses.Filtrer([.. VeilleLogiciels.Suggestions(), .. _examen.Suggestions], ecartees, DateTime.Now);
         Suggestions.Clear();
         foreach (var s in restantes.Take(Affichees))
             Suggestions.Add(new SuggestionVM(s, this, ouvertes.Contains(s.Id)));

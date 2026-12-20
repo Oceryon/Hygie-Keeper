@@ -34,7 +34,7 @@ public sealed class EntreeClicDroitVM(EntreeClicDroit entree, Func<EntreeClicDro
 public sealed class ClicDroitVM : ObservableObject
 {
     private string _resume = "Lecture…";
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public ObservableCollection<EntreeClicDroitVM> Entrees { get; } = [];
     public ICommand ActualiserCommande { get; }
@@ -47,11 +47,10 @@ public sealed class ClicDroitVM : ObservableObject
 
     public ClicDroitVM() => ActualiserCommande = new CommandeAsynchrone(LireAsync);
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (!_lecture.Reprendre())
             return;
-        _charge = true;
         if (Demonstration.Active)
             Montrer(Demonstration.ClicDroit());
         else
@@ -150,7 +149,7 @@ public sealed class VeilleVM : ObservableObject
 {
     public const int Jours = 30;
     private string _resume = "Lecture…";
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
     public ObservableCollection<AppareilReveilVM> Appareils { get; } = [];
@@ -166,11 +165,10 @@ public sealed class VeilleVM : ObservableObject
 
     public VeilleVM() => ActualiserCommande = new CommandeAsynchrone(LireAsync);
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (!_lecture.Reprendre())
             return;
-        _charge = true;
         if (Demonstration.Active)
         {
             var (appareils, reveils) = Demonstration.Reveils();

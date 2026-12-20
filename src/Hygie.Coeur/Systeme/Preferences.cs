@@ -61,6 +61,9 @@ public sealed class Preferences
 
     public DateTime? DerniereRechercheVersion { get; set; }
 
+    /// <summary>Demander quatre fois par jour à winget quels logiciels ont une version plus récente.</summary>
+    public bool ChercherLogiciels { get; set; } = true;
+
     /// <summary>Dernière version d'Hygie annoncée par une notification : une seule suffit.</summary>
     public string? VersionAnnoncee { get; set; }
 

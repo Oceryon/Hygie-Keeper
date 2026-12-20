@@ -270,11 +270,16 @@ public sealed class ProgrammesVM : Section
         }
     }
 
+    private readonly Fraicheur _lecture = new();
+
     public override void Activer()
     {
-        Store.ChargerUneFois();
-        Extensions.ChargerUneFois();
-        ClicDroit.ChargerUneFois();
+        // Un programme installé ou retiré entre-temps, sans passer par Hygie.
+        if (!Occupe && _lecture.EstPerimee)
+            _ = ChargerAsync();
+        Store.ChargerSiPerime();
+        Extensions.ChargerSiPerime();
+        ClicDroit.ChargerSiPerime();
     }
 
     private void SignalerCoches()
@@ -286,6 +291,7 @@ public sealed class ProgrammesVM : Section
 
     private async Task ChargerAsync()
     {
+        _lecture.Noter();
         Occupe = true;
         try
         {
