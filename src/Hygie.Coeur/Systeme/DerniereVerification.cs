@@ -13,6 +13,12 @@ public sealed record DerniereVerification(DateTime Date, IReadOnlyList<PointVeri
 
     public bool EstAncienne(DateTime maintenant) => maintenant - Date > Validite;
 
+    /// <summary>Au-delà, l'Accueil refait tout en silence : une fois qu'on a vérifié, on n'a plus à y penser.</summary>
+    public static readonly TimeSpan Chaque = TimeSpan.FromHours(20);
+
+    /// <summary>Datée du futur, l'horloge a reculé : elle se refait aussi.</summary>
+    public bool EstARefaire(DateTime maintenant) => maintenant - Date > Chaque || Date > maintenant;
+
     public static DerniereVerification? Lire()
     {
         try

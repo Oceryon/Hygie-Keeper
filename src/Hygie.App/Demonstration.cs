@@ -67,7 +67,7 @@ internal static class Demonstration
             new(TypeElement.Information, "film-de-vacances-brut.mov", $"Là depuis le {maintenant.AddDays(-240):dd/MM/yyyy}", 9 * Go, @"D:\Téléchargements\film-de-vacances-brut.mov"),
             new(TypeElement.Information, "image-disque-test.iso", $"Là depuis le {maintenant.AddDays(-310):dd/MM/yyyy}", 5 * Go, @"D:\Téléchargements\image-disque-test.iso"),
         ]),
-        new("programmes-oublies", "Programmes que tu n'ouvres plus", "Pas ouverts depuis plus de six mois, d'après Windows et Steam. Windows ne voit pas ceux qu'un autre programme lance : vérifie avant de désinstaller.", 3,
+        new("programmes", "Programmes que tu n'ouvres plus", "Pas ouverts depuis plus de six mois, d'après Windows et Steam. Windows ne voit pas ceux qu'un autre programme lance : vérifie avant de désinstaller.", 3,
             new("Voir les programmes", TypeSuite.Page, "Programmes"),
         [
             new(TypeElement.Information, "Atelier Vidéo", "Ouvert pour la dernière fois il y a 11 mois", 3 * Go, "Atelier Vidéo", "1"),
@@ -159,6 +159,8 @@ internal static class Demonstration
         new("c", "1 adresse détournée par le fichier hosts", "serveur-maison.exemple vers 192.168.1.20.",
             "Normal pour un serveur à toi ou un outil de développement. Un site connu dans cette liste mène à une copie piégée.", Chemin: @"C:\Windows\System32\drivers\etc\hosts"),
     ];
+
+    internal static IReadOnlyList<LogicielTouche> Touches => Securite().Failles!.Touches;
 
     private static ExamenSecurite Securite()
     {

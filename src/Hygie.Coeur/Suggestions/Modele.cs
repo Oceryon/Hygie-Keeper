@@ -2,9 +2,9 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Suggestions;
 
-public enum TypeElement { Fichier, Dossier, Programme, Information }
+public enum TypeElement { Fichier, Dossier, Programme, Information, Pilote }
 
-/// <param name="Cible">Chemin du fichier ou du dossier, nom du programme.</param>
+/// <param name="Cible">Chemin du fichier ou du dossier, nom du programme, nom du paquet de pilote (oem12.inf).</param>
 /// <param name="Id">Vide, ou ce qui permet d'écarter cet élément sans écarter toute la suggestion.</param>
 public sealed record ElementSuggestion(TypeElement Type, string Nom, string Detail, long Taille, string Cible, string Id = "");
 
@@ -25,6 +25,14 @@ public sealed record Suggestion(string Id, string Titre, string Raison, int Impo
     /// <summary>Vrai quand les éléments peuvent partir à la Corbeille depuis la page.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Jetable => Id is Examen.Installateurs or Examen.VieuxTelechargements or Examen.RaccourcisCasses;
+
+    /// <summary>La place que ça peut rendre. Un dossier qui a grossi n'est pas forcément à jeter : il ne compte pas.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public long Gain => Jetable || Id is Examen.ProgrammesOublies or Examen.AnciensPilotes ? Taille : 0;
+
+    /// <summary>En dessous de 100 Mo, la place à gagner ne mérite pas d'être annoncée.</summary>
+    public static string GainTexte(IEnumerable<Suggestion> suggestions) =>
+        suggestions.Sum(s => s.Gain) is var gain && gain < 100L << 20 ? "" : $"jusqu'à {FormatTaille.Texte(gain)} à gagner";
 
     /// <summary>Le plus pressé, puis ce qui pèse le plus.</summary>
     public static IEnumerable<Suggestion> Ordonner(IEnumerable<Suggestion> suggestions) =>

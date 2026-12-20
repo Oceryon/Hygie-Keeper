@@ -13,8 +13,8 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ## Par où commencer
 
-1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, protections, failles connues, nettoyage possible, démarrage, registre. « Voir » mène à la page où agir.
-2. **Suggestions** : réponds à chacune. « Dans un mois » la repousse, « Ne plus proposer » la fait taire.
+1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, protections, failles connues, nettoyage possible, démarrage, registre. Le bouton de chaque ligne mène à la page où agir.
+2. **Suggestions** : réponds à chacune. « Dans un mois » la repousse, « Ne plus proposer » la fait taire, « Annuler » défait ta dernière réponse.
 3. **Réglages**, onglet Nettoyage : choisis un jour et une heure, Hygie s'occupe du reste chaque semaine.
 
 ## Les pages
@@ -23,7 +23,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ![Accueil en thème clair](images/accueil-clair.png)
 
-« Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. L'état du PC reste affiché d'une ouverture à l'autre, avec sa date ; les mises à jour qui attendent s'y montrent même sans rien vérifier. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
+« Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. Après une première fois, Hygie refait le tour toute seule chaque jour ; l'état du PC reste affiché d'une ouverture à l'autre, avec sa date ; les mises à jour qui attendent s'y montrent même sans rien vérifier. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
 
 ### Suggestions
 

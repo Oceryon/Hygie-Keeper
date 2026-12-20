@@ -11,10 +11,12 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <DataTemplate x:Key="Ligne">
-            <DockPanel Margin="0,7,0,0">
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Style="{StaticResource Discret}" Margin="12,0,0,0" />
-                <TextBlock Text="{Binding Titre}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
-            </DockPanel>
+            <Button Style="{StaticResource BoutonNu}" HorizontalContentAlignment="Stretch" Padding="8,5" Margin="-8,2,-8,0" Command="{Binding Commande}" AutomationProperties.Name="{Binding}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Style="{StaticResource Discret}" Margin="12,0,0,0" />
+                    <TextBlock Text="{Binding Titre}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                </DockPanel>
+            </Button>
         </DataTemplate>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -83,7 +85,7 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <Button DockPanel.Dock="Right" Content="Voir" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding VoirCommande}" />
+                                        <Button DockPanel.Dock="Right" Content="{Binding Geste}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding VoirCommande}" AutomationProperties.Name="{Binding GesteComplet}" />
                                         <TextBlock DockPanel.Dock="Left" Text="{Binding Sujet}" Width="150" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                                         <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                                     </DockPanel>
@@ -143,7 +145,7 @@
                             <TextBlock Text="Suggestions" Style="{StaticResource Discret}" />
                         </StackPanel>
                         <TextBlock Text="{Binding NombreSuggestions}" Style="{StaticResource ChiffreTuile}" />
-                        <TextBlock Text="à décider" Style="{StaticResource Petit}" />
+                        <TextBlock Text="{Binding GainSuggestions}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
                 <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSupervisionCommande}">

@@ -242,7 +242,7 @@ public sealed class MisesAJourVM : Section
         try
         {
             var liste = await MisesAJour.ListerProposeesAsync();
-            Ranger(liste, await Task.Run(Touches));
+            Ranger(liste, await Task.Run(VeilleLogiciels.Touches));
             Resume += $" Liste lue à {DateTime.Now:HH:mm}.";
             Retrouver();
             _echec = false;
@@ -253,15 +253,6 @@ public sealed class MisesAJourVM : Section
             Resume = e.Message + (Paquets.Count == 0 ? "" : " La liste affichée est la précédente.");
         }
         finally { Occupe = false; }
-    }
-
-    /// <summary>Ce que la page Sécurité sait, si sa base a été prise ; ses réponses « Ignorer » comptent aussi.</summary>
-    private static IReadOnlyList<LogicielTouche> Touches()
-    {
-        var source = new BaseFailles();
-        try { return source.Etat() is null ? [] : EcartsSecurite.Filtrer(ExamenFailles.Examiner(source).Touches, Preferences.Lire()); }
-        // Sans elle, la liste reste bonne.
-        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException) { Suivi.NoterErreur("failles", e); return []; }
     }
 
     /// <summary>Celles qui corrigent une faille d'abord.</summary>

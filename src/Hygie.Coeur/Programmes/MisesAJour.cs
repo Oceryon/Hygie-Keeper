@@ -33,6 +33,9 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
         : "Se met à jour tout seul, quand Microsoft propose cette version à ton PC : rien à faire."
             + (Id.Equals("Microsoft.Edge", StringComparison.OrdinalIgnoreCase) ? " Pour vérifier : dans Edge, menu …, Aide et commentaires, À propos de Microsoft Edge." : "");
 
+    /// <summary>Vrai si cette version ferme au moins une faille connue de celle qui est installée.</summary>
+    public bool Corrige(IReadOnlyList<Securite.LogicielTouche> touches) => touches.FirstOrDefault(t => Designe(t.Nom))?.Corrigees(Disponible) > 0;
+
     /// <summary>winget écrit « Unknown » pour un logiciel qui n'a pas déclaré sa version à Windows.</summary>
     public bool VersionConnue => Version.Any(char.IsDigit);
 

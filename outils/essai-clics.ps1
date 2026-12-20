@@ -76,6 +76,9 @@ try {
     Invoke-Bouton (Find-Element $f 'Ne plus proposer')
     $e = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SuggestionsEcartees
     Write-Verdict "« Ne plus proposer » : $(@($e.PSObject.Properties).Count) écartées, dont une pour toujours" (@($e.PSObject.Properties | Where-Object { $null -eq $_.Value }).Count -eq 1)
+    Invoke-Bouton (Find-Element $f 'Annuler cette réponse')
+    $e = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).SuggestionsEcartees
+    Write-Verdict "« Annuler » défait la dernière réponse, et elle seule" (@($e.PSObject.Properties).Count -eq 1 -and @($e.PSObject.Properties)[0].Name -eq $premier.Name)
     Invoke-Bouton (Find-Element $f 'Compris')
     $c = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).ConseilsCompris
     Write-Verdict "« Compris » : $($c -join ', ')" (@($c).Count -eq 1)
