@@ -1,6 +1,27 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.31 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.32 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.32.0 (20/12/2026)
+
+L'Accueil se tient à jour tout seul ; les Suggestions se défont, et disent ce qu'elles rapportent.
+
+### Ajouté
+
+- Accueil : une fois « Tout vérifier » lancé, Hygie refait le tour chaque jour en silence, suggestions comprises. L'état affiché est celui du jour, sans avoir à y penser. Rien n'est modifié.
+- Accueil : les suggestions et les événements se cliquent. Une suggestion s'ouvre dépliée sur sa page.
+- Accueil et Suggestions : la place à gagner en tout. Les dossiers qui ont grossi n'y comptent pas, ils ne sont pas forcément à jeter.
+- Accueil et Suggestions : les logiciels dont la nouvelle version corrige une faille connue sont nommés et passent devant, si la base de la page Sécurité a été prise.
+- Suggestions : « Annuler » défait la dernière réponse. Jusqu'ici, il fallait tout reproposer.
+- Suggestions : les anciens pilotes gardés par Windows, quand ils pèsent plus d'un gigaoctet (droits d'administrateur nécessaires).
+
+### Changé
+
+- Accueil : chaque bouton dit ce qu'il fait (« Nettoyer », « Choisir », « Corriger ») au lieu de « Voir ». Le bloc Suggestions ne répète plus les mises à jour déjà annoncées en haut.
+
+### Corrigé
+
+- Une suggestion réglée (PC redémarré, nettoyage planifié, fichier jeté) restait comptée sur l'Accueil jusqu'à l'examen suivant.
 
 ## 1.31.2 (20/12/2026)
 

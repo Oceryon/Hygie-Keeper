@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using Hygie.Coeur.Programmes;
+using Hygie.Coeur.Securite;
 using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Systeme;
 
@@ -25,7 +26,41 @@ internal static class VeilleLogiciels
     /// <summary>Levé dans le fil de la fenêtre quand la liste ou la version d'Hygie change.</summary>
     public static event Action? Change;
 
-    public static IReadOnlyList<Suggestion> Suggestions() => MisesAJourAttendues.Donner(VeilleVersion.Disponible?.Version, Produit.Version, Liste);
+    private static IReadOnlySet<string> _correctifs = new HashSet<string>();
+
+    /// <summary>Identifiants de ceux qui ferment une faille connue ; vide tant que la base de failles n'a pas été prise.</summary>
+    private static IReadOnlySet<string> Correctifs => Demonstration.Active ? Corriges(Demonstration.Logiciels, Demonstration.Touches) : _correctifs;
+
+    public static IReadOnlyList<Suggestion> Suggestions() => MisesAJourAttendues.Donner(VeilleVersion.Disponible?.Version, Produit.Version, Liste, Correctifs);
+
+    /// <summary>La ligne de l'Accueil.</summary>
+    public static PointVerifie Point => VerificationGenerale.Logiciels(Liste.Count, Liste.Count(l => Correctifs.Contains(l.Id)));
+
+    private static IReadOnlySet<string> Corriges(IReadOnlyList<MiseAJour> liste, IReadOnlyList<LogicielTouche> touches) =>
+        liste.Where(l => l.Corrige(touches)).Select(l => l.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>La liste d'abord, aussitôt ; puis ce que la page Sécurité en sait, plus long à lire.</summary>
+    private static async Task AnnoncerAsync()
+    {
+        Change?.Invoke();
+        var liste = Liste;
+        if (Demonstration.Active || liste.Count == 0)
+            return;
+        var corriges = await Task.Run(() => Corriges(liste, Touches()));
+        if (!ReferenceEquals(liste, Liste) || _correctifs.SetEquals(corriges))
+            return;
+        _correctifs = corriges;
+        Change?.Invoke();
+    }
+
+    /// <summary>Ce que la page Sécurité sait, si sa base a été prise ; ses réponses « Ignorer » comptent aussi.</summary>
+    internal static IReadOnlyList<LogicielTouche> Touches()
+    {
+        var source = new BaseFailles();
+        try { return source.Etat() is null ? [] : EcartsSecurite.Filtrer(ExamenFailles.Examiner(source).Touches, Preferences.Lire()); }
+        // Sans elle, la liste reste bonne.
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException) { Suivi.NoterErreur("failles", e); return []; }
+    }
 
     /// <summary>Ce qui attend en tout, Hygie comprise.</summary>
     public static int Nombre => Liste.Count + (VeilleVersion.Disponible is null ? 0 : 1);
@@ -33,7 +68,7 @@ internal static class VeilleLogiciels
     /// <summary>La liste vient de la page Mises à jour, de « Tout vérifier », de la Sécurité ou d'ici : chaque lecture compte.</summary>
     static VeilleLogiciels()
     {
-        MisesAJour.ProposeesChangees += () => Application.Current?.Dispatcher.BeginInvoke(() => Change?.Invoke());
+        MisesAJour.ProposeesChangees += () => Application.Current?.Dispatcher.BeginInvoke(() => _ = AnnoncerAsync());
         VeilleVersion.Change += () => Change?.Invoke();
         // Un logiciel s'est mis à jour sans passer par Hygie : l'annonce ne doit pas rester jusqu'à la prochaine lecture.
         Ronde.Change += () =>

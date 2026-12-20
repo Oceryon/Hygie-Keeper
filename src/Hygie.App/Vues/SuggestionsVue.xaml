@@ -20,10 +20,17 @@
             <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" Margin="0,0,0,14" Foreground="{DynamicResource Alerte}"
                        Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
 
+            <Border Style="{StaticResource Cadre}" Background="{DynamicResource Piste}" Padding="16,8" Margin="0,0,0,12" Visibility="{Binding Reponse, Converter={StaticResource SiTexte}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Annuler" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding AnnulerCommande}" AutomationProperties.Name="Annuler cette réponse" />
+                    <TextBlock Text="{Binding Reponse}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+                </DockPanel>
+            </Border>
+
             <ItemsControl ItemsSource="{Binding Suggestions}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="0,0,0,12">
+                        <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="0,0,0,12" Loaded="Carte_Loaded">
                             <StackPanel>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Compte}" FontSize="15" FontWeight="SemiBold" Margin="12,0,0,0" Foreground="{DynamicResource Accent}" />

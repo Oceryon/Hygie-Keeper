@@ -8,6 +8,7 @@ using System.Text.Json;
 using Microsoft.Win32;
 using Hygie.Coeur.Demarrage;
 using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Pilotes;
 using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
@@ -34,6 +35,13 @@ public static class Examen
     internal const string Installateurs = "installateurs";
     internal const string VieuxTelechargements = "telechargements";
     internal const string RaccourcisCasses = "raccourcis";
+    internal const string ProgrammesOublies = "programmes";
+    internal const string AnciensPilotes = "anciens-pilotes";
+
+    /// <summary>Au-delà, garder les vieilles versions d'un pilote coûte plus que cela ne protège.</summary>
+    internal const long PilotesMinimal = 1L << 30;
+
+    private static readonly SemaphoreSlim Verrou = new(1);
 
     private static readonly string[] ExtensionsInstallateur = [".exe", ".msi", ".msix", ".msixbundle", ".appx", ".appxbundle"];
 
@@ -48,6 +56,14 @@ public static class Examen
 
     /// <summary>L'échec d'un constat n'arrête pas les autres : il devient une note.</summary>
     public static async Task<ResultatExamen> ExecuterAsync(CancellationToken jeton)
+    {
+        // L'Accueil en lance un par jour : il ne doit pas croiser celui de la page.
+        await Verrou.WaitAsync(jeton);
+        try { return await ToutExaminerAsync(jeton); }
+        finally { Verrou.Release(); }
+    }
+
+    private static async Task<ResultatExamen> ToutExaminerAsync(CancellationToken jeton)
     {
         var maintenant = DateTime.Now;
         var notes = new List<string>();
@@ -65,9 +81,12 @@ public static class Examen
         }.ToList();
         // Windows ne livre la liste des points de restauration qu'en administrateur.
         if (Privileges.EstAdministrateur())
+        {
             examens.Add(("Point de restauration", () => Restauration(PointDeRestauration.Dernier(), maintenant)));
+            examens.Add(("Anciens pilotes", () => Pilotes(Hygie.Coeur.Pilotes.AnciensPilotes.ChercherAsync(jeton).GetAwaiter().GetResult())));
+        }
         else
-            notes.Add("Points de restauration et programmes lents au démarrage : Windows ne les livre qu'en administrateur.");
+            notes.Add("Points de restauration, anciens pilotes et programmes lents au démarrage : Windows ne les livre qu'en administrateur.");
 
         var trouvees = await Task.WhenAll(examens.Select(x => Task.Run(() =>
         {
@@ -85,11 +104,28 @@ public static class Examen
         return resultat;
     }
 
-    /// <summary>Retire du dernier examen ce qui a disparu depuis : fichier jeté, programme désinstallé.</summary>
+    /// <summary>Retire du dernier examen ce qui est réglé depuis : fichier jeté, programme désinstallé, PC redémarré, nettoyage planifié.</summary>
     public static ResultatExamen Actualiser(ResultatExamen examen)
     {
         var installes = new InventaireProgrammes(SourcesProgrammes.Systeme()).ListerTout().Select(IdProgramme).ToHashSet();
-        return Actualiser(examen, installes);
+        var reglees = new HashSet<string>();
+        void Revoir(string id, Func<IEnumerable<Suggestion>> constat)
+        {
+            if (!examen.Suggestions.Any(s => s.Id == id))
+                return;
+            try
+            {
+                if (!constat().Any())
+                    reglees.Add(id);
+            }
+            // Dans le doute, la suggestion reste.
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException or COMException or InvalidOperationException) { }
+        }
+        Revoir("redemarrage", () => Redemarrage(TimeSpan.FromMilliseconds(Environment.TickCount64), RedemarrageAttendu()));
+        Revoir("automatisme", () => Automatisme(NettoyagePlanifie.Lire() is not null, AssistantDeStockageActif(Registry.CurrentUser)));
+        Revoir("sauvegarde", () => Sauvegarde(HistoriqueDesFichiersActif()));
+        var actualise = Actualiser(examen, installes);
+        return actualise with { Suggestions = actualise.Suggestions.Where(s => !reglees.Contains(s.Id)).ToList() };
     }
 
     internal static ResultatExamen Actualiser(ResultatExamen examen, IReadOnlySet<string> installes)
@@ -99,6 +135,7 @@ public static class Examen
             TypeElement.Fichier => File.Exists(e.Cible),
             TypeElement.Dossier => Directory.Exists(e.Cible),
             TypeElement.Programme => installes.Contains(e.Id),
+            TypeElement.Pilote => File.Exists(Path.Combine(DossierPilotes, Path.GetFileName(e.Cible))),
             _ => true,
         };
         return examen with
@@ -109,6 +146,9 @@ public static class Examen
                 .Select(x => x.Apres).ToList(),
         };
     }
+
+    /// <summary>Windows y garde une copie du .inf de chaque paquet, et l'efface avec lui.</summary>
+    internal static string DossierPilotes { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "INF");
 
     internal static string IdProgramme(ProgrammeInstalle p) => $"programme:{p.Portee}:{p.CleRegistre}";
 
@@ -335,9 +375,22 @@ public static class Examen
                 IdProgramme(p)));
         }
         if (elements.Count > 0)
-            yield return new Suggestion("programmes", "Programmes que tu n'ouvres plus",
+            yield return new Suggestion(ProgrammesOublies, "Programmes que tu n'ouvres plus",
                 "Pas ouverts depuis plus de six mois, d'après Windows et Steam. Windows ne voit pas ceux qu'un autre programme lance : vérifie avant de désinstaller.",
                 Suggestion.ImportanceDe(elements.Sum(e => e.Taille)), null, elements.OrderByDescending(e => e.Taille).ToList());
+    }
+
+    // --- Anciens pilotes ---
+
+    internal static IEnumerable<Suggestion> Pilotes(IReadOnlyList<AncienPilote> anciens)
+    {
+        long taille = anciens.Sum(a => a.Taille);
+        if (taille >= PilotesMinimal)
+            yield return new Suggestion(AnciensPilotes, "Anciens pilotes gardés par Windows",
+                "Une version plus récente les remplace et aucun appareil ne s'en sert. Garde la dernière d'avant si le pilote actuel te joue des tours.",
+                Suggestion.ImportanceDe(taille), new Suite("Choisir", TypeSuite.Page, "Mises à jour › Anciens pilotes"),
+                anciens.OrderByDescending(a => a.Taille).Take(8).Select(a => new ElementSuggestion(TypeElement.Pilote, $"{a.Paquet.Fournisseur} {a.Paquet.Version}".Trim(),
+                    $"{a.Paquet.Classe}, remplacé par {a.Remplacant.Version}", a.Taille, a.Paquet.Publie)).ToList());
     }
 
     // --- Dossiers qui grossissent ---

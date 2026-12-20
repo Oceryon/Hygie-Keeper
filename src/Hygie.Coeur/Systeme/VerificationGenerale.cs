@@ -12,7 +12,20 @@ using Hygie.Coeur.Surveillance;
 namespace Hygie.Coeur.Systeme;
 
 /// <summary><paramref name="Page"/> : titre de la page d'Hygie où agir.</summary>
-public sealed record PointVerifie(string Sujet, string Detail, Niveau Niveau, string Page);
+public sealed record PointVerifie(string Sujet, string Detail, Niveau Niveau, string Page)
+{
+    /// <summary>Ce que fait le bouton, dit par lui : « Voir » partout ne dit pas ce qui attend derrière.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Geste => Detail.StartsWith(VerificationGenerale.NonVerifie, StringComparison.Ordinal) ? "Voir" : Page switch
+    {
+        "Nettoyage" or "Registre" => "Nettoyer",
+        "Espace disque" => "Faire de la place",
+        VerificationGenerale.PageLogiciels => "Choisir",
+        VerificationGenerale.PageHygie => "Mettre à jour",
+        "Sécurité › Protections" => "Corriger",
+        _ => "Voir",
+    };
+}
 
 public sealed record Verification(string Sujet, string Page, Func<CancellationToken, Task<IReadOnlyList<PointVerifie>>> Examiner);
 
@@ -54,7 +67,7 @@ public static class VerificationGenerale
                 or InvalidOperationException or System.ComponentModel.Win32Exception or System.Security.SecurityException
                 or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or ErreurMiseAJour or HttpRequestException)
             {
-                points = [new PointVerifie(v.Sujet, $"Non vérifié : {e.Message.Trim()}", Niveau.Information, v.Page)];
+                points = [new PointVerifie(v.Sujet, $"{NonVerifie} : {e.Message.Trim()}", Niveau.Information, v.Page)];
             }
             Suivi.NoterDuree("vérification", $"{v.Sujet} : {string.Join(" ; ", points.Select(p => p.Detail))}", depart, 15);
             recu(points);
@@ -76,9 +89,12 @@ public static class VerificationGenerale
         ? [new PointVerifie("Place libre", $"Plus de {seuil} % libres sur chaque lecteur.", Niveau.Bon, "Espace disque")]
         : pleins.Select(d => new PointVerifie("Place libre", $"{d.Nom} : {FormatTaille.Texte(d.Libre)} libres sur {FormatTaille.Texte(d.Total)}.", Niveau.Alerte, "Espace disque")).ToList();
 
-    public static PointVerifie Logiciels(int nombre) => nombre == 0
+    /// <param name="correctifs">Combien de ces mises à jour ferment une faille connue.</param>
+    public static PointVerifie Logiciels(int nombre, int correctifs = 0) => nombre == 0
         ? new("Mises à jour", "Logiciels à jour, d'après winget.", Niveau.Bon, PageLogiciels)
-        : new("Mises à jour", $"{Mots.Nombre(nombre, "logiciel a une version plus récente", "logiciels ont une version plus récente")}.", Niveau.Information, PageLogiciels);
+        : new("Mises à jour", $"{Mots.Nombre(nombre, "logiciel a une version plus récente", "logiciels ont une version plus récente")}{(correctifs == 0 ? "" : $", dont {Mots.Nombre(correctifs, "corrige", "corrigent")} une faille connue")}.", Niveau.Information, PageLogiciels);
+
+    internal const string NonVerifie = "Non vérifié";
 
     public const string PageLogiciels = "Mises à jour", PageWindowsUpdate = "Mises à jour › Windows Update", PageHygie = "Mises à jour › Hygie Keeper";
 

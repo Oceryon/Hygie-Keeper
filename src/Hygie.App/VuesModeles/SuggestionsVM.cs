@@ -26,7 +26,7 @@ public sealed class ElementSuggestionVM : ObservableObject
             _ => ("", () => { }),
         };
         ActionCommande = new Commande(action);
-        GarderCommande = new Commande(() => parent.Page.Ecarter(() => Reponses.Jamais(element.Id)));
+        GarderCommande = new Commande(() => parent.Page.Ecarter(() => Reponses.Jamais(element.Id), $"« {element.Nom} » : gardé, Hygie n'en parlera plus."));
     }
 
     public ElementSuggestion Element { get; }
@@ -59,12 +59,15 @@ public sealed class SuggestionVM : ObservableObject
         Elements = suggestion.Elements.Select(e => new ElementSuggestionVM(e, this)).ToList();
         AgirCommande = new Commande(Agir);
         BasculerCommande = new Commande(() => EstOuverte = !EstOuverte);
-        PlusTardCommande = new Commande(() => page.Ecarter(() => Reponses.PlusTard(suggestion.Id, DateTime.Now)));
-        JamaisCommande = new Commande(() => page.Ecarter(() => Reponses.Jamais(suggestion.Id)));
+        PlusTardCommande = new Commande(() => page.Ecarter(() => Reponses.PlusTard(suggestion.Id, DateTime.Now), $"« {suggestion.Titre} » reviendra le {DateTime.Now.AddMonths(1):d MMMM}, si c'est encore vrai."));
+        JamaisCommande = new Commande(() => page.Ecarter(() => Reponses.Jamais(suggestion.Id), $"« {suggestion.Titre} » ne sera plus proposé."));
         CorbeilleCommande = new Commande(Jeter, () => Elements.Any(e => e.EstCoche));
     }
 
     public SuggestionsVM Page { get; }
+
+    /// <summary>On vient de l'Accueil pour elle : la page défile jusqu'à elle.</summary>
+    public bool EstDemandee { get; init; }
     public string Id => _suggestion.Id;
     public string Titre => _suggestion.Titre;
     public string Raison => _suggestion.Raison;
@@ -135,6 +138,9 @@ public sealed class SuggestionsVM : Section
     private Conseil? _conseil;
     private int _decalage;
     private bool _aDesEcartees;
+    private string _reponse = "";
+    private string? _demandee;
+    private Dictionary<string, DateTime?> _avant = [];
 
     public SuggestionsVM()
     {
@@ -145,7 +151,13 @@ public sealed class SuggestionsVM : Section
                 Montrer();
         };
         ExaminerCommande = new CommandeAsynchrone(ExaminerAsync, () => !EnCours);
-        ToutReproposerCommande = new Commande(() => Ecarter(Reponses.ToutReproposer));
+        ToutReproposerCommande = new Commande(() => Ecarter(Reponses.ToutReproposer, "Tout est de nouveau proposé."));
+        AnnulerCommande = new Commande(() =>
+        {
+            Regler(() => Preferences.Modifier(p => p.SuggestionsEcartees = _avant));
+            Reponse = "";
+            Montrer();
+        });
         ConseilSuivantCommande = new Commande(() =>
         {
             _decalage++;
@@ -166,6 +178,16 @@ public sealed class SuggestionsVM : Section
     public ObservableCollection<SuggestionVM> Suggestions { get; } = [];
     public ICommand ExaminerCommande { get; }
     public ICommand ToutReproposerCommande { get; }
+
+    /// <summary>Défait la dernière réponse, et elle seule.</summary>
+    public ICommand AnnulerCommande { get; }
+
+    /// <summary>Ce que la dernière réponse a changé ; vide, il n'y a rien à annuler.</summary>
+    public string Reponse
+    {
+        get => _reponse;
+        private set => Changer(ref _reponse, value);
+    }
     public ICommand ConseilSuivantCommande { get; }
     public ICommand ConseilComprisCommande { get; }
 
@@ -202,12 +224,22 @@ public sealed class SuggestionsVM : Section
     public string ConseilTitre => _conseil?.Titre ?? "";
     public string ConseilRaison => _conseil?.Raison ?? "";
 
+    /// <summary>Déplie cette suggestion et y mène.</summary>
+    public void Ouvrir(string id)
+    {
+        _demandee = id;
+        Montrer();
+    }
+
     public override void Activer()
     {
+        Reponse = "";
         ChoisirConseil();
         if (EnCours)
             return;
-        _examen ??= Examen.Dernier();
+        // L'Accueil a pu en faire un plus récent.
+        if (Examen.Dernier() is { } dernier && (_examen is null || dernier.Date > _examen.Date))
+            _examen = dernier;
         if (_examen is null || DateTime.Now - _examen.Date > TimeSpan.FromDays(1))
             ExaminerCommande.Execute(null);
         else
@@ -216,6 +248,12 @@ public sealed class SuggestionsVM : Section
 
     private async Task ActualiserAsync()
     {
+        // Les images de la documentation montrent un PC inventé.
+        if (Demonstration.Active)
+        {
+            Montrer();
+            return;
+        }
         var examen = _examen!;
         var actualise = await Task.Run(() => Examen.Actualiser(examen));
         // Un nouvel examen a pu finir entre-temps : il est plus juste.
@@ -243,32 +281,37 @@ public sealed class SuggestionsVM : Section
         var restantes = Reponses.Filtrer([.. VeilleLogiciels.Suggestions(), .. _examen.Suggestions], ecartees, DateTime.Now);
         Suggestions.Clear();
         foreach (var s in restantes.Take(Affichees))
-            Suggestions.Add(new SuggestionVM(s, this, ouvertes.Contains(s.Id)));
+            Suggestions.Add(new SuggestionVM(s, this, ouvertes.Contains(s.Id) || s.Id == _demandee) { EstDemandee = s.Id == _demandee });
+        _demandee = null;
         int autres = restantes.Count - Suggestions.Count;
         Compte = restantes.Count == 0 ? "" : $"{restantes.Count}";
         Resume = (restantes.Count == 0 ? "Rien à proposer pour l'instant." : autres > 0 ? $"Les {Affichees} plus utiles ; {Mots.Nombre(autres, "autre viendra ensuite", "autres viendront ensuite")}." : "De la plus utile à la moins pressée.")
+            + (Suggestion.GainTexte(restantes) is { Length: > 0 } gain ? $" {char.ToUpper(gain[0])}{gain[1..]}." : "")
             + $" Examiné le {_examen.Date:dd/MM/yyyy à HH:mm}.";
         Notes = string.Join("\n", _examen.Notes);
         ADesEcartees = ecartees.Keys.Any(id => Reponses.EstEcartee(ecartees, id, DateTime.Now));
         CommandManager.InvalidateRequerySuggested();
     }
 
-    internal void Ecarter(Action reponse)
+    internal void Ecarter(Action reponse, string message)
     {
-        Regler(reponse);
+        _avant = new(Preferences.Lire().SuggestionsEcartees);
+        Reponse = Regler(reponse) ? message : "";
         Montrer();
     }
 
-    private void Regler(Action changement)
+    private bool Regler(Action changement)
     {
         try
         {
             changement();
             Erreur = "";
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Erreur = $"Ta réponse n'a pas pu être enregistrée : {e.Message.Trim()}";
+            return false;
         }
     }
 
