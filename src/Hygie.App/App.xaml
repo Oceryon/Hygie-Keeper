@@ -18,6 +18,7 @@
             <DataTemplate DataType="{x:Type vm:SupervisionVM}"><vues:SupervisionVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SecuriteVM}"><vues:SecuriteVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ProtectionVM}"><vues:ProtectionVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:InternetVM}"><vues:InternetVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SauvegardeFichiersVM}"><vues:SauvegardeFichiersVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:HistoriqueVM}"><vues:HistoriqueVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ReglagesVM}"><vues:ReglagesVue /></DataTemplate>

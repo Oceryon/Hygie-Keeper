@@ -149,6 +149,17 @@ Le premier passage prend ses repères en silence. Les premiers jours, elle appre
 
 L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de passages, et Hygie en reprend les coupures. « Copier le relevé » en fait une liste datée à la seconde, à joindre à une réclamation ; le nom du réseau n'y figure pas. Un câble débranché ou un PC éteint ne comptent pas comme une panne.
 
+### Internet
+
+![Page Internet](images/internet.png)
+
+- **Test de débit** : seulement quand tu cliques, une trentaine de secondes. Descente, montée, latence et sa variation, et la latence « ligne pleine », mesurée pendant le téléchargement : c'est elle qui fait hacher un appel quand quelqu'un télécharge. Le test échange des données sans signification avec Cloudflare, qui voit l'adresse de ta box, et rien d'autre. Les tests passés restent, pour comparer.
+- **Qui s'en est servi** : ce que chaque programme a reçu et envoyé, sur 24 heures, 7 ou 30 jours, d'après le compte de Windows. Pour les gros consommateurs connus, la page dit où se trouve leur limite.
+- **Mises à jour de Windows** : Windows peut envoyer des morceaux de ses mises à jour à d'autres PC. Vers les PC de la maison, c'est utile ; vers des inconnus sur Internet, c'est de la montée prise sur ta ligne. Un bouton garde le partage à la maison (en administrateur), un autre ouvre le plafond de débit des Paramètres.
+- **Antenne Starlink** : la part du ciel vue masquée, la latence et les pertes, quand Hygie la connaît.
+
+Pas d'« accélérateur » : les réglages de TCP, de Nagle ou de la « bande passante réservée » ne font rien gagner sur une connexion actuelle.
+
 ### Sauvegarde
 
 ![Page Sauvegarde](images/sauvegarde.png)

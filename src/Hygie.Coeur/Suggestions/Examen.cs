@@ -78,6 +78,8 @@ public static class Examen
             ("Démarrage", Demarrage),
             ("Nettoyage automatique", () => Automatisme(NettoyagePlanifie.Lire() is not null, AssistantDeStockageActif(Registry.CurrentUser))),
             ("Sauvegarde", () => Sauvegarde(HistoriqueDesFichiersActif() || Preferences.Lire().Sauvegarde is { EstChoisie: true })),
+            ("Partage des mises à jour", () => PartageMisesAJour(Hygie.Coeur.Reseau.Distribution.Lire())),
+            ("Antenne Starlink", () => Obstruction(Hygie.Coeur.Surveillance.AntenneStarlink.EstConnue ? LireAntenne() : null)),
         }.ToList();
         // Windows ne livre la liste des points de restauration qu'en administrateur.
         if (Privileges.EstAdministrateur())
@@ -484,6 +486,30 @@ public static class Examen
             yield return new Suggestion("sauvegarde", "Pas de sauvegarde automatique reconnue",
                 "Hygie peut copier tes dossiers personnels sur un autre disque et les tenir à jour toute seule. Elle reconnaît aussi l'Historique des fichiers de Windows ; si tu copies déjà tes fichiers ailleurs, réponds « Ne plus proposer ».",
                 1, new Suite("Choisir un disque", TypeSuite.Page, "Sauvegarde"), []);
+    }
+
+    /// <summary>Plus d'un gigaoctet envoyé ce mois-ci à des PC inconnus : de la montée prise sur la ligne, pour rien.</summary>
+    internal static IEnumerable<Suggestion> PartageMisesAJour(Hygie.Coeur.Reseau.EtatDistribution? etat)
+    {
+        if (etat is { VersInternet: true, ParRegle: false, EnvoyesInternet: >= 1L << 30 })
+            yield return new Suggestion("partage-maj", $"{FormatTaille.Texte(etat.EnvoyesInternet)} de mises à jour envoyés à des inconnus ce mois-ci",
+                "Windows prête ta connexion pour distribuer ses mises à jour à d'autres PC sur Internet. Le limiter aux PC de la maison ne change rien à tes propres mises à jour.",
+                2, new Suite("Voir", TypeSuite.Page, "Internet"), []);
+    }
+
+    private static Hygie.Coeur.Surveillance.EtatAntenne? LireAntenne()
+    {
+        using var antenne = new Hygie.Coeur.Surveillance.AntenneStarlink();
+        return antenne.Lire();
+    }
+
+    /// <summary>Au-delà de cinq pour cent de ciel masqué, Starlink prévient lui-même de coupures régulières.</summary>
+    internal static IEnumerable<Suggestion> Obstruction(Hygie.Coeur.Surveillance.EtatAntenne? antenne)
+    {
+        if (antenne?.Masque is >= 0.05 and var masque)
+            yield return new Suggestion("obstruction", $"L'antenne voit {masque:P0} du ciel masqué",
+                "Un arbre, un toit ou une cheminée coupe le signal par moments : de courtes coupures, même quand le débit est bon. L'application Starlink montre où, dans « Vérifier les obstructions ».",
+                2, new Suite("Voir", TypeSuite.Page, "Internet"), []);
     }
 
     internal static IEnumerable<Suggestion> Restauration(DateTime? dernier, DateTime maintenant)

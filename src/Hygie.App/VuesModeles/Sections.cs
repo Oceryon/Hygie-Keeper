@@ -242,6 +242,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new OptimisationVM { Groupe = "Le PC" },
             new SecuriteVM { Groupe = "Le PC" },
             new SupervisionVM { Groupe = "Le PC" },
+            new InternetVM { Groupe = "Le PC" },
             new SauvegardeFichiersVM { Groupe = "Le PC" },
             new NettoyageVM("Confidentialité", "\uEA18", "Confidentialité",
                 "Traces d'utilisation de Windows et des navigateurs. Jamais les mots de passe ; cookies décochés (ils déconnectent des sites) ; navigateur fermé obligatoire pour ses bases.",

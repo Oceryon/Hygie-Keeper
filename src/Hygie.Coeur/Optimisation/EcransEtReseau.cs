@@ -112,7 +112,7 @@ public static partial class Diagnostic
         : $"{bits / 1_000_000} Mb/s";
 
     /// <summary>Cartes physiques reliées par câble (802.3) et connectées.</summary>
-    internal static IReadOnlyList<LienFilaire> LiensFilaires()
+    public static IReadOnlyList<LienFilaire> LiensFilaires()
     {
         using var recherche = new ManagementObjectSearcher(@"root\StandardCimv2",
             "SELECT InterfaceDescription, Speed, MediaConnectState, NdisPhysicalMedium, ConnectorPresent FROM MSFT_NetAdapter");

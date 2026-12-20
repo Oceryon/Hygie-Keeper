@@ -26,7 +26,11 @@ public sealed record Orientation(double Azimut, double Hauteur)
 /// <param name="Fiable">Faux tant qu'elle cherche encore sa propre position, après un redémarrage par exemple.</param>
 /// <param name="Motorisee">Elle s'oriente seule : qu'elle bouge ne veut alors rien dire.</param>
 /// <param name="Alertes">Ce dont elle se plaint elle-même.</param>
-public sealed record EtatAntenne(Orientation Vise, Orientation? Voulue, bool Fiable, bool Motorisee, IReadOnlyList<string> Alertes);
+/// <param name="Masque">Part du ciel que l'antenne voit masquée (arbre, toit), de 0 à 1 ; nulle si elle ne l'a pas encore mesurée.</param>
+/// <param name="Latence">Aller-retour jusqu'à la station de Starlink, en millisecondes.</param>
+/// <param name="Pertes">Part des questions de l'antenne restées sans réponse, de 0 à 1.</param>
+public sealed record EtatAntenne(Orientation Vise, Orientation? Voulue, bool Fiable, bool Motorisee, IReadOnlyList<string> Alertes,
+    double? Masque = null, double? Latence = null, double? Pertes = null);
 
 public sealed record CoupureAntenne(DateTime Debut, TimeSpan Duree, string Cause);
 
@@ -132,8 +136,12 @@ public sealed class AntenneStarlink : IDisposable
         var vise = new Orientation(m.Decimal(1011), m.Decimal(1012));
         var voulue = alignement is null ? null : new Orientation(alignement.Decimal(8), alignement.Decimal(9));
         var alertes = m.Message(1005) is { } a ? Plaintes.Where(p => a.Vrai(p.Champ)).Select(p => p.Texte).ToList() : [];
+        // Champs de dish_get_status : 1003 pertes, 1004 obstructions (1 : part masquée), 1009 latence.
+        var masque = m.Message(1004)?.Decimal(1);
+        float latence = m.Decimal(1009);
         return new(vise, voulue is null or { Azimut: 0, Hauteur: 0 } ? null : voulue, alignement?.Nombre(6) == 2 && vise is not { Azimut: 0, Hauteur: 0 },
-            Motorisee: m.Nombre(1023) == 1, alertes);
+            Motorisee: m.Nombre(1023) == 1, alertes, masque is >= 0 and <= 1 ? masque : null, latence is > 0 and < 10_000 ? latence : null,
+            m.Decimal(1003) is var pertes and >= 0 and <= 1 ? pertes : null);
     }
 
     internal static IReadOnlyList<CoupureAntenne> Historique(Protobuf m) =>
