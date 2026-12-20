@@ -244,8 +244,8 @@ public sealed class OptimisationVM : Section
         LireSession();
         _ = LireVeilleAsync();
         _ = LireBatterieAsync();
-        Imprimantes.ChargerUneFois();
-        Veilles.ChargerUneFois();
+        Imprimantes.ChargerSiPerime();
+        Veilles.ChargerSiPerime();
         _ = ExaminerAsync();
         if (Fiche.Count == 0)
             _ = LireFicheAsync();

@@ -355,7 +355,7 @@ public sealed class SupervisionVM : Section
         else if (Onglet == OngletConnexion)
             Connexion.Charger();
         else if (Onglet == OngletPlantages)
-            Plantages.ChargerUneFois();
+            Plantages.ChargerSiPerime();
         Battre();
     }
 

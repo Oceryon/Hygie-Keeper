@@ -2,6 +2,13 @@
 
 La plus récente en haut. Les versions 0.1 à 1.31 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.31.2 (20/12/2026)
+
+### Corrigé
+
+- Mises à jour, onglet Logiciels : la liste de winget ne se lisait qu'une fois par lancement. Hygie restant allumée des jours, elle finissait par ne plus rien dire de vrai. Elle se relit maintenant quand tu reviens sur la page après une demi-heure, et toute seule si la page reste à l'écran. L'heure de lecture est écrite au-dessus ; ce que tu avais coché le reste. Si winget ne répond pas, la liste précédente reste affichée, et c'est dit.
+- Même défaut, même remède pour les programmes installés, les applications du Store, les extensions, le clic droit, le démarrage, Windows Update, les anciens pilotes, les plantages, le réseau, les imprimantes et les réveils. Les pilotes proposés par Windows Update, longs à chercher, se relisent après six heures.
+
 ## 1.31.1 (19/12/2026)
 
 ### Corrigé

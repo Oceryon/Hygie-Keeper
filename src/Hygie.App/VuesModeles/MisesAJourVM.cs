@@ -53,7 +53,9 @@ public sealed class MisesAJourVM : Section
 {
     private string _resume = "";
     private bool _occupe;
-    private bool _chargee;
+    private bool _echec;
+    private readonly Fraicheur _lecture = new();
+    private readonly System.Windows.Threading.DispatcherTimer _minuteur = new() { Interval = TimeSpan.FromMinutes(5) };
     private bool _arreter;
 
     public override string Titre => "Mises à jour";
@@ -118,6 +120,12 @@ public sealed class MisesAJourVM : Section
 
     public MisesAJourVM()
     {
+        // La page peut rester à l'écran des heures. Rien ne se relit sous un geste en cours, question comprise.
+        _minuteur.Tick += (_, _) =>
+        {
+            if (CommandeAsynchrone.Ouvertes == 0)
+                Relire();
+        };
         VeilleVersion.Change += Compter;
         Compter();
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
@@ -162,16 +170,25 @@ public sealed class MisesAJourVM : Section
     /// <summary>winget met plusieurs secondes à répondre : la liste se lit à la première visite, pas au lancement.</summary>
     public override void Activer()
     {
-        if (!_chargee)
-        {
-            _chargee = true;
-            _ = ChargerAsync();
-            Pilotes.ChargerUneFois();
-            AnciensPilotes.ChargerUneFois();
-            WindowsUpdate.ChargerUneFois();
-        }
+        // Le réseau est peut-être revenu.
+        if (_echec)
+            _lecture.Oublier();
+        Relire();
+        _minuteur.Start();
         Planifiees.Lire();
         LireEcartees();
+    }
+
+    public override void Desactiver() => _minuteur.Stop();
+
+    /// <summary>Relit ce qui a vieilli : Hygie reste allumée des jours, et les logiciels sortent sans l'attendre.</summary>
+    private void Relire()
+    {
+        if (!Occupe && _lecture.EstPerimee)
+            _ = ChargerAsync();
+        Pilotes.ChargerSiPerime();
+        AnciensPilotes.ChargerSiPerime();
+        WindowsUpdate.ChargerSiPerime();
     }
 
     private IReadOnlyList<string>? _demandes;
@@ -208,16 +225,20 @@ public sealed class MisesAJourVM : Section
     private async Task ChargerAsync()
     {
         Occupe = true;
+        _lecture.Noter();
         Resume = "Interrogation de winget…";
         try
         {
             var liste = await MisesAJour.ListerProposeesAsync();
             Ranger(liste, await Task.Run(Touches));
+            Resume += $" Liste lue à {DateTime.Now:HH:mm}.";
             Retrouver();
+            _echec = false;
         }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
-            Resume = e.Message;
+            _echec = true;
+            Resume = e.Message + (Paquets.Count == 0 ? "" : " La liste affichée est la précédente.");
         }
         finally { Occupe = false; }
     }
@@ -234,10 +255,20 @@ public sealed class MisesAJourVM : Section
     /// <summary>Celles qui corrigent une faille d'abord.</summary>
     internal void Ranger(IReadOnlyList<MiseAJour> liste, IReadOnlyList<LogicielTouche> touches)
     {
+        var avant = Paquets.ToList();
         Paquets.Clear();
         var lignes = liste.Select(p => new MiseAJourVM(p)).ToList();
         foreach (var l in lignes)
+        {
             l.Rapprocher(touches);
+            // La liste se relit d'elle-même : ce qu'on y avait choisi reste choisi.
+            if (avant.Find(a => a.Id == l.Id) is not { } ancienne)
+                continue;
+            l.EstCoche = ancienne.EstCoche;
+            if (ancienne.AReinstaller && ancienne.Paquet == l.Paquet)
+                (l.AReinstaller, l.Etat) = (true, ancienne.Etat);
+        }
+        Signaler(nameof(AReinstaller));
         foreach (var l in lignes.OrderByDescending(l => l.EstUrgente).ThenByDescending(l => l.Faille.Length > 0).ThenBy(l => l.Nom, StringComparer.CurrentCultureIgnoreCase))
             Paquets.Add(l);
         Signaler(nameof(ADesCorrectifs));
@@ -322,6 +353,11 @@ public sealed class MisesAJourVM : Section
             if (Application.Current.MainWindow is not { IsActive: true })
                 Notification.Afficher("Mises à jour terminées", bilan, Titre);
         }
-        finally { Occupe = Installe = false; }
+        finally
+        {
+            Occupe = Installe = false;
+            // Le temps de lire le bilan de chaque ligne.
+            _lecture.Noter();
+        }
     }
 }

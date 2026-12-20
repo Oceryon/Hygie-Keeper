@@ -50,7 +50,7 @@ public sealed class StoreVM : ObservableObject
     private ApplicationStoreVM? _selection;
     private string _resume = "";
     private bool _occupe;
-    private bool _charge;
+    private readonly Fraicheur _lecture = new();
 
     public ObservableCollection<ApplicationStoreVM> Applications { get; } = [];
     public ICommand ActualiserCommande { get; }
@@ -76,11 +76,10 @@ public sealed class StoreVM : ObservableObject
         GarderCommande = new Commande(Garder, () => Selection is { Avis.Niveau: not NiveauAvis.Aucun });
     }
 
-    public void ChargerUneFois()
+    public void ChargerSiPerime()
     {
-        if (_charge)
+        if (_occupe || !_lecture.Reprendre())
             return;
-        _charge = true;
         _ = ChargerAsync();
     }
 
