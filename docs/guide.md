@@ -8,7 +8,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 - **Filtrer** la liste affichée : Ctrl + F.
 - **Relire** la page : F5.
 - **Revenir** à la page précédente : Alt + Gauche.
-- Le nombre à côté de Suggestions dit ce qui attend une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
+- Le nombre à côté de Mises à jour dit combien de logiciels ont une version plus récente, Hygie comprise ; celui de Suggestions, ce qui attend une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
 - Les droits d'Hygie s'affichent sous son nom. Avec des droits ordinaires, ce qui touche tout le PC est grisé, et « Relancer en administrateur » le débloque.
 
 ## Par où commencer
@@ -23,7 +23,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ![Accueil en thème clair](images/accueil-clair.png)
 
-« Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. L'état du PC reste affiché d'une ouverture à l'autre, avec sa date. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
+« Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. L'état du PC reste affiché d'une ouverture à l'autre, avec sa date ; les mises à jour qui attendent s'y montrent même sans rien vérifier. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
 
 ### Suggestions
 

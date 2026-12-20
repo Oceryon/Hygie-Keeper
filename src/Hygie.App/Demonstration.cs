@@ -57,6 +57,7 @@ internal static class Demonstration
         Ronde.Journal.Effacer();
         Ronde.Journal.Ajouter(Evenements(maintenant.Date));
         Preferences.Modifier(p => p.EvenementsVus = maintenant.Date.AddDays(-2));
+        VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
     }
 
     private static List<Suggestion> Suggestions(DateTime maintenant) =>
@@ -104,11 +105,10 @@ internal static class Demonstration
             case MisesAJourVM majs:
                 while (majs.Occupe)
                     await Task.Delay(100);
-                majs.Ranger([.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget"), new("Microsoft Edge", "Microsoft.Edge", "128.0", "128.1", "winget")], Securite().Failles!.Touches);
+                majs.Ranger([.. Logiciels, new("Microsoft Edge", "Microsoft.Edge", "128.0", "128.1", "winget")], Securite().Failles!.Touches);
                 majs.Pilotes.MontrerMateriel(PilotesMateriel(), Pannes());
                 MontrerVersions(majs.Pilotes);
                 majs.AnciensPilotes.Montrer(AnciensPilotes());
-                VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
                 break;
             case ProgrammesVM programmes:
                 while (programmes.Occupe)
@@ -143,8 +143,12 @@ internal static class Demonstration
         }
     }
 
+
     private static readonly IReadOnlyList<MiseAJour> Paquets =
         [new("Navigateur Libre", "Boussole.Navigateur", "128.0", "129.1", "winget"), new("Atelier Vidéo", "StudioExemple.Atelier", "9.4.1", "9.5", "winget")];
+
+    internal static IReadOnlyList<MiseAJour> Logiciels { get; } =
+        [.. Paquets, new("Carnet de notes", "PetitsOutils.Carnet", "2.8", "2.9", "winget"), new("Messagerie Claire", "Pli.Messagerie", "3.0.7", "3.1.0", "winget")];
 
     private static IReadOnlyList<Inconnu> Inconnus() =>
     [

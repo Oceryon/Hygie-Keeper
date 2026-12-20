@@ -38,8 +38,8 @@ Les essais de `AttaquesTests.cs` jouent le rôle de ce programme.
 
 Hygie n'envoie rien de ce qu'elle voit sur ton PC. Ses échanges avec Internet :
 
-- winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour, que la page Sécurité trouve un logiciel à corriger ou que tu as planifié des mises à jour ;
-- Codeberg, une fois par jour, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, Codeberg voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper ».
+- winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour, que la page Sécurité trouve un logiciel à corriger ou que tu as planifié des mises à jour ; winget aussi quatre fois par jour, pour dire ce qui attend, ce qui se coupe dans Mises à jour, onglet « Logiciels » ;
+- Codeberg, une fois par jour et à chaque ouverture, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, Codeberg voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper ».
 
 - le NIST (`nvd.nist.gov`) et la CISA (`cisa.gov`), seulement après ton premier « Chercher les failles », puis une fois par jour. Hygie prend leurs listes entières, les mêmes pour tout le monde, et compare ici : aucun nom de logiciel ne part. « Chaque jour » se coupe dans la page Sécurité. Le bouton « Fiche » ouvre la page d'une faille dans ton navigateur.
 

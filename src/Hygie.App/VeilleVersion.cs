@@ -16,6 +16,7 @@ internal static class VeilleVersion
 
     private static readonly TimeSpan Chaque = TimeSpan.FromHours(24), Regard = TimeSpan.FromMinutes(30);
     private static DispatcherTimer? _minuteur;
+    private static bool _cherchee;
 
     /// <summary>Version qui attend d'être installée, nulle si Hygie est à jour ou n'a pas encore cherché.</summary>
     public static VersionPubliee? Disponible { get; private set; }
@@ -26,7 +27,7 @@ internal static class VeilleVersion
     public static void Demarrer()
     {
         // Laisse l'ouverture se faire ; ensuite, un regard toutes les demi-heures suffit à tenir le rythme après une veille.
-        _minuteur = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
+        _minuteur = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _minuteur.Tick += async (_, _) =>
         {
             _minuteur.Interval = Regard;
@@ -41,8 +42,10 @@ internal static class VeilleVersion
     private static async Task RonderAsync()
     {
         var preferences = Preferences.Lire();
+        // Le résultat ne se garde pas d'un lancement à l'autre (un fichier du profil ne doit pas dire quoi installer) :
+        // sans une recherche à chaque ouverture, l'annonce disparaîtrait jusqu'au lendemain.
         // Une horloge reculée ne doit pas faire taire la recherche pour des mois.
-        if (!preferences.ChercherVersions || preferences.DerniereRechercheVersion is { } derniere && DateTime.Now - derniere < Chaque && derniere <= DateTime.Now)
+        if (!preferences.ChercherVersions || _cherchee && preferences.DerniereRechercheVersion is { } derniere && DateTime.Now - derniere < Chaque && derniere <= DateTime.Now)
             return;
         try
         {
@@ -60,6 +63,7 @@ internal static class VeilleVersion
     public static async Task<VersionPubliee?> ChercherAsync()
     {
         var version = await new MiseAJourHygie().ChercherAsync(Produit.Version);
+        _cherchee = true;
         Suivi.Noter("nouvelle version", version?.Version ?? "aucune");
         Preferences.Modifier(p => p.DerniereRechercheVersion = DateTime.Now);
         Montrer(version);

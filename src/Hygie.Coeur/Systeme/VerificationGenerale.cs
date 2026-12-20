@@ -33,7 +33,7 @@ public static class VerificationGenerale
         Simple("Santé des disques", "Supervision › En direct", _ => Disques(SanteDisques.Lire())),
         Simple("Place libre", "Espace disque", _ => Place(DisquesPleins.Chercher(Preferences.Lire().SeuilDisque), Preferences.Lire().SeuilDisque)),
         Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
-        new("Mises à jour", "Mises à jour", async jeton => [Logiciels((await MisesAJour.ListerProposeesAsync(jeton)).Count(p => !p.SeMetAJourSeul))]),
+        new("Mises à jour", PageLogiciels, async jeton => [Logiciels((await MisesAJour.ListerProposeesAsync(jeton)).Count(p => !p.SeMetAJourSeul))]),
         Simple("Windows Update", PageWindowsUpdate, _ => [MisesAJourWindows(WindowsUpdate.Echecs(WindowsUpdate.Historique()), WindowsUpdate.RedemarrageAttendu(Microsoft.Win32.Registry.LocalMachine))]),
         Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
         Simple("Protections", "Sécurité › Protections", _ => [Protections(ProtectionsWindows.Examiner(DateTime.Now), Preferences.Lire())]),
@@ -76,11 +76,11 @@ public static class VerificationGenerale
         ? [new PointVerifie("Place libre", $"Plus de {seuil} % libres sur chaque lecteur.", Niveau.Bon, "Espace disque")]
         : pleins.Select(d => new PointVerifie("Place libre", $"{d.Nom} : {FormatTaille.Texte(d.Libre)} libres sur {FormatTaille.Texte(d.Total)}.", Niveau.Alerte, "Espace disque")).ToList();
 
-    internal static PointVerifie Logiciels(int nombre) => nombre == 0
-        ? new("Mises à jour", "Logiciels à jour, d'après winget.", Niveau.Bon, "Mises à jour")
-        : new("Mises à jour", $"{Mots.Nombre(nombre, "logiciel a une version plus récente", "logiciels ont une version plus récente")}.", Niveau.Information, "Mises à jour");
+    public static PointVerifie Logiciels(int nombre) => nombre == 0
+        ? new("Mises à jour", "Logiciels à jour, d'après winget.", Niveau.Bon, PageLogiciels)
+        : new("Mises à jour", $"{Mots.Nombre(nombre, "logiciel a une version plus récente", "logiciels ont une version plus récente")}.", Niveau.Information, PageLogiciels);
 
-    public const string PageWindowsUpdate = "Mises à jour › Windows Update", PageHygie = "Mises à jour › Hygie Keeper";
+    public const string PageLogiciels = "Mises à jour", PageWindowsUpdate = "Mises à jour › Windows Update", PageHygie = "Mises à jour › Hygie Keeper";
 
     /// <summary>Une mise à jour de Windows qui échoue plusieurs fois de suite ne passera pas toute seule.</summary>
     internal static PointVerifie MisesAJourWindows(IReadOnlyList<EchecWindowsUpdate> echecs, bool redemarrage)

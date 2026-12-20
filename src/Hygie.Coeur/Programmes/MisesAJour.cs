@@ -79,7 +79,32 @@ public static partial class MisesAJour
     {
         var liste = await ListerAsync(jeton);
         var preferences = Systeme.Preferences.Lire();
-        return liste.Where(p => AProposer(p, preferences)).ToList();
+        var proposees = liste.Where(p => AProposer(p, preferences)).ToList();
+        Lecture.Noter();
+        Annoncer(proposees);
+        return proposees;
+    }
+
+    /// <summary>La dernière liste lue, moins ceux qui se mettent à jour seuls ; nulle tant que winget n'a pas répondu.</summary>
+    public static IReadOnlyList<MiseAJour>? Proposees { get; private set; }
+
+    /// <summary>De quand date cette liste, quelle que soit la page qui l'a demandée. Un échec ne compte pas : il se retente.</summary>
+    public static Systeme.Fraicheur Lecture { get; } = new(TimeSpan.FromHours(6));
+
+    /// <summary>Levé après chaque lecture et chaque retrait, dans le fil qui l'a faite.</summary>
+    public static event Action? ProposeesChangees;
+
+    internal static void Annoncer(IEnumerable<MiseAJour> liste)
+    {
+        Proposees = liste.Where(p => !p.SeMetAJourSeul).ToList();
+        ProposeesChangees?.Invoke();
+    }
+
+    /// <summary>Mis à jour ou écarté : il n'attend plus, sans redemander à winget.</summary>
+    public static void Oublier(IReadOnlyList<string> ids)
+    {
+        if (Proposees is { } liste)
+            Annoncer(liste.Where(p => !ids.Contains(p.Id, StringComparer.OrdinalIgnoreCase)));
     }
 
     // Les deux seuls codes non nuls qui veulent dire « rien à mettre à jour » (winget error <code>).

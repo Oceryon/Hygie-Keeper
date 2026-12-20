@@ -126,7 +126,7 @@ public sealed class MisesAJourVM : Section
             if (CommandeAsynchrone.Ouvertes == 0)
                 Relire();
         };
-        VeilleVersion.Change += Compter;
+        VeilleLogiciels.Change += Compter;
         Compter();
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
         SuivreCommande = new Commande(() =>
@@ -141,6 +141,7 @@ public sealed class MisesAJourVM : Section
             var ids = choisis.Select(p => p.Id).ToList();
             Preferences.Modifier(p => p.MisesAJourEcartees = p.MisesAJourEcartees.Union(ids, StringComparer.OrdinalIgnoreCase).ToList());
             Planifiees.Suivre(ids, false);
+            MisesAJour.Oublier(ids);
             foreach (var p in choisis)
                 Paquets.Remove(p);
             LireEcartees();
@@ -211,8 +212,19 @@ public sealed class MisesAJourVM : Section
         _demandes = null;
     }
 
-    /// <summary>Le menu signale une nouvelle Hygie ; les autres logiciels se comptent dans la page.</summary>
-    private void Compter() => Compte = VeilleVersion.Disponible is null ? "" : "1";
+    /// <summary>Coupée, la liste ne se lit plus que sur cette page ou par « Tout vérifier ».</summary>
+    public bool ChercherSeule
+    {
+        get => Preferences.Lire().ChercherLogiciels;
+        set
+        {
+            Preferences.Modifier(p => p.ChercherLogiciels = value);
+            Signaler(nameof(ChercherSeule));
+        }
+    }
+
+    /// <summary>Ce qui attend, Hygie comprise.</summary>
+    private void Compter() => Compte = VeilleLogiciels.Nombre is var n && n == 0 ? "" : $"{n}";
 
     private void LireEcartees()
     {
@@ -333,6 +345,7 @@ public sealed class MisesAJourVM : Section
                     {
                         reussies++;
                         MisesAJour.Retenir(p.Paquet);
+                        MisesAJour.Oublier([p.Id]);
                         p.Etat = resultat.Code == 0 ? $"Fait : {p.Disponible}" : resultat.Message;
                         p.EstCoche = false;
                     }
