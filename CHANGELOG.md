@@ -4,7 +4,7 @@ La plus récente en haut. Les versions 0.1 à 1.34 datent toutes de la même sem
 
 ## 1.34.0 (20/12/2026)
 
-Une sauvegarde de tes fichiers, sur le disque de ton choix.
+Une sauvegarde de tes fichiers, sur le disque de ton choix, et une page Internet.
 
 ### Ajouté
 
@@ -12,6 +12,11 @@ Une sauvegarde de tes fichiers, sur le disque de ton choix.
 - La copie va dans un seul sens et n'efface jamais rien sur le PC. Sur le disque, la version d'avant d'un fichier modifié, et le fichier effacé du PC, partent dans « Anciennes versions », rangés par date, pendant une semaine, un mois, trois mois ou un an. Une synchronisation dans les deux sens recopierait sur la sauvegarde un fichier effacé par erreur, ou chiffré par un rançongiciel.
 - Un disque externe est reconnu à son identifiant de volume, pas à sa lettre : branché, il est pris en charge dans l'heure, sans rien demander. Une tâche planifiée passe toutes les heures, sans droits d'administrateur, et ne copie que quand c'est l'heure et que le disque est là.
 - Les copies sont des fichiers ordinaires, lisibles sur n'importe quel PC, dans `Hygie-Sauvegarde\<nom du PC>` ; un « Lisez-moi » à côté dit comment récupérer un fichier.
+- Nouvelle page Internet (menu Le PC). Un test de débit, lancé seulement sur un clic : descente, montée, latence et sa variation, et la latence quand la ligne est pleine, ce que ressent un appel vidéo pendant un téléchargement. Il échange des données sans signification avec speed.cloudflare.com, en plusieurs flux, la première seconde écartée ; Hygie s'y présente sous son nom. Les tests passés restent, pour comparer une heure ou un jour à l'habitude, et chaque résultat est expliqué quand il y a quelque chose à en dire (plus lent que d'habitude, latence qui s'envole ligne pleine, carte réseau reliée à 100 Mbit/s, Wi-Fi).
+- Internet : « Qui s'en est servi », programme par programme, sur 24 heures, 7 ou 30 jours, d'après le compte que Windows tient lui-même ; seulement des totaux. Pour les gros consommateurs connus (Steam et les lanceurs de jeux, OneDrive et semblables, Windows Update), où se trouve leur limite de débit.
+- Internet : comment Windows partage ses mises à jour (Optimisation de la distribution), ce qu'il a envoyé ce mois-ci, et, s'il en envoie à des PC inconnus sur Internet, un bouton pour garder ce partage à la maison. Le plafond de débit des mises à jour s'ouvre dans les Paramètres.
+- Internet : avec une antenne Starlink, la part du ciel qu'elle voit masquée, sa latence et ses pertes.
+- Suggestions : plus d'un gigaoctet de mises à jour envoyé à des inconnus ce mois-ci ; une antenne Starlink qui voit plus de 5 % du ciel masqué.
 - Accueil : « Tout vérifier » dit depuis quand date la dernière sauvegarde, et alerte au-delà de quatorze jours. La tâche ne notifie qu'un problème, la toute première copie, ou un disque pas branché depuis plus d'une semaine (une fois tous les trois jours au plus).
 
 ### Changé

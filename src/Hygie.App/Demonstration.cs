@@ -35,6 +35,27 @@ internal static class Demonstration
         new(@"E:\", "Sauvegarde", VolumeExterne, 1310 * Go, 1863 * Go, true, 1),
     ];
 
+    public static IReadOnlyList<Hygie.Coeur.Reseau.ResultatDebit> Debits()
+    {
+        var jour = DateTime.Today;
+        (int Jours, int Heure, double D, double M, double L)[] tests = [(9, 21, 212, 24, 38), (6, 13, 268, 31, 31), (4, 20, 147, 19, 44), (2, 9, 281, 33, 29), (0, 8, 254, 28, 33)];
+        return tests.Select(t => new Hygie.Coeur.Reseau.ResultatDebit(jour.AddDays(-t.Jours).AddHours(t.Heure).AddMinutes(12), t.D, t.M, t.L, 6, t.L + 22, "CDG", "câble", 380 * Mo)).ToList();
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Reseau.Consommation> Consommations(int jours) =>
+    [
+        new("Steam", @"C:\Program Files (x86)\Steam\steam.exe", 41 * Go * jours / 30, 2 * Go * jours / 30),
+        new(Hygie.Coeur.Reseau.ConsommationReseau.NomWindows, "", 9 * Go * jours / 30, 300 * Mo * jours / 30),
+        new("Microsoft Edge", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", 6 * Go * jours / 30, 800 * Mo * jours / 30),
+        new("Microsoft OneDrive", @"C:\Users\moi\AppData\Local\Microsoft\OneDrive\OneDrive.exe", 2 * Go * jours / 30, 3 * Go * jours / 30),
+        new("Discord", @"C:\Users\moi\AppData\Local\Discord\app\Discord.exe", 2 * Go * jours / 30, 400 * Mo * jours / 30),
+        new("Spotify", "SpotifyAB.SpotifyMusic_zpdnekdrzrea0", 1 * Go * jours / 30, 40 * Mo * jours / 30),
+    ];
+
+    public static Hygie.Coeur.Reseau.EtatDistribution Distribution() => new(3, false, 4 * Go + 300 * Mo, 0, 2 * Go);
+
+    public static Hygie.Coeur.Surveillance.EtatAntenne Antenne() => new(new(12, 64), null, true, false, [], 0.02, 31, 0.001);
+
     public static List<string> DossiersPersonnels() => [@"C:\Users\moi\Documents", @"C:\Users\moi\Pictures", @"C:\Users\moi\Videos", @"C:\Users\moi\Desktop"];
 
     /// <summary>Écrit l'historique, la dernière vérification, l'examen et le journal. À appeler avant d'ouvrir la fenêtre.</summary>

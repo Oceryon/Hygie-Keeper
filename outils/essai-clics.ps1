@@ -332,6 +332,13 @@ try {
     Write-Verdict 'Suivi recoché : il reprend' (@(Get-Suivi)[-1] -notmatch 'fin :')
     Stop-Essai
 
+    $f = Start-Page 'Internet' 8
+    $tester = Find-Element $f 'Lancer le test'
+    Write-Verdict 'Internet : la consommation par programme est lue, aucun test lancé tout seul' ((Wait-Condition { (Get-Textes $f) -contains 'Qui s''en est servi' }) -and -not (Test-Path (Join-Path $donnees 'debits.tsv')))
+    Invoke-Bouton $tester
+    Write-Verdict 'Internet : un essai ne consomme pas la connexion' ((Wait-Condition { (Get-Textes $f) -contains 'Données d''essai : pas de test.' }) -and -not (Test-Path (Join-Path $donnees 'debits.tsv')))
+    Stop-Essai
+
     $f = Start-Page 'Sauvegarde' 8
     $commencer = Find-Element $f 'Commencer la sauvegarde'
     Write-Verdict 'Sauvegarde : disque et dossiers proposés, rien d''enregistré avant le clic' (((Get-Textes $f) -contains 'Dossiers copiés') -and -not ((Test-Path $prefs) -and (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Sauvegarde))
