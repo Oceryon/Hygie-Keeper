@@ -73,7 +73,11 @@ internal static class VeilleVersion
     internal static void Montrer(VersionPubliee? version)
     {
         Disponible = version;
-        Change?.Invoke();
+        // « Tout vérifier » cherche hors du fil de la fenêtre, et les pages qui écoutent y touchent.
+        if (Application.Current?.Dispatcher is { } fil && !fil.CheckAccess())
+            fil.BeginInvoke(() => Change?.Invoke());
+        else
+            Change?.Invoke();
     }
 
     /// <summary>Ce qui empêche de fermer Hygie maintenant ; nul, la voie est libre.</summary>

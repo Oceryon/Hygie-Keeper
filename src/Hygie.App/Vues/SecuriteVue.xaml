@@ -71,7 +71,7 @@
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Failles">
+            <TabItem Header="Failles" app:Habillage.Nombre="{Binding Comptes[0]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <DockPanel Margin="0,0,0,12">
@@ -157,7 +157,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Protections">
+            <TabItem Header="Protections" app:Habillage.Nombre="{Binding Comptes[1]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <DockPanel Margin="0,0,0,12">
@@ -189,7 +189,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Points faibles">
+            <TabItem Header="Points faibles" app:Habillage.Nombre="{Binding Comptes[3]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TexteDiscret}"
@@ -202,7 +202,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="À reconnaître">
+            <TabItem Header="À reconnaître" app:Habillage.Nombre="{Binding Comptes[4]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TexteDiscret}"
@@ -244,7 +244,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Réseau">
+            <TabItem Header="Réseau" app:Habillage.Nombre="{Binding Comptes[6]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Reseau}">
                     <StackPanel Margin="0,0,8,0">
                         <DockPanel Margin="0,0,0,10">

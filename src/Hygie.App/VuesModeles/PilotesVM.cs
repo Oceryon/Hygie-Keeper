@@ -91,7 +91,16 @@ public sealed class PiloteMaterielVM : ObservableObject
         PeutInstaller = false;
     }
 
-    public PiloteMateriel Pilote { get; }
+    public PiloteMateriel Pilote { get; private set; }
+
+    /// <summary>Après une installation, la version affichée et le conseil suivent ce que Windows utilise vraiment.</summary>
+    public void Relire(PiloteMateriel lu)
+    {
+        Pilote = lu;
+        Montrer(Connue?.Face(lu));
+        Signaler("");
+    }
+
     public string Materiel => Pilote.Materiel;
     public string Famille => Pilote.Famille switch
     {
@@ -145,7 +154,7 @@ public sealed class PiloteMaterielVM : ObservableObject
             return;
         }
         var date = connue.Date is { } d ? $" du {d:dd/MM/yyyy}" : "";
-        var installee = Pilote.EstNvidia ? PilotesMateriel.VersionNvidia(Pilote.Version) : Pilote.Version;
+        var installee = Pilote.VersionComparable;
         Derniere = connue.PlusRecente ? connue.Version : connue.Version == installee ? "À jour" : "Tu as plus récent";
         DerniereDetail = connue.PlusRecente ? $"Version {connue.Version}{date}, plus récente que la tienne, d'après {connue.Source}."
                 + (PeutInstaller ? " « Installer » la prend dans le catalogue." : "")
@@ -271,6 +280,17 @@ public sealed class PilotesVM : ObservableObject
         _chercheVersions = true;
         try
         {
+            // Un pilote a pu changer depuis l'ouverture de la page, ici ou ailleurs.
+            if (!Demonstration.Active)
+            {
+                ResumeMateriel = "Lecture des pilotes…";
+                try
+                {
+                    var (liste, pannes) = await Task.Run(() => (PilotesMateriel.Lire(), PilotesMateriel.EnPanne()));
+                    MontrerMateriel(liste, pannes);
+                }
+                catch (Exception e) when (e is System.Management.ManagementException or COMException) { Suivi.NoterErreur("pilotes", e); }
+            }
             using var client = PilotesMateriel.Client();
             int build = Environment.OSVersion.Version.Build;
             bool windows11 = build >= 22000;
@@ -329,6 +349,10 @@ public sealed class PilotesVM : ObservableObject
             client.Timeout = TimeSpan.FromMinutes(30);
             var avance = new Progress<string>(etape => ResumeMateriel = $"{pilote.Materiel} : {etape}");
             var resultat = await InstallationCatalogue.InstallerAsync(id, connue.Taille, client, avance);
+            var lu = await RelireAsync(pilote.Pilote);
+            resultat = InstallationCatalogue.Constater(resultat, connue.Version, pilote.Pilote.VersionComparable, lu?.VersionComparable);
+            if (lu is not null)
+                pilote.Relire(lu);
             pilote.Installation(resultat);
             ResumeMateriel = $"{pilote.Materiel} : {resultat.Message}";
             Suivi.Noter("pilotes du catalogue", $"{pilote.Materiel} {connue.Version} : {resultat.Message}");
@@ -338,6 +362,12 @@ public sealed class PilotesVM : ObservableObject
             _installeMateriel = false;
             CommandManager.InvalidateRequerySuggested();
         }
+    }
+
+    private static async Task<PiloteMateriel?> RelireAsync(PiloteMateriel pilote)
+    {
+        try { return pilote.Retrouver(await Task.Run(PilotesMateriel.Lire)); }
+        catch (Exception e) when (e is System.Management.ManagementException or COMException) { Suivi.NoterErreur("pilotes", e); return null; }
     }
 
     private async Task InstallerAsync()

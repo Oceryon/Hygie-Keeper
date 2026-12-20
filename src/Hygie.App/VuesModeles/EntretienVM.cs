@@ -142,7 +142,7 @@ public sealed class WindowsUpdateVM : ObservableObject
     private static void Reparer()
     {
         if (MessageBox.Show("Réparer les fichiers de Windows ?\n\nDISM remet d'aplomb les composants de Windows depuis Windows Update, puis le vérificateur de fichiers système répare ce qui en dépend. "
-                + "Compte de dix minutes à une demi-heure ; la fenêtre reste ouverte pour lire le résultat. Windows demande les droits d'administrateur.",
+                + "Compte de dix minutes à une demi-heure ; la fenêtre attend une touche à la fin, pour lire le résultat. Windows demande les droits d'administrateur.",
                 "Windows Update", MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK)
             OutilsWindows.ReparationDeWindows();
     }

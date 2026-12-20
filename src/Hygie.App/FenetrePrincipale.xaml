@@ -97,7 +97,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Cadre" Background="Transparent" CornerRadius="8" Padding="0,6,10,6">
+                                    <Border x:Name="Cadre" Background="Transparent" CornerRadius="8" Padding="0,6,10,6" ToolTip="{Binding DetailCompte}">
                                         <DockPanel>
                                             <Border x:Name="Repere" DockPanel.Dock="Left" Width="3" Height="18" CornerRadius="1.5" Background="Transparent" Margin="0,0,9,0" />
                                             <TextBlock x:Name="Glyphe" DockPanel.Dock="Left" Text="{Binding Icone}" FontFamily="{StaticResource Icones}" FontSize="16" Width="28"

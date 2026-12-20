@@ -126,8 +126,8 @@ public sealed class MisesAJourVM : Section
             if (CommandeAsynchrone.Ouvertes == 0)
                 Relire();
         };
-        VeilleLogiciels.Change += Compter;
-        Compter();
+        VeilleLogiciels.Change += CompterTout;
+        CompterTout();
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
         SuivreCommande = new Commande(() =>
         {
@@ -224,7 +224,7 @@ public sealed class MisesAJourVM : Section
     }
 
     /// <summary>Ce qui attend, Hygie comprise.</summary>
-    private void Compter() => Compte = VeilleLogiciels.Nombre is var n && n == 0 ? "" : $"{n}";
+    private void CompterTout() => Compter(("Logiciels", VeilleLogiciels.Liste.Count), ("Hygie Keeper", VeilleVersion.Disponible is null ? 0 : 1));
 
     private void LireEcartees()
     {

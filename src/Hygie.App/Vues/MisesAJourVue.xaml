@@ -12,7 +12,7 @@
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Logiciels">
+            <TabItem Header="Logiciels" app:Habillage.Nombre="{Binding Comptes[0]}">
                 <DockPanel x:Name="Logiciels">
                     <DockPanel DockPanel.Dock="Top">
                         <Button DockPanel.Dock="Right" Content="&#xE72C;" Style="{StaticResource BoutonIcone}" FontSize="16" VerticalAlignment="Top" Command="{Binding ActualiserCommande}" ToolTip="Interroger winget de nouveau (F5)" AutomationProperties.Name="Actualiser" />
@@ -246,7 +246,7 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Hygie Keeper">
+            <TabItem Header="Hygie Keeper" app:Habillage.Nombre="{Binding Comptes[2]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel DataContext="{Binding VersionHygie}" MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,14,0">
                         <Border Style="{StaticResource CadrePlein}">
