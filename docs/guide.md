@@ -149,6 +149,18 @@ Le premier passage prend ses repères en silence. Les premiers jours, elle appre
 
 L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de passages, et Hygie en reprend les coupures. « Copier le relevé » en fait une liste datée à la seconde, à joindre à une réclamation ; le nom du réseau n'y figure pas. Un câble débranché ou un PC éteint ne comptent pas comme une panne.
 
+### Sauvegarde
+
+![Page Sauvegarde](images/sauvegarde.png)
+
+Tes dossiers personnels copiés sur un autre disque, puis tenus à jour tout seuls. Choisis le disque, garde ou retire les dossiers proposés (Bureau, Documents, Images, Vidéos, Musique, Téléchargements), le rythme, puis « Commencer la sauvegarde ». La première copie se fait aussitôt, avec son avancement ; les suivantes ne copient que ce qui a changé.
+
+- **Un seul sens.** Rien n'est jamais effacé ni modifié sur le PC. Sur le disque, un fichier modifié ou effacé sur le PC n'est pas perdu : sa version d'avant va dans « Anciennes versions », rangée par date, pendant la durée choisie.
+- **Disque externe.** Il est reconnu même s'il change de lettre. Branche-le de temps en temps : la copie reprend dans l'heure. Au-delà d'une semaine sans lui, Hygie le rappelle.
+- **Même disque.** Un lecteur qui partage le disque de tes fichiers protège d'une fausse manœuvre, pas d'une panne : la page le dit.
+- **Récupérer un fichier.** « Ouvrir la sauvegarde », puis copie-le vers le PC : ce sont des fichiers ordinaires, lisibles sans Hygie.
+- **Arrêter.** « Mettre en pause » suspend la copie ; « Ne plus sauvegarder » retire la tâche planifiée, et laisse les copies déjà faites sur le disque.
+
 ### Confidentialité
 
 Documents récents, listes de raccourcis, historiques et cookies. Les cookies sont décochés, parce qu'ils te déconnectent des sites. Les mots de passe enregistrés ne sont jamais proposés.
@@ -178,6 +190,8 @@ Thème, icône près de l'horloge, démarrage avec Windows, ouverture en adminis
 **Un fichier a disparu, est-ce Hygie ?** Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
 
 **Le nettoyage planifié a-t-il tourné ?** Réglages, onglet Nettoyage, et le bas de l'Accueil. Il se rattrape au démarrage suivant si le PC était éteint, et ne se lance jamais sur batterie.
+
+**Ma sauvegarde a-t-elle tourné ?** Page Sauvegarde, ou « Tout vérifier » sur l'Accueil. Le bilan du dernier passage y est, avec ce qui a été laissé (fichier ouvert, dossier introuvable).
 
 **Protéger un dossier du nettoyage ?** Réglages, onglet Nettoyage, « Exclusions ».
 

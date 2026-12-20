@@ -105,6 +105,43 @@ public static class NettoyagePlanifie
         catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
     }
 
+    private const int TriggerQuotidien = 2;
+    private const int IgnorerLesNouveaux = 2;
+
+    /// <summary>
+    /// Une tâche qui passe toutes les heures, sans droits d'administrateur. Le programme lancé décide seul s'il a
+    /// quelque chose à faire : c'est ce qui rattrape un disque branché entre deux passages prévus.
+    /// </summary>
+    public static void EnregistrerHoraire(string executable, string nom, string argument, string description)
+    {
+        dynamic service = Service();
+        dynamic definition = service.NewTask(0);
+        definition.RegistrationInfo.Author = "Hygie";
+        definition.RegistrationInfo.Description = description;
+        definition.Principal.LogonType = JetonInteractif;
+        definition.Principal.RunLevel = 0;
+        definition.Settings.StartWhenAvailable = true;
+        definition.Settings.DisallowStartIfOnBatteries = false;
+        definition.Settings.StopIfGoingOnBatteries = false;
+        definition.Settings.MultipleInstances = IgnorerLesNouveaux;
+        definition.Settings.ExecutionTimeLimit = "PT12H";
+        definition.Settings.Enabled = true;
+
+        dynamic declencheur = definition.Triggers.Create(TriggerQuotidien);
+        declencheur.StartBoundary = DateTime.Now.AddMinutes(10).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+        declencheur.DaysInterval = (short)1;
+        declencheur.Repetition.Interval = "PT1H";
+        declencheur.Repetition.Duration = "P1D";
+
+        dynamic action = definition.Actions.Create(ActionExecutable);
+        action.Path = executable;
+        action.Arguments = argument;
+
+        Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : toutes les heures, {executable} {argument}");
+        try { Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null); }
+        catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
+    }
+
     /// <summary>L'application a changé de dossier : la tâche la suit, sans rien perdre de ses autres réglages.</summary>
     public static void Rattacher(string nom, string executable)
     {

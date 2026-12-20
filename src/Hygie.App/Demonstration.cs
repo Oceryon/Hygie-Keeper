@@ -27,6 +27,16 @@ internal static class Demonstration
     /// <summary>Vrai tant que ces images se font : aucune page ne doit alors lire la vraie connexion ni les vrais dossiers.</summary>
     public static bool Active { get; } = Environment.GetCommandLineArgs().Contains(Argument);
 
+    private const string VolumeExterne = @"\\?\Volume{0d3c6a52-demo-0000-0000-000000000002}\";
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.Lecteur> Lecteurs() =>
+    [
+        new(@"C:\", "", @"\\?\Volume{0d3c6a52-demo-0000-0000-000000000001}\", 212 * Go, 931 * Go, false, 0),
+        new(@"E:\", "Sauvegarde", VolumeExterne, 1310 * Go, 1863 * Go, true, 1),
+    ];
+
+    public static List<string> DossiersPersonnels() => [@"C:\Users\moi\Documents", @"C:\Users\moi\Pictures", @"C:\Users\moi\Videos", @"C:\Users\moi\Desktop"];
+
     /// <summary>Écrit l'historique, la dernière vérification, l'examen et le journal. À appeler avant d'ouvrir la fenêtre.</summary>
     public static void Preparer()
     {
@@ -56,7 +66,12 @@ internal static class Demonstration
 
         Ronde.Journal.Effacer();
         Ronde.Journal.Ajouter(Evenements(maintenant.Date));
-        Preferences.Modifier(p => p.EvenementsVus = maintenant.Date.AddDays(-2));
+        Preferences.Modifier(p =>
+        {
+            p.EvenementsVus = maintenant.Date.AddDays(-2);
+            p.Sauvegarde = new() { Dossiers = DossiersPersonnels(), Volume = VolumeExterne, Description = "le disque E: Sauvegarde", Heures = 24, JoursVersions = 30,
+                Derniere = maintenant.Date.AddHours(8).AddMinutes(47), DernierBilan = $"{maintenant:dd/MM} à 08:47 : 37 fichiers ajoutés, 4 modifiés (812 Mo copiés)." };
+        });
         VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
     }
 

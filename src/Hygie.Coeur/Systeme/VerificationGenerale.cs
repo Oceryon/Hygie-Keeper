@@ -53,6 +53,7 @@ public static class VerificationGenerale
         Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
         Simple("Lancements", "Sécurité › À reconnaître", _ => [Lancements(ARecognaitre.Chercher(), Preferences.Lire())]),
         Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()), LanceursDisparus.Lister(avecDemarrage: false).Count)]),
+        Simple("Sauvegarde", Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page, _ => Hygie.Coeur.Sauvegarde.CopieSauvegarde.Point(Preferences.Lire().Sauvegarde, DateTime.Now)),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
     ];
 

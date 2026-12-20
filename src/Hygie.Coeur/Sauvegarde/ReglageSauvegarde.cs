@@ -1,0 +1,45 @@
+namespace Hygie.Coeur.Sauvegarde;
+
+/// <summary>Ce qui est sauvegardé, où, et à quel rythme ; gardé dans preferences.json.</summary>
+public sealed class ReglageSauvegarde
+{
+    /// <summary>Dossiers du PC copiés, chemins complets.</summary>
+    public List<string> Dossiers { get; set; } = [];
+
+    /// <summary>Le volume où copier (voir <see cref="Volumes.Identifiant"/>) ; vide tant qu'aucun n'est choisi.</summary>
+    public string Volume { get; set; } = "";
+
+    /// <summary>Lettre et nom du volume à son dernier passage, pour dire lequel brancher.</summary>
+    public string Description { get; set; } = "";
+
+    /// <summary>Heures entre deux passages : 1, 24 ou 168.</summary>
+    public int Heures { get; set; } = 24;
+
+    /// <summary>Jours pendant lesquels une version remplacée ou un fichier effacé restent sur le disque de sauvegarde.</summary>
+    public int JoursVersions { get; set; } = 30;
+
+    public DateTime? Derniere { get; set; }
+
+    public string DernierBilan { get; set; } = "";
+
+    /// <summary>Dernier rappel d'une sauvegarde en retard, pour ne pas le répéter toutes les heures.</summary>
+    public DateTime? DernierRappel { get; set; }
+
+    /// <summary>Faux tant que la sauvegarde est en pause.</summary>
+    public bool Active { get; set; } = true;
+
+    public bool EstChoisie => Volume.Length > 0 && Dossiers.Count > 0;
+
+    public bool EstDue(DateTime maintenant) => Active && EstChoisie && (Derniere is not { } d || maintenant - d >= TimeSpan.FromHours(Heures));
+
+    /// <summary>Dossier de la sauvegarde sur ce lecteur : un par PC, pour qu'un même disque serve à plusieurs.</summary>
+    public static string Racine(string lecteur) => Path.Combine(lecteur, "Hygie-Sauvegarde", Environment.MachineName);
+
+    /// <summary>Ce qu'une sauvegarde neuve propose : les dossiers personnels qui existent.</summary>
+    public static List<string> DossiersDOrigine() => new[]
+        {
+            Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures,
+            Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.MyMusic,
+        }.Select(Environment.GetFolderPath).Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))
+        .Where(d => Path.IsPathFullyQualified(d) && Directory.Exists(d)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+}

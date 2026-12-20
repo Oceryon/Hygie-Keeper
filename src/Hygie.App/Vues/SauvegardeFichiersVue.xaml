@@ -1,0 +1,92 @@
+<UserControl x:Class="Hygie.App.Vues.SauvegardeFichiersVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             x:Name="Racine">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Sauvegarde" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="Tes dossiers personnels copiés sur un autre disque, puis tenus à jour tout seuls." />
+
+            <!-- Sauvegarde enregistrée : où elle en est -->
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,18" Visibility="{Binding EstChoisie, Converter={StaticResource SiVrai}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Etat}" Style="{StaticResource TitreCarte}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Destination}" Style="{StaticResource Discret}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DernierBilan}" Style="{StaticResource Discret}" Margin="0,4,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding DernierBilan, Converter={StaticResource SiTexte}}" />
+                    <StackPanel Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" Margin="0,12,0,0">
+                        <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="Avancement de la sauvegarde" />
+                        <TextBlock Text="{Binding Avancement}" Style="{StaticResource Petit}" Margin="0,5,0,0" />
+                    </StackPanel>
+                    <WrapPanel Margin="0,14,0,0">
+                        <Button Content="Sauvegarder maintenant" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE898;" Command="{Binding SauvegarderCommande}"
+                                Visibility="{Binding EnCours, Converter={StaticResource SiFaux}}" Margin="0,0,10,6" />
+                        <Button Content="Arrêter" Style="{StaticResource BoutonBase}" Command="{Binding ArreterCommande}"
+                                Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" Margin="0,0,10,6"
+                                ToolTip="Ce qui est déjà copié reste ; le reste sera fait au prochain passage" />
+                        <Button Content="Ouvrir la sauvegarde" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirCommande}" Margin="0,0,10,6" />
+                        <Button Content="{Binding Pause}" Style="{StaticResource BoutonBase}" Command="{Binding PauseCommande}" Margin="0,0,10,6" />
+                        <Button Content="Ne plus sauvegarder" Style="{StaticResource BoutonBase}" Command="{Binding AbandonnerCommande}" Margin="0,0,10,6"
+                                ToolTip="Retire la tâche planifiée ; les copies restent sur le disque" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,0,0,14" Foreground="{DynamicResource Texte}"
+                       Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+
+            <!-- Où -->
+            <TextBlock Text="Où copier" Style="{StaticResource TitreSection}" />
+            <DockPanel Margin="0,0,0,6">
+                <Button DockPanel.Dock="Right" Content="Actualiser" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" Margin="10,0,0,0"
+                        ToolTip="Relire les disques branchés" />
+                <ComboBox ItemsSource="{Binding Lecteurs}" SelectedItem="{Binding Lecteur}" DisplayMemberPath="Texte" MaxWidth="620" HorizontalAlignment="Left" MinWidth="380"
+                          AutomationProperties.Name="Disque de sauvegarde" />
+            </DockPanel>
+            <TextBlock Text="{Binding Conseil}" TextWrapping="Wrap" Style="{StaticResource Discret}" Margin="0,0,0,4"
+                       Visibility="{Binding Conseil, Converter={StaticResource SiTexte}}" />
+            <TextBlock Text="{Binding Avertissement}" TextWrapping="Wrap" Style="{StaticResource Discret}" Margin="0,0,0,4"
+                       Visibility="{Binding Avertissement, Converter={StaticResource SiTexte}}" />
+            <TextBlock Text="{Binding Refus}" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" Margin="0,0,0,4"
+                       Visibility="{Binding Refus, Converter={StaticResource SiTexte}}" />
+
+            <!-- Quoi -->
+            <TextBlock Text="Dossiers copiés" Style="{StaticResource TitreSection}" Margin="0,18,0,8" />
+            <ItemsControl ItemsSource="{Binding Dossiers}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Cadre}" Padding="14,7" Margin="0,0,0,6">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Retirer" Style="{StaticResource BoutonPetit}"
+                                        Command="{Binding DataContext.RetirerDossierCommande, ElementName=Racine}" CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding StringFormat=Retirer {0}}" />
+                                <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Aucun dossier : ajoute ceux à copier." Style="{StaticResource Discret}" Margin="0,0,0,6"
+                       Visibility="{Binding SansDossier, Converter={StaticResource SiVrai}}" />
+            <Button Content="Ajouter un dossier…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE710;" Command="{Binding AjouterDossierCommande}" HorizontalAlignment="Left" />
+
+            <!-- Quand -->
+            <TextBlock Text="Rythme" Style="{StaticResource TitreSection}" Margin="0,18,0,8" />
+            <WrapPanel>
+                <TextBlock Text="Copier" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource Texte}" />
+                <ComboBox ItemsSource="{Binding Rythmes}" SelectedItem="{Binding Rythme}" DisplayMemberPath="Nom" Width="170" Margin="0,0,18,6" AutomationProperties.Name="Rythme" />
+                <TextBlock Text="Garder les anciennes versions" VerticalAlignment="Center" Margin="0,0,8,6" Foreground="{DynamicResource Texte}" />
+                <ComboBox ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" DisplayMemberPath="Nom" Width="130" Margin="0,0,0,6" AutomationProperties.Name="Durée des anciennes versions" />
+            </WrapPanel>
+
+            <Button Content="{Binding BoutonEnregistrer}" Style="{StaticResource BoutonPrincipal}" Command="{Binding EnregistrerCommande}" HorizontalAlignment="Left" Margin="0,16,0,18" />
+
+            <Border Style="{StaticResource Bandeau}">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}"
+                           Text="La copie va dans un seul sens, du PC vers le disque, et rien n'est jamais effacé sur le PC. Sur le disque, un fichier que tu modifies ou effaces sur le PC n'est pas perdu : sa version d'avant part dans « Anciennes versions », rangée par date, pendant la durée choisie. C'est ce qui protège d'une fausse manœuvre ou d'un rançongiciel, qu'une synchronisation dans les deux sens recopierait aussitôt. Les fichiers restent des fichiers ordinaires, lisibles sur n'importe quel PC, dans le dossier Hygie-Sauvegarde du disque." />
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
