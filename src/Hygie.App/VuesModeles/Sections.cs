@@ -34,6 +34,25 @@ public abstract class Section : ObservableObject
         set => Changer(ref _compte, value);
     }
 
+    /// <summary>La part de ce nombre qui revient à chaque onglet, dans leur ordre ; vide, rien n'y attend.</summary>
+    public IReadOnlyList<string> Comptes { get; private set; } = [];
+
+    /// <summary>Au survol du nombre : « Réseau : 1 ». Nul, pas de bulle.</summary>
+    public string? DetailCompte { get; private set; }
+
+    /// <summary>Le nombre du menu ne dit pas où regarder : les onglets le disent, et leur somme fait celui du menu.</summary>
+    protected void Compter(params (string Onglet, int Nombre)[] parts)
+    {
+        var nombres = new int[Onglets.Count];
+        foreach (var (onglet, nombre) in parts)
+            nombres[Onglets.ToList().IndexOf(onglet)] += nombre;
+        Comptes = nombres.Select(n => n == 0 ? "" : $"{n}").ToList();
+        DetailCompte = string.Join(", ", Onglets.Zip(Comptes).Where(o => o.Second.Length > 0).Select(o => $"{o.First} : {o.Second}")) is { Length: > 0 } detail ? detail : null;
+        Signaler(nameof(Comptes));
+        Signaler(nameof(DetailCompte));
+        Compte = nombres.Sum() is var total && total == 0 ? "" : $"{total}";
+    }
+
     /// <summary>Ce que fait F5 sur cette page ; nul, rien.</summary>
     public virtual ICommand? Rafraichir => null;
 

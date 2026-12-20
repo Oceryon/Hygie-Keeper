@@ -63,7 +63,16 @@ function Remove-DeLaCorbeille([string]$chemin) {
 }
 # Le fichier de suivi de la session en cours, encore ouvert par Hygie.
 function Get-Suivi { Get-ChildItem (Join-Path $donnees 'suivi') -Filter "hygie-*-$($script:p.Id).log" | Get-Content -Encoding UTF8 }
-function Stop-Essai { if (-not $script:p.HasExited) { Stop-Process -Id $script:p.Id }; $script:p.WaitForExit() }
+# L'outil de capture n'ouvre pas de boîte d'erreur : il la note dans son rapport, refait à chaque page.
+$rapport = "$base\captures\rapport.txt"
+$erreurs = @()
+function Get-Erreurs { @(Get-Content $rapport -Encoding UTF8 -ErrorAction SilentlyContinue) -match '^ERREUR' }
+function Stop-Essai {
+    if (-not $script:p.HasExited) { Stop-Process -Id $script:p.Id }
+    $script:p.WaitForExit()
+    $script:erreurs += @(Get-Erreurs)
+    Remove-Item $rapport -ErrorAction SilentlyContinue
+}
 
 try {
     # --- Suggestions ---
@@ -251,6 +260,13 @@ try {
     (Find-Element $f 'Réglages' $liste).GetCurrentPattern($menu).Select(); Start-Sleep 2
     Stop-Essai
 
+    # --- Tout vérifier, en vrai : chaque vérification finit hors du fil de la fenêtre, et l'une cherche la version d'Hygie ---
+    $f = Start-Page 'Accueil' 400
+    Invoke-Bouton (Find-Element $f 'Tout vérifier')
+    $fini = Wait-Condition { [bool](@(Get-Textes $f) -match "Vérifié aujourd'hui") -or (Get-Erreurs) } 240
+    Write-Verdict '« Tout vérifier » va jusqu''au bout' ($fini -and [bool](@(Get-Textes $f) -match "Vérifié aujourd'hui") -and (Test-Path "$donnees\verification.json"))
+    Stop-Essai
+
     # --- Nouvelle version d'Hygie : une vraie question à Codeberg ---
     $f = Start-Page 'Mises à jour' 60
     Select-Onglet 'Hygie Keeper'
@@ -309,6 +325,8 @@ try {
     $script:p.WaitForExit()
     $derniere = @(Get-Suivi)[-1]
     Write-Verdict "Fermeture normale : le suivi a sa ligne de fin ($($derniere -replace '\s+', ' '))" ($derniere -match 'fin : code 0')
+    Write-Verdict 'Aucune erreur inattendue pendant l''essai' ($erreurs.Count -eq 0)
+    $erreurs | Select-Object -First 8
 }
 finally {
     Stop-Essai

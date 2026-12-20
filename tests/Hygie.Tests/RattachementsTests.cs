@@ -21,6 +21,25 @@ public sealed class RattachementsTests
         Assert.Empty(Rattachements.Interpreter(""));
     }
 
+    [Theory]
+    // Le processeur tranche, même sans fiche principale.
+    [InlineData(@"ARP\User\X64\Discord", "Discord.Discord", "Discord.Discord", "Discord.Discord.arm64")]
+    [InlineData(@"ARP\User\X64\Outil", "Editeur.Outil.x64", "Editeur.Outil.arm64", "Editeur.Outil.x64")]
+    // Le canal installé aussi, dans les deux sens.
+    [InlineData(@"ARP\User\X64\Google Chrome", "Google.Chrome.EXE", "Google.Chrome.Dev.EXE", "Google.Chrome.EXE")]
+    [InlineData(@"ARP\User\X64\Google Chrome Dev", "Google.Chrome.Dev.EXE", "Google.Chrome.Dev.EXE", "Google.Chrome.EXE")]
+    [InlineData(@"ARP\Machine\X86\BraveSoftware Brave-Browser-Beta", "Brave.Brave.Beta", "Brave.Brave", "Brave.Brave.Beta")]
+    // Un paquet autonome porte son identifiant.
+    [InlineData(@"ARP\User\X64\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe", "Gyan.FFmpeg.Shared", "Gyan.FFmpeg", "Gyan.FFmpeg.Shared")]
+    // Rien ne tranche : Hygie se tait.
+    [InlineData(@"ARP\Machine\X86\{9A25302D}", null, "Editeur.Biblio.x64", "Editeur.Biblio.x86")]
+    [InlineData(@"ARP\User\X64\Langage", null, "Langage.3.13", "Langage.3.14")]
+    public void Choisit_la_fiche_du_programme_installe(string programme, string? attendue, params string[] fiches)
+    {
+        Assert.Equal(attendue, Rattachements.Choisir(programme, fiches));
+        Assert.Equal(attendue, Rattachements.Choisir(programme, fiches.Reverse().ToList()));
+    }
+
     [Fact]
     public async Task Redemande_ceux_dont_winget_n_a_rien_dit()
     {

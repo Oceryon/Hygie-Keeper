@@ -2,6 +2,22 @@
 
 La plus récente en haut. Les versions 0.1 à 1.32 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.32.1 (20/12/2026)
+
+### Ajouté
+
+- Sécurité et Mises à jour : le nombre affiché dans le menu se retrouve sur l'onglet concerné, et le survol du menu le dit (« Réseau : 1 »). Jusqu'ici, il fallait ouvrir chaque onglet pour trouver de quoi il parlait.
+
+### Changé
+
+- Accueil : « Nettoyer les composants (DISM) » travaille dans Hygie quand elle est administrateur, avec son avancement et la place gagnée, au lieu d'ouvrir une fenêtre noire. Sans ces droits, la fenêtre se ferme maintenant sur une touche ; elle restait ouverte, avec les droits d'administrateur.
+
+### Corrigé
+
+- Accueil : « Tout vérifier » s'arrêtait sur une erreur inattendue en cherchant la nouvelle version d'Hygie. La vérification n'était pas gardée, et le tour quotidien ne pouvait pas commencer. Défaut apparu avec la 1.32.0.
+- Mises à jour, onglet Pilotes : un pilote installé depuis le catalogue restait affiché dans son ancienne version, et « Installer » revenait après une nouvelle recherche. Un second clic répondait alors que Windows avait gardé l'ancien, ce qui était faux. Hygie relit maintenant ce que Windows utilise vraiment, après chaque installation et avant chaque recherche.
+- Mises à jour, onglet Logiciels : quand winget hésite entre plusieurs fiches pour un même programme, Hygie tranche d'après le processeur du PC, puis d'après ce qui est installé (version normale, bêta ou de développement). Jusqu'ici, elle prenait la fiche au nom le plus court : elle passait à côté de certains programmes et pouvait prendre une version d'essai pour la version normale.
+
 ## 1.32.0 (20/12/2026)
 
 L'Accueil se tient à jour tout seul ; les Suggestions se défont, et disent ce qu'elles rapportent.

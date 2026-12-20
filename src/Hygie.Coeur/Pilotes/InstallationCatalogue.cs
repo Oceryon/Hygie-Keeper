@@ -135,6 +135,18 @@ public static partial class InstallationCatalogue
         _ => new(false, false, $"Windows a refusé ce pilote (code {code}). {Derniere(sortie)}".Trim()),
     };
 
+    /// <summary>
+    /// Ce que pnputil annonce, confronté à la version que Windows dit utiliser après coup : elle seule fait foi.
+    /// </summary>
+    /// <param name="voulue">Version du catalogue.</param>
+    /// <param name="avant">Version en service avant le clic, telle qu'Hygie la connaissait.</param>
+    /// <param name="apres">Version en service maintenant ; null si Windows ne l'a pas dit.</param>
+    public static InstallationPilote Constater(InstallationPilote bilan, string voulue, string avant, string? apres) =>
+        bilan.Redemarrage || apres is null ? bilan
+        : apres == voulue ? new(true, false, bilan.Reussie ? $"Installé : la version {voulue} est en service." : $"La version {voulue} est déjà en service.")
+        : bilan.Reussie && apres == avant ? new(false, false, $"Windows a pris la version {voulue}, mais la {apres} est encore en service. Redémarre Windows, puis relance la recherche.")
+        : bilan;
+
     private static async Task<bool> TelechargerAsync(HttpClient client, FichierCatalogue fichier, string chemin, long plafond, CancellationToken jeton)
     {
         using (var reponse = await client.GetAsync(fichier.Adresse, HttpCompletionOption.ResponseHeadersRead, jeton))

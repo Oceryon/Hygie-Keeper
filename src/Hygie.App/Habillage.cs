@@ -18,6 +18,13 @@ public static class Habillage
     public static void SetIcone(DependencyObject o, string valeur) => o.SetValue(IconeProperty, valeur);
 
     /// <summary>Texte montré tant que le champ, la liste ou le tableau est vide.</summary>
+    public static readonly DependencyProperty NombreProperty =
+        DependencyProperty.RegisterAttached("Nombre", typeof(string), typeof(Habillage), new PropertyMetadata(""));
+
+    /// <summary>Ce qui attend dans cet onglet ; vide, rien.</summary>
+    public static string GetNombre(DependencyObject o) => (string)o.GetValue(NombreProperty);
+    public static void SetNombre(DependencyObject o, string valeur) => o.SetValue(NombreProperty, valeur);
+
     public static readonly DependencyProperty InviteProperty =
         DependencyProperty.RegisterAttached("Invite", typeof(string), typeof(Habillage), new PropertyMetadata(""));
 

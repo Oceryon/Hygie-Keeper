@@ -179,10 +179,33 @@ public sealed class AccueilVM : Section
         NettoyageDeDisqueCommande = new Commande(() => MessageOutils = OutilsWindows.NettoyageDeDisque()
             ? "Nettoyage de disque de Windows ouvert. « Nettoyer les fichiers système » y donne accès aux anciennes mises à jour et à Windows.old."
             : "Le Nettoyage de disque n'a pas pu être lancé.");
-        NettoyageComposantsCommande = new Commande(() => MessageOutils = OutilsWindows.NettoyageDesComposants()
-            ? "DISM nettoie le magasin de composants (WinSxS) : cela peut prendre plusieurs minutes ; la fenêtre reste ouverte pour lire le résultat."
-            : "Élévation refusée : DISM n'a pas été lancé.");
+        NettoyageComposantsCommande = new CommandeAsynchrone(NettoyerComposantsAsync);
         MontrerDerniere();
+    }
+
+    private async Task NettoyerComposantsAsync()
+    {
+        if (!Privileges.EstAdministrateur())
+        {
+            MessageOutils = OutilsWindows.NettoyageDesComposants()
+                ? "DISM nettoie les composants de Windows dans sa fenêtre. Compte quelques minutes ; elle attend une touche à la fin."
+                : "Élévation refusée : DISM n'a pas été lancé.";
+            return;
+        }
+        const string enCours = "DISM nettoie les composants de Windows. Compte quelques minutes ; tu peux changer de page.";
+        MessageOutils = enCours;
+        // Un dernier pourcentage peut arriver après la fin.
+        bool fini = false;
+        var avance = new Progress<double>(p =>
+        {
+            if (!fini)
+                MessageOutils = $"{enCours} {p:0} %";
+        });
+        string message;
+        try { message = await OutilsWindows.NettoyerComposantsAsync(avance); }
+        catch (Exception e) when (e is TimeoutException or InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { message = $"Composants non nettoyés : {e.Message.Trim()}"; }
+        fini = true;
+        MessageOutils = message;
     }
 
     public override IEnumerable<(string, string, Action)> Contenu =>
@@ -313,6 +336,12 @@ public sealed class AccueilVM : Section
             var lue = new DerniereVerification(DateTime.Now, Points.Concat(Bons).Select(p => p.Point).Where(p => p.Page != VerificationGenerale.PageHygie).ToList());
             await Task.Run(lue.Enregistrer);
             Conclure(lue.Date);
+        }
+        catch
+        {
+            // Sans quoi l'Accueil afficherait « Vérification… » pour toujours.
+            MontrerDerniere();
+            throw;
         }
         finally { Verifie = false; }
     }

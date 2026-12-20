@@ -499,13 +499,20 @@
     <!-- Onglets : un mot souligné, sans boîte autour du contenu. -->
     <Style TargetType="TabItem">
         <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="AutomationProperties.ItemStatus" Value="{Binding (app:Habillage.Nombre), RelativeSource={RelativeSource Self}}" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Foreground" Value="{DynamicResource Texte}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Grid Background="Transparent" Margin="0,0,24,0">
-                        <ContentPresenter x:Name="Contenu" ContentSource="Header" Margin="1,8,1,11" Opacity="0.7" TextElement.FontSize="14.5" />
+                        <StackPanel Orientation="Horizontal">
+                            <ContentPresenter x:Name="Contenu" ContentSource="Header" Margin="1,8,1,11" Opacity="0.7" TextElement.FontSize="14.5" />
+                            <Border Background="{DynamicResource AccentPlein}" CornerRadius="9" MinWidth="20" Padding="6,1" Margin="6,0,0,3" VerticalAlignment="Center"
+                                    Visibility="{Binding (app:Habillage.Nombre), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource SiTexte}}">
+                                <TextBlock Text="{Binding (app:Habillage.Nombre), RelativeSource={RelativeSource TemplatedParent}}" FontSize="11.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
                         <Border x:Name="Trait" Height="3" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{DynamicResource Degrade}" Visibility="Hidden" />
                     </Grid>
                     <ControlTemplate.Triggers>

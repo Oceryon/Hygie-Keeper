@@ -32,12 +32,23 @@ public sealed record PiloteMateriel(FamillePilote Famille, string Materiel, stri
     public string? Catalogue => IdentifiantMateriel is { Length: > 0 } id ? PilotesMateriel.AdresseCatalogue(id) : null;
 
     public bool EstNvidia => Famille == FamillePilote.Graphique && Fournisseur.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>La version installée, dans l'écriture de qui publie la suivante.</summary>
+    public string VersionComparable => EstNvidia ? PilotesMateriel.VersionNvidia(Version) ?? Version : Version;
+
+    /// <summary>Le même matériel dans une lecture plus récente ; null s'il n'y est plus.</summary>
+    public PiloteMateriel? Retrouver(IEnumerable<PiloteMateriel> lus) =>
+        lus.FirstOrDefault(p => IdentifiantMateriel is { Length: > 0 } id ? id.Equals(p.IdentifiantMateriel, StringComparison.OrdinalIgnoreCase) : p.Materiel == Materiel);
 }
 
 /// <summary>La dernière version qu'une source connaît, comparée à celle installée.</summary>
 /// <param name="IdCatalogue">Ligne du catalogue de Microsoft Update qui la porte : Hygie sait alors l'installer.</param>
 /// <param name="Taille">Taille du fichier, d'après le catalogue.</param>
-public sealed record VersionConnue(string Version, DateTime? Date, string Source, string? Page, bool PlusRecente, string? IdCatalogue = null, long? Taille = null);
+public sealed record VersionConnue(string Version, DateTime? Date, string Source, string? Page, bool PlusRecente, string? IdCatalogue = null, long? Taille = null)
+{
+    /// <summary>La même, comparée à ce qui est installé maintenant.</summary>
+    public VersionConnue Face(PiloteMateriel pilote) => this with { PlusRecente = PilotesMateriel.Comparer(Version, pilote.VersionComparable, Date, Source, Page).PlusRecente };
+}
 
 /// <summary>Une ligne du catalogue de Microsoft Update.</summary>
 public sealed record LigneDuCatalogue(string Version, DateTime? Date, string Id, long? Taille);
