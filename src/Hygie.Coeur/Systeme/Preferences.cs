@@ -93,6 +93,9 @@ public sealed class Preferences
     /// <summary>Dernier moment où les événements ont été regardés : les suivants sont nouveaux.</summary>
     public DateTime? EvenementsVus { get; set; }
 
+    /// <summary>Nulle tant que la page Sauvegarde n'a rien choisi.</summary>
+    public Sauvegarde.ReglageSauvegarde? Sauvegarde { get; set; }
+
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
     // Une seule lecture ou écriture à la fois : la fenêtre, la supervision et un passage planifié (autre

@@ -77,7 +77,7 @@ public static class Examen
             ("Redémarrage", () => Redemarrage(TimeSpan.FromMilliseconds(Environment.TickCount64), RedemarrageAttendu())),
             ("Démarrage", Demarrage),
             ("Nettoyage automatique", () => Automatisme(NettoyagePlanifie.Lire() is not null, AssistantDeStockageActif(Registry.CurrentUser))),
-            ("Sauvegarde", () => Sauvegarde(HistoriqueDesFichiersActif())),
+            ("Sauvegarde", () => Sauvegarde(HistoriqueDesFichiersActif() || Preferences.Lire().Sauvegarde is { EstChoisie: true })),
         }.ToList();
         // Windows ne livre la liste des points de restauration qu'en administrateur.
         if (Privileges.EstAdministrateur())
@@ -123,7 +123,7 @@ public static class Examen
         }
         Revoir("redemarrage", () => Redemarrage(TimeSpan.FromMilliseconds(Environment.TickCount64), RedemarrageAttendu()));
         Revoir("automatisme", () => Automatisme(NettoyagePlanifie.Lire() is not null, AssistantDeStockageActif(Registry.CurrentUser)));
-        Revoir("sauvegarde", () => Sauvegarde(HistoriqueDesFichiersActif()));
+        Revoir("sauvegarde", () => Sauvegarde(HistoriqueDesFichiersActif() || Preferences.Lire().Sauvegarde is { EstChoisie: true }));
         var actualise = Actualiser(examen, installes);
         return actualise with { Suggestions = actualise.Suggestions.Where(s => !reglees.Contains(s.Id)).ToList() };
     }
@@ -482,8 +482,8 @@ public static class Examen
     {
         if (!historiqueDesFichiers)
             yield return new Suggestion("sauvegarde", "Pas de sauvegarde automatique reconnue",
-                "Hygie ne sait reconnaître que l'Historique des fichiers de Windows. Si tu copies déjà tes fichiers ailleurs, réponds « Ne plus proposer ».",
-                1, new Suite("Ouvrir l'Historique des fichiers", TypeSuite.SauvegardeWindows), []);
+                "Hygie peut copier tes dossiers personnels sur un autre disque et les tenir à jour toute seule. Elle reconnaît aussi l'Historique des fichiers de Windows ; si tu copies déjà tes fichiers ailleurs, réponds « Ne plus proposer ».",
+                1, new Suite("Choisir un disque", TypeSuite.Page, "Sauvegarde"), []);
     }
 
     internal static IEnumerable<Suggestion> Restauration(DateTime? dernier, DateTime maintenant)

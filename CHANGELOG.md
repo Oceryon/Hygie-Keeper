@@ -1,6 +1,26 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.33 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.34 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.34.0 (20/12/2026)
+
+Une sauvegarde de tes fichiers, sur le disque de ton choix.
+
+### Ajouté
+
+- Nouvelle page Sauvegarde (menu Le PC) : tes dossiers personnels copiés sur un autre disque, interne ou externe, puis tenus à jour toutes les heures, chaque jour ou chaque semaine. Bureau, Documents, Images, Vidéos, Musique et Téléchargements sont proposés ; chaque dossier se retire, d'autres s'ajoutent.
+- La copie va dans un seul sens et n'efface jamais rien sur le PC. Sur le disque, la version d'avant d'un fichier modifié, et le fichier effacé du PC, partent dans « Anciennes versions », rangés par date, pendant une semaine, un mois, trois mois ou un an. Une synchronisation dans les deux sens recopierait sur la sauvegarde un fichier effacé par erreur, ou chiffré par un rançongiciel.
+- Un disque externe est reconnu à son identifiant de volume, pas à sa lettre : branché, il est pris en charge dans l'heure, sans rien demander. Une tâche planifiée passe toutes les heures, sans droits d'administrateur, et ne copie que quand c'est l'heure et que le disque est là.
+- Les copies sont des fichiers ordinaires, lisibles sur n'importe quel PC, dans `Hygie-Sauvegarde\<nom du PC>` ; un « Lisez-moi » à côté dit comment récupérer un fichier.
+- Accueil : « Tout vérifier » dit depuis quand date la dernière sauvegarde, et alerte au-delà de quatorze jours. La tâche ne notifie qu'un problème, la toute première copie, ou un disque pas branché depuis plus d'une semaine (une fois tous les trois jours au plus).
+
+### Changé
+
+- Suggestions : « Pas de sauvegarde automatique reconnue » mène maintenant à la page Sauvegarde, et se tait dès qu'une sauvegarde y est choisie.
+
+### Sécurité
+
+- Un dossier vide ou introuvable (disque débranché, dossier renommé) n'efface jamais sa copie : il est laissé de côté, et le bilan le dit. Une copie coupée net (disque arraché) porte un nom provisoire et n'est jamais prise pour la bonne. Le disque de sauvegarde ne peut pas être dans un dossier sauvegardé. Les fichiers gardés en ligne (OneDrive) ne sont pas lus, ce qui les téléchargerait. Deux copies ne tournent jamais en même temps.
 
 ## 1.33.0 (20/12/2026)
 

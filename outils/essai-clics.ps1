@@ -332,6 +332,19 @@ try {
     Write-Verdict 'Suivi recoché : il reprend' (@(Get-Suivi)[-1] -notmatch 'fin :')
     Stop-Essai
 
+    $f = Start-Page 'Sauvegarde' 8
+    $commencer = Find-Element $f 'Commencer la sauvegarde'
+    Write-Verdict 'Sauvegarde : disque et dossiers proposés, rien d''enregistré avant le clic' (((Get-Textes $f) -contains 'Dossiers copiés') -and -not ((Test-Path $prefs) -and (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Sauvegarde))
+    # Le premier lecteur, quel qu'il soit : sur un PC sans second disque, rien n'est choisi d'avance.
+    $liste = Find-Element $f 'Disque de sauvegarde' ([System.Windows.Automation.ControlType]::ComboBox)
+    $liste.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep -Milliseconds 500
+    $element = $liste.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)))
+    $element.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $liste.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); Start-Sleep -Milliseconds 500
+    Invoke-Bouton $commencer
+    Write-Verdict 'Sauvegarde : « Commencer » enregistre le choix, et un essai ne copie rien' ((Wait-Condition { (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Sauvegarde.Volume -and ((Get-Textes $f) -contains 'Données d''essai : rien n''est copié.') }))
+    Stop-Essai
+
     $f = Start-Page 'Broyeur' 8
     $script:p.WaitForExit()
     $derniere = @(Get-Suivi)[-1]

@@ -77,6 +77,12 @@ public partial class App : Application
             Shutdown(NettoyerSansFenetre());
             return;
         }
+        if (Demande(Hygie.Coeur.Sauvegarde.PassageSauvegarde.Argument))
+        {
+            OuvrirSuivi("sauvegarde");
+            Shutdown(SauvegarderSansFenetre());
+            return;
+        }
         if (Demande(NettoyagePlanifie.ArgumentMisesAJour))
         {
             OuvrirSuivi("mises-a-jour");
@@ -334,6 +340,30 @@ public partial class App : Application
         {
             Journaliser(ex);
             Notification.Afficher("Nettoyage interrompu", $"Détail dans {FichierErreurs}");
+            return 1;
+        }
+    }
+
+    /// <summary>Lancé toutes les heures par la tâche : ne copie que si c'est l'heure et que le disque est là, sans fenêtre.</summary>
+    private static int SauvegarderSansFenetre()
+    {
+        try
+        {
+            var maintenant = DateTime.Now;
+            if (Preferences.Lire().Sauvegarde is not { } reglage || !reglage.EstDue(maintenant))
+                return 0;
+            var issue = Hygie.Coeur.Sauvegarde.PassageSauvegarde.Passer(reglage, maintenant, null, CancellationToken.None);
+            if (Hygie.Coeur.Sauvegarde.PassageSauvegarde.Annonce(reglage, issue, maintenant) is { } texte)
+            {
+                Notification.Afficher(issue.Bilan is null ? "Sauvegarde en retard" : "Sauvegarde", texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
+                if (issue.Bilan is null)
+                    Preferences.Modifier(p => { if (p.Sauvegarde is { } s) s.DernierRappel = maintenant; });
+            }
+            return issue.Bilan is { Arret: null } || issue.Bilan is null ? 0 : 1;
+        }
+        catch (Exception ex)
+        {
+            Journaliser(ex);
             return 1;
         }
     }
