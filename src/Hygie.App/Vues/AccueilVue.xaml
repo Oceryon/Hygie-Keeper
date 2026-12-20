@@ -58,8 +58,11 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </Border>
-                        <Button DockPanel.Dock="Right" Content="Tout vérifier" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Margin="20,0,0,0"
-                                VerticalAlignment="Center" Command="{Binding VerifierCommande}" />
+                        <StackPanel DockPanel.Dock="Right" Margin="20,0,0,0" VerticalAlignment="Center">
+                            <Button Content="Tout vérifier" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding VerifierCommande}" />
+                            <Button Content="Tout régler…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE90F;" Margin="0,8,0,0" Command="{Binding ToutRegler.PreparerCommande}"
+                                    ToolTip="Nettoyage, registre et mises à jour des logiciels à la suite, après t'avoir montré ce qui sera fait" />
+                        </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding TitreEtat}" Style="{StaticResource TitrePage}" Margin="0" />
                             <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
@@ -113,6 +116,28 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Tout régler : ce qui sera fait, puis ce qui l'a été -->
+            <Border Style="{StaticResource Cadre}" Padding="22,16" Margin="0,12,0,0" DataContext="{Binding ToutRegler}" Visibility="{Binding Ouvert, Converter={StaticResource SiVrai}}">
+                <StackPanel>
+                    <TextBlock Text="Tout régler" Style="{StaticResource TitreCarte}" />
+                    <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,3,0,4" Style="{StaticResource Discret}" AutomationProperties.LiveSetting="Polite" />
+                    <ItemsControl ItemsSource="{Binding Lignes}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,6,0,0">
+                                    <CheckBox DockPanel.Dock="Left" Width="130" VerticalAlignment="Top" IsChecked="{Binding EstCochee}" IsEnabled="{Binding Modifiable}" Content="{Binding Nom}" />
+                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Margin="0,1,0,0" Foreground="{DynamicResource Texte}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel Margin="0,14,0,0">
+                        <Button Content="Régler" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE73E;" Margin="0,0,10,0" Command="{Binding ReglerCommande}" Visibility="{Binding PeutRegler, Converter={StaticResource SiVrai}}" />
+                        <Button Content="{Binding TexteFermer}" Style="{StaticResource BoutonBase}" Command="{Binding FermerCommande}" />
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 

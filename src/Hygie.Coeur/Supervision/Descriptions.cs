@@ -285,6 +285,31 @@ public static partial class CatalogueSupervision
     private static Vu? OuvertureADistance(EventRecord e) => SondeJournal.Propriete(e, 2) is { Length: > 0 } origine && origine != "LOCAL"
         ? new(Gravite.Alerte, $"Session ouverte à distance par {SondeJournal.Propriete(e, 0)}", $"Depuis {origine}.") : null;
 
+    /// <summary>
+    /// Une ouverture de session ratée (événement 4625). Windows n'écrit que « - » comme compte quand le code PIN est faux.
+    /// </summary>
+    internal static Vu Refus(string compte, string raison, string genre, string origine)
+    {
+        var quoi = unchecked((uint)(long.TryParse(raison, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var code) ? code : 0)) switch
+        {
+            0xC0000380 => "Code PIN refusé",  // STATUS_SMARTCARD_WRONG_PIN
+            0xC0000064 => "Compte inconnu",
+            0xC0000072 => "Compte désactivé",
+            0xC0000234 => "Compte verrouillé",
+            0xC000006A => "Mot de passe refusé",
+            _ => compte.Length > 1 ? "Mot de passe refusé" : "Mot de passe ou code PIN refusé",
+        };
+        var adresse = origine is { Length: > 1 } and not ("127.0.0.1" or "::1") ? origine : "";
+        var detail = genre switch
+        {
+            "10" => adresse.Length > 0 ? $"Par le Bureau à distance, depuis {adresse}." : "Par le Bureau à distance.",
+            "3" when adresse.Length > 0 => $"Depuis le réseau, par {adresse}.",
+            "2" or "7" or "11" when adresse.Length == 0 => "Au clavier de ce PC : une faute de frappe, ou quelqu'un d'autre devant l'écran.",
+            _ => adresse.Length > 0 ? $"Depuis {adresse}." : "",
+        };
+        return new(Gravite.Attention, compte.Length > 1 ? $"{quoi} pour {compte}" : $"{quoi} sur ce PC", detail);
+    }
+
     private static Vu Plantage(EventRecord e) => e.Id == 1000
         ? new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} a planté", $"Dans {SondeJournal.Propriete(e, 3)}.", SondeJournal.Propriete(e, 10) is { Length: > 0 } chemin ? chemin : null)
         : new(Gravite.Attention, $"{SondeJournal.Propriete(e, 0)} ne répondait plus");

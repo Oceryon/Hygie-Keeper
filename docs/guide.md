@@ -52,7 +52,7 @@ Choisis un lecteur ou un dossier, puis « Analyser ». Huit onglets :
 - **Carte** : chaque dossier prend la surface de son poids. Un clic y entre, la flèche en haut en ressort, un clic droit l'ouvre dans l'Explorateur.
 - **Dossiers** et **Types** : la même chose en liste, et par genre de fichiers.
 - **Gros fichiers** : les cent plus lourds, à cocher pour la Corbeille.
-- **Doublons** : fichiers au contenu identique, vérifié par empreinte, à partir de 1 Mo.
+- **Doublons** : fichiers au contenu identique, vérifié par empreinte, à partir de 1 Mo. Le premier de chaque groupe est celui à garder : hors de Téléchargements, rangé dans Images, Documents, Vidéos, Musique ou le Bureau plutôt qu'ailleurs, pas nommé « copie », le plus ancien. Windows, les programmes et leurs données ne sont pas regardés, ni ici ni dans « Photos proches » : ils gardent exprès plusieurs exemplaires d'un même fichier.
 - **Photos proches** : la même photo redimensionnée ou recompressée, groupée autour de la meilleure version.
 - **Dossiers vides** : ceux qui ne contiennent rien, sous-dossiers compris.
 - **Ce qui a grossi** : ce que chaque dossier de ton profil et des programmes a pris ou rendu depuis une date passée. Hygie les pèse une fois par jour ; un double clic ouvre l'analyse du dossier.
@@ -89,7 +89,7 @@ L'onglet **Clic droit** montre ce que les programmes ajoutent au menu du clic dr
 
 **Anciens pilotes** : les versions qu'une mise à jour a remplacées et que Windows garde quand même. Les retirer ne change rien aux pilotes en service ; tu ne pourras plus revenir à ces versions depuis le Gestionnaire de périphériques.
 
-**Windows Update** : les mises à jour de Windows qui échouent encore, avec ce que veut dire leur erreur, puis l'historique. Une mise à jour réussie plus tard ne compte plus. « Chercher ce qui attend » demande à Windows Update ce qu'il a en réserve (il peut mettre une minute). Quand une mise à jour échoue sans cesse, « Réparer les fichiers de Windows » lance DISM puis le vérificateur de fichiers système, dans une fenêtre qui reste ouverte : compte de dix minutes à une demi-heure.
+**Windows Update** : les mises à jour de Windows qui échouent encore, avec ce que veut dire leur erreur, puis l'historique. Une mise à jour réussie plus tard ne compte plus. « Chercher ce qui attend » demande à Windows Update ce qu'il a en réserve (il peut mettre une minute). Quand une mise à jour échoue sans cesse, « Réparer les fichiers de Windows » lance DISM puis le vérificateur de fichiers système : compte de dix minutes à une demi-heure. En administrateur, l'avancement et la conclusion s'écrivent sur la page ; sinon, l'outil ouvre sa fenêtre.
 
 **Hygie Keeper** : Hygie elle-même. Elle cherche une nouvelle version chaque jour et te prévient une fois. « Installer la version… » la télécharge, contrôle qu'elle vient bien de son auteur, puis Hygie se ferme et se rouvre. Si elle est en plein travail, elle te demande d'attendre. On y arrive aussi par le numéro de version, en bas à gauche, et par l'icône près de l'horloge.
 

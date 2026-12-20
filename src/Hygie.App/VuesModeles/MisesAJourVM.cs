@@ -300,6 +300,23 @@ public sealed class MisesAJourVM : Section
         await InstallerAsync(choisis, "Mise à jour", p => MisesAJour.MettreAJourAsync(p.Id));
     }
 
+    /// <summary>Pour « Tout régler », où la question a déjà été posée. La page montre chaque installation si on y va.</summary>
+    internal async Task<string> InstallerSansDemanderAsync(IReadOnlyList<string> ids)
+    {
+        while (Occupe && !Installe)
+            await Task.Delay(200);
+        if (Installe)
+            return "Des mises à jour étaient déjà en cours : rien n'a été lancé en plus.";
+        if (ids.Any(id => Paquets.All(p => p.Id != id)))
+            await ChargerAsync();
+        var choisis = Paquets.Where(p => p.Selectionnable && ids.Contains(p.Id)).ToList();
+        if (choisis.Count == 0)
+            return "Déjà à jour.";
+        await InstallerAsync(choisis, "Mise à jour", p => MisesAJour.MettreAJourAsync(p.Id));
+        var restes = choisis.Where(p => p.Etat.StartsWith("Échec", StringComparison.Ordinal)).Select(p => p.Nom).ToList();
+        return restes.Count == 0 ? Resume : $"{Mots.Nombre(choisis.Count - restes.Count, "faite")} sur {choisis.Count}. À voir dans Mises à jour : {string.Join(", ", restes)}.";
+    }
+
     private async Task ReinstallerAsync()
     {
         var choisis = Paquets.Where(p => p.AReinstaller).ToList();

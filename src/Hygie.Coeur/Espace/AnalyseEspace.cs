@@ -83,12 +83,18 @@ public static class AnalyseEspace
     /// Fichiers identiques : regroupés par taille, puis par empreinte des 64 premiers Ko, puis par
     /// SHA-256 complet. Seuls les fichiers d'au moins <paramref name="tailleMinimale"/> octets comptent.
     /// Plusieurs noms d'un même contenu (liens physiques) n'en font qu'un : en retirer un ne libère rien.
+    /// Windows, les programmes et leurs données ne sont pas regardés : voir <see cref="PerimetrePersonnel"/>.
     /// </summary>
-    public static IReadOnlyList<GroupeDoublons> ChercherDoublons(string racine, long tailleMinimale, IProgress<int>? progression, CancellationToken jeton)
+    public static IReadOnlyList<GroupeDoublons> ChercherDoublons(string racine, long tailleMinimale, IProgress<int>? progression, CancellationToken jeton) =>
+        ChercherDoublons(racine, tailleMinimale, PerimetrePersonnel.DuPc(racine), progression, jeton);
+
+    internal static IReadOnlyList<GroupeDoublons> ChercherDoublons(string racine, long tailleMinimale, PerimetrePersonnel perimetre, IProgress<int>? progression, CancellationToken jeton)
     {
+        if (perimetre.EcarteRacine(racine))
+            return [];
         var parTaille = new Dictionary<long, List<string>>();
         int compte = 0;
-        foreach (var fichier in ExplorateurFichiers.Fichiers(new DirectoryInfo(racine), "*", true, jeton))
+        foreach (var fichier in ExplorateurFichiers.Fichiers(new DirectoryInfo(racine), "*", true, jeton, perimetre.Ecarte))
         {
             long taille;
             try { taille = fichier.Length; }
@@ -108,7 +114,7 @@ public static class AnalyseEspace
             var distincts = candidats.DistinctBy(c => IdentiteFichier.Lire(c) is { Noms: > 1 } i ? $"{i.Volume}:{i.Numero}" : c);
             foreach (var parDebut in Regrouper(distincts, c => Empreinte(c, 64 * 1024, jeton)))
                 foreach (var parComplet in Regrouper(parDebut, c => Empreinte(c, long.MaxValue, jeton)))
-                    groupes.Add(new GroupeDoublons(taille, Empreinte(parComplet[0], long.MaxValue, jeton)!, parComplet.Order().ToList()));
+                    groupes.Add(new GroupeDoublons(taille, Empreinte(parComplet[0], long.MaxValue, jeton)!, OrdreExemplaires.Ranger(parComplet)));
         }
         return groupes.OrderByDescending(g => g.Gaspille).ToList();
     }

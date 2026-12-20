@@ -79,6 +79,10 @@ public sealed class NettoyageRegistre(SourcesRegistre sources)
         @"Software\Microsoft\Windows\CurrentVersion\Explorer\FeatureUsage\AppLaunch",
     ];
 
+    /// <summary>Ce que la page Registre coche d'elle-même, avec les droits qu'on a.</summary>
+    public IReadOnlyList<EntreeRegistre> Proposees(bool estAdmin, CancellationToken jeton = default) =>
+        Analyser(jeton).Where(e => e.Famille.CocheeParDefaut && (estAdmin || !e.NecessiteAdmin)).ToList();
+
     public IReadOnlyList<EntreeRegistre> Analyser(CancellationToken jeton = default)
     {
         var entrees = new List<EntreeRegistre>();

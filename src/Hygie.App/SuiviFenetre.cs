@@ -72,7 +72,8 @@ internal static class SuiviFenetre
     private static string Nom(FrameworkElement element)
     {
         var contenu = element is HeaderedItemsControl menu ? menu.Header : (element as ContentControl)?.Content;
-        if (contenu is string { Length: > 0 } texte)
+        // Une icône est un caractère de la zone privée d'Unicode : à l'écrit, elle ne se voit pas.
+        if (contenu is string { Length: > 0 } texte && !texte.All(c => c is >= '\uE000' and <= '\uF8FF'))
             return texte;
         if (!Suivi.Discret)
         {

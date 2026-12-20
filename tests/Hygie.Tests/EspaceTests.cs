@@ -58,7 +58,8 @@ public sealed class EspaceTests : IDisposable
         var groupes = AnalyseEspace.ChercherDoublons(_bac, 1000, null, CancellationToken.None);
 
         var groupe = Assert.Single(groupes);
-        Assert.Equal(new[] { a, b, c }.Order(), groupe.Chemins);
+        // L'exemplaire nommé « copie » vient en dernier : c'est l'un de ceux que « Cocher tout sauf le premier » coche.
+        Assert.Equal([a, c, b], groupe.Chemins);
         Assert.Equal(400_000, groupe.Gaspille);
     }
 }

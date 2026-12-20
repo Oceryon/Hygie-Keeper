@@ -1,6 +1,25 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.32 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.33 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.33.0 (20/12/2026)
+
+Le ménage courant en un clic, et des doublons qui ne peuvent plus viser Windows.
+
+### Ajouté
+
+- Accueil : « Tout régler… » enchaîne le nettoyage, le registre et les mises à jour des logiciels. Hygie montre d'abord ce que chacun ferait, chiffré ; rien ne commence avant « Régler », et chaque ligne se décoche. Mêmes limites que le nettoyage planifié : catégories d'origine, logiciels ouverts laissés de côté.
+
+### Changé
+
+- Espace disque, onglet Doublons : le premier de chaque groupe est maintenant celui à garder (hors de Téléchargements, rangé dans Images, Documents, Vidéos, Musique ou le Bureau plutôt qu'ailleurs, pas nommé « copie », le plus ancien). « Cocher tout sauf le premier » gardait le premier par ordre alphabétique.
+- Accueil : « Créer un point de restauration » travaille dans Hygie quand elle est administrateur, et dit si Windows l'a vraiment créé.
+- Mises à jour, onglet Windows Update : « Réparer les fichiers de Windows » aussi, avec son avancement et la conclusion de Windows. Sans ces droits, l'outil garde sa fenêtre.
+- Supervision : « Mot de passe refusé pour - » dit maintenant si c'était le code PIN ou le mot de passe, et d'où : au clavier, par le réseau ou par le Bureau à distance. Le même fait répété ne prend plus qu'une ligne dans la notification et sur l'Accueil.
+
+### Corrigé
+
+- Espace disque : la recherche de doublons et celle de photos proches regardaient aussi Windows, les programmes et leurs données. Ils gardent exprès plusieurs exemplaires d'un même fichier, chacun à sa place : en retirer un pouvait casser un logiciel. Ces dossiers ne sont plus regardés, jeux installés sur un autre lecteur compris. La recherche sur tout un disque en devient aussi plus courte.
 
 ## 1.32.1 (20/12/2026)
 

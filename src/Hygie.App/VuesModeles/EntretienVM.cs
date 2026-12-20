@@ -31,6 +31,7 @@ public sealed class LigneMiseAJourVM(MiseAJourWindows m)
 public sealed class WindowsUpdateVM : ObservableObject
 {
     private string _resume = "Lecture de l'historique de Windows Update…";
+    private string _reparation = "";
     private string _attente = "Clique « Chercher ce qui attend » : Windows Update peut mettre une minute à répondre.";
     private bool _occupe;
     private readonly Fraicheur _lecture = new();
@@ -50,6 +51,13 @@ public sealed class WindowsUpdateVM : ObservableObject
         private set => Changer(ref _resume, value);
     }
 
+    /// <summary>Où en est la réparation des fichiers de Windows, puis ce qu'elle a donné ; l'historique se relit sans l'effacer.</summary>
+    public string Reparation
+    {
+        get => _reparation;
+        private set => Changer(ref _reparation, value);
+    }
+
     public string Attente
     {
         get => _attente;
@@ -60,7 +68,7 @@ public sealed class WindowsUpdateVM : ObservableObject
     {
         ActualiserCommande = new CommandeAsynchrone(LireAsync, () => !_occupe);
         ChercherAttenteCommande = new CommandeAsynchrone(ChercherAttenteAsync, () => !_occupe && !Demonstration.Active);
-        ReparerCommande = new Commande(Reparer);
+        ReparerCommande = new CommandeAsynchrone(ReparerAsync);
     }
 
     public void ChargerSiPerime()
@@ -139,12 +147,17 @@ public sealed class WindowsUpdateVM : ObservableObject
             : $"{Mots.Nombre(attente.Count, "mise à jour attend", "mises à jour attendent")}. Windows Update les installe de lui-même ; « Ouvrir Windows Update » pour le faire tout de suite.";
     }
 
-    private static void Reparer()
+    private async Task ReparerAsync()
     {
+        bool admin = Privileges.EstAdministrateur();
         if (MessageBox.Show("Réparer les fichiers de Windows ?\n\nDISM remet d'aplomb les composants de Windows depuis Windows Update, puis le vérificateur de fichiers système répare ce qui en dépend. "
-                + "Compte de dix minutes à une demi-heure ; la fenêtre attend une touche à la fin, pour lire le résultat. Windows demande les droits d'administrateur.",
-                "Windows Update", MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK)
-            OutilsWindows.ReparationDeWindows();
+                + "Compte de dix minutes à une demi-heure" + (admin ? "." : " ; la fenêtre attend une touche à la fin, pour lire le résultat. Windows demande les droits d'administrateur."),
+                "Windows Update", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK)
+            return;
+        if (admin)
+            await TravailLong.ExecuterAsync("Réparation des fichiers de Windows ; tu peux changer de page.", "Réparation interrompue", m => Reparation = m, OutilsWindows.ReparerWindowsAsync);
+        else if (!OutilsWindows.ReparationDeWindows())
+            Reparation = "Élévation refusée : rien n'a été lancé.";
     }
 }
 

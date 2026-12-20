@@ -7,7 +7,21 @@ public enum Gravite { Information, Attention, Alerte }
 
 /// <summary>Une ligne du journal de supervision.</summary>
 /// <param name="Chemin">Fichier ou dossier concerné, pour pouvoir le montrer ; nul sinon.</param>
-public sealed record Evenement(DateTime Date, string Veilleur, Gravite Gravite, string Titre, string Detail = "", string? Chemin = null);
+public sealed record Evenement(DateTime Date, string Veilleur, Gravite Gravite, string Titre, string Detail = "", string? Chemin = null)
+{
+    /// <summary>Les mêmes réunis sous le premier reçu, dans l'ordre reçu : « Code PIN refusé » cinq fois ne fait qu'une ligne.</summary>
+    public static IReadOnlyList<(Evenement Premier, int Fois)> Regrouper(IReadOnlyList<Evenement> evenements) =>
+        evenements.GroupBy(e => (e.Veilleur, e.Titre)).Select(g => (g.First(), g.Count())).ToList();
+
+    /// <summary>Ce qu'une notification en dit, trois lignes au plus.</summary>
+    public static string Resumer(IReadOnlyList<Evenement> evenements)
+    {
+        var groupes = Regrouper(evenements);
+        var lignes = groupes.Take(3).Select(g => g.Fois == 1 ? g.Premier.Titre : $"{g.Premier.Titre} ({g.Fois} fois)");
+        // Un seul fait répété : son explication tient encore.
+        return string.Join("\n", groupes is [var seul] && seul.Premier.Detail.Length > 0 ? lignes.Append(seul.Premier.Detail) : lignes);
+    }
+}
 
 /// <summary>Ce qu'une sonde vient de voir ; le superviseur y ajoute le veilleur et, à défaut, l'heure.</summary>
 public sealed record Vu(Gravite Gravite, string Titre, string Detail = "", string? Chemin = null, DateTime? Date = null);

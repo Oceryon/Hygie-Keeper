@@ -22,7 +22,8 @@ public static class ExplorateurFichiers
     internal static bool EstPointAnalyse(FileAttributes attributs) =>
         (attributs & FileAttributes.ReparsePoint) != 0;
 
-    public static IEnumerable<FileInfo> Fichiers(DirectoryInfo racine, string motif, bool recursif, CancellationToken jeton)
+    /// <param name="ecarte">Sous-dossiers à ne pas ouvrir.</param>
+    public static IEnumerable<FileInfo> Fichiers(DirectoryInfo racine, string motif, bool recursif, CancellationToken jeton, Func<DirectoryInfo, bool>? ecarte = null)
     {
         if (!racine.Exists || EstPointAnalyse(racine.Attributes))
             yield break;
@@ -51,7 +52,7 @@ public static class ExplorateurFichiers
                     yield return fichier;
 
             foreach (var sousDossier in sousDossiers)
-                if (!EstPointAnalyse(sousDossier.Attributes))
+                if (!EstPointAnalyse(sousDossier.Attributes) && ecarte?.Invoke(sousDossier) != true)
                     aVisiter.Push(sousDossier);
         }
     }

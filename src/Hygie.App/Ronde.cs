@@ -78,6 +78,6 @@ internal static class Ronde
         if (evenements.Count == 1)
             Notification.Afficher(premier.Titre, premier.Detail, Page);
         else
-            Notification.Afficher($"{veilleur.Nom} : {evenements.Count} événements", string.Join("\n", evenements.Take(3).Select(e => e.Titre)), Page);
+            Notification.Afficher($"{veilleur.Nom} : {evenements.Count} événements", Evenement.Resumer(evenements), Page);
     }
 }

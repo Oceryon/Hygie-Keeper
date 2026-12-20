@@ -2,6 +2,9 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Nettoyage;
 
+/// <summary>Ce qu'un passage retirerait, sans rien toucher.</summary>
+public sealed record ApercuAutomatique(long Octets, int Elements, IReadOnlyList<ICategorieNettoyage> Categories, IReadOnlyList<string> Sautees);
+
 public sealed record BilanAutomatique(long Octets, int Elements, int Ignores, IReadOnlyList<string> Sautees);
 
 /// <summary>
@@ -21,22 +24,51 @@ public static class NettoyageAutomatique
         Suivi.Mesurer("nettoyage", c.Id, () => c.Nettoyer(analyse, journal, jeton),
             b => $"{b.Supprimes} supprimés, {b.OctetsLiberes} octets libérés, {b.Ignores} laissés{(b.Interrompu ? ", interrompu" : "")}", 30);
 
+    private static IEnumerable<ICategorieNettoyage> Retenues(IEnumerable<ICategorieNettoyage> categories, bool estAdmin, IReadOnlyDictionary<string, bool>? cases) =>
+        categories.Where(c => c.CocheeParDefaut && cases?.GetValueOrDefault(c.Id, true) != false && c.EstPresente && (estAdmin || !c.NecessiteAdmin));
+
+    private static string Sautee(ICategorieNettoyage c, IReadOnlyList<string> ouverts) => $"{c.Nom} ({string.Join(", ", ouverts)} ouvert)";
+
+    /// <summary>Ce qu'<see cref="Executer"/> ferait maintenant.</summary>
+    public static ApercuAutomatique Apercevoir(IEnumerable<ICategorieNettoyage> categories, bool estAdmin, CancellationToken jeton, IReadOnlyDictionary<string, bool>? cases = null)
+    {
+        long octets = 0;
+        int elements = 0;
+        var retenues = new List<ICategorieNettoyage>();
+        var sautees = new List<string>();
+        foreach (var c in Retenues(categories, estAdmin, cases))
+        {
+            jeton.ThrowIfCancellationRequested();
+            var ouverts = Processus.EnCours(c.ProcessusBloquants);
+            if (ouverts.Count > 0)
+            {
+                sautees.Add(Sautee(c, ouverts));
+                continue;
+            }
+            var analyse = Analyser(c, jeton);
+            if (analyse.Nombre == 0)
+                continue;
+            octets += analyse.Taille;
+            elements += analyse.Nombre;
+            retenues.Add(c);
+        }
+        return new ApercuAutomatique(octets, elements, retenues, sautees);
+    }
+
     public static BilanAutomatique Executer(IEnumerable<ICategorieNettoyage> categories, bool estAdmin,
         JournalNettoyage? journal, CancellationToken jeton, IReadOnlyDictionary<string, bool>? cases = null)
     {
         long octets = 0;
         int elements = 0, ignores = 0;
         var sautees = new List<string>();
-        foreach (var c in categories.Where(c => c.CocheeParDefaut && cases?.GetValueOrDefault(c.Id, true) != false && c.EstPresente))
+        foreach (var c in Retenues(categories, estAdmin, cases))
         {
             jeton.ThrowIfCancellationRequested();
-            if (c.NecessiteAdmin && !estAdmin)
-                continue;
             var ouverts = Processus.EnCours(c.ProcessusBloquants);
             if (ouverts.Count > 0)
             {
                 Suivi.Noter("nettoyage", $"{c.Id} sauté : {string.Join(", ", ouverts)} ouvert");
-                sautees.Add($"{c.Nom} ({string.Join(", ", ouverts)} ouvert)");
+                sautees.Add(Sautee(c, ouverts));
                 journal?.Ecrire($"# sauté : {c.Nom}, {string.Join(", ", ouverts)} ouvert");
                 continue;
             }
