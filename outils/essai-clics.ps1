@@ -267,6 +267,17 @@ try {
     Write-Verdict '« Tout vérifier » va jusqu''au bout' ($fini -and [bool](@(Get-Textes $f) -match "Vérifié aujourd'hui") -and (Test-Path "$donnees\verification.json"))
     Stop-Essai
 
+    # --- Tout régler : l'aperçu seulement, car « Régler » agirait sur ce PC ---
+    $f = Start-Page 'Accueil' 200
+    Invoke-Bouton (Find-Element $f 'Tout régler…')
+    $pret = Wait-Condition { [bool](@(Get-Textes $f) -match '^Décoche ce que tu ne veux pas|^Rien à régler') } 120
+    $lignes = @('Nettoyage', 'Registre', 'Logiciels' | Where-Object { try { [bool](Find-Element $f $_ ([System.Windows.Automation.ControlType]::CheckBox) 2) } catch { $false } })
+    Write-Verdict "« Tout régler… » montre ce qui serait fait : $($lignes -join ', ')" ($pret -and $lignes.Count -eq 3)
+    $fermer = try { Find-Element $f 'Annuler' -secondes 2 } catch { Find-Element $f 'Fermer' -secondes 2 }
+    Invoke-Bouton $fermer
+    Write-Verdict 'Le panneau se ferme, rien n''est parti' (-not (@(Get-Textes $f) -match '^Décoche ce que') -and -not (Test-Path "$donnees\historique.tsv"))
+    Stop-Essai
+
     # --- Nouvelle version d'Hygie : une vraie question à Codeberg ---
     $f = Start-Page 'Mises à jour' 60
     Select-Onglet 'Hygie Keeper'

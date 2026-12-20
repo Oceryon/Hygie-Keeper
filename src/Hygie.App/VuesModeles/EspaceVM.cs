@@ -292,6 +292,9 @@ public sealed class EspaceVM : Section
         Resume = $"{resultat.Racine} : {FormatTaille.Texte(resultat.Total)} dans {Mots.Nombre(resultat.Fichiers, "fichier accessible")}.";
     }
 
+    /// <summary>Un exemplaire en trop, pour un programme, est un fichier attendu à sa place.</summary>
+    private const string HorsPerimetre = " Windows, les programmes et leurs données ne sont pas regardés : ils gardent exprès plusieurs exemplaires.";
+
     private async Task ChercherDoublonsAsync()
     {
         var annulation = Demarrer();
@@ -308,6 +311,7 @@ public sealed class EspaceVM : Section
             Resume = groupes.Count == 0
                 ? $"Aucun doublon d'au moins 1 Mo dans {racine}."
                 : $"{Mots.Nombre(groupes.Count, "groupe", "groupes")} de doublons, {FormatTaille.Texte(groupes.Sum(g => g.Gaspille))} récupérables en gardant un exemplaire de chaque.";
+            Resume += HorsPerimetre;
         }
         catch (OperationCanceledException) { Resume = "Recherche annulée."; }
         finally { Terminer(); }
@@ -329,6 +333,7 @@ public sealed class EspaceVM : Section
             Resume = groupes.Count == 0
                 ? $"Aucune photo en plusieurs versions dans {racine}."
                 : $"{Mots.Nombre(groupes.Count, "photo", "photos")} en plusieurs versions, {FormatTaille.Texte(groupes.Sum(g => g.Recuperable))} récupérables en gardant la meilleure. Regarde avant de cocher : une retouche légère se ressemble aussi.";
+            Resume += HorsPerimetre;
         }
         catch (OperationCanceledException) { Resume = "Recherche annulée."; }
         finally { Terminer(); }

@@ -144,10 +144,13 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         SectionCourante = section;
     }
 
+    /// <summary>La page de ce type, sans y aller.</summary>
+    public T Page<T>() where T : Section => Sections.OfType<T>().First();
+
     /// <summary>Va à la page de ce type et la rend, pour lui dire quoi montrer.</summary>
     public T Aller<T>() where T : Section
     {
-        var section = Sections.OfType<T>().First();
+        var section = Page<T>();
         SectionCourante = section;
         return section;
     }

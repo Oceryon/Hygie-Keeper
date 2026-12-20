@@ -164,11 +164,12 @@
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top">
                         <Button Content="Chercher les doublons" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,10,10" Command="{Binding ChercherDoublonsCommande}" />
-                        <Button Content="Cocher tout sauf le premier" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding CocherSaufUnCommande}" />
+                        <Button Content="Cocher tout sauf le premier" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding CocherSaufUnCommande}"
+                                ToolTip="Le premier de chaque groupe est celui à garder : hors de Téléchargements, rangé dans Images, Documents, Vidéos, Musique ou le Bureau, pas nommé « copie », le plus ancien" />
                         <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE74D;" Margin="0,0,0,10" Command="{Binding CorbeilleDoublonsCommande}" />
                     </WrapPanel>
                     <ListBox ItemsSource="{Binding Doublons}" Style="{StaticResource ListeGroupes}" AutomationProperties.Name="Doublons"
-                             app:Habillage.Invite="Fichiers d'au moins 1 Mo, identiques au contenu près (empreinte SHA-256), dans le dossier choisi en haut.">
+                             app:Habillage.Invite="Fichiers d'au moins 1 Mo, au contenu identique (empreinte SHA-256), dans le dossier choisi en haut. Ceux de Windows et des programmes ne sont pas regardés.">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,8,8">

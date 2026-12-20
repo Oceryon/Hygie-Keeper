@@ -91,6 +91,18 @@ internal static class Demonstration
         new(jour.AddDays(-4).AddHours(16.9), "plantages", Gravite.Attention, "Atelier Vidéo a planté", "Deuxième fois en un mois."),
     ];
 
+    /// <summary>Ce que « Tout régler » trouverait sur ce PC inventé.</summary>
+    internal static IReadOnlyList<LigneReglageVM> ARegler()
+    {
+        Func<Task<string>> rien = () => Task.FromResult("");
+        return
+        [
+            new("Nettoyage", "1,8 Go à supprimer définitivement (3 214 éléments) : Fichiers temporaires de l'utilisateur, Navigateur Libre - cache, Miniatures. Laissé de côté : Messagerie Claire - cache (messagerie ouvert).", "Nettoyage", rien),
+            new("Registre", "12 entrées orphelines à retirer, après une sauvegarde qui se restaure depuis l'Historique.", "Registre", rien),
+            new("Logiciels", $"{Mots.Nombre(Logiciels.Count, "mise à jour", "mises à jour")} par winget : {string.Join(", ", Logiciels.Select(l => l.Nom))}. Ferme-les d'abord : leur installation peut les fermer sans prévenir.", VerificationGenerale.PageLogiciels, rien),
+        ];
+    }
+
     /// <summary>Remplace ce que la page vient de lire sur le vrai PC.</summary>
     public static async Task RemplirAsync(Section section)
     {

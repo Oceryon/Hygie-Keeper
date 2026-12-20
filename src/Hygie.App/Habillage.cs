@@ -17,14 +17,15 @@ public static class Habillage
     public static string GetIcone(DependencyObject o) => (string)o.GetValue(IconeProperty);
     public static void SetIcone(DependencyObject o, string valeur) => o.SetValue(IconeProperty, valeur);
 
-    /// <summary>Texte montré tant que le champ, la liste ou le tableau est vide.</summary>
-    public static readonly DependencyProperty NombreProperty =
-        DependencyProperty.RegisterAttached("Nombre", typeof(string), typeof(Habillage), new PropertyMetadata(""));
+    // Les lecteurs d'écran le disent aussi : écrit ici, car une liaison posée dans le style ne trouve pas le préfixe « app ».
+    public static readonly DependencyProperty NombreProperty = DependencyProperty.RegisterAttached("Nombre", typeof(string), typeof(Habillage),
+        new PropertyMetadata("", (o, c) => System.Windows.Automation.AutomationProperties.SetItemStatus(o, c.NewValue as string ?? "")));
 
     /// <summary>Ce qui attend dans cet onglet ; vide, rien.</summary>
     public static string GetNombre(DependencyObject o) => (string)o.GetValue(NombreProperty);
     public static void SetNombre(DependencyObject o, string valeur) => o.SetValue(NombreProperty, valeur);
 
+    /// <summary>Texte montré tant que le champ, la liste ou le tableau est vide.</summary>
     public static readonly DependencyProperty InviteProperty =
         DependencyProperty.RegisterAttached("Invite", typeof(string), typeof(Habillage), new PropertyMetadata(""));
 

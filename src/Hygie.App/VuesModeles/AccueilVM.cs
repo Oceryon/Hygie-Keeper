@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Optimisation;
 using Hygie.Coeur.Suggestions;
+using Hygie.Coeur.Supervision;
 using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
 
@@ -105,6 +106,9 @@ public sealed class AccueilVM : Section
     public ObservableCollection<PointVerifieVM> Bons { get; } = [];
     public ICommand VerifierCommande { get; }
 
+    /// <summary>Le nettoyage, le registre et les logiciels, à la suite.</summary>
+    public ToutReglerVM ToutRegler { get; }
+
     public string TitreEtat { get => _titreEtat; private set => Changer(ref _titreEtat, value); }
     public string Verdict { get => _verdict; private set => Changer(ref _verdict, value); }
 
@@ -173,14 +177,36 @@ public sealed class AccueilVM : Section
                 MontrerDerniere();
         };
         VerifierCommande = new CommandeAsynchrone(VerifierAsync, () => !Verifie);
-        PointDeRestaurationCommande = new Commande(() => MessageOutils = OutilsWindows.CreerPointDeRestauration("Hygie")
-            ? "Point de restauration demandé : la fenêtre PowerShell dit s'il a été créé (Windows n'en fait qu'un par 24 h, et seulement si la Protection du système est active)."
-            : "Élévation refusée : aucun point de restauration créé.");
+        PointDeRestaurationCommande = new CommandeAsynchrone(CreerPointAsync);
+        ToutRegler = new ToutReglerVM(RelirePagesAsync);
         NettoyageDeDisqueCommande = new Commande(() => MessageOutils = OutilsWindows.NettoyageDeDisque()
             ? "Nettoyage de disque de Windows ouvert. « Nettoyer les fichiers système » y donne accès aux anciennes mises à jour et à Windows.old."
             : "Le Nettoyage de disque n'a pas pu être lancé.");
         NettoyageComposantsCommande = new CommandeAsynchrone(NettoyerComposantsAsync);
         MontrerDerniere();
+    }
+
+    private async Task CreerPointAsync()
+    {
+        if (!Privileges.EstAdministrateur())
+        {
+            MessageOutils = OutilsWindows.CreerPointDeRestauration("Hygie")
+                ? "Point de restauration demandé : la fenêtre PowerShell dit s'il a été créé (Windows n'en fait qu'un par 24 h, et seulement si la Protection du système est active)."
+                : "Élévation refusée : aucun point de restauration créé.";
+            return;
+        }
+        MessageOutils = "Windows crée un point de restauration…";
+        MessageOutils = await Task.Run(() => PointDeRestauration.Creer("Hygie"));
+    }
+
+    /// <summary>« Tout régler » vient d'agir : les points et les chiffres d'en bas en disent le résultat.</summary>
+    private async Task RelirePagesAsync(IReadOnlyList<string> pages)
+    {
+        foreach (var p in pages)
+            NoterVisite(p);
+        ChargerLecteurs();
+        ChargerHistorique();
+        await RelireAsync();
     }
 
     private async Task NettoyerComposantsAsync()
@@ -192,25 +218,14 @@ public sealed class AccueilVM : Section
                 : "Élévation refusée : DISM n'a pas été lancé.";
             return;
         }
-        const string enCours = "DISM nettoie les composants de Windows. Compte quelques minutes ; tu peux changer de page.";
-        MessageOutils = enCours;
-        // Un dernier pourcentage peut arriver après la fin.
-        bool fini = false;
-        var avance = new Progress<double>(p =>
-        {
-            if (!fini)
-                MessageOutils = $"{enCours} {p:0} %";
-        });
-        string message;
-        try { message = await OutilsWindows.NettoyerComposantsAsync(avance); }
-        catch (Exception e) when (e is TimeoutException or InvalidOperationException or System.ComponentModel.Win32Exception or IOException) { message = $"Composants non nettoyés : {e.Message.Trim()}"; }
-        fini = true;
-        MessageOutils = message;
+        await TravailLong.ExecuterAsync("DISM nettoie les composants de Windows. Compte quelques minutes ; tu peux changer de page.", "Composants non nettoyés", m => MessageOutils = m,
+            avance => OutilsWindows.NettoyerComposantsAsync(new Progress<double>(p => avance.Report($"{p:0} %"))));
     }
 
     public override IEnumerable<(string, string, Action)> Contenu =>
     [
         ("Tout vérifier", "santé disques pilotes mises à jour contrôle examen", () => VerifierCommande.Execute(null)),
+        ("Tout régler", "nettoyage registre mises à jour ménage en un clic", () => ToutRegler.PreparerCommande.Execute(null)),
         ("Point de restauration", "outils de Windows sauvegarde retour en arrière", () => { }),
         ("Nettoyage de disque de Windows", "outils cleanmgr Windows.old", () => { }),
         ("Nettoyer les composants (DISM)", "outils WinSxS magasin", () => { }),
@@ -452,15 +467,14 @@ public sealed class AccueilVM : Section
         try
         {
             var nouveaux = Ronde.Nouveaux();
-            foreach (var e in nouveaux.Take(3))
-                Evenements.Add(new(e.Titre, e.Date.Date == DateTime.Today ? $"{e.Date:HH:mm}" : $"{e.Date:dd/MM HH:mm}", VoirSupervisionCommande));
+            // Cinq codes refusés de suite prendraient toute la place.
+            var groupes = Evenement.Regrouper(nouveaux);
+            foreach (var (e, fois) in groupes.Take(3))
+                Evenements.Add(new(e.Titre, (fois == 1 ? "" : $"{fois} fois, ") + (e.Date.Date == DateTime.Today ? $"{e.Date:HH:mm}" : $"{e.Date:dd/MM HH:mm}"), VoirSupervisionCommande));
+            int autres = nouveaux.Count - groupes.Take(3).Sum(g => g.Fois);
             NombreEvenements = nouveaux.Count == 0 ? "Aucun" : $"{nouveaux.Count:N0}";
-            ResumeSupervision = nouveaux.Count switch
-            {
-                0 => "Rien à regarder depuis ta dernière visite.",
-                <= 3 => "",
-                _ => $"et {Mots.Nombre(nouveaux.Count - 3, "autre")} depuis ta dernière visite.",
-            };
+            ResumeSupervision = nouveaux.Count == 0 ? "Rien à regarder depuis ta dernière visite."
+                : autres == 0 ? "" : $"et {Mots.Nombre(autres, "autre")} depuis ta dernière visite.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

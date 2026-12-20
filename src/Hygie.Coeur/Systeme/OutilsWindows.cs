@@ -44,10 +44,12 @@ public static partial class OutilsWindows
         return CompteRendu(code, gagne, lecteur.Name[..2]);
     }
 
+    private const int RedemarrageNecessaire = 3010;  // ERROR_SUCCESS_REBOOT_REQUIRED
+
     internal static string CompteRendu(int code, long gagne, string lecteur) => unchecked((uint)code) switch
     {
         0 => "Composants nettoyés. " + (gagne >= 50L << 20 ? $"{FormatTaille.Texte(gagne)} de plus sur {lecteur}" : "Il n'y avait presque rien à gagner."),
-        3010 => "Composants nettoyés. Redémarre le PC pour finir.",  // ERROR_SUCCESS_REBOOT_REQUIRED
+        RedemarrageNecessaire => "Composants nettoyés. Redémarre le PC pour finir.",
         0x800F0806 => "Windows attend un redémarrage pour finir une mise à jour : redémarre le PC, puis recommence.",  // CBS_E_PENDING
         var autre => $"DISM s'est arrêté sur l'erreur 0x{autre:X8}. Le détail est dans {Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Logs\DISM\dism.log")}.",
     };
@@ -56,13 +58,44 @@ public static partial class OutilsWindows
     public static bool NettoyageDesComposants() =>
         LancerEnAdmin("cmd.exe", $"/d /c \"\"{Chemin("dism.exe")}\" {NettoyageComposants} & pause\"");
 
+    private const string RemiseEnEtat = "/online /cleanup-image /restorehealth";
+
+    /// <summary>La même réparation sans fenêtre : Hygie doit être administrateur. Rend ce qu'il faut en dire.</summary>
+    /// <param name="avance">Reçoit l'étape en cours et son pourcentage.</param>
+    /// <exception cref="TimeoutException">Une des deux étapes n'a pas fini en une heure.</exception>
+    public static async Task<string> ReparerWindowsAsync(IProgress<string> avance)
+    {
+        var limite = TimeSpan.FromHours(1);
+        var (code, _) = await ExecuterAsync("dism.exe", RemiseEnEtat, limite, avance: new Etape("Étape 1 sur 2, les composants", avance));
+        Suivi.Noter("réparation", $"DISM a fini par le code 0x{code:X8}");
+        if (code is not (0 or RedemarrageNecessaire))
+            return $"Rien n'a été réparé. {CompteRendu(code, 0, "")}";
+        // Seul de son espèce : sfc écrit en UTF-16 quand on le redirige.
+        var (fin, sortie) = await ExecuterAsync("sfc.exe", "/scannow", limite, avance: new Etape("Étape 2 sur 2, les fichiers de Windows", avance), page: Encoding.Unicode);
+        Suivi.Noter("réparation", $"sfc a fini par le code 0x{fin:X8}");
+        return (Conclusion(sortie) is { Length: > 0 } dit ? $"Réparation terminée. Windows conclut : {dit}" : $"Le vérificateur de fichiers s'est arrêté sur le code 0x{fin:X8}.")
+            + (code == RedemarrageNecessaire ? " Redémarre le PC pour finir." : "");
+    }
+
+    /// <summary>Ce que sfc écrit après sa dernière ligne d'avancement.</summary>
+    internal static string Conclusion(string sortie)
+    {
+        var lignes = sortie.Split('\r', '\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+        return string.Join(" ", lignes.Skip(lignes.FindLastIndex(l => l.Contains('%')) + 1));
+    }
+
+    private sealed class Etape(string nom, IProgress<string> avance) : IProgress<double>
+    {
+        public void Report(double value) => avance.Report($"{nom} : {value:0} %");
+    }
+
     /// <summary>
     /// Réparation des fichiers de Windows : DISM remet le magasin de composants d'aplomb depuis Windows Update, puis le
     /// vérificateur de fichiers système (sfc) répare ce qui en dépend. La fenêtre attend une touche à la fin ;
     /// compter de dix minutes à une demi-heure.
     /// </summary>
     public static bool ReparationDeWindows() =>
-        LancerEnAdmin("cmd.exe", $"/d /c \"\"{Chemin("dism.exe")}\" /online /cleanup-image /restorehealth && \"{Chemin("sfc.exe")}\" /scannow & pause\"");
+        LancerEnAdmin("cmd.exe", $"/d /c \"\"{Chemin("dism.exe")}\" {RemiseEnEtat} && \"{Chemin("sfc.exe")}\" /scannow & pause\"");
 
     /// <summary>
     /// Un outil se lance par son chemin entier : par son seul nom, Windows regarderait d'abord dans le registre de
@@ -75,9 +108,10 @@ public static partial class OutilsWindows
     /// de codes du système, celle qu'emploient pnputil et powercfg quand on la redirige.
     /// </summary>
     /// <param name="avance">Reçoit le dernier pourcentage écrit par l'outil.</param>
-    public static async Task<(int Code, string Sortie)> ExecuterAsync(string outil, string arguments, TimeSpan limite, CancellationToken jeton = default, IProgress<double>? avance = null)
+    /// <param name="page">Pour un outil qui n'écrit pas dans la page de codes du système.</param>
+    public static async Task<(int Code, string Sortie)> ExecuterAsync(string outil, string arguments, TimeSpan limite, CancellationToken jeton = default, IProgress<double>? avance = null, Encoding? page = null)
     {
-        var page = PageDuSysteme();
+        page ??= PageDuSysteme();
         var info = new ProcessStartInfo(Chemin(outil), arguments)
         {
             UseShellExecute = false,

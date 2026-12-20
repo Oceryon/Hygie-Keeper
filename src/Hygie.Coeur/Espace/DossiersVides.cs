@@ -10,16 +10,7 @@ namespace Hygie.Coeur.Espace;
 /// </summary>
 public static class DossiersVides
 {
-    private static readonly IReadOnlyList<string> Exclus = new[]
-        {
-            Environment.SpecialFolder.Windows, Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86,
-            Environment.SpecialFolder.CommonApplicationData, Environment.SpecialFolder.ApplicationData, Environment.SpecialFolder.LocalApplicationData,
-        }
-        .Select(Environment.GetFolderPath).Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData"))
-        .Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-
-    /// <summary>Dossiers de travail d'un outil, parfois vides exprès : un dépôt git abîmé ne s'ouvre plus.</summary>
-    private static readonly HashSet<string> Outils = new(StringComparer.OrdinalIgnoreCase) { ".git", ".svn", ".hg", ".vs", "node_modules" };
+    private static readonly IReadOnlyList<string> Exclus = [.. PerimetrePersonnel.Windows, .. PerimetrePersonnel.Donnees];
 
     public static IReadOnlyList<string> Chercher(string racine, IProgress<int>? progression, CancellationToken jeton) =>
         Chercher(racine, Exclus, progression, jeton);
@@ -75,7 +66,7 @@ public static class DossiersVides
             // Jonctions et dossiers en nuage (point d'analyse), dossiers cachés ou du système : pas les nôtres.
             return (dossier.Attributes & (FileAttributes.ReparsePoint | FileAttributes.System)) != 0 && dossier.Parent is not null
                 || (dossier.Attributes & FileAttributes.Hidden) != 0 && dossier.Parent is not null
-                || Outils.Contains(dossier.Name) || exclus.Any(e => Chemins.EstDans(dossier.FullName, e)) || Exclusions.Contient(dossier.FullName);
+                || PerimetrePersonnel.Outils.Contains(dossier.Name) || exclus.Any(e => Chemins.EstDans(dossier.FullName, e)) || Exclusions.Contient(dossier.FullName);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
     }

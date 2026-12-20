@@ -62,7 +62,10 @@ public static class PhotosProches
     {
         var photos = new List<Photo>();
         int compte = 0;
-        var fichiers = ExplorateurFichiers.Fichiers(new DirectoryInfo(racine), "*", true, jeton)
+        var perimetre = PerimetrePersonnel.DuPc(racine);
+        if (perimetre.EcarteRacine(racine))
+            return [];
+        var fichiers = ExplorateurFichiers.Fichiers(new DirectoryInfo(racine), "*", true, jeton, perimetre.Ecarte)
             .Where(f => Extensions.Contains(f.Extension) && f.Length >= TailleMinimale);
         await Parallel.ForEachAsync(fichiers, new ParallelOptions { CancellationToken = jeton, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) },
             async (f, _) =>
