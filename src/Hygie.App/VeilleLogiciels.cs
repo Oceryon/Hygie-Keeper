@@ -14,6 +14,7 @@ internal static class VeilleLogiciels
 {
     private static readonly TimeSpan Regard = TimeSpan.FromMinutes(30);
     private static DispatcherTimer? _minuteur;
+    private static DateTime _suivi = DateTime.Now;
 
     /// <summary>Ceux que l'utilisateur peut mettre à jour ; vide tant que winget n'a pas répondu.</summary>
     public static IReadOnlyList<MiseAJour> Liste => Demonstration.Active ? Demonstration.Logiciels : MisesAJour.Proposees ?? [];
@@ -34,6 +35,15 @@ internal static class VeilleLogiciels
     {
         MisesAJour.ProposeesChangees += () => Application.Current?.Dispatcher.BeginInvoke(() => Change?.Invoke());
         VeilleVersion.Change += () => Change?.Invoke();
+        // Un logiciel s'est mis à jour sans passer par Hygie : l'annonce ne doit pas rester jusqu'à la prochaine lecture.
+        Ronde.Change += () =>
+        {
+            if (_minuteur is null || Liste.Count == 0 || !Ronde.Journal.Lire(_suivi).Any(e => e.Veilleur == "programmes" && e.Date > _suivi))
+                return;
+            _suivi = DateTime.Now;
+            MisesAJour.Lecture.Oublier();
+            _minuteur.Interval = TimeSpan.FromSeconds(20);
+        };
     }
 
     public static void Demarrer()

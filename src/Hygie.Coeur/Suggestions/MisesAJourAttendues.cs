@@ -24,7 +24,7 @@ public static class MisesAJourAttendues
             suggestions.Add(new(Logiciels, Mots.Nombre(logiciels.Count, "logiciel à mettre à jour", "logiciels à mettre à jour"),
                 "Une version plus récente corrige souvent des défauts, parfois des failles. Tu choisis lesquels sur la page.",
                 4, new Suite("Choisir", TypeSuite.Page, "Mises à jour"),
-                logiciels.Select(l => new ElementSuggestion(TypeElement.Information, l.Nom, $"{l.Version} → {l.Disponible}", 0, "")).ToList()));
+                logiciels.Select(l => new ElementSuggestion(TypeElement.Information, l.Nom, $"{l.Version} → {l.Disponible}{(l.SInstalleALaReouverture ? " · quitte-le puis rouvre-le" : "")}", 0, "")).ToList()));
         return suggestions;
     }
 }
