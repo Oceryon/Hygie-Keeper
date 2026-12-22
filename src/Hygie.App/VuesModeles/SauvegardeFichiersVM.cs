@@ -245,12 +245,18 @@ public sealed class SauvegardeFichiersVM : Section
             Active = _reglage?.Active ?? true,
             Derniere = premiere ? null : _reglage!.Derniere,
             DernierBilan = premiere ? "" : _reglage!.DernierBilan,
+            Incomplete = !premiere && _reglage!.Incomplete,
         };
         Preferences.Modifier(p => p.Sauvegarde = reglage);
-        Message = Planifier();
+        var refus = Planifier();
+        Message = refus;
         Charger();
-        if (premiere && Branche)
-            await SauvegarderAsync();
+        if (!premiere || !Branche)
+            return;
+        await SauvegarderAsync();
+        // Le bilan de la première copie ne doit pas faire oublier que la suivante ne viendra pas seule.
+        if (refus.Length > 0)
+            Message = $"{Message} {refus}";
     }
 
     /// <summary>La tâche qui passe toutes les heures ; vide si elle est en place.</summary>
@@ -263,7 +269,7 @@ public sealed class SauvegardeFichiersVM : Section
             PassageSauvegarde.Planifier(Environment.ProcessPath!);
             return "";
         }
-        catch (Exception e) when (e is UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             return $"Réglage enregistré, mais Windows a refusé la tâche planifiée ({e.Message}) : la copie ne se fera qu'avec « Sauvegarder maintenant ».";
         }
@@ -329,7 +335,8 @@ public sealed class SauvegardeFichiersVM : Section
         Preferences.Modifier(p => p.Sauvegarde = null);
         if (!Demonstration.Active && !Produit.DonneesDEssai)
             try { PassageSauvegarde.Deplanifier(); }
-            catch (Exception e) when (e is UnauthorizedAccessException or System.Runtime.InteropServices.COMException or FileNotFoundException) { }
+            // Sans réglage, la tâche restée là passe et ne fait rien.
+            catch (Exception e) when (ErreurWindows.Est(e)) { Suivi.NoterErreur("planificateur", e); }
         Message = "Sauvegarde arrêtée. Les copies déjà faites sont toujours sur le disque.";
         Charger();
     }

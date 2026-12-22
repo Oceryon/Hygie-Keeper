@@ -22,6 +22,9 @@ public sealed class ReglageSauvegarde
 
     public string DernierBilan { get; set; } = "";
 
+    /// <summary>Le dernier passage a laissé des fichiers ou des dossiers de côté.</summary>
+    public bool Incomplete { get; set; }
+
     /// <summary>Dernier rappel d'une sauvegarde en retard, pour ne pas le répéter toutes les heures.</summary>
     public DateTime? DernierRappel { get; set; }
 

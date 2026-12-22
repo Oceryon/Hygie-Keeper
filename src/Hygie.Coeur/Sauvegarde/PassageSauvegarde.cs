@@ -58,15 +58,18 @@ public static class PassageSauvegarde
             return;
         // Un passage arrêté en route n'est pas une sauvegarde : l'Accueil continue de la réclamer.
         if (bilan.Arret is null)
-            s.Derniere = maintenant;
+            (s.Derniere, s.Incomplete) = (maintenant, !bilan.Complet);
         s.DernierBilan = $"{maintenant:dd/MM à HH:mm} : {bilan.Texte}";
     });
 
     /// <summary>Ce que la tâche dit tout haut : un problème, la toute première copie, ou un long retard. Le reste, l'Accueil le montre.</summary>
     public static string? Annonce(ReglageSauvegarde avant, IssueSauvegarde issue, DateTime maintenant)
     {
+        // Une copie qui s'arrête est retentée dans l'heure : la même raison ne se répète qu'une fois par jour.
+        if (issue.Bilan is { Arret: not null } arretee)
+            return avant.DernierRappel is { } dit && maintenant - dit < TimeSpan.FromDays(1) ? null : arretee.Texte;
         if (issue.Bilan is { } b)
-            return b.Arret is not null || b.Laisses > 0 || b.Ecartes.Count > 0 || avant.Derniere is null ? b.Texte : null;
+            return !b.Complet || avant.Derniere is null ? b.Texte : null;
         return avant.Derniere is { } d && maintenant - d > TimeSpan.FromDays(JoursAvantRappel)
             && (avant.DernierRappel is not { } r || maintenant - r > TimeSpan.FromDays(3))
             && issue.Raison is { } raison && raison.EndsWith("pas branché.", StringComparison.Ordinal)
