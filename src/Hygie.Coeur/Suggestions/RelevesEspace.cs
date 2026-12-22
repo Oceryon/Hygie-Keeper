@@ -71,22 +71,30 @@ public static class RelevesEspace
         catch (IOException) { return true; }
     }
 
-    private static readonly EnumerationOptions Partout = new() { IgnoreInaccessible = true, RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+    private static readonly EnumerationOptions UnNiveau = new() { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
 
-    /// <summary>La taille vient avec le nom, dans la même réponse de Windows : aucun fichier n'est ouvert ni interrogé.</summary>
+    /// <summary>
+    /// La taille vient avec le nom, dans la même réponse de Windows : aucun fichier n'est ouvert ni interrogé. Un dossier à
+    /// la fois : le parcours récursif de .NET garde ouvert chaque sous-dossier qui attend son tour, vingt mille pour un profil.
+    /// </summary>
     private static long Peser(string dossier, CancellationToken jeton)
     {
         long total = 0;
-        try
-        {
-            foreach (var taille in new FileSystemEnumerable<long>(dossier, (ref FileSystemEntry e) => e.Length, Partout) { ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory })
+        var aVoir = new Stack<string>([dossier]);
+        while (aVoir.TryPop(out var courant))
+            try
             {
-                total += taille;
-                jeton.ThrowIfCancellationRequested();
+                foreach (var (taille, sousDossier) in new FileSystemEnumerable<(long, string?)>(courant,
+                    (ref FileSystemEntry e) => e.IsDirectory ? (0, e.ToFullPath()) : (e.Length, null), UnNiveau))
+                {
+                    total += taille;
+                    if (sousDossier is not null)
+                        aVoir.Push(sousDossier);
+                    jeton.ThrowIfCancellationRequested();
+                }
             }
-        }
-        // Un dossier qui s'efface pendant qu'on le lit : ce qui a été compté l'a été.
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            // Un dossier qui s'efface pendant qu'on le lit : ce qui a été compté l'a été.
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         return total;
     }
 

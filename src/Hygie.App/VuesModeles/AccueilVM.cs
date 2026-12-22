@@ -259,6 +259,7 @@ public sealed class AccueilVM : Section
             await RelirePointsAsync();
             await RelireSuggestionsAsync();
         }
+        catch (Exception e) when (ErreurWindows.Est(e)) { Suivi.NoterErreur("accueil", e); }
         finally { _relit = false; }
     }
 

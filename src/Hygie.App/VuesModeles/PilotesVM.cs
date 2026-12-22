@@ -220,7 +220,7 @@ public sealed class PilotesVM : ObservableObject
                 MontrerMateriel(liste, pannes);
             }
         }
-        catch (Exception e) when (e is System.Management.ManagementException or COMException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             ResumeMateriel = $"Windows n'a pas donné la liste des pilotes : {e.Message.Trim()}";
         }
@@ -264,7 +264,7 @@ public sealed class PilotesVM : ObservableObject
                 ? "Windows Update ne propose aucun pilote."
                 : $"{Mots.Nombre(liste.Count, "pilote proposé")} par Windows Update. Un pilote qui marche n'a pas besoin d'être remplacé : coche ceux d'un matériel qui pose problème.";
         }
-        catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Resume = $"Windows Update n'a pas répondu : {e.Message.Trim()}";
         }
@@ -289,7 +289,7 @@ public sealed class PilotesVM : ObservableObject
                     var (liste, pannes) = await Task.Run(() => (PilotesMateriel.Lire(), PilotesMateriel.EnPanne()));
                     MontrerMateriel(liste, pannes);
                 }
-                catch (Exception e) when (e is System.Management.ManagementException or COMException) { Suivi.NoterErreur("pilotes", e); }
+                catch (Exception e) when (ErreurWindows.Est(e)) { Suivi.NoterErreur("pilotes", e); }
             }
             using var client = PilotesMateriel.Client();
             int build = Environment.OSVersion.Version.Build;
@@ -367,7 +367,7 @@ public sealed class PilotesVM : ObservableObject
     private static async Task<PiloteMateriel?> RelireAsync(PiloteMateriel pilote)
     {
         try { return pilote.Retrouver(await Task.Run(PilotesMateriel.Lire)); }
-        catch (Exception e) when (e is System.Management.ManagementException or COMException) { Suivi.NoterErreur("pilotes", e); return null; }
+        catch (Exception e) when (ErreurWindows.Est(e)) { Suivi.NoterErreur("pilotes", e); return null; }
     }
 
     private async Task InstallerAsync()
@@ -401,7 +401,7 @@ public sealed class PilotesVM : ObservableObject
             Resume = $"{Mots.Nombre(bilan.Resultats.Count(r => r.Reussi), "pilote installé")} sur {choisis.Count}."
                 + (bilan.RedemarrageNecessaire ? " Redémarre Windows pour terminer." : "");
         }
-        catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Resume = $"Installation interrompue : {e.Message.Trim()}";
         }

@@ -1,5 +1,6 @@
-using System.Runtime.InteropServices;
-using Microsoft.CSharp.RuntimeBinder;
+using System.Collections.Concurrent;
+using System.Security.Principal;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Demarrage;
 
@@ -15,17 +16,18 @@ public static class TachesPlanifiees
     private const int ActionExecution = 0;          // TASK_ACTION_EXEC
     private const int AvecTachesMasquees = 1;       // TASK_ENUM_HIDDEN
 
-    public static IReadOnlyList<ElementDemarrage> Lister()
+    /// <param name="illisibles">Reçoit le nom des tâches que Windows énumère sans savoir les rendre.</param>
+    public static IReadOnlyList<ElementDemarrage> Lister(ICollection<string>? illisibles = null) =>
+        Connecter() is { } service ? Lister(((dynamic)service).GetFolder("\\"), illisibles) : [];
+
+    internal static IReadOnlyList<ElementDemarrage> Lister(dynamic racine, ICollection<string>? illisibles)
     {
         var elements = new List<ElementDemarrage>();
-        dynamic? service = Connecter();
-        if (service is null)
-            return elements;
-        Parcourir(service.GetFolder("\\"), (Action<object>)(t =>
+        Parcourir(racine, (Action<object>)(t =>
         {
             if (Lire(t, false) is ElementDemarrage element)
                 elements.Add(element);
-        }));
+        }), illisibles);
         return elements;
     }
 
@@ -46,12 +48,7 @@ public static class TachesPlanifiees
     internal static Dictionary<string, string> Actions()
     {
         var actions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (Connecter() is { } service)
-            Parcourir(((dynamic)service).GetFolder("\\"), (Action<object>)(t =>
-            {
-                try { actions[((string)((dynamic)t).Path).TrimStart('\\')] = Commande(((dynamic)t).Definition); }
-                catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException) { }
-            }));
+        Parcourir(t => actions[((string)t.Path).TrimStart('\\')] = Commande(t.Definition));
         return actions;
     }
 
@@ -101,56 +98,84 @@ public static class TachesPlanifiees
         return service;
     }
 
-    private static void Parcourir(dynamic dossier, Action<object> recevoir)
+    /// <summary>Une tâche que Windows ne sait plus lire est passée, et les suivantes sont lues quand même.</summary>
+    internal static void Parcourir(dynamic dossier, Action<object> recevoir, ICollection<string>? illisibles = null)
     {
-        string chemin = dossier.Path;
-        if (chemin.StartsWith(@"\Microsoft", StringComparison.OrdinalIgnoreCase))
-            return;
+        try
+        {
+            if (EstDeWindows((string)dossier.Path))
+                return;
+            foreach (dynamic tache in dossier.GetTasks(AvecTachesMasquees))
+                try { recevoir(tache); }
+                // Réservée à un autre compte ou à l'administrateur : rien d'anormal.
+                catch (UnauthorizedAccessException) { }
+                catch (Exception e) when (ErreurWindows.Est(e)) { NoterIllisible(tache, e, illisibles); }
+        }
+        catch (Exception e) when (ErreurWindows.Est(e)) { }  // Dossier réservé, de même.
 
         try
         {
-            foreach (dynamic tache in dossier.GetTasks(AvecTachesMasquees))
-                recevoir(tache);
             foreach (dynamic sousDossier in dossier.GetFolders(0))
-                Parcourir(sousDossier, recevoir);
+                Parcourir(sousDossier, recevoir, illisibles);
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException)
-        {
-            // Dossier réservé à un autre compte ou à l'administrateur : on passe.
-        }
+        catch (Exception e) when (ErreurWindows.Est(e)) { }
+    }
+
+    /// <summary>\Microsoft et ce qu'il contient ; pas \MicrosoftQuelqueChose, que n'importe quel logiciel peut créer.</summary>
+    internal static bool EstDeWindows(string dossier) => (dossier + '\\').StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>La supervision relit les tâches sans arrêt : chaque défaut n'entre qu'une fois dans le suivi.</summary>
+    private static readonly ConcurrentDictionary<string, bool> Dites = new(StringComparer.OrdinalIgnoreCase);
+
+    private static void NoterIllisible(dynamic tache, Exception e, ICollection<string>? illisibles)
+    {
+        string nom;
+        try { nom = ((string)tache.Path).TrimStart('\\'); }
+        catch (Exception autre) when (ErreurWindows.Est(autre)) { nom = "tâche sans nom"; }
+        illisibles?.Add(nom);
+        if (Dites.TryAdd(nom, true))
+            Suivi.Noter("planificateur", $"« {nom} » illisible : {e.GetType().Name}, 0x{e.HResult:X8}, {e.Message.Trim()}", Suivi.Absorbee);
     }
 
     /// <param name="toutes">Faux pour ne garder que celles du démarrage et de l'ouverture de session.</param>
     private static ElementDemarrage? Lire(dynamic tache, bool toutes)
     {
-        try
+        dynamic definition = tache.Definition;
+        bool auDemarrage = false;
+        foreach (dynamic declencheur in definition.Triggers)
         {
-            dynamic definition = tache.Definition;
-            bool auDemarrage = false;
-            foreach (dynamic declencheur in definition.Triggers)
-            {
-                int type = declencheur.Type;
-                if (type is DeclencheurDemarrage or DeclencheurOuverture)
-                    auDemarrage = true;
-            }
-            if (!auDemarrage && !toutes)
-                return null;
-
-            string commande = Commande(definition);
-            if (commande.Length == 0)
-                return null;
-
-            string nom = tache.Name;
-            string cheminTache = tache.Path;
-            bool actif = tache.Enabled;
-            var element = GestionnaireDemarrage.Creer(nom, cheminTache, commande, OrigineDemarrage.TachePlanifiee, actif);
-            // Seule la première action est lue : si la tâche en a d'autres, elle sert peut-être encore.
-            return (int)definition.Actions.Count > 1 ? element with { CibleIntrouvable = false } : element;
+            int type = declencheur.Type;
+            if (type is DeclencheurDemarrage or DeclencheurOuverture)
+                auDemarrage = true;
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException)
-        {
+        if (!auDemarrage && !toutes)
             return null;
-        }
+
+        string commande = Commande(definition);
+        if (commande.Length == 0)
+            return null;
+
+        string nom = tache.Name;
+        string cheminTache = tache.Path;
+        bool actif = tache.Enabled;
+        var element = GestionnaireDemarrage.Creer(nom, cheminTache, commande, OrigineDemarrage.TachePlanifiee, actif);
+        if (!element.CibleIntrouvable)
+            return element;
+        // Seule la première action est lue : si la tâche en a d'autres, elle sert peut-être encore. Et le profil d'un autre
+        // compte n'est pas celui-ci : %LocalAppData% y mène ailleurs, où le programme existe sans doute.
+        bool incertain = (int)definition.Actions.Count > 1 || DependDuProfil(commande) && !EstCeCompte((string?)definition.Principal.UserId);
+        return incertain ? element with { CibleIntrouvable = false } : element;
+    }
+
+    private static readonly string[] VariablesDeProfil = ["%localappdata%", "%appdata%", "%userprofile%", "%homepath%", "%temp%", "%tmp%", "%username%", "%onedrive"];
+
+    internal static bool DependDuProfil(string commande) => VariablesDeProfil.Any(v => commande.Contains(v, StringComparison.OrdinalIgnoreCase));
+
+    private static bool EstCeCompte(string? compte)
+    {
+        using var moi = WindowsIdentity.GetCurrent();
+        return compte is not null && (compte.Equals(moi.Name, StringComparison.OrdinalIgnoreCase) || compte.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)
+            || compte.Equals(moi.User?.Value, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string Commande(dynamic definition)
@@ -160,7 +185,7 @@ public static class TachesPlanifiees
             int type = action.Type;
             if (type != ActionExecution)
                 continue;
-            string programme = ((string)action.Path).Trim('"');
+            string programme = ((string?)action.Path ?? "").Trim('"');
             string arguments = action.Arguments ?? "";
             return arguments.Length == 0 ? $"\"{programme}\"" : $"\"{programme}\" {arguments}";
         }

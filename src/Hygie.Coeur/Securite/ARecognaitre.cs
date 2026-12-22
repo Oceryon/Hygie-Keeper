@@ -18,6 +18,9 @@ namespace Hygie.Coeur.Securite;
 /// <param name="Niveau">Alerte seulement si un logiciel honnête ne fait pas cela.</param>
 public sealed record Inconnu(string Cle, string Titre, string Detail, string Conseil, Niveau Niveau = Niveau.Information, string? Chemin = null, string Lien = "");
 
+/// <param name="NonLus">Ce que Windows n'a pas laissé lire : ne rien y trouver ne veut alors rien dire.</param>
+public sealed record Reconnaissance(IReadOnlyList<Inconnu> Inconnus, IReadOnlyList<string> NonLus);
+
 /// <summary>Un programme que Windows lance de lui-même.</summary>
 /// <param name="Par">« le service X », « la tâche Y », « le démarrage (Z) ».</param>
 internal sealed record LanceSeul(string Par, string? Programme, string Commande, bool TousDroits);
@@ -31,40 +34,34 @@ public static partial class ARecognaitre
 {
     private const string Cherche = "Si le nom ne te dit rien, cherche-le sur Internet avant de le garder.";
 
-    public static IReadOnlyList<Inconnu> Chercher() => [.. Reunir(
-        () => Programmes(Lances(), Signatures.Lire),
-        () => Accroches(Releves.Accroches(), AppInitActif()),
-        () => CarteMere(Path.Combine(Environment.SystemDirectory, "wpbbin.exe"), Registry.LocalMachine, Signatures.Lire),
-        AbonnementsWmi,
-        () => Hosts(LireHosts()),
-        () => Proxys(Registry.CurrentUser),
-        () => ServeursDns(Registry.LocalMachine),
-        () => Racines(Releves.Racines(), Connues()),
-        () => Exclusions(LireExclusions()))
-        .OrderByDescending(i => i.Niveau == Niveau.Alerte)];
-
-    /// <summary>Une partie illisible n'empêche pas de montrer les autres.</summary>
-    private static IEnumerable<Inconnu> Reunir(params Func<IEnumerable<Inconnu>>[] parties)
+    /// <summary>Une partie illisible n'empêche pas de montrer les autres, et se dit.</summary>
+    public static Reconnaissance Examiner()
     {
-        foreach (var partie in parties)
-        {
-            List<Inconnu> vus = [];
-            try { vus = partie().ToList(); }
-            catch (Exception e) when (e is ManagementException or COMException or IOException or UnauthorizedAccessException or System.Security.SecurityException
-                or InvalidOperationException or InvalidCastException or RuntimeBinderException or System.Security.Cryptography.CryptographicException)
-            {
-                Suivi.NoterErreur("à reconnaître", e);
-            }
-            foreach (var vu in vus)
-                yield return vu;
-        }
+        var lectures = new Lectures("à reconnaître");
+        var vus = new List<Inconnu>();
+        Chercher("les signatures des programmes", () => Programmes(Lances(lectures), Signatures.Lire));
+        Chercher("les accroches de Windows", () => Accroches(Releves.Accroches(), AppInitActif()));
+        Chercher("le programme de la carte mère", () => CarteMere(Path.Combine(Environment.SystemDirectory, "wpbbin.exe"), Registry.LocalMachine, Signatures.Lire));
+        Chercher("les commandes lancées sur un événement (WMI)", AbonnementsWmi);
+        Chercher("le fichier hosts", () => Hosts(LireHosts()));
+        Chercher("le proxy", () => Proxys(Registry.CurrentUser));
+        Chercher("les serveurs DNS", () => ServeursDns(Registry.LocalMachine));
+        Chercher("les autorités de confiance", () => Racines(Releves.Racines(), Connues()));
+        Chercher("les exclusions de Microsoft Defender", () => Exclusions(LireExclusions()));
+        return new([.. vus.OrderByDescending(i => i.Niveau == Niveau.Alerte)], lectures.Manquees);
+
+        void Chercher(string quoi, Func<IEnumerable<Inconnu>> partie) => vus.AddRange(lectures.Essayer(quoi, () => partie().ToList(), []));
     }
 
     // --- Programmes lancés tout seuls ---
 
-    internal static IEnumerable<LanceSeul> Lances() =>
-        [.. DesServices(Registry.LocalMachine), .. DesTaches(),
-         .. new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Where(e => e.EstActif).Select(e => new LanceSeul($"le démarrage ({e.Nom})", e.Executable, e.Commande, false))];
+    private static List<LanceSeul> Lances(Lectures lectures) =>
+    [
+        .. lectures.Essayer("les services", () => DesServices(Registry.LocalMachine).ToList(), []),
+        .. lectures.Essayer("les tâches planifiées", DesTaches, []),
+        .. lectures.Essayer("le démarrage", () => new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Where(e => e.EstActif)
+            .Select(e => new LanceSeul($"le démarrage ({e.Nom})", e.Executable, e.Commande, false)).ToList(), []),
+    ];
 
     internal static IEnumerable<LanceSeul> DesServices(RegistryKey machine)
     {
@@ -91,23 +88,19 @@ public static partial class ARecognaitre
         var vues = new List<LanceSeul>();
         TachesPlanifiees.Parcourir(tache =>
         {
-            try
+            if (!(bool)tache.Enabled)
+                return;
+            string nom = ((string)tache.Path).TrimStart('\\');
+            dynamic definition = tache.Definition;
+            bool droits = (int)definition.Principal.RunLevel == 1 || (string?)definition.Principal.UserId is "S-1-5-18" or "SYSTEM" or "SYSTÈME";
+            foreach (dynamic action in definition.Actions)
             {
-                if (!(bool)tache.Enabled)
-                    return;
-                string nom = ((string)tache.Path).TrimStart('\\');
-                dynamic definition = tache.Definition;
-                bool droits = (int)definition.Principal.RunLevel == 1 || (string?)definition.Principal.UserId is "S-1-5-18" or "SYSTEM" or "SYSTÈME";
-                foreach (dynamic action in definition.Actions)
-                {
-                    if ((int)action.Type != 0)
-                        continue;
-                    string programme = Environment.ExpandEnvironmentVariables(((string)action.Path).Trim('"'));
-                    string arguments = action.Arguments ?? "";
-                    vues.Add(new($"la tâche {nom}", LigneCommande.Resoudre(programme), $"\"{programme}\" {arguments}".Trim(), droits));
-                }
+                if ((int)action.Type != 0)
+                    continue;
+                string programme = Environment.ExpandEnvironmentVariables(((string?)action.Path ?? "").Trim('"'));
+                string arguments = action.Arguments ?? "";
+                vues.Add(new($"la tâche {nom}", LigneCommande.Resoudre(programme), $"\"{programme}\" {arguments}".Trim(), droits));
             }
-            catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException or ArgumentException) { }
         });
         return vues;
     }
@@ -254,11 +247,16 @@ public static partial class ARecognaitre
     /// <summary>Un abonnement WMI lance une commande sur un événement, sans paraître ni au démarrage ni dans les tâches.</summary>
     private static IEnumerable<Inconnu> AbonnementsWmi()
     {
-        using var recherche = new ManagementObjectSearcher(@"root\subscription", "SELECT * FROM __EventConsumer");
         var vus = new List<(string, string, string)>();
-        foreach (ManagementObject c in recherche.Get())
-            using (c)
-                vus.Add((c.ClassPath.ClassName, c["Name"] as string ?? "", Propriete(c, "CommandLineTemplate") ?? Propriete(c, "ExecutablePath") ?? Propriete(c, "ScriptText") ?? Propriete(c, "ScriptFileName") ?? ""));
+        try
+        {
+            using var recherche = new ManagementObjectSearcher(@"root\subscription", "SELECT * FROM __EventConsumer");
+            foreach (ManagementObject c in recherche.Get())
+                using (c)
+                    vus.Add((c.ClassPath.ClassName, c["Name"] as string ?? "", Propriete(c, "CommandLineTemplate") ?? Propriete(c, "ExecutablePath") ?? Propriete(c, "ScriptText") ?? Propriete(c, "ScriptFileName") ?? ""));
+        }
+        // Réservés à l'administrateur, comme les exclusions de l'antivirus : sans ces droits, ce n'est pas une panne.
+        catch (Exception e) when (e is UnauthorizedAccessException or ManagementException { ErrorCode: ManagementStatus.AccessDenied } && !Privileges.EstAdministrateur()) { }
         return Abonnements(vus);
 
         static string? Propriete(ManagementObject c, string nom) => c.Properties.Cast<PropertyData>().FirstOrDefault(p => p.Name == nom)?.Value as string;

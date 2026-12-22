@@ -270,7 +270,7 @@ public sealed class NettoyageVM : Section
                 }
                 c.Statut = bilan.Ignores == 0
                     ? $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés"
-                    : $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés, {bilan.Ignores:N0} en cours d'utilisation laissés";
+                    : $"{FormatTaille.Texte(bilan.OctetsLiberes)} libérés, {Mots.Nombre(bilan.Ignores, "laissé")} (en cours d'utilisation)";
                 Progression = 100.0 * (i + 1) / selection.Count;
             }
             Resume = interrompu

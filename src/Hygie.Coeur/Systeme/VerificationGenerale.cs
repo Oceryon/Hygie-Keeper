@@ -51,7 +51,7 @@ public static class VerificationGenerale
         Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
         Simple("Protections", "Sécurité › Protections", _ => [Protections(ProtectionsWindows.Examiner(DateTime.Now), Preferences.Lire())]),
         Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
-        Simple("Lancements", "Sécurité › À reconnaître", _ => [Lancements(ARecognaitre.Chercher(), Preferences.Lire())]),
+        Simple("Lancements", "Sécurité › À reconnaître", _ => ARecognaitre.Examiner() is var vu ? [Lancements(vu.Inconnus, Preferences.Lire(), vu.NonLus)] : []),
         Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()), LanceursDisparus.Lister(avecDemarrage: false).Count)]),
         Simple("Sauvegarde", Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page, _ => Hygie.Coeur.Sauvegarde.CopieSauvegarde.Point(Preferences.Lire().Sauvegarde, DateTime.Now)),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
@@ -64,9 +64,8 @@ public static class VerificationGenerale
             IReadOnlyList<PointVerifie> points;
             long depart = System.Diagnostics.Stopwatch.GetTimestamp();
             try { points = await Task.Run(() => v.Examiner(jeton), jeton); }
-            catch (Exception e) when (e is ManagementException or COMException or IOException or UnauthorizedAccessException
-                or InvalidOperationException or System.ComponentModel.Win32Exception or System.Security.SecurityException
-                or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or ErreurMiseAJour or HttpRequestException)
+            catch (Exception e) when (ErreurWindows.Est(e) || e is ErreurMiseAJour or HttpRequestException or System.Xml.XmlException or System.Text.Json.JsonException
+                or System.Security.Cryptography.CryptographicException or System.Diagnostics.Eventing.Reader.EventLogException)
             {
                 points = [new PointVerifie(v.Sujet, $"{NonVerifie} : {e.Message.Trim()}", Niveau.Information, v.Page)];
             }
@@ -105,7 +104,7 @@ public static class VerificationGenerale
         var attente = redemarrage ? " Windows attend aussi un redémarrage pour finir d'installer." : "";
         if (echecs.Count > 0)
             return new("Windows Update", $"{Mots.Nombre(echecs.Count, "mise à jour de Windows échoue", "mises à jour de Windows échouent")} : "
-                + string.Join(", ", echecs.Take(3).Select(e => e.Kb ?? e.Titre)) + (echecs.Count > 3 ? "…" : "") + "." + attente,
+                + string.Join(", ", echecs.Take(3).Select(e => e.Kb ?? e.Titre)) + (echecs.Count > 3 ? "…" : ".") + attente,
                 echecs.Any(e => e.Echecs >= 2) ? Niveau.Alerte : Niveau.Information, PageWindowsUpdate);
         return redemarrage
             ? new("Windows Update", "Windows attend un redémarrage pour finir d'installer ses mises à jour.", Niveau.Information, PageWindowsUpdate)
@@ -145,11 +144,13 @@ public static class VerificationGenerale
     }
 
     /// <summary>Seul ce qu'un logiciel honnête ne fait pas mérite l'Accueil ; le reste attend dans sa page.</summary>
-    internal static PointVerifie Lancements(IEnumerable<Inconnu> inconnus, Preferences preferences)
+    /// <param name="nonLus">Ce que Windows n'a pas laissé lire : « rien d'anormal » serait alors trop dire.</param>
+    internal static PointVerifie Lancements(IEnumerable<Inconnu> inconnus, Preferences preferences, IReadOnlyCollection<string>? nonLus = null)
     {
         var alertes = inconnus.Where(i => i.Niveau == Niveau.Alerte && !EcartsSecurite.Contient(preferences, EcartsSecurite.Inconnu, i.Cle)).Select(i => i.Titre).ToList();
-        return alertes.Count == 0 ? new("Lancements", "Rien d'anormal dans ce qui se lance tout seul.", Niveau.Bon, "Sécurité › À reconnaître")
-            : new("Lancements", $"{string.Join(" ; ", alertes.Take(3))}{(alertes.Count > 3 ? "…" : "")}.", Niveau.Alerte, "Sécurité › À reconnaître");
+        return alertes.Count == 0 && nonLus is { Count: > 0 } ? new("Lancements", $"Rien d'anormal dans ce qui a pu être lu. {Lectures.Dire(nonLus)}", Niveau.Information, "Sécurité › À reconnaître")
+            : alertes.Count == 0 ? new("Lancements", "Rien d'anormal dans ce qui se lance tout seul.", Niveau.Bon, "Sécurité › À reconnaître")
+            : new("Lancements", $"{string.Join(" ; ", alertes.Take(3))}{(alertes.Count > 3 ? "…" : ".")}", Niveau.Alerte, "Sécurité › À reconnaître");
     }
 
     internal static PointVerifie Orphelins(IEnumerable<ElementDemarrage> elements, int lanceurs = 0)

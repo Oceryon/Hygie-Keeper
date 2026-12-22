@@ -64,9 +64,15 @@ public sealed class ChiffrementEfs(Action<string>? chiffrer = null, Action<strin
     public static bool EstExporte(X509Certificate2 certificat) =>
         Preferences.Lire().CertificatsExportes.Contains(certificat.Thumbprint, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Début du nom proposé pour la copie de la clé.</summary>
+    public const string PrefixeCle = "cle-chiffrement-";
+
     /// <summary>Écrit certificat et clé privée, protégés par mot de passe, puis les relit : une sauvegarde illisible ne vaut rien.</summary>
-    public static void Exporter(X509Certificate2 certificat, string fichier, string motDePasse)
+    /// <param name="aChiffrer">Le dossier qui attend cette clé : la copie ne peut pas y aller, elle serait chiffrée avec lui.</param>
+    public static void Exporter(X509Certificate2 certificat, string fichier, string motDePasse, string? aChiffrer = null)
     {
+        if (aChiffrer is not null && Chemins.EstDans(Path.GetFullPath(fichier), Path.GetFullPath(aChiffrer)))
+            throw new InvalidOperationException("Ce dossier va être chiffré : la copie de la clé y serait enfermée avec le reste. Choisis un autre endroit, de préférence une clé USB.");
         if (motDePasse.Length < 8)
             throw new ArgumentException("Le mot de passe doit faire au moins 8 caractères.");
         byte[] contenu;
@@ -110,6 +116,9 @@ public sealed class ChiffrementEfs(Action<string>? chiffrer = null, Action<strin
                     jeton.ThrowIfCancellationRequested();
                     if (element is DirectoryInfo sousDossier)
                         aVisiter.Push(sousDossier);
+                    // La copie de la clé, déjà protégée par son mot de passe : chiffrée, elle ne servirait plus à rien.
+                    else if (chiffrer && element.Name.StartsWith(PrefixeCle, StringComparison.OrdinalIgnoreCase) && element.Extension.Equals(".pfx", StringComparison.OrdinalIgnoreCase))
+                        continue;
                     else if (Traiter(element))
                         traites++;
                 }

@@ -308,7 +308,12 @@ public sealed class MisesAJourVM : Section
         if (Installe)
             return "Des mises à jour étaient déjà en cours : rien n'a été lancé en plus.";
         if (ids.Any(id => Paquets.All(p => p.Id != id)))
+        {
             await ChargerAsync();
+            // winget n'a pas répondu : une liste vide ne veut pas dire « à jour ».
+            if (_echec)
+                return $"Non réglé : {Resume}";
+        }
         var choisis = Paquets.Where(p => p.Selectionnable && ids.Contains(p.Id)).ToList();
         if (choisis.Count == 0)
             return "Déjà à jour.";
@@ -334,11 +339,11 @@ public sealed class MisesAJourVM : Section
         Occupe = Installe = true;
         _arreter = false;
         int reussies = 0, tentees = 0;
-        using var passage = PassageMisesAJour.Commencer();
-        // Éteindre le PC au milieu d'une installation laisse le logiciel à moitié posé : Windows pose la question.
-        using var retenue = RetenueArret.Poser("Hygie met des logiciels à jour : éteindre maintenant peut en abîmer un.");
         try
         {
+            using var passage = PassageMisesAJour.Commencer();
+            // Éteindre le PC au milieu d'une installation laisse le logiciel à moitié posé : Windows pose la question.
+            using var retenue = RetenueArret.Poser("Hygie met des logiciels à jour : éteindre maintenant peut en abîmer un.");
             for (int i = 0; i < choisis.Count && !_arreter; i++)
             {
                 tentees++;

@@ -191,7 +191,8 @@ public sealed class ProgrammesVM : Section
 
     public int Coches => Programmes.Count(p => p.EstCoche);
     public bool DesCoches => Coches > 0;
-    public string TexteDesinstaller => Coches > 1 ? $"Désinstaller les {Coches}" : "Désinstaller";
+    /// <summary>Le nombre annoncé est celui de la question qui suit : un désinstallateur disparu ne se lance pas.</summary>
+    public string TexteDesinstaller => DesCoches && Cibles().Count is > 1 and var n ? $"Désinstaller les {n}" : "Désinstaller";
 
     public bool Occupe
     {
@@ -215,10 +216,12 @@ public sealed class ProgrammesVM : Section
         OuvrirDossierCommande = new Commande(() => Lancement.Ouvrir(Dossier(Selection)!), () => Dossier(Selection) is not null);
         CopierNomCommande = new Commande(() => PressePapiers.Copier($"{Selection!.Nom} {Selection.Version}".Trim()), () => Selection is not null);
         ExporterCommande = new Commande(Exporter, () => Programmes.Count > 0);
-        _ = ChargerAsync();
     }
 
     private static string? Dossier(ProgrammeVM? p) => p?.Programme.DossierInstallation is { Length: > 0 } d && Directory.Exists(d) ? d : null;
+
+    /// <summary>Demandé d'une autre page pendant que la liste se lit : choisi dès qu'elle arrive.</summary>
+    private bool _aMontrer;
 
     /// <summary>Montre ce programme, quel que soit le filtre ou l'onglet laissé en place.</summary>
     public void Montrer(string nom)
@@ -227,6 +230,7 @@ public sealed class ProgrammesVM : Section
         SeulementSuggeres = false;
         Filtre = nom;
         Selection = VueProgrammes.Cast<ProgrammeVM>().FirstOrDefault();
+        _aMontrer = Selection is null && Occupe;
     }
 
     /// <summary>La liste telle qu'elle est affichée, filtre et tri compris, dans un fichier pour tableur.</summary>
@@ -274,7 +278,7 @@ public sealed class ProgrammesVM : Section
 
     public override void Activer()
     {
-        // Un programme installé ou retiré entre-temps, sans passer par Hygie.
+        // Première visite, ou un programme installé ou retiré entre-temps, sans passer par Hygie.
         if (!Occupe && _lecture.EstPerimee)
             _ = ChargerAsync();
         Store.ChargerSiPerime();
@@ -306,9 +310,17 @@ public sealed class ProgrammesVM : Section
                 Programmes.Add(ligne);
             }
             SignalerCoches();
-            Selection = choisi is null ? null : Programmes.FirstOrDefault(p => RechercheRestes.MemeEntree(p.Programme, choisi));
+            Selection = _aMontrer ? VueProgrammes.Cast<ProgrammeVM>().FirstOrDefault()
+                : choisi is null ? null : Programmes.FirstOrDefault(p => RechercheRestes.MemeEntree(p.Programme, choisi));
+            _aMontrer = false;
             Resume = $"{Mots.Nombre(liste.Count, "programme installé")}.";
             _ = CompleterAsync(Programmes.ToList());
+        }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("programmes", e);
+            _lecture.Oublier();
+            Resume = $"Windows n'a pas laissé lire les programmes : {e.Message.Trim()}";
         }
         finally { Occupe = false; }
     }
@@ -340,8 +352,7 @@ public sealed class ProgrammesVM : Section
                 Resume = $"{Mots.Nombre(lignes.Count, "programme installé")}, {FormatTaille.Texte(lignes.Sum(l => l.TailleOctets))}."
                     + (suggeres > 0 ? $" {suggeres} à revoir." : "");
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException
-            or System.Runtime.InteropServices.COMException or InvalidOperationException or Win32Exception)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Resume = $"{Mots.Nombre(lignes.Count, "programme installé")}. Dernières ouvertures illisibles : {e.Message.Trim()}";
         }
@@ -357,11 +368,15 @@ public sealed class ProgrammesVM : Section
     private async Task DesinstallerAsync()
     {
         var cibles = Cibles();
+        var laisses = Programmes.Where(p => p.EstCoche && !p.Programme.DesinstallateurPresent).Select(p => p.Nom).ToList();
         var question = cibles.Count == 1
             ? $"Lancer la désinstallation de « {cibles[0].Nom} » ?\n\nSon propre désinstallateur va s'ouvrir. Une fois terminé, Hygie cherchera les restes et te les montrera avant toute suppression."
             : $"Désinstaller {Mots.Nombre(cibles.Count, "programme")}, l'un après l'autre ?\n\n{string.Join("\n", cibles.Take(12).Select(p => p.Nom))}"
                 + (cibles.Count > 12 ? $"\n… et {Mots.Nombre(cibles.Count - 12, "autre")}" : "")
                 + "\n\nChacun ouvre son propre désinstallateur ; le suivant attend que tu en aies fini avec lui. Hygie cherchera tous les restes à la fin.";
+        if (laisses.Count > 0)
+            question += $"\n\n{(laisses.Count == 1 ? "Coché, mais laissé" : "Cochés, mais laissés")} de côté : {string.Join(", ", laisses)}. "
+                + $"{(laisses.Count == 1 ? "Son désinstallateur a disparu : choisis sa" : "Leur désinstallateur a disparu : choisis leur")} ligne, puis « Chercher les restes ».";
         if (MessageBox.Show(question, "Programmes", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
 
@@ -424,6 +439,12 @@ public sealed class ProgrammesVM : Section
         {
             MessageRestes = e.Message;
         }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("restes", e);
+            MessageRestes = $"La recherche des restes de {(programmes.Count == 1 ? $"« {programmes[0].Nom} »" : Mots.Nombre(programmes.Count, "programme"))} s'est arrêtée : {e.Message.Trim()}"
+                + (Restes.Count > 0 ? " Ceux trouvés avant sont dans la liste." : "");
+        }
         finally { Occupe = false; }
     }
 
@@ -442,7 +463,7 @@ public sealed class ProgrammesVM : Section
             Resume = "Examen du dossier…";
             examen = await Task.Run(() => RetraitDossier.Systeme(_inventaire).Examiner(dialogue.FolderName));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or System.Runtime.InteropServices.COMException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             MessageRestes = $"Ce dossier n'a pas pu être examiné : {e.Message.Trim()}";
             return;

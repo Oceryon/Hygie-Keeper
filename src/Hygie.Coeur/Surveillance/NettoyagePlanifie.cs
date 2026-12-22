@@ -7,9 +7,11 @@ namespace Hygie.Coeur.Surveillance;
 /// La tâche a été changée à la main dans le Planificateur et ne se résume plus à un jour et une heure :
 /// Jour et Heure n'ont alors pas de sens.
 /// </param>
-public sealed record Planification(DayOfWeek Jour, int Heure, string Executable, DateTime? DerniereExecution, DateTime? Prochaine, bool Modifiee = false)
+/// <param name="Illisible">La tâche est là, mais Windows ne sait plus la rendre.</param>
+public sealed record Planification(DayOfWeek Jour, int Heure, string Executable, DateTime? DerniereExecution, DateTime? Prochaine, bool Modifiee = false, bool Illisible = false)
 {
-    public string Texte => Modifiee ? "Tâche modifiée à la main dans le Planificateur de tâches."
+    public string Texte => Illisible ? "La tâche est là, mais Windows ne sait plus la lire : enregistre-la de nouveau."
+        : Modifiee ? "Tâche modifiée à la main dans le Planificateur de tâches."
         : $"Chaque {CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetDayName(Jour)} à {Heure} h.";
 }
 
@@ -35,9 +37,22 @@ public static class NettoyagePlanifie
     {
         dynamic tache;
         try { tache = Dossier().GetTask(nom); }
-        catch (COMException) { return null; }
         catch (FileNotFoundException) { return null; }
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e))
+        {
+            Systeme.Suivi.NoterErreur("planificateur", e);
+            return null;
+        }
+        try { return Lire(tache); }
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e))
+        {
+            Systeme.Suivi.NoterErreur("planificateur", e);
+            return new Planification(DayOfWeek.Sunday, 0, "", null, null, Modifiee: true, Illisible: true);
+        }
+    }
 
+    private static Planification Lire(dynamic tache)
+    {
         dynamic definition = tache.Definition;
         (DayOfWeek Jour, int Heure)? creneau = null;
         var executable = "";

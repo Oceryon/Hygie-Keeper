@@ -128,6 +128,8 @@ public sealed class EnDirectVM : ObservableObject
                 Programmes.Add(new ProgrammeActifVM(i.Description, i.Description == p.Nom ? "" : p.Nom, $"{p.Cpu:N1} %", FormatTaille.Texte(p.Memoire),
                     p.Instances > 1 ? $"{p.Instances} processus" : "", i.Chemin));
         }
+        // La mesure suivante part dans quelques secondes : l'écran garde celle d'avant.
+        catch (Exception e) when (ErreurWindows.Est(e)) { Suivi.NoterErreur("mesure", e); }
         finally { _mesureEnCours = false; }
     }
 
@@ -148,7 +150,7 @@ public sealed class EnDirectVM : ObservableObject
                 Disques.Add(new DisqueVM(d.Nom, $"{d.Type} · {FormatTaille.Texte(d.Taille)}", d.Sante, d.Alerte, string.Join(" · ", compteurs)));
             }
         }
-        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Disques.Add(new DisqueVM("Disques", "", "Illisible", false, e.Message));
         }

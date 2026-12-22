@@ -79,7 +79,7 @@ public static class Lancement
                 Ordinaire(cible, arguments);
                 return;
             }
-            catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            catch (Exception e) when (ErreurWindows.Est(e))
             {
                 Suivi.NoterErreur("lancement ordinaire", e);
                 // Surtout pas avec ses propres droits : ce qui ouvre ce fichier se choisit dans le registre de l'utilisateur.

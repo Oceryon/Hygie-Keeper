@@ -258,17 +258,39 @@ public sealed class OptimisationVM : Section
         if (_batterieLue)
             return;
         _batterieLue = true;
-        var liste = Demonstration.Active ? Demonstration.Batteries()
-            : await Task.Run(Hygie.Coeur.Entretien.Batterie.Presente) ? await Hygie.Coeur.Entretien.Batterie.LireAsync() : [];
+        IReadOnlyList<Hygie.Coeur.Entretien.EtatBatterie> liste;
+        try
+        {
+            liste = Demonstration.Active ? Demonstration.Batteries()
+                : await Task.Run(Hygie.Coeur.Entretien.Batterie.Presente) ? await Hygie.Coeur.Entretien.Batterie.LireAsync() : [];
+        }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            // Le rapport de Windows demande parfois plus d'une minute sur un PC chargé : à refaire à la prochaine visite.
+            Suivi.NoterErreur("batterie", e);
+            _batterieLue = false;
+            return;
+        }
         Batteries.Clear();
         foreach (var b in liste)
             Batteries.Add(b);
         Signaler(nameof(ABatterie));
     }
 
-    private async Task LireVeilleAsync() => Veille = VeilleProlongee.Juger(Demonstration.Active
-        ? new EtatVeille(true, false, false, 12_800L * 1024 * 1024)
-        : await Task.Run(VeilleProlongee.Lire));
+    private async Task LireVeilleAsync()
+    {
+        try
+        {
+            Veille = VeilleProlongee.Juger(Demonstration.Active
+                ? new EtatVeille(true, false, false, 12_800L * 1024 * 1024)
+                : await Task.Run(VeilleProlongee.Lire));
+        }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("veille prolongée", e);
+            Veille = new($"Windows n'a pas répondu : {e.Message.Trim()}", ActionVeille.Aucune, "");
+        }
+    }
 
     private async Task AppliquerVeilleAsync()
     {
@@ -298,11 +320,19 @@ public sealed class OptimisationVM : Section
     private async Task LireFicheAsync()
     {
         EtatFiche = "Lecture…";
-        var fiche = Demonstration.Active ? Demonstration.Fiche() : await Task.Run(FichePc.Lire);
-        Fiche.Clear();
-        foreach (var theme in fiche)
-            Fiche.Add(theme);
-        EtatFiche = "";
+        try
+        {
+            var fiche = Demonstration.Active ? Demonstration.Fiche() : await Task.Run(FichePc.Lire);
+            Fiche.Clear();
+            foreach (var theme in fiche)
+                Fiche.Add(theme);
+            EtatFiche = "";
+        }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("fiche du PC", e);
+            EtatFiche = $"La fiche n'a pas pu être lue : {e.Message.Trim()}";
+        }
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -318,6 +348,11 @@ public sealed class OptimisationVM : Section
             Constats.Clear();
             foreach (var c in constats)
                 Constats.Add(new ConstatVM(c));
+        }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("diagnostic", e);
+            EtatDiagnostic = $"Examen incomplet : {e.Message.Trim()}";
         }
         finally
         {

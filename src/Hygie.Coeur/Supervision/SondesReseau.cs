@@ -35,15 +35,15 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
     {
         _memoire ??= contexte.Charger<Memoire>() ?? new([], false);
         // Au premier passage et après une veille, on repart du présent : une nuit éteinte n'est pas une coupure.
-        bool reprise = maintenant - _dernier > Absence;
-        _dernier = maintenant;
-        if (reprise)
+        if (maintenant - _dernier > Absence)
         {
             Nommer();
             _fil.Reprendre(_noms.Where(c => c.Value.Internet).Select(c => c.Key));
-            _lu = maintenant;
+            // Seulement maintenant : si Windows n'a pas répondu, la reprise est à refaire, pas à croire faite.
+            _dernier = _lu = maintenant;
             return Calmer(maintenant);
         }
+        _dernier = maintenant;
         var vus = new List<Vu>();
         var lus = passages(_lu);
         if (lus.Count > 0)

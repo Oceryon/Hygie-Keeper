@@ -46,7 +46,11 @@ internal static class VeilleLogiciels
         var liste = Liste;
         if (Demonstration.Active || liste.Count == 0)
             return;
-        var corriges = await Task.Run(() => Corriges(liste, Touches()));
+        var lectures = new Lectures("logiciels");
+        var touches = await Task.Run(() => lectures.Essayer("les failles des logiciels", Touches, []));
+        if (lectures.Manquees.Count > 0)
+            return;
+        var corriges = Corriges(liste, touches);
         if (!ReferenceEquals(liste, Liste) || _correctifs.SetEquals(corriges))
             return;
         _correctifs = corriges;

@@ -154,9 +154,12 @@ internal static class Raccourci
             string arguments = raccourci.Arguments;
             if (string.IsNullOrEmpty(cible))
                 return null;
+            // L'outil de Windows rend parfois « Program Files (x86) » pour un programme 64 bits.
+            if (!File.Exists(cible) && cible.Replace(@"\Program Files (x86)\", @"\Program Files\", StringComparison.OrdinalIgnoreCase) is var autre && File.Exists(autre))
+                cible = autre;
             return string.IsNullOrEmpty(arguments) ? $"\"{cible}\"" : $"\"{cible}\" {arguments}";
         }
-        catch (Exception e) when (e is System.Runtime.InteropServices.COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        catch (Exception e) when (Hygie.Coeur.Systeme.ErreurWindows.Est(e))
         {
             return null;
         }

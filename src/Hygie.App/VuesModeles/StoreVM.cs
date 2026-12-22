@@ -128,6 +128,11 @@ public sealed class StoreVM : ObservableObject
             CollectionViewSource.GetDefaultView(Applications).Refresh();
             Resume = $"{Mots.Nombre(liste.Count, "application")} du Microsoft Store, {FormatTaille.Texte(liste.Sum(a => a.TailleOctets))}.";
         }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("applications du Store", e);
+            Resume = $"Windows n'a pas donné toute la liste : {e.Message.Trim()}";
+        }
         finally
         {
             _occupe = false;

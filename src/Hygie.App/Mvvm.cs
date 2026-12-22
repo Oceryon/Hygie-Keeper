@@ -72,6 +72,9 @@ public sealed class CommandeAsynchrone(Func<Task> executer, Func<bool>? peutExec
 
     public async void Execute(object? parametre)
     {
+        // Un bouton grisé ne passe jamais ici ; la recherche et les autres pages, si.
+        if (!CanExecute(parametre))
+            return;
         _enCours = true;
         _ouvertes++;
         CommandManager.InvalidateRequerySuggested();

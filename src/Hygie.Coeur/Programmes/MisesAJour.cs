@@ -52,6 +52,7 @@ public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
         0x8A15007D;    // ADMIN_CONTEXT_ACTION_PROHIBITED : logiciel installé pour le seul compte de l'utilisateur
 
     private const uint ChangeInstallateur = 0x8A15008E;  // UPDATE_INSTALL_TECHNOLOGY_MISMATCH
+    private const uint ProgrammeAbsent = 0x800401F5;     // CO_E_APPNOTFOUND
 
     /// <summary>Recommencer n'y changera rien : il faut désinstaller, puis installer.</summary>
     public bool AReinstaller => (uint)Code == ChangeInstallateur;
@@ -60,6 +61,8 @@ public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
     {
         0x8A150109 or 0x8A15010B => new(true, code, "Fait, redémarre le PC pour finir"),  // REBOOT_REQUIRED_TO_FINISH, REBOOT_INITIATED
         ChangeInstallateur => new(false, code, "La nouvelle version s'installe autrement : l'ancienne doit d'abord être désinstallée."),
+        // winget ne rend que « Application not found », sans dire laquelle.
+        ProgrammeAbsent => new(false, code, "Windows n'a pas trouvé un programme que winget devait lancer, en général le désinstallateur de la version en place. Installe la nouvelle depuis le site de l'éditeur."),
         _ => new(code == 0, code, message),
     };
 }
@@ -265,11 +268,15 @@ public static partial class MisesAJour
             for (i++; i < lignes.Count; i++)
             {
                 var ligne = lignes[i];
-                if (ligne.Length <= debuts[3])
+                // Le titre du tableau suivant est l'affaire du tour d'après.
+                if (ligne.Length <= debuts[3] || i + 1 < lignes.Count && Tirets().IsMatch(lignes[i + 1]))
                     break;
                 var champs = Enumerable.Range(0, debuts.Length).Select(c => Champ(ligne, debuts, c)).ToArray();
                 if (champs[1].Length == 0)
                     break;
+                // Sous un tableau étroit, « 1 mises à niveau disponibles. » est assez long pour passer pour un logiciel.
+                if (!Identifiant().IsMatch(champs[1]))
+                    continue;
                 resultat.Add(new MiseAJour(champs[0], champs[1], champs[2], champs[3], champs.Length > 4 ? champs[4] : ""));
             }
         }
@@ -320,9 +327,14 @@ public static partial class MisesAJour
     /// </summary>
     internal static string Executable()
     {
-        var paquet = new Windows.Management.Deployment.PackageManager().FindPackagesForUser("", "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe").FirstOrDefault();
-        if (paquet is not null && Path.Combine(paquet.InstalledPath, "winget.exe") is var direct && File.Exists(direct))
-            return direct;
+        try
+        {
+            var paquet = new Windows.Management.Deployment.PackageManager().FindPackagesForUser("", "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe").FirstOrDefault();
+            if (paquet is not null && Path.Combine(paquet.InstalledPath, "winget.exe") is var direct && File.Exists(direct))
+                return direct;
+        }
+        // Paquet abîmé, ou en pleine mise à jour : il est introuvable, dit plus bas en clair.
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e)) { Systeme.Suivi.NoterErreur("winget", e); }
         if (Systeme.Privileges.EstAdministrateur())
             throw new InvalidOperationException("winget est introuvable dans son dossier d'origine : répare « Programme d'installation d'application » depuis le Microsoft Store.");
         var alias = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

@@ -164,7 +164,8 @@ public static class Sauvegardes
                 continue;
             }
             texte.Append("\r\n[").Append(cle.Name).Append("]\r\n");
-            var noms = cle.GetValueNames();
+            // Windows ne distingue pas « Path » de « PATH » : la sauvegarde non plus, sinon la valeur partirait sans copie.
+            var noms = cle.GetValueNames().ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var valeur in groupe.Select(e => e.Valeur!).Distinct(StringComparer.OrdinalIgnoreCase).Where(noms.Contains))
                 texte.Append(LigneValeur(cle, valeur)).Append("\r\n");
         }

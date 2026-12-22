@@ -13,7 +13,12 @@ public static class PassageMisesAJour
 
     private static long _vu = long.MinValue;
 
-    public static IDisposable Commencer() => new Mutex(false, Nom);
+    /// <summary>Nul si une Hygie administrateur l'a déjà dit : l'objet existe, et il n'appartient qu'à elle.</summary>
+    public static IDisposable? Commencer()
+    {
+        try { return new Mutex(false, Nom); }
+        catch (UnauthorizedAccessException) { return null; }
+    }
 
     public static bool EnCours
     {

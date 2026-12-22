@@ -143,7 +143,7 @@ public sealed partial class SessionDeJeu(SourcesRegistre sources, string? fichie
                 return;
             }
             try { lancer(chemin, arguments); }
-            catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+            catch (Exception e) when (ErreurWindows.Est(e))
             {
                 remarques.Add($"{nom} n'a pas été rouvert : {e.Message.Trim()}");
             }

@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Hygie.Coeur.Nettoyage;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Coeur.Suggestions;
 
@@ -33,7 +34,7 @@ public static class RaccourcisWindows
                     if (!string.IsNullOrWhiteSpace(cible))
                         liste.Add(new(f.FullName, cible, id ?? ""));
                 }
-                catch (COMException) { }
+                catch (Exception e) when (ErreurWindows.Est(e)) { }
         }
         return liste;
     }

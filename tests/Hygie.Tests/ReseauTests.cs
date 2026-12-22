@@ -334,6 +334,19 @@ public sealed class ReseauTests(ITestOutputHelper sortie) : IDisposable
     [Fact]
     public void Question_TelleQueLAntenneLAttend() => Assert.Equal(new byte[] { 0, 0, 0, 0, 3, 0xE2, 0x3E, 0 }, AntenneStarlink.Question(1004));
 
+    /// <summary>Windows ne répond pas à la sortie de veille : la reprise est à refaire, sinon la nuit passerait pour une coupure.</summary>
+    [Fact]
+    public void Reprise_RateeSeRefait()
+    {
+        bool muet = true;
+        var sonde = new SondeCoupures(Contexte(), _ => [], () => muet ? throw new InvalidOperationException("muet") : new Dictionary<string, ReseauActif> { ["a"] = new("Fibre", false, true) },
+            (_, _) => "", (_, _) => null);
+        Assert.Throws<InvalidOperationException>(() => sonde.Observer(Midi));
+        Assert.Throws<InvalidOperationException>(() => sonde.Observer(Midi.AddSeconds(30)));
+        muet = false;
+        Assert.Empty(sonde.Observer(Midi.AddMinutes(1)));
+    }
+
     // --- Sur ce PC ---
 
     [Fact]

@@ -62,31 +62,52 @@ public static class Imprimantes
 
     /// <summary>
     /// Arrête le spouleur, efface les documents en attente de toutes les imprimantes, le relance. Droits
-    /// d'administrateur requis. Rend le nombre de fichiers effacés, ou la raison d'un échec.
+    /// d'administrateur requis. Rend le nombre de documents effacés, ou la raison d'un échec.
     /// </summary>
     public static async Task<(int Effaces, string? Erreur)> DebloquerAsync(CancellationToken jeton = default)
     {
         var file = Path.Combine(Environment.SystemDirectory, "spool", "PRINTERS");
+        int effaces = 0;
+        string? erreur = null, immobile;
         try
         {
             // « net stop » attend l'arrêt complet ; 2 veut dire qu'il était déjà arrêté.
             var (arret, sortie) = await Systeme.OutilsWindows.ExecuterAsync("net.exe", "stop Spooler", TimeSpan.FromMinutes(1), jeton);
-            if (arret is not (0 or 2))
-                return (0, $"Le spouleur ne s'est pas arrêté. {sortie.Trim()}".Trim());
-            int effaces = 0;
-            if (Directory.Exists(file))
-                foreach (var fichier in Directory.EnumerateFiles(file))
-                {
-                    try { File.Delete(fichier); effaces++; }
-                    catch (IOException) { }
-                }
-            var (depart, sortieDepart) = await Systeme.OutilsWindows.ExecuterAsync("net.exe", "start Spooler", TimeSpan.FromMinutes(1), jeton);
-            return depart is 0 or 2 ? (effaces, null) : (effaces, $"Le spouleur ne s'est pas relancé : redémarre Windows. {sortieDepart.Trim()}".Trim());
+            if (arret is 0 or 2)
+                effaces = Vider(file);
+            else
+                erreur = $"Le spouleur ne s'est pas arrêté. {sortie.Trim()}".Trim();
         }
-        catch (Exception e) when (e is UnauthorizedAccessException or IOException or TimeoutException)
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e)) { erreur = e.Message.Trim(); }
+        // Quoi qu'il soit arrivé, et même si l'on renonce en route : sans spouleur, plus rien ne s'imprime.
+        finally { immobile = await RelancerAsync(); }
+        return (effaces, immobile ?? erreur);
+    }
+
+    private static async Task<string?> RelancerAsync()
+    {
+        const string Consigne = "Le spouleur ne s'est pas relancé : redémarre Windows.";
+        try
         {
-            return (0, e.Message.Trim());
+            var (depart, sortie) = await Systeme.OutilsWindows.ExecuterAsync("net.exe", "start Spooler", TimeSpan.FromMinutes(1), CancellationToken.None);
+            return depart is 0 or 2 ? null : $"{Consigne} {sortie.Trim()}".Trim();
         }
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e)) { return $"{Consigne} {e.Message.Trim()}"; }
+    }
+
+    /// <summary>Un document tient en deux fichiers, le contenu (.SPL) et sa fiche (.SHD) : il ne compte qu'une fois. Un fichier refusé n'arrête pas les autres.</summary>
+    internal static int Vider(string file)
+    {
+        int documents = 0;
+        foreach (var fichier in Directory.Exists(file) ? Directory.GetFiles(file) : [])
+            try
+            {
+                File.Delete(fichier);
+                if (Path.GetExtension(fichier).Equals(".SPL", StringComparison.OrdinalIgnoreCase))
+                    documents++;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return documents;
     }
 
     /// <summary>Retire l'imprimante de Windows. Null si c'est fait, sinon la raison.</summary>

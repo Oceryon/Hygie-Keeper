@@ -11,10 +11,12 @@ namespace Hygie.App;
 public partial class FenetreCertificat : Window
 {
     private readonly X509Certificate2 _certificat;
+    private readonly string _aChiffrer;
 
-    public FenetreCertificat(X509Certificate2 certificat)
+    /// <param name="aChiffrer">Le dossier qui attend cette clé : la copie ne peut pas y aller.</param>
+    public FenetreCertificat(X509Certificate2 certificat, string aChiffrer)
     {
-        _certificat = certificat;
+        (_certificat, _aChiffrer) = (certificat, aChiffrer);
         InitializeComponent();
     }
 
@@ -28,13 +30,13 @@ public partial class FenetreCertificat : Window
         var dialogue = new SaveFileDialog
         {
             Title = "Copie de la clé de chiffrement", Filter = "Certificat avec sa clé|*.pfx",
-            FileName = $"cle-chiffrement-{Environment.MachineName}.pfx",
+            FileName = $"{ChiffrementEfs.PrefixeCle}{Environment.MachineName}.pfx",
         };
         if (dialogue.ShowDialog(this) != true)
             return;
         try
         {
-            ChiffrementEfs.Exporter(_certificat, dialogue.FileName, Saisie.Password);
+            ChiffrementEfs.Exporter(_certificat, dialogue.FileName, Saisie.Password, _aChiffrer);
             DialogResult = true;
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or CryptographicException)

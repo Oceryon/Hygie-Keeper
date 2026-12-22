@@ -143,6 +143,15 @@ public sealed class AttaquesTests : IDisposable
         Assert.Throws<IOException>(() => DossierDonnees.Ancrer(donnees));
     }
 
+    /// <summary>Windows ne distingue pas « Path » de « PATH » : la valeur ne doit pas partir sans copie.</summary>
+    [Fact]
+    public void Une_valeur_nommee_dans_une_autre_casse_est_sauvegardee()
+    {
+        _cle.SetValue("Path", "C:\\Outils");
+        var fichier = Sauvegardes.Exporter([(Registry.CurrentUser, _cheminCle, "PATH")], "essai");
+        Assert.Contains("Outils", File.ReadAllText(fichier));
+    }
+
     private FichierSauvegarde Ecrite(string contenu, string nom = "x-20261217-101112-131.reg")
     {
         Directory.CreateDirectory(Sauvegardes.Dossier);

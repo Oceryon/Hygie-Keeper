@@ -68,7 +68,7 @@ internal sealed class ZoneNotification : IDisposable
         if (!PassageAutomatique.Confirmer())
             return;
         try { await PassageAutomatique.ExecuterAsync(); }
-        catch (Exception e) when (e is System.Runtime.InteropServices.COMException or System.ComponentModel.Win32Exception)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Notification.Afficher("Nettoyage non lancé", e.Message);
         }

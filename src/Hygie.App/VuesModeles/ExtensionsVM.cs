@@ -47,6 +47,11 @@ public sealed class ExtensionsVM : ObservableObject
         _lecture.Noter();
         _occupe = true;
         try { Montrer(Demonstration.Active ? Demonstration.Extensions() : await Task.Run(ExtensionsNavigateur.Lister)); }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("extensions", e);
+            Resume = $"Les extensions n'ont pas pu être lues : {e.Message.Trim()}";
+        }
         finally { _occupe = false; }
     }
 
