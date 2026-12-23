@@ -24,7 +24,12 @@ function Test-Partie([string]$nom, [scriptblock]$quoi) {
 function Invoke-Programme([string]$programme, [string[]]$arguments, [int]$secondes = 240) {
     $p = Start-Process $programme -ArgumentList $arguments -PassThru
     $null = $p.Handle
-    if (-not $p.WaitForExit($secondes * 1000)) { $p.Kill($true); throw "$(Split-Path -Leaf $programme) $arguments ne finit pas" }
+    if (-not $p.WaitForExit($secondes * 1000)) {
+        # Le suivi dit à quoi il était occupé.
+        Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Hygie\suivi') -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content -Tail 60 | Write-Host
+        $p.Kill($true)
+        throw "$(Split-Path -Leaf $programme) $arguments ne finit pas en $secondes s"
+    }
     $p.ExitCode
 }
 function Wait-Que([scriptblock]$condition, [int]$secondes = 30) {
@@ -58,8 +63,9 @@ Test-Partie 'Nettoyage réel' {
     foreach ($f in $vieux, $neuf, (Join-Path $dehors 'precieux.txt')) { [IO.File]::WriteAllText($f, 'essai') }
     foreach ($f in $vieux, (Join-Path $dehors 'precieux.txt')) { foreach ($d in 'CreationTime', 'LastWriteTime', 'LastAccessTime') { (Get-Item $f).$d = (Get-Date).AddDays(-30) } }
     New-Item -ItemType Junction -Path $lien -Target $dehors | Out-Null
+    $chrono = [Diagnostics.Stopwatch]::StartNew()
     $code = Invoke-Programme $hygie @('--nettoyage-auto')
-    Write-Verdict "Le passage se termine bien (code $code)" ($code -eq 0)
+    Write-Verdict "Le passage se termine bien, en $([int]$chrono.Elapsed.TotalSeconds) s (code $code)" ($code -eq 0)
     Write-Verdict 'Le vieux fichier temporaire est parti' (-not (Test-Path $vieux))
     Write-Verdict "Celui d'aujourd'hui est gardé" (Test-Path $neuf)
     Write-Verdict "Un lien vers un autre dossier n'est pas suivi" (Test-Path (Join-Path $dehors 'precieux.txt'))
@@ -115,6 +121,14 @@ Test-Partie 'Sauvegarde sur un second disque' {
     diskpart /s $commandes | Out-Null
     [Hygie.Coeur.Systeme.Preferences]::Modifier([Action[Hygie.Coeur.Systeme.Preferences]] { param($p) $p.Sauvegarde.Derniere = (Get-Date).AddDays(-2) }) | Out-Null
     Write-Verdict 'Disque débranché : la tâche passe son tour sans erreur' (Invoke-Tache)
+}
+
+Test-Partie 'Broyeur, sur un autre disque que celui d''Hygie' {
+    $secret = Join-Path $documents 'secret.txt'
+    [IO.File]::WriteAllText($secret, 'secret')
+    [IO.Directory]::SetCurrentDirectory((Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Root -ne "$env:SystemDrive\" -and (Test-Path $_.Root) } | Select-Object -First 1).Root)
+    $bilan = [Hygie.Coeur.Confidentialite.Broyeur]::Broyer([string[]]@($secret), $null, $aucun)
+    Write-Verdict "Le fichier est détruit ($bilan)" ($bilan.Broyes -eq 1 -and -not (Test-Path $secret))
 }
 
 Test-Partie 'Changement de version, Hygie ouverte' {
