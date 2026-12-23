@@ -2,6 +2,12 @@
 
 La plus récente en haut. Les versions 0.1 à 1.34 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.34.3 (23/12/2026)
+
+### Sécurité
+
+- Installateur ouvert en administrateur : il retire les variables d'environnement qui feraient charger un fichier étranger à Hygie, avant de l'appeler. Jusqu'ici, seule l'ouverture normale d'Hygie était protégée.
+
 ## 1.34.2 (23/12/2026)
 
 Hygie déménage : son code, ses versions et ses tickets sont maintenant sur GitHub.

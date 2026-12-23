@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Installateur
 {
@@ -22,6 +23,10 @@ namespace Hygie.Installateur
             // Dans le dossier Téléchargements, n'importe quelle bibliothèque peut attendre à côté de ce programme :
             // celles de Windows se prennent dans System32.
             SetDefaultDllDirectories(0x800);
+            // Hygie et winget héritent des variables d'ici : celles qui leur feraient charger du code étranger s'en vont
+            // d'abord. La copie en administrateur repasse par ici, car Windows lui redonne les variables de l'utilisateur.
+            foreach (var (nom, valeur) in VariablesPiegees.Corriger(Environment.GetEnvironmentVariables().Keys.Cast<string>()))
+                Environment.SetEnvironmentVariable(nom, valeur);
             try
             {
                 if (arguments.Length >= 2 && arguments[0] == Etapes.ArgumentCopier)

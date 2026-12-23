@@ -28,7 +28,7 @@ Hygie administrateur ne doit pas devenir l'escabeau d'un programme qui, lui, n'a
 - Avant de supprimer ou d'écrire, elle demande à Windows où mène vraiment le fichier qu'elle tient ouvert. Un dossier échangé contre une jonction entre l'analyse et le nettoyage ne la détourne pas ; un fichier à plusieurs noms (lien physique) n'est jamais réécrit.
 - En administrateur, elle tient ses dossiers de données ouverts : on ne peut ni les renommer ni les remplacer. S'ils mènent déjà ailleurs, elle refuse de s'ouvrir.
 - Chaque sauvegarde prise en administrateur a son empreinte dans une partie du registre réservée aux administrateurs. Une sauvegarde sans ce sceau montre son contenu avant d'être restaurée, et « Annuler » est la réponse par défaut.
-- L'ouverture en administrateur passe par `Hygie.Lanceur.exe`, un programme natif : il retire les variables qui feraient charger un fichier étranger au moteur .NET, avant que celui-ci démarre.
+- L'ouverture en administrateur passe par `Hygie.Lanceur.exe`, un programme natif : il retire les variables qui feraient charger un fichier étranger au moteur .NET, avant que celui-ci démarre. L'installateur les retire aussi avant d'appeler Hygie ; comme il tourne lui-même sur .NET Framework, il reste exposé à celles que ce moteur lit au démarrage.
 - Les outils de Windows se lancent par leur chemin complet, jamais par leur seul nom ; les bibliothèques se prennent dans System32 ou le dossier d'Hygie.
 - Un identifiant winget ou une adresse ne part dans une commande qu'après contrôle de sa forme.
 
