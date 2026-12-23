@@ -10,7 +10,7 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.App;
 
 /// <summary>
-/// La fenêtre et ses raccourcis : Ctrl+K cherche partout, Ctrl+F filtre la page, F5 la relit, Alt+Gauche et le
+/// La fenêtre et ses raccourcis : Ctrl+K cherche partout, Ctrl+F filtre la page, F5 la relit, Ctrl+Plus et Ctrl+Moins l'agrandissent, Alt+Gauche et le
 /// bouton « précédent » de la souris reviennent en arrière. Elle rouvre là où on l'a laissée.
 /// </summary>
 public partial class FenetrePrincipale : Window
@@ -23,6 +23,20 @@ public partial class FenetrePrincipale : Window
         SourceInitialized += (_, _) => Theme.Habiller(this);
         HabillerRecherche();
         Theme.Change += HabillerRecherche;
+        SizeChanged += (_, _) => AjusterTaille();
+        TailleTexte.Change += AjusterTaille;
+        Closed += (_, _) => TailleTexte.Change -= AjusterTaille;
+        ((FenetrePrincipaleVM)DataContext).PropertyChanged += (_, e) =>
+        {
+            // La recherche finie, le menu qu'elle avait déplié se replie.
+            if (e.PropertyName == nameof(FenetrePrincipaleVM.RechercheOuverte) && !Modele.RechercheOuverte)
+                DeplierMenu(false);
+        };
+        ChampRecherche.LostKeyboardFocus += (_, _) =>
+        {
+            if (!Modele.RechercheOuverte)
+                DeplierMenu(false);
+        };
         PreviewKeyDown += Raccourci;
         PreviewMouseDown += (_, e) =>
         {
@@ -46,6 +60,49 @@ public partial class FenetrePrincipale : Window
     {
         foreach (var (cle, menu) in new[] { ("TexteDiscret", "MenuDiscret"), ("CarteSurvol", "MenuChampSurvol") })
             ChampRecherche.Resources[cle] = Application.Current.Resources[menu];
+    }
+
+    // --- Taille de l'affichage ---
+
+    private bool _reduit, _deplie;
+
+    private void AjusterTaille()
+    {
+        if (Content is not FrameworkElement { ActualWidth: > 0 } || Racine.Parent is null)
+            return;
+        // La place offerte par la fenêtre, bordures ôtées, avant tout agrandissement.
+        double largeur = Racine.ActualWidth * Racine.LayoutTransform.Value.M11, hauteur = Racine.ActualHeight * Racine.LayoutTransform.Value.M22;
+        double facteur = TailleTexte.Facteur(largeur, hauteur, TailleTexte.Voulue);
+        if (Math.Abs(facteur - Racine.LayoutTransform.Value.M11) > 0.001)
+            Racine.LayoutTransform = facteur == 1 ? Transform.Identity : new ScaleTransform(facteur, facteur);
+        _reduit = largeur / facteur < TailleTexte.LargeurMenuEntier;
+        MontrerMenu();
+    }
+
+    private void DeplierMenu(bool deplie)
+    {
+        _deplie = deplie;
+        MontrerMenu();
+    }
+
+    private void MontrerMenu()
+    {
+        bool reduit = _reduit && !_deplie;
+        ColonneMenu.Width = new GridLength(reduit ? 64 : 232);
+        Menu.Tag = reduit ? "reduit" : null;
+        Loupe.Visibility = reduit ? Visibility.Visible : Visibility.Collapsed;
+        Enseigne.Visibility = ZoneRecherche.Visibility = BoutonVersion.Visibility = reduit ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OuvrirRecherche(object sender, RoutedEventArgs e) => Chercher();
+
+    private void Chercher()
+    {
+        DeplierMenu(true);
+        // Le champ vient peut-être de reparaître : il ne prend le clavier qu'une fois placé.
+        UpdateLayout();
+        ChampRecherche.Focus();
+        ChampRecherche.SelectAll();
     }
 
     // --- Place de la fenêtre ---
@@ -92,8 +149,17 @@ public partial class FenetrePrincipale : Window
         switch (Keyboard.Modifiers, touche)
         {
             case (ModifierKeys.Control, Key.K):
-                ChampRecherche.Focus();
-                ChampRecherche.SelectAll();
+                Chercher();
+                break;
+            case (ModifierKeys.Control, Key.OemPlus or Key.Add) or (ModifierKeys.Control | ModifierKeys.Shift, Key.OemPlus):
+                TailleTexte.Choisir(TailleTexte.Voisine(TailleTexte.Voulue, 1));
+                break;
+            // Sur un clavier français, le tiret est sur la touche du 6.
+            case (ModifierKeys.Control, Key.OemMinus or Key.Subtract or Key.D6):
+                TailleTexte.Choisir(TailleTexte.Voisine(TailleTexte.Voulue, -1));
+                break;
+            case (ModifierKeys.Control, Key.D0 or Key.NumPad0):
+                TailleTexte.Choisir(0);
                 break;
             case (ModifierKeys.Control, Key.F) when Filtre() is { } filtre:
                 filtre.Focus();

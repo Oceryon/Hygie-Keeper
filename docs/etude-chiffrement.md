@@ -29,3 +29,11 @@ Si le besoin se confirme, l'option la moins risquée serait d'ajouter une case �
 ## Suite donnée (v1.8, 15/12/2026)
 
 L'option EFS est en place, avec la condition posée ci-dessus rendue plus stricte : la sauvegarde de la clé n'est pas proposée mais exigée, et relue avant de chiffrer quoi que ce soit. Elle passe par l'API de Windows plutôt que par `cipher /x`, qui ne sait demander le mot de passe que dans un terminal. Rien de maison : Windows chiffre, Hygie le demande.
+
+## Et la sauvegarde ? (v1.36, décembre 2026)
+
+Un disque de sauvegarde se perd et se vole plus facilement qu'un PC. La même réponse vaut : pas de chiffrement écrit dans Hygie. Une sauvegarde chiffrée par Hygie ne se lirait qu'avec Hygie, et une erreur de sa part emporterait la dernière copie.
+
+La page Sauvegarde dit si le disque est chiffré par BitLocker et ouvre la page de Windows où le faire. Le disque s'ouvre ensuite sur tout PC sous Windows avec son mot de passe, et les copies y restent des fichiers ordinaires. Windows Famille sait ouvrir un tel disque, pas le créer : la page oriente alors vers VeraCrypt.
+
+Un disque branché mais verrouillé n'est pas pris pour un disque absent : Hygie demande de l'ouvrir. Un dossier du réseau se chiffre sur l'appareil qui l'héberge.

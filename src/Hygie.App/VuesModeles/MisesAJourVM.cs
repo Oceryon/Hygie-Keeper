@@ -9,6 +9,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class MiseAJourVM(MiseAJour paquet) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Nom}, {Disponible}";
+
     private bool _estCoche;
     private string _etat = paquet.Empechement;
 

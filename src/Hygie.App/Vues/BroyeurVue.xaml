@@ -4,24 +4,24 @@
              xmlns:app="clr-namespace:Hygie.App">
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Broyeur de fichiers" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Broyeur de fichiers'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Contenu écrasé par des données aléatoires, nom effacé, puis suppression. Pour ce qui ne doit être récupérable par personne." />
+                       Text="{app:T 'Contenu écrasé par des données aléatoires, nom effacé, puis suppression. Pour ce qui ne doit être récupérable par personne.'}" />
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding AvertissementSsd, Converter={StaticResource SiTexte}}">
                 <TextBlock Text="{Binding AvertissementSsd}" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" />
             </Border>
             <WrapPanel>
-                <Button Content="Ajouter des fichiers" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8E5;" Margin="0,0,10,10" Command="{Binding AjouterFichiersCommande}" />
-                <Button Content="Ajouter un dossier" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8F4;" Margin="0,0,10,10" Command="{Binding AjouterDossierCommande}" />
-                <Button Content="Retirer" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding RetirerCommande}" ToolTip="Retire la ligne choisie de la liste, sans toucher au fichier" />
-                <Button Content="Broyer" Style="{StaticResource BoutonDanger}" app:Habillage.Icone="&#xE75C;" Margin="0,0,10,10" Command="{Binding BroyerCommande}" />
-                <Button Content="Annuler" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding AnnulerCommande}" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
+                <Button Content="{app:T 'Ajouter des fichiers'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8E5;" Margin="0,0,10,10" Command="{Binding AjouterFichiersCommande}" />
+                <Button Content="{app:T 'Ajouter un dossier'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8F4;" Margin="0,0,10,10" Command="{Binding AjouterDossierCommande}" />
+                <Button Content="{app:T 'Retirer'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding RetirerCommande}" ToolTip="{app:T 'Retire la ligne choisie de la liste, sans toucher au fichier'}" />
+                <Button Content="{app:T 'Broyer'}" Style="{StaticResource BoutonDanger}" app:Habillage.Icone="&#xE75C;" Margin="0,0,10,10" Command="{Binding BroyerCommande}" />
+                <Button Content="{app:T 'Annuler'}" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding AnnulerCommande}" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
             </WrapPanel>
             <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource Texte}" Visibility="{Binding Resume, Converter={StaticResource SiTexte}}" />
         </StackPanel>
         <ListBox ItemsSource="{Binding Elements}" SelectedItem="{Binding Selection}" Style="{StaticResource Liste}" FontFamily="{StaticResource ChasseFixe}" FontSize="13"
-                 app:Habillage.Invite="{Binding Attente}" AutomationProperties.Name="Éléments à broyer"
+                 app:Habillage.Invite="{Binding Attente}" AutomationProperties.Name="{app:T 'Éléments à broyer'}"
                  AllowDrop="True" Drop="Deposer" DragOver="Survoler" />
     </DockPanel>
 </UserControl>

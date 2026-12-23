@@ -14,9 +14,17 @@ body:
     attributes:
       label: Version d'Hygie
       description: En bas du menu de gauche.
-      placeholder: 1.35.0
+      placeholder: 1.36.0
     validations:
       required: true
+  - type: dropdown
+    id: droits
+    attributes:
+      label: Droits affichés sous le nom d'Hygie
+      options:
+        - Administrateur
+        - Droits ordinaires
+        - Je ne sais pas
   - type: textarea
     id: journal
     attributes:
@@ -24,4 +32,4 @@ body:
       description: Relis avant de coller. Un journal contient des noms de fichiers et de logiciels de ton PC, et cette page est publique.
   - type: markdown
     attributes:
-      value: Une faille de sécurité ne se raconte pas ici. Voir [SECURITY.md](https://github.com/qmigl/hygie/blob/main/SECURITY.md).
+      value: Une faille de sécurité ne se raconte pas ici. Voir [SECURITY.md](https://github.com/Oceryon/Hygie-Keeper/blob/main/SECURITY.md).

@@ -6,29 +6,29 @@
     <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto">
     <DockPanel MinHeight="620" Height="{Binding ViewportHeight, ElementName=Page}" Margin="0,0,10,0">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="Période" />
-            <Button DockPanel.Dock="Right" Content="Copier le relevé" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8C8;" Command="{Binding CopierCommande}"
-                    ToolTip="La liste datée des coupures de cette période, prête à coller dans une réclamation" />
+            <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="{app:T 'Période'}" />
+            <Button DockPanel.Dock="Right" Content="{app:T 'Copier le relevé'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8C8;" Command="{Binding CopierCommande}"
+                    ToolTip="{app:T 'La liste datée des coupures de cette période, prête à coller dans une réclamation'}" />
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
         </DockPanel>
         <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="-6,-6,-6,6">
             <Border Style="{StaticResource Cadre}" Padding="16,12" Margin="6">
                 <StackPanel>
-                    <TextBlock Text="Coupures" Style="{StaticResource Discret}" />
+                    <TextBlock Text="{app:T 'Coupures'}" Style="{StaticResource Discret}" />
                     <TextBlock Text="{Binding Nombre}" Style="{StaticResource ChiffreTuile}" />
                     <TextBlock Text="{Binding Jours}" Style="{StaticResource Petit}" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Cadre}" Padding="16,12" Margin="6">
                 <StackPanel>
-                    <TextBlock Text="Durée totale" Style="{StaticResource Discret}" />
+                    <TextBlock Text="{app:T 'Durée totale'}" Style="{StaticResource Discret}" />
                     <TextBlock Text="{Binding Total}" Style="{StaticResource ChiffreTuile}" />
-                    <TextBlock Text="{Binding SansRelais}" Style="{StaticResource Petit}" ToolTip="Sans qu'une autre connexion, un téléphone par exemple, prenne la suite" />
+                    <TextBlock Text="{Binding SansRelais}" Style="{StaticResource Petit}" ToolTip="{app:T 'Sans qu\'une autre connexion, un téléphone par exemple, prenne la suite'}" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Cadre}" Padding="16,12" Margin="6">
                 <StackPanel>
-                    <TextBlock Text="La plus longue" Style="{StaticResource Discret}" />
+                    <TextBlock Text="{app:T 'La plus longue'}" Style="{StaticResource Discret}" />
                     <TextBlock Text="{Binding PlusLongue}" Style="{StaticResource ChiffreTuile}" />
                     <TextBlock Text="{Binding DatePlusLongue}" Style="{StaticResource Petit}" />
                 </StackPanel>
@@ -42,13 +42,13 @@
             </StackPanel>
         </Border>
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Origine}" Margin="2,10,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}" />
-        <DataGrid app:Tri.Cle="coupures" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" MinHeight="90" app:Habillage.Invite="Aucune coupure sur cette période.">
+        <DataGrid app:Tri.Cle="coupures" AutomationProperties.Name="{app:T 'Coupures'}" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" MinHeight="90" app:Habillage.Invite="{app:T 'Aucune coupure sur cette période.'}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Début" Binding="{Binding Debut, StringFormat=dd/MM/yyyy HH:mm:ss}" SortMemberPath="Debut" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="Durée" Binding="{Binding Duree}" SortMemberPath="Ticks" Width="90" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                <DataGridTextColumn Header="Connexion" Binding="{Binding Nom}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="Relais" Binding="{Binding Relais}" Width="*" MinWidth="80" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="Cause" Binding="{Binding Cause}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Début'}" Binding="{Binding Debut, StringFormat=dd/MM/yyyy HH:mm:ss}" SortMemberPath="Debut" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Durée'}" Binding="{Binding Duree}" SortMemberPath="Ticks" Width="90" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                <DataGridTextColumn Header="{app:T 'Connexion'}" Binding="{Binding Nom}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Relais'}" Binding="{Binding Relais}" Width="*" MinWidth="80" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Cause'}" Binding="{Binding Cause}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

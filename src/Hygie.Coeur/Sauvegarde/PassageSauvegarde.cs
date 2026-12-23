@@ -4,7 +4,8 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.Coeur.Sauvegarde;
 
 /// <param name="Bilan">Nul si rien n'a été tenté ; <paramref name="Raison"/> dit alors pourquoi.</param>
-public sealed record IssueSauvegarde(BilanSauvegarde? Bilan, string? Raison);
+/// <param name="Absent">Le disque n'est pas branché, ou le dossier du réseau ne répond pas.</param>
+public sealed record IssueSauvegarde(BilanSauvegarde? Bilan, string? Raison, bool Absent = false);
 
 /// <summary>Un passage complet : trouver le disque, ne jamais en lancer deux à la fois, copier, noter le bilan.</summary>
 public static class PassageSauvegarde
@@ -18,17 +19,23 @@ public static class PassageSauvegarde
     /// <summary>Jours sans sauvegarde au-delà desquels la tâche le rappelle, une fois tous les trois jours au plus.</summary>
     public const int JoursAvantRappel = 7;
 
+    /// <summary>Le second endroit est souvent un disque gardé ailleurs, qu'on ne rapporte pas chaque semaine.</summary>
+    public const int JoursAvantRappelSecond = 45;
+
     public static IssueSauvegarde Passer(ReglageSauvegarde reglage, DateTime maintenant, IProgress<AvanceSauvegarde>? avance, CancellationToken jeton)
     {
         if (!reglage.EstChoisie)
             return new(null, "aucun disque ni dossier choisi.");
         if (Volumes.Retrouver(reglage.Volume) is not { } lecteur)
-            return new(null, $"{reglage.Description} n'est pas branché.");
+            return new(null, reglage.Absence, Absent: true);
         var (bilan, raison) = Seul(() =>
         {
             var plan = CopieSauvegarde.Preparer(reglage.Dossiers, ReglageSauvegarde.Racine(lecteur), jeton);
             var fait = CopieSauvegarde.Executer(plan, maintenant, reglage.JoursVersions, avance, jeton);
             Noter(reglage.Volume, maintenant, fait);
+            // Le carnet part avec les copies : le jour où le PC meurt, c'est là qu'on le cherchera.
+            if (fait.Arret is null)
+                CarnetPc.TenirAJour(plan.Racine, reglage.Dossiers, maintenant, jeton);
             return fait;
         });
         return new(bilan, raison);
@@ -38,13 +45,13 @@ public static class PassageSauvegarde
     public static (BilanControle? Bilan, string? Raison) Controler(ReglageSauvegarde reglage, DateTime maintenant, long octets, IProgress<AvanceSauvegarde>? avance, CancellationToken jeton)
     {
         if (Volumes.Retrouver(reglage.Volume) is not { } lecteur)
-            return (null, $"{reglage.Description} n'est pas branché.");
+            return (null, reglage.Absence);
         return Seul(() =>
         {
             var bilan = ControleSauvegarde.Relire(ReglageSauvegarde.Racine(lecteur), reglage.Dossiers, octets, Random.Shared, avance, jeton);
             Preferences.Modifier(p =>
             {
-                if (p.Sauvegarde is { } s && s.Volume == reglage.Volume && bilan.Lus > 0)
+                if (De(p, reglage.Volume) is { } s && bilan.Lus > 0)
                     (s.DernierControle, s.BilanControle, s.ControleMauvais) = (maintenant, $"{maintenant:dd/MM à HH:mm} : {bilan.Texte}", !bilan.Bon);
             });
             return bilan;
@@ -76,10 +83,15 @@ public static class PassageSauvegarde
         }
     }
 
+    /// <summary>La sauvegarde réglée vers ce volume : elle a pu changer d'endroit, ou être abandonnée, pendant la copie.</summary>
+    public static ReglageSauvegarde? De(Preferences p, string volume) => p.Sauvegardes.FirstOrDefault(s => s.Volume.Equals(volume, StringComparison.OrdinalIgnoreCase));
+
     private static void Noter(string volume, DateTime maintenant, BilanSauvegarde bilan) => Preferences.Modifier(p =>
     {
-        if (p.Sauvegarde is not { } s || s.Volume != volume)
+        if (De(p, volume) is not { } s)
             return;
+        // Réglée avant que cette date existe : l'essai annuel se compte à partir de maintenant.
+        s.Choisie ??= maintenant;
         // Un passage arrêté en route n'est pas une sauvegarde : l'Accueil continue de la réclamer.
         if (bilan.Arret is null)
             (s.Derniere, s.Incomplete) = (maintenant, !bilan.Complet);
@@ -87,16 +99,16 @@ public static class PassageSauvegarde
     });
 
     /// <summary>Ce que la tâche dit tout haut : un problème, la toute première copie, ou un long retard. Le reste, l'Accueil le montre.</summary>
-    public static string? Annonce(ReglageSauvegarde avant, IssueSauvegarde issue, DateTime maintenant)
+    public static string? Annonce(ReglageSauvegarde avant, IssueSauvegarde issue, DateTime maintenant, int jours = JoursAvantRappel)
     {
         // Une copie qui s'arrête est retentée dans l'heure : la même raison ne se répète qu'une fois par jour.
         if (issue.Bilan is { Arret: not null } arretee)
             return avant.DernierRappel is { } dit && maintenant - dit < TimeSpan.FromDays(1) ? null : arretee.Texte;
         if (issue.Bilan is { } b)
             return !b.Complet || avant.Derniere is null ? b.Texte : null;
-        return (avant.Derniere ?? avant.Choisie) is { } d && maintenant - d > TimeSpan.FromDays(JoursAvantRappel)
+        return (avant.Derniere ?? avant.Choisie) is { } d && maintenant - d > TimeSpan.FromDays(jours)
             && (avant.DernierRappel is not { } r || maintenant - r > TimeSpan.FromDays(3))
-            && issue.Raison is { } raison && raison.EndsWith("pas branché.", StringComparison.Ordinal)
+            && issue is { Absent: true, Raison: { } raison }
             ? $"{(avant.Derniere is null ? "Aucune sauvegarde depuis que tu l'as réglée," : "Dernière sauvegarde")} il y a {(maintenant - d).Days} jours : {raison}" : null;
     }
 

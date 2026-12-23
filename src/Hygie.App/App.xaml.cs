@@ -151,6 +151,7 @@ public partial class App : Application
         };
         base.OnStartup(e);
         Theme.Suivre(this);
+        TailleTexte.Suivre(Dispatcher);
         _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()), () => Dispatcher.BeginInvoke(QuitterSurDemande));
         Ronde.Demarrer();
         // Un essai automatique ne demande rien à Internet.
@@ -393,26 +394,33 @@ public partial class App : Application
         try
         {
             var maintenant = DateTime.Now;
-            if (Preferences.Lire().Sauvegarde is not { } reglage || !reglage.EstDue(maintenant))
-                return 0;
-            var issue = Hygie.Coeur.Sauvegarde.PassageSauvegarde.Passer(reglage, maintenant, null, CancellationToken.None);
-            if (Hygie.Coeur.Sauvegarde.PassageSauvegarde.Annonce(reglage, issue, maintenant) is { } texte)
-            {
-                Notification.Afficher(issue.Bilan is null ? "Sauvegarde en retard" : "Sauvegarde", texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
-                if (issue.Bilan is null or { Arret: not null })
-                    Preferences.Modifier(p => { if (p.Sauvegarde is { } s) s.DernierRappel = maintenant; });
-            }
-            // Le disque est là, la copie vient d'être faite : le bon moment pour en relire une part, une fois par mois.
-            if (issue.Bilan is { Arret: null } && Preferences.Lire().Sauvegarde is { } apres && apres.ControleDu(maintenant)
-                && Hygie.Coeur.Sauvegarde.PassageSauvegarde.Controler(apres, maintenant, 512L << 20, null, CancellationToken.None).Bilan is { Bon: false } controle)
-                Notification.Afficher("Sauvegarde à regarder", controle.Texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
-            return issue.Bilan is { Arret: null } || issue.Bilan is null ? 0 : 1;
+            // L'un après l'autre : un second endroit absent ou plein n'empêche pas le premier, ni l'inverse.
+            var codes = Preferences.Lire().Sauvegardes.Where(s => s.EstDue(maintenant)).Select(s => SauvegarderVers(s, maintenant)).ToList();
+            return codes.Count == 0 ? 0 : codes.Max();
         }
         catch (Exception ex)
         {
             Journaliser(ex);
             return 1;
         }
+    }
+
+    private static int SauvegarderVers(Hygie.Coeur.Sauvegarde.ReglageSauvegarde reglage, DateTime maintenant)
+    {
+        var (nom, jours) = Preferences.Lire().Sauvegarde?.Volume == reglage.Volume
+            ? ("Sauvegarde", Hygie.Coeur.Sauvegarde.PassageSauvegarde.JoursAvantRappel) : ("Seconde sauvegarde", Hygie.Coeur.Sauvegarde.PassageSauvegarde.JoursAvantRappelSecond);
+        var issue = Hygie.Coeur.Sauvegarde.PassageSauvegarde.Passer(reglage, maintenant, null, CancellationToken.None);
+        if (Hygie.Coeur.Sauvegarde.PassageSauvegarde.Annonce(reglage, issue, maintenant, jours) is { } texte)
+        {
+            Notification.Afficher(issue.Bilan is null ? $"{nom} en retard" : nom, texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
+            if (issue.Bilan is null or { Arret: not null })
+                Preferences.Modifier(p => { if (Hygie.Coeur.Sauvegarde.PassageSauvegarde.De(p, reglage.Volume) is { } s) s.DernierRappel = maintenant; });
+        }
+        // Le disque est là, la copie vient d'être faite : le bon moment pour en relire une part, une fois par mois.
+        if (issue.Bilan is { Arret: null } && Hygie.Coeur.Sauvegarde.PassageSauvegarde.De(Preferences.Lire(), reglage.Volume) is { } apres && apres.ControleDu(maintenant)
+            && Hygie.Coeur.Sauvegarde.PassageSauvegarde.Controler(apres, maintenant, 512L << 20, null, CancellationToken.None).Bilan is { Bon: false } controle)
+            Notification.Afficher($"{nom} à regarder", controle.Texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
+        return issue.Bilan is { Arret: null } || issue.Bilan is null ? 0 : 1;
     }
 
     internal static void Journaliser(Exception ex)

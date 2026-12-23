@@ -8,6 +8,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class AncienPiloteVM(AncienPilote ancien) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Pilote}, {Fournisseur}, {Version}";
+
     private bool _estCoche = true;
     private string _etat = "";
 

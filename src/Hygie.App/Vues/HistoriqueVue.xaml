@@ -4,18 +4,18 @@
              xmlns:app="clr-namespace:Hygie.App">
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Historique" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Historique'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Ce qu'Hygie a supprimé ou envoyé à la Corbeille, fichier par fichier, et les sauvegardes prises avant chaque retrait dans le registre ou le Planificateur de tâches." />
+                       Text="{app:T 'Ce qu\'Hygie a supprimé ou envoyé à la Corbeille, fichier par fichier, et les sauvegardes prises avant chaque retrait dans le registre ou le Planificateur de tâches.'}" />
         </StackPanel>
         <TabControl SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Passages">
+            <TabItem Header="{app:T 'Passages'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Content="Ouvrir le journal" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8A5;" Margin="10,0,0,0" Command="{Binding OuvrirJournalCommande}" />
-                        <Button DockPanel.Dock="Right" Content="Chercher" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" IsDefault="True" Command="{Binding ChercherCommande}" />
-                        <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" app:Habillage.Invite="Où est passé mon fichier ?" app:Habillage.Recherche="True" AutomationProperties.Name="Chercher un fichier dans tous les journaux"
-                                 ToolTip="Un morceau de nom ou de chemin, cherché dans tous les journaux" />
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Ouvrir le journal'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8A5;" Margin="10,0,0,0" Command="{Binding OuvrirJournalCommande}" />
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Chercher'}" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" IsDefault="True" Command="{Binding ChercherCommande}" />
+                        <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" app:Habillage.Invite="{app:T 'Où est passé mon fichier ?'}" app:Habillage.Recherche="True" AutomationProperties.Name="{app:T 'Chercher un fichier dans tous les journaux'}"
+                                 ToolTip="{app:T 'Un morceau de nom ou de chemin, cherché dans tous les journaux'}" />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
                     <Grid>
@@ -24,44 +24,44 @@
                             <ColumnDefinition Width="10" />
                             <ColumnDefinition Width="3*" />
                         </Grid.ColumnDefinitions>
-                        <DataGrid app:Tri.Cle="passages" ItemsSource="{Binding Passages}" SelectedItem="{Binding Passage}" Style="{StaticResource Tableau}" app:Habillage.Invite="Chaque nettoyage laissera ici la liste de ce qu'il a supprimé.">
+                        <DataGrid app:Tri.Cle="passages" AutomationProperties.Name="{app:T 'Nettoyages passés'}" ItemsSource="{Binding Passages}" SelectedItem="{Binding Passage}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Chaque nettoyage laissera ici la liste de ce qu\'il a supprimé.'}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Passage" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="132" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Origine" Binding="{Binding Origine}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Libéré" Binding="{Binding Libere}" SortMemberPath="Octets" Width="75" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                                <DataGridTextColumn Header="{app:T 'Passage'}" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="132" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Origine'}" Binding="{Binding Origine}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Libéré'}" Binding="{Binding Libere}" SortMemberPath="Octets" Width="75" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                             </DataGrid.Columns>
                         </DataGrid>
-                        <DataGrid app:Tri.Cle="lignes" Grid.Column="2" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Choisis un passage, ou cherche un fichier.">
+                        <DataGrid app:Tri.Cle="lignes" AutomationProperties.Name="{app:T 'Détail du passage'}" Grid.Column="2" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Choisis un passage, ou cherche un fichier.'}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="75" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="Octets" Width="75" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                                <DataGridTextColumn Header="Fichier" Binding="{Binding Chemin}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'État'}" Binding="{Binding Etat}" Width="75" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{Binding Taille}" SortMemberPath="Octets" Width="75" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                                <DataGridTextColumn Header="{app:T 'Fichier'}" Binding="{Binding Chemin}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Bilan">
+            <TabItem Header="{app:T 'Bilan'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <UniformGrid Rows="1" Margin="-6,-6,-6,6">
                             <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                                 <StackPanel>
-                                    <TextBlock Text="Place libérée" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{app:T 'Place libérée'}" Style="{StaticResource Discret}" />
                                     <TextBlock Text="{Binding Total}" Style="{StaticResource ChiffreTuile}" />
                                     <TextBlock Text="{Binding Depuis}" Style="{StaticResource Petit}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                                 <StackPanel>
-                                    <TextBlock Text="Passages" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{app:T 'Passages'}" Style="{StaticResource Discret}" />
                                     <TextBlock Text="{Binding NombrePassages}" Style="{StaticResource ChiffreTuile}" />
                                     <TextBlock Text="{Binding DernierPassage}" Style="{StaticResource Petit}" />
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                                 <StackPanel>
-                                    <TextBlock Text="Le plus lourd" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{app:T 'Le plus lourd'}" Style="{StaticResource Discret}" />
                                     <TextBlock Text="{Binding PlusGros}" Style="{StaticResource ChiffreTuile}" />
                                     <TextBlock Text="{Binding DatePlusGros}" Style="{StaticResource Petit}" />
                                 </StackPanel>
@@ -69,31 +69,31 @@
                         </UniformGrid>
                         <Border Style="{StaticResource CadrePlein}">
                             <StackPanel>
-                                <TextBlock Text="Place libérée par mois" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:T 'Place libérée par mois'}" Style="{StaticResource TitreCarte}" />
                                 <ItemsControl ItemsSource="{Binding Barres}" Style="{StaticResource Histogramme}" Margin="0,12,0,0" />
                             </StackPanel>
                         </Border>
                         <TextBlock Margin="2,10,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}"
-                                   Text="Une place libérée revient en partie : les caches se reconstituent à l'usage. Ce total compte les passages, pas un gain définitif." />
+                                   Text="{app:T 'Une place libérée revient en partie : les caches se reconstituent à l\'usage. Ce total compte les passages, pas un gain définitif.'}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Sauvegardes">
+            <TabItem Header="{app:T 'Sauvegardes'}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button Content="Restaurer" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE7A7;" Command="{Binding RestaurerCommande}" />
-                        <Button Content="Mettre à la Corbeille" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RetirerSauvegardeCommande}" />
-                        <Button Content="Ouvrir le dossier" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding OuvrirSauvegardesCommande}" />
+                        <Button Content="{app:T 'Restaurer'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE7A7;" Command="{Binding RestaurerCommande}" />
+                        <Button Content="{app:T 'Mettre à la Corbeille'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RetirerSauvegardeCommande}" />
+                        <Button Content="{app:T 'Ouvrir le dossier'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding OuvrirSauvegardesCommande}" />
                     </StackPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding MessageSauvegardes}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}"
                                Visibility="{Binding MessageSauvegardes, Converter={StaticResource SiTexte}}" />
-                    <DataGrid app:Tri.Cle="sauvegardes" ItemsSource="{Binding ListeSauvegardes}" SelectedItem="{Binding Sauvegarde}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune sauvegarde : rien n'a encore été retiré du registre ni du Planificateur de tâches.">
+                    <DataGrid app:Tri.Cle="sauvegardes" AutomationProperties.Name="{app:T 'Sauvegardes prises avant une suppression'}" ItemsSource="{Binding ListeSauvegardes}" SelectedItem="{Binding Sauvegarde}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucune sauvegarde : rien n\'a encore été retiré du registre ni du Planificateur de tâches.'}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Prise le" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="130" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Nature" Binding="{Binding Genre}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Remet en place" Binding="{Binding Contenu}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Droits" Binding="{Binding Droits}" Width="105" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Prise le'}" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="130" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Nature'}" Binding="{Binding Genre}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Nom'}" Binding="{Binding Nom}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Remet en place'}" Binding="{Binding Contenu}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Droits'}" Binding="{Binding Droits}" Width="105" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

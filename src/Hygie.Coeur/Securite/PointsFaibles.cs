@@ -16,7 +16,7 @@ public sealed record PointFaible(string Titre, string Detail, string Conseil, st
     /// <summary>Hygie administrateur peut fermer cette porte elle-même.</summary>
     public bool Reparable { get; init; }
 
-    /// <summary>Le programme n'existe plus : c'est le service ou la tâche qu'il faut retirer, dans la page Démarrage.</summary>
+    /// <summary>Le programme n'existe plus : c'est le service ou la tâche qu'il faut retirer, dans l'onglet Démarrage de la page Programmes.</summary>
     public bool Disparu { get; init; }
 }
 
@@ -88,7 +88,7 @@ public static class PointsFaibles
             yield return new(titre, $"{programme} {droits}, et n'importe quel programme peut le remplacer.", Conseil(programme), programme) { Reparable = Emplacement.PeutReprendre(programme) };
         else if (NettoyageRegistre.CibleAbsente(programme) && Emplacement.PeutNaitre(programme))
             yield return new(titre.Replace("remplaçable", "sans programme", StringComparison.Ordinal), $"{programme} n'existe plus, et n'importe quel programme peut prendre sa place. Windows le lancera : il {droits}.",
-                "Reste d'une désinstallation : retire-le dans la page Démarrage.") { Disparu = true };
+                "Reste d'une désinstallation : retire-le dans l'onglet Démarrage de la page Programmes.") { Disparu = true };
     }
 
     /// <summary>PowerShell ou Python sont bien gardés ; le script qu'on leur donne l'est rarement.</summary>

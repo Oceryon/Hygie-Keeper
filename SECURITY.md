@@ -4,7 +4,7 @@ Un nettoyeur qui se trompe détruit des données, et une application qui s'ouvre
 
 ## Signaler une faille
 
-Par le [formulaire privé de GitHub](https://github.com/qmigl/hygie/security/advisories/new) : seul l'auteur le lit. Dis la page concernée, ce qu'un attaquant y gagnerait, et comment le refaire. Pour un défaut sans risque, un ticket ordinaire suffit.
+Par le [formulaire privé de GitHub](https://github.com/Oceryon/Hygie-Keeper/security/advisories/new) : seul l'auteur le lit. Dis la page concernée, ce qu'un attaquant y gagnerait, et comment le refaire. Pour un défaut sans risque, un ticket ordinaire suffit.
 
 Seule la dernière version est corrigée.
 
@@ -17,7 +17,7 @@ Seule la dernière version est corrigée.
 5. Les dossiers racines sont conservés ; seuls leurs sous-dossiers vides partent.
 6. Rien n'est effacé sans aperçu ni confirmation, et chaque suppression est tracée dans `%LocalAppData%\Hygie\journaux`. Le nettoyage planifié, réglé une fois, ne redemande pas.
 7. Ce qui est dans les exclusions n'est jamais supprimé : vérifié à l'analyse, et de nouveau au nettoyage.
-8. Ailleurs que dans le Nettoyage et la Confidentialité, rien n'est définitif sans le dire : Corbeille pour les fichiers, sauvegarde `.reg` ou `.xml` avant tout retrait dans le registre ou le Planificateur. Seul le Broyeur détruit, après une confirmation qui le dit.
+8. Ailleurs que dans le Nettoyage et les traces de la Vie privée, rien n'est définitif sans le dire : Corbeille pour les fichiers, sauvegarde `.reg` ou `.xml` avant tout retrait dans le registre ou le Planificateur. Seul le Broyeur détruit, après une confirmation qui le dit.
 9. Le nettoyage planifié est plus prudent que le manuel : catégories cochées par défaut seulement, et toute catégorie dont un logiciel est ouvert est sautée.
 10. Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
 
@@ -30,6 +30,7 @@ Hygie administrateur ne doit pas devenir l'escabeau d'un programme qui, lui, n'a
 - Chaque sauvegarde prise en administrateur a son empreinte dans une partie du registre réservée aux administrateurs. Une sauvegarde sans ce sceau montre son contenu avant d'être restaurée, et « Annuler » est la réponse par défaut.
 - L'ouverture en administrateur passe par `Hygie.Lanceur.exe`, un programme natif : il retire les variables qui feraient charger un fichier étranger au moteur .NET, avant que celui-ci démarre. L'installateur les retire aussi avant d'appeler Hygie ; comme il tourne lui-même sur .NET Framework, il reste exposé à celles que ce moteur lit au démarrage.
 - Les outils de Windows se lancent par leur chemin complet, jamais par leur seul nom ; les bibliothèques se prennent dans System32 ou le dossier d'Hygie.
+- Un carnet de PC est un fichier ordinaire, que n'importe quel programme peut réécrire. Rien n'en est appliqué sans une liste à relire et un clic : un logiciel ne s'installe que par son identifiant winget, un réglage de Windows que s'il est dans le catalogue d'Hygie, et les fichiers ne reviennent que dans ton dossier personnel ou sur un autre disque que celui de Windows.
 - Un identifiant winget ou une adresse ne part dans une commande qu'après contrôle de sa forme.
 
 Les essais de `AttaquesTests.cs` jouent le rôle de ce programme.
@@ -39,9 +40,12 @@ Les essais de `AttaquesTests.cs` jouent le rôle de ce programme.
 Hygie n'envoie rien de ce qu'elle voit sur ton PC. Ses échanges avec Internet :
 
 - winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour, que la page Sécurité trouve un logiciel à corriger ou que tu as planifié des mises à jour ; winget aussi quatre fois par jour, pour dire ce qui attend, ce qui se coupe dans Mises à jour, onglet « Logiciels » ;
-- GitHub, une fois par jour et à chaque ouverture, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, GitHub (Microsoft) voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper ».
-
+- GitHub, une fois par jour et à chaque ouverture, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, GitHub (Microsoft) voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper » ;
 - le NIST (`nvd.nist.gov`) et la CISA (`cisa.gov`), seulement après ton premier « Chercher les failles », puis une fois par jour. Hygie prend leurs listes entières, les mêmes pour tout le monde, et compare ici : aucun nom de logiciel ne part. « Chaque jour » se coupe dans la page Sécurité. Le bouton « Fiche » ouvre la page d'une faille dans ton navigateur.
+
+Le carnet du PC reste sur ton disque de sauvegarde. Il liste tes logiciels, tes réglages et le nom du PC ; aucun mot de passe ni clé de licence n'y est.
+
+« Qui regarde, qui écoute » lit le registre que Windows tient lui-même de la caméra, du micro et de la position. Hygie n'ouvre aucun de ces appareils.
 
 Un veilleur interroge l'antenne Starlink de la maison, si elle existe, à l'adresse locale 192.168.100.1. Hygie lit seulement son état et ses dernières coupures : elle ne règle rien, et ne demande ni n'affiche sa position géographique. La question ne franchit pas plus de quatre routeurs ; sans réponse, elle n'est reposée qu'une fois par heure. Si une antenne a répondu, son veilleur apparaît dans la Supervision, et le couper arrête tout échange avec elle.
 

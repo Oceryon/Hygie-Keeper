@@ -5,7 +5,7 @@
 param([Parameter(Mandatory)][string]$Cle, [switch]$EnLigne)
 $ErrorActionPreference = 'Stop'
 $depot = Split-Path $PSScriptRoot
-$projet = 'qmigl/hygie'
+$projet = 'Oceryon/Hygie-Keeper'
 $version = ([xml](Get-Content -Raw (Join-Path $depot 'Directory.Build.props'))).Project.PropertyGroup.Version
 
 # La version publiée doit être celle que tout le monde peut relire.

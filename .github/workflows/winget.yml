@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version déjà publiée, par exemple 1.35.0
+        description: Version déjà publiée, par exemple 1.36.0
         required: true
 
 permissions:

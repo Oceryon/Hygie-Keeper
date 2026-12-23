@@ -4,48 +4,58 @@
              xmlns:app="clr-namespace:Hygie.App">
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Réglages" Style="{StaticResource TitrePage}" />
-            <TextBlock Style="{StaticResource SousTitrePage}" Text="Le comportement de l'application, le nettoyage de chaque semaine et ce qu'il ne touche jamais." />
+            <TextBlock Text="{app:T 'Réglages'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}" Text="{app:T 'Le comportement de l\'application, le nettoyage de chaque semaine et ce qu\'il ne touche jamais.'}" />
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Application">
+            <TabItem Header="{app:T 'Application'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,14,0">
                         <Border Style="{StaticResource CadrePlein}">
                             <DockPanel>
-                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" DisplayMemberPath="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="Thème" />
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" DisplayMemberPath="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Thème'}" />
                                 <StackPanel Margin="0,0,20,0">
-                                    <TextBlock Text="Thème" Style="{StaticResource TitreCarte}" />
-                                    <TextBlock Text="Clair, sombre, ou celui de Windows, suivi quand il change." TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{app:T 'Thème'}" Style="{StaticResource TitreCarte}" />
+                                    <TextBlock Text="{app:T 'Clair, sombre, ou celui de Windows, suivi quand il change.'}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
+                            <DockPanel>
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Tailles}" SelectedItem="{Binding Taille}" DisplayMemberPath="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Taille de l\'affichage'}" />
+                                <StackPanel Margin="0,0,20,0">
+                                    <TextBlock Text="{app:T 'Taille de l\'affichage'}" Style="{StaticResource TitreCarte}" />
+                                    <TextBlock Text="{app:T 'Celle du texte de Windows (Paramètres › Accessibilité), ou une à toi. Quand la fenêtre est trop petite pour tout montrer, le menu se réduit à ses icônes, puis la taille s\'arrête à ce qui tient.'}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                             <StackPanel>
-                                <TextBlock Text="Zone de notification" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
-                                <CheckBox IsChecked="{Binding IconeZone}" Style="{StaticResource Interrupteur}" Content="Afficher l'icône d'Hygie en bas à droite, près de l'horloge" />
+                                <TextBlock Text="{app:T 'Zone de notification'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
+                                <CheckBox IsChecked="{Binding IconeZone}" Style="{StaticResource Interrupteur}" Content="{app:T 'Afficher l\'icône d\'Hygie en bas à droite, près de l\'horloge'}" />
                                 <StackPanel IsEnabled="{Binding IconeZone}">
-                                    <CheckBox IsChecked="{Binding CroixRange}" Style="{StaticResource Interrupteur}" Margin="0,12,0,0" Content="La croix de la fenêtre range Hygie dans la zone au lieu de la quitter" />
-                                    <CheckBox IsChecked="{Binding LancerAvecWindows}" Style="{StaticResource Interrupteur}" Margin="0,12,0,0" Content="Démarrer avec Windows, directement dans la zone" />
+                                    <CheckBox IsChecked="{Binding CroixRange}" Style="{StaticResource Interrupteur}" Margin="0,12,0,0" Content="{app:T 'La croix de la fenêtre range Hygie dans la zone au lieu de la quitter'}" />
+                                    <CheckBox IsChecked="{Binding LancerAvecWindows}" Style="{StaticResource Interrupteur}" Margin="0,12,0,0" Content="{app:T 'Démarrer avec Windows, directement dans la zone'}" />
                                 </StackPanel>
                                 <DockPanel Margin="0,16,0,0">
-                                    <Button DockPanel.Dock="Right" Content="Ouvrir la Supervision" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding VoirSupervisionCommande}" />
+                                    <Button DockPanel.Dock="Right" Content="{app:T 'Ouvrir la Supervision'}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding VoirSupervisionCommande}" />
                                     <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource Discret}"
-                                               Text="Ce qu'Hygie surveille tant qu'elle tourne, disques presque pleins compris, se règle là-bas." />
+                                               Text="{app:T 'Ce qu\'Hygie surveille tant qu\'elle tourne, disques presque pleins compris, se règle là-bas.'}" />
                                 </DockPanel>
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                             <StackPanel>
-                                <TextBlock Text="Droits d'administrateur" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
-                                <CheckBox IsChecked="{Binding OuvrirEnAdministrateur}" IsEnabled="{Binding PeutOuvrirEnAdministrateur}" Style="{StaticResource Interrupteur}" AutomationProperties.Name="Toujours ouvrir Hygie en administrateur, sans que Windows le demande à chaque fois">
-                                    <TextBlock TextWrapping="Wrap" Text="Toujours ouvrir Hygie en administrateur, sans que Windows le demande à chaque fois" />
+                                <TextBlock Text="{app:T 'Droits d\'administrateur'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
+                                <CheckBox IsChecked="{Binding OuvrirEnAdministrateur}" IsEnabled="{Binding PeutOuvrirEnAdministrateur}" Style="{StaticResource Interrupteur}" AutomationProperties.Name="{app:T 'Toujours ouvrir Hygie en administrateur, sans que Windows le demande à chaque fois'}">
+                                    <TextBlock TextWrapping="Wrap" Text="{app:T 'Toujours ouvrir Hygie en administrateur, sans que Windows le demande à chaque fois'}" />
                                 </CheckBox>
                                 <TextBlock TextWrapping="Wrap" Margin="52,8,0,0" Style="{StaticResource Discret}"
-                                           Text="Windows demande ton accord une seule fois, ici. Les dossiers, fichiers et sites ouverts depuis Hygie gardent des droits ordinaires." />
+                                           Text="{app:T 'Windows demande ton accord une seule fois, ici. Les dossiers, fichiers et sites ouverts depuis Hygie gardent des droits ordinaires.'}" />
                                 <TextBlock Text="{Binding EtatAdministrateur, Mode=OneWay}" TextWrapping="Wrap" Margin="52,6,0,0" Style="{StaticResource Discret}" />
                                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="52,6,0,0" Foreground="{DynamicResource Texte}"
                                            Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
@@ -54,14 +64,14 @@
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                             <StackPanel>
-                                <TextBlock Text="Raccourcis" Style="{StaticResource TitreCarte}" Margin="0,0,0,8" />
+                                <TextBlock Text="{app:T 'Raccourcis'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,8" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="150" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock LineHeight="24" Foreground="{DynamicResource Texte}"><Run Text="Ctrl + K" /><LineBreak /><Run Text="Ctrl + F" /><LineBreak /><Run Text="F5" /><LineBreak /><Run Text="Alt + Gauche" /></TextBlock>
-                                    <TextBlock Grid.Column="1" LineHeight="24" Style="{StaticResource Discret}"><Run Text="Chercher une page, un réglage, une catégorie" /><LineBreak /><Run Text="Filtrer la liste affichée" /><LineBreak /><Run Text="Relire la page" /><LineBreak /><Run Text="Revenir à la page précédente" /></TextBlock>
+                                    <TextBlock LineHeight="24" Foreground="{DynamicResource Texte}"><Run Text="{app:T 'Ctrl + K'}" /><LineBreak /><Run Text="{app:T 'Ctrl + F'}" /><LineBreak /><Run Text="F5" /><LineBreak /><Run Text="{app:T 'Alt + Gauche'}" /><LineBreak /><Run Text="{app:T 'Ctrl + Tab'}" /><LineBreak /><Run Text="{app:T 'Ctrl + Plus, Moins'}" /><LineBreak /><Run Text="{app:T 'Ctrl + 0'}" /></TextBlock>
+                                    <TextBlock Grid.Column="1" LineHeight="24" Style="{StaticResource Discret}"><Run Text="{app:T 'Chercher une page, un réglage, une catégorie'}" /><LineBreak /><Run Text="{app:T 'Filtrer la liste affichée'}" /><LineBreak /><Run Text="{app:T 'Relire la page'}" /><LineBreak /><Run Text="{app:T 'Revenir à la page précédente'}" /><LineBreak /><Run Text="{app:T 'Passer à l\'onglet suivant'}" /><LineBreak /><Run Text="{app:T 'Agrandir ou réduire l\'affichage'}" /><LineBreak /><Run Text="{app:T 'Reprendre la taille de Windows'}" /></TextBlock>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -69,26 +79,26 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Nettoyage">
+            <TabItem Header="{app:T 'Nettoyage'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,14,0">
                         <Border Style="{StaticResource CadrePlein}" DataContext="{Binding Planification}">
                             <StackPanel>
-                                <TextBlock Text="Nettoyage planifié" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:T 'Nettoyage planifié'}" Style="{StaticResource TitreCarte}" />
                                 <TextBlock TextWrapping="Wrap" Style="{StaticResource Discret}" Margin="0,4,0,12"
-                                           Text="Une fois par semaine, sans fenêtre : les catégories du Nettoyage cochées par défaut, sauf celles que tu y as décochées et celles dont un logiciel est ouvert. Rattrapé au démarrage suivant si le PC était éteint, jamais sur batterie. Chaque passage a son journal." />
+                                           Text="{app:T 'Une fois par semaine, sans fenêtre : les catégories du Nettoyage cochées par défaut, sauf celles que tu y as décochées et celles dont un logiciel est ouvert. Rattrapé au démarrage suivant si le PC était éteint, jamais sur batterie. Chaque passage a son journal.'}" />
                                 <WrapPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
-                                        <TextBlock Text="Chaque" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
-                                        <ComboBox ItemsSource="{Binding Jours}" SelectedItem="{Binding Jour}" DisplayMemberPath="Nom" Width="120" AutomationProperties.Name="Jour" />
+                                        <TextBlock Text="{app:T 'Chaque'}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
+                                        <ComboBox ItemsSource="{Binding Jours}" SelectedItem="{Binding Jour}" DisplayMemberPath="Nom" Width="120" AutomationProperties.Name="{app:T 'Jour'}" />
                                         <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
-                                        <ComboBox ItemsSource="{Binding Heures}" SelectedItem="{Binding Heure}" Width="76" AutomationProperties.Name="Heure" />
+                                        <ComboBox ItemsSource="{Binding Heures}" SelectedItem="{Binding Heure}" Width="76" AutomationProperties.Name="{app:T 'Heure'}" />
                                         <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Texte}" />
                                     </StackPanel>
-                                    <Button Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" Margin="0,0,10,8" Command="{Binding PlanifierCommande}" />
-                                    <Button Content="Supprimer" Style="{StaticResource BoutonBase}" Margin="0,0,10,8" Command="{Binding DeplanifierCommande}" ToolTip="Arrêter le nettoyage planifié" />
-                                    <Button Content="Lancer maintenant" Style="{StaticResource BoutonBase}" Margin="0,0,0,8" Command="{Binding LancerMaintenantCommande}"
-                                            ToolTip="Un passage tout de suite, identique au passage planifié" />
+                                    <Button Content="{app:T 'Enregistrer'}" Style="{StaticResource BoutonPrincipal}" Margin="0,0,10,8" Command="{Binding PlanifierCommande}" />
+                                    <Button Content="{app:T 'Supprimer'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,8" Command="{Binding DeplanifierCommande}" ToolTip="{app:T 'Arrêter le nettoyage planifié'}" />
+                                    <Button Content="{app:T 'Lancer maintenant'}" Style="{StaticResource BoutonBase}" Margin="0,0,0,8" Command="{Binding LancerMaintenantCommande}"
+                                            ToolTip="{app:T 'Un passage tout de suite, identique au passage planifié'}" />
                                 </WrapPanel>
                                 <TextBlock Text="{Binding EtatPlanification}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
                             </StackPanel>
@@ -96,16 +106,16 @@
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0" DataContext="{Binding Exclusions}">
                             <StackPanel>
-                                <TextBlock Text="Exclusions du nettoyage" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:T 'Exclusions du nettoyage'}" Style="{StaticResource TitreCarte}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,4,0,12" Style="{StaticResource Discret}"
-                                           Text="Ce qui est listé ici n'est jamais supprimé, ni par le Nettoyage, ni par la Confidentialité, ni par le nettoyage planifié. Un dossier protège tout son contenu." />
+                                           Text="{app:T 'Ce qui est listé ici n\'est jamais supprimé, ni par le Nettoyage, ni par la Confidentialité, ni par le nettoyage planifié. Un dossier protège tout son contenu.'}" />
                                 <WrapPanel>
-                                    <Button Content="Exclure un dossier…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8F4;" Margin="0,0,10,10" Command="{Binding ExclureDossierCommande}" />
-                                    <Button Content="Exclure un fichier…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8A5;" Margin="0,0,10,10" Command="{Binding ExclureFichierCommande}" />
-                                    <Button Content="Retirer" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding RetirerExclusionCommande}" ToolTip="Ne plus exclure la ligne choisie" />
+                                    <Button Content="{app:T 'Exclure un dossier…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8F4;" Margin="0,0,10,10" Command="{Binding ExclureDossierCommande}" />
+                                    <Button Content="{app:T 'Exclure un fichier…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8A5;" Margin="0,0,10,10" Command="{Binding ExclureFichierCommande}" />
+                                    <Button Content="{app:T 'Retirer'}" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding RetirerExclusionCommande}" ToolTip="{app:T 'Ne plus exclure la ligne choisie'}" />
                                 </WrapPanel>
                                 <ListBox ItemsSource="{Binding ListeExclusions}" SelectedItem="{Binding ExclusionSelectionnee}" Style="{StaticResource Liste}" Background="{DynamicResource Champ}" MinHeight="86" MaxHeight="200"
-                                         app:Habillage.Invite="Aucune exclusion." FontFamily="{StaticResource ChasseFixe}" FontSize="12.5" AutomationProperties.Name="Exclusions" />
+                                         app:Habillage.Invite="{app:T 'Aucune exclusion.'}" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5" AutomationProperties.Name="{app:T 'Exclusions'}" />
                                 <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Alerte}"
                                            Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
                             </StackPanel>
@@ -114,7 +124,7 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="À propos">
+            <TabItem Header="{app:T 'À propos'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,14,0">
                         <Border Style="{StaticResource CadrePlein}">
@@ -122,13 +132,13 @@
                                 <Image DockPanel.Dock="Left" Source="/Ressources/Hygie.ico" Width="64" Height="64" Margin="0,0,20,0" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality" />
                                 <StackPanel>
                                     <TextBlock Text="{Binding Version, Mode=OneWay}" Style="{StaticResource TitreCarte}" />
-                                    <TextBlock Text="Nettoyer, ranger et surveiller Windows, sans rien envoyer ailleurs. Logiciel libre, licence GPL version 3 ou ultérieure." TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{app:T 'Nettoyer, ranger et surveiller Windows, sans rien envoyer ailleurs. Logiciel libre, licence GPL version 3 ou ultérieure.'}" TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource Discret}" />
                                     <TextBlock Text="{Binding Donnees, StringFormat='Données : {0}'}" Margin="0,4,0,14" TextWrapping="Wrap" Style="{StaticResource Discret}" />
                                     <WrapPanel>
-                                        <Button Content="Ouvrir le dossier de données" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="0,0,10,8" Command="{Binding OuvrirDonneesCommande}" />
-                                        <Button Content="Code source sur GitHub" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE943;" Margin="0,0,10,8" Command="{Binding OuvrirDepotCommande}" />
-                                        <Button Content="Désinstaller Hygie…" Style="{StaticResource BoutonBase}" Margin="0,0,10,8" Command="{Binding DesinstallerCommande}"
-                                                ToolTip="Retire l'application, ses tâches et ses inscriptions ; les données seulement si tu le demandes" />
+                                        <Button Content="{app:T 'Ouvrir le dossier de données'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="0,0,10,8" Command="{Binding OuvrirDonneesCommande}" />
+                                        <Button Content="{app:T 'Code source sur GitHub'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE943;" Margin="0,0,10,8" Command="{Binding OuvrirDepotCommande}" />
+                                        <Button Content="{app:T 'Désinstaller Hygie…'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,8" Command="{Binding DesinstallerCommande}"
+                                                ToolTip="{app:T 'Retire l\'application, ses tâches et ses inscriptions ; les données seulement si tu le demandes'}" />
                                     </WrapPanel>
                                 </StackPanel>
                             </DockPanel>
@@ -136,13 +146,13 @@
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                             <StackPanel>
-                                <TextBlock Text="Suivi détaillé" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
-                                <CheckBox IsChecked="{Binding SuiviDetaille}" Style="{StaticResource Interrupteur}" Content="Noter tout ce que fait Hygie, pour comprendre un problème après coup" />
+                                <TextBlock Text="{app:T 'Suivi détaillé'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
+                                <CheckBox IsChecked="{Binding SuiviDetaille}" Style="{StaticResource Interrupteur}" Content="{app:T 'Noter tout ce que fait Hygie, pour comprendre un problème après coup'}" />
                                 <TextBlock TextWrapping="Wrap" Margin="52,8,0,12" Style="{StaticResource Discret}"
-                                           Text="Pages, clics, durées, mémoire et erreurs, y compris celles qu'Hygie passe sous silence. Des noms de fichiers peuvent y figurer, jamais depuis les pages Broyeur et Dossiers protégés. Gardé trente jours sur ce PC, envoyé nulle part." />
+                                           Text="{app:T 'Pages, clics, durées, mémoire et erreurs, y compris celles qu\'Hygie passe sous silence. Des noms de fichiers peuvent y figurer, jamais depuis le Broyeur ni les Dossiers protégés. Gardé trente jours sur ce PC, envoyé nulle part.'}" />
                                 <WrapPanel Margin="52,0,0,0">
-                                    <Button Content="Lire le suivi en cours" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding OuvrirSuiviCommande}" />
-                                    <Button Content="Ouvrir son dossier" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirDossierSuiviCommande}" />
+                                    <Button Content="{app:T 'Lire le suivi en cours'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding OuvrirSuiviCommande}" />
+                                    <Button Content="{app:T 'Ouvrir son dossier'}" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirDossierSuiviCommande}" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>

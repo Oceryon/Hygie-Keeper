@@ -30,8 +30,8 @@ public sealed record ServiceEnEchec(string Nom, string? Cle, int Demarrages, int
     };
 
     public string Conseil => DeWindows ? "Il fait partie de Windows. Si rien ne te manque, ce n'est pas grave ; sinon, « Réparer les fichiers de Windows » (Mises à jour, onglet Windows Update)."
-        : EstPilote ? "Souvent le reste d'un programme désinstallé : la page Démarrage dit s'il manque son fichier."
-        : "Mets à jour le programme qui l'a posé. Si tu ne t'en sers plus, la page Démarrage permet de le passer en manuel.";
+        : EstPilote ? "Souvent le reste d'un programme désinstallé : l'onglet Démarrage de la page Programmes dit s'il manque son fichier."
+        : "Mets à jour le programme qui l'a posé. Si tu ne t'en sers plus, l'onglet Démarrage de la page Programmes permet de le passer en manuel.";
 }
 
 /// <summary>

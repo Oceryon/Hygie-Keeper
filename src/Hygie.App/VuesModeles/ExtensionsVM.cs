@@ -13,6 +13,7 @@ public sealed class ExtensionsVM : ObservableObject
     private string _resume = "";
     private readonly Fraicheur _lecture = new();
     private bool _occupe;
+    private string? _aChoisir;
 
     public ObservableCollection<ExtensionNavigateur> Extensions { get; } = [];
     public ICommand ActualiserCommande { get; }
@@ -55,13 +56,21 @@ public sealed class ExtensionsVM : ObservableObject
         finally { _occupe = false; }
     }
 
+    /// <summary>La choisit dans la liste, tout de suite ou dès qu'elle sera lue.</summary>
+    public void Choisir(string id)
+    {
+        _aChoisir = id;
+        Selection = Extensions.FirstOrDefault(e => e.Id == id);
+        ChargerSiPerime();
+    }
+
     private void Montrer(IReadOnlyList<ExtensionNavigateur> liste)
     {
-        var choisie = Selection;
+        var choisie = Selection?.Id ?? _aChoisir;
         Extensions.Clear();
         foreach (var e in liste)
             Extensions.Add(e);
-        Selection = Extensions.FirstOrDefault(e => e == choisie);
+        Selection = Extensions.FirstOrDefault(e => e.Id == choisie);
         int partout = liste.Count(e => e is { ToutLire: true, Active: true });
         Resume = liste.Count == 0 ? "Aucune extension trouvée."
             : $"{Mots.Nombre(liste.Count, "extension")}, {liste.Count(e => e.Active)} en service."

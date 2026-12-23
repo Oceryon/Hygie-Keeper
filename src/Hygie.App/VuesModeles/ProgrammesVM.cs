@@ -233,6 +233,13 @@ public sealed class ProgrammesVM : Section
         _aMontrer = Selection is null && Occupe;
     }
 
+    /// <summary>Ouvre l'onglet des extensions sur celle-ci.</summary>
+    public void MontrerExtension(string id)
+    {
+        Onglet = Onglets.ToList().IndexOf("Extensions");
+        Extensions.Choisir(id);
+    }
+
     /// <summary>La liste telle qu'elle est affichée, filtre et tri compris, dans un fichier pour tableur.</summary>
     private void Exporter()
     {

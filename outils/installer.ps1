@@ -1,5 +1,5 @@
 ﻿# Compile Hygie depuis les sources, puis lance son installateur : pour qui travaille sur le code.
-# Pour s'en servir seulement, télécharger l'installateur : https://github.com/qmigl/hygie/releases
+# Pour s'en servir seulement, télécharger l'installateur : https://github.com/Oceryon/Hygie-Keeper/releases
 # Usage : powershell -NoProfile -ExecutionPolicy Bypass -File outils\installer.ps1
 $ErrorActionPreference = 'Stop'
 $installateur = & (Join-Path $PSScriptRoot 'construire.ps1') | Select-Object -Last 1

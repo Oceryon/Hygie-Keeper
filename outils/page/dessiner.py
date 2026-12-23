@@ -59,7 +59,7 @@ def banniere(captures):
 
 def tour(captures):
     """Une page toutes les deux secondes et demie, avec un fondu court."""
-    noms = ["Accueil", "Espace disque", "Programmes", "Sécurité", "Supervision", "Sauvegarde 2"]
+    noms = ["Accueil", "Espace disque", "Programmes", "Sécurité", "Supervision 3", "Vie privée", "Sauvegarde 4"]
     pages = [arrondi(capture(captures, n).resize((1000, 812), Image.LANCZOS), 12) for n in noms]
     images, durees = [], []
     for i, page in enumerate(pages):
@@ -72,7 +72,7 @@ def tour(captures):
 
 
 def vues(captures):
-    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 6", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86)):
+    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 7", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 3", "vue-lenteur", 0.98)):
         arrondi(sans_menu(capture(captures, nom), bas)).save(IMAGES / f"{fichier}.webp", quality=90, method=6)
 
 

@@ -2,14 +2,14 @@
 # Écrit la fiche qui décrit Hygie Keeper à winget, le gestionnaire de paquets de Windows, pour une version déjà publiée.
 # L'empreinte est celle du fichier que GitHub sert, pas celle d'une construction d'ici : c'est lui que winget prendra.
 # Rien n'est proposé à Microsoft : le dossier rendu se joint à une demande de fusion sur github.com/microsoft/winget-pkgs.
-# Usage : pwsh -NoProfile -File outils\winget.ps1 [-Version 1.35.0] [-Sortie dossier]
+# Usage : pwsh -NoProfile -File outils\winget.ps1 [-Version 1.36.0] [-Sortie dossier]
 param([string]$Version, [string]$Sortie)
 $ErrorActionPreference = 'Stop'
 $depot = Split-Path $PSScriptRoot
 if (-not $Version) { $Version = ([xml](Get-Content -Raw (Join-Path $depot 'Directory.Build.props'))).Project.PropertyGroup.Version }
 if (-not $Sortie) { $Sortie = Join-Path $depot 'publication\winget' }
 $identifiant = 'Oceryon.HygieKeeper'
-$adresse = 'https://github.com/qmigl/hygie'
+$adresse = 'https://github.com/Oceryon/Hygie-Keeper'
 $fichier = "$adresse/releases/download/v$Version/Installer-Hygie-Keeper-$Version.exe"
 $annonce = Invoke-RestMethod "$adresse/releases/download/v$Version/hygie.json"
 if ($annonce.version -ne $Version) { throw "L'annonce en ligne parle de la version $($annonce.version), pas de la $Version." }
@@ -54,7 +54,7 @@ Installers:
 Write-Fiche '.locale.fr-FR' 'defaultLocale' @"
 PackageLocale: fr-FR
 Publisher: Oceryon
-PublisherUrl: https://github.com/qmigl
+PublisherUrl: https://github.com/Oceryon
 PublisherSupportUrl: $adresse/issues
 PackageName: Hygie Keeper
 PackageUrl: $adresse

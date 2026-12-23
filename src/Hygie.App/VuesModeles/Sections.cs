@@ -38,7 +38,7 @@ public abstract class Section : ObservableObject
     public IReadOnlyList<string> Comptes { get; private set; } = [];
 
     /// <summary>Au survol du nombre : « Réseau : 1 ». Nul, pas de bulle.</summary>
-    public string? DetailCompte { get; private set; }
+    public string? DetailCompte { get; protected set; }
 
     /// <summary>Le nombre du menu ne dit pas où regarder : les onglets le disent, et leur somme fait celui du menu.</summary>
     protected void Compter(params (string Onglet, int Nombre)[] parts)
@@ -79,8 +79,9 @@ public sealed class FenetrePrincipaleVM : ObservableObject
 {
     private const int ReponsesMontrees = 8, PagesRetenues = 30;
 
-    private readonly List<Section> _visitees = [];
-    private Section _sectionCourante;
+    private readonly List<(Section Page, int Onglet)> _visitees = [];
+    private Section _sectionCourante, _partie;
+    private (Section Page, int Onglet) _lieu;
     private IDisposable? _silence;
     private IReadOnlyList<Destination>? _destinations;
     private string _recherche = "";
@@ -109,50 +110,96 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         get => _sectionCourante;
         set
         {
-            var ancienne = _sectionCourante;
             // Une liste qui se reconstruit peut annoncer « rien » : la page en cours reste.
             if (value is null || !Changer(ref _sectionCourante, value))
                 return;
-            long depart = System.Diagnostics.Stopwatch.GetTimestamp();
-            SuiviFenetre.Action = value.Titre;
-            if (!_recule)
-            {
-                _visitees.Add(ancienne);
-                if (_visitees.Count > PagesRetenues)
-                    _visitees.RemoveAt(0);
-            }
-            ancienne.Desactiver();
-            ((AccueilVM)Sections[0]).NoterVisite(ancienne.Titre);
-            _silence?.Dispose();
-            // Ces deux pages manient des fichiers qu'on veut faire disparaître : leur nom n'entre pas dans le suivi.
-            _silence = value is BroyeurVM or ProtectionVM ? Suivi.Taire() : null;
-            value.Activer();
-            Suivi.NoterDuree("page", value.Titre, depart, 0.5);
+            Entrer();
         }
     }
 
+    /// <summary>La partie d'Hygie à l'écran : la page, ou ce que montre l'onglet ouvert d'une page réunie.</summary>
+    public Section PartieCourante => PartieDe(_sectionCourante);
+
+    private static Section PartieDe(Section page) => page is PageReunie reunie ? reunie.Volet.Partie : page;
+
+    /// <summary>Quitte la partie d'avant et ouvre celle d'à présent ; rien à faire si c'est la même.</summary>
+    private void Entrer()
+    {
+        var avant = _lieu;
+        _lieu = (_sectionCourante, _sectionCourante.Onglet);
+        if (PartieCourante == _partie)
+            return;
+        long depart = System.Diagnostics.Stopwatch.GetTimestamp();
+        var ancienne = _partie;
+        _partie = PartieCourante;
+        SuiviFenetre.Action = _partie.Titre;
+        if (!_recule)
+        {
+            _visitees.Add(avant);
+            if (_visitees.Count > PagesRetenues)
+                _visitees.RemoveAt(0);
+        }
+        ancienne.Desactiver();
+        Partie<AccueilVM>().NoterVisite(ancienne.Titre);
+        _silence?.Dispose();
+        // Ces deux pages manient des fichiers qu'on veut faire disparaître : leur nom n'entre pas dans le suivi.
+        _silence = _partie is BroyeurVM or ProtectionVM ? Suivi.Taire() : null;
+        _partie.Activer();
+        Suivi.NoterDuree("page", _partie.Titre, depart, 0.5);
+    }
+
+    /// <summary>Toutes les parties d'Hygie, réunies ou non dans une page.</summary>
+    internal IEnumerable<Section> Parties => Sections.SelectMany(s => s is PageReunie r ? r.Parties : [s]);
+
     /// <summary>
-    /// Va à la page de ce titre, sur son premier onglet ou sur celui nommé après « › » ; ne fait rien si la page
-    /// n'existe pas.
+    /// Va à la page de ce titre, sur son premier onglet ou sur celui nommé après « › ». Une partie se trouve aussi par
+    /// son propre nom, où qu'elle soit rangée. Ne fait rien si ce nom ne désigne rien.
     /// </summary>
     public void Aller(string lieu)
     {
         var noms = lieu.Split(" › ");
-        if (Sections.FirstOrDefault(s => s.Titre == noms[0]) is not { } section)
-            return;
-        section.Onglet = noms.Length < 2 ? 0 : Math.Max(0, section.Onglets.ToList().IndexOf(noms[1]));
-        SectionCourante = section;
+        if (Sections.FirstOrDefault(s => s.Titre == noms[0]) is { } section)
+        {
+            section.Onglet = noms.Length < 2 ? 0 : Math.Max(0, section.Onglets.ToList().IndexOf(noms[1]));
+            SectionCourante = section;
+        }
+        else if (Reunie(noms[0]) is var (page, partie))
+        {
+            page.Montrer(partie, noms.Length < 2 ? null : noms[1]);
+            SectionCourante = page;
+        }
     }
 
-    /// <summary>La page de ce type, sans y aller.</summary>
-    public T Page<T>() where T : Section => Sections.OfType<T>().First();
+    private (PageReunie Page, Section Partie)? Reunie(string titre) => Sections.OfType<PageReunie>()
+        .SelectMany(p => p.Parties.Where(x => x.Titre == titre).Select(x => ((PageReunie, Section)?)(p, x))).FirstOrDefault();
+
+    /// <summary>Ce lien mène-t-il quelque part, onglet compris ?</summary>
+    internal bool Existe(string lieu)
+    {
+        var noms = lieu.Split(" › ");
+        var section = Sections.FirstOrDefault(s => s.Titre == noms[0]) ?? Reunie(noms[0])?.Partie;
+        return section is not null && (noms.Length == 1 || section.Onglets.Contains(noms[1]));
+    }
+
+    /// <summary>Un lieu tel que le menu le montre : « Démarrage » se lit « Programmes › Démarrage ».</summary>
+    public string Nommer(string lieu)
+    {
+        var noms = lieu.Split(" › ");
+        return Sections.Any(s => s.Titre == noms[0]) || Reunie(noms[0]) is not var (page, partie) ? lieu
+            : $"{page.Titre} › {(noms.Length > 1 ? noms[1] : page.Volets.First(v => v.Partie == partie).Titre)}";
+    }
+
+    /// <summary>La partie de ce type, sans y aller.</summary>
+    public T Partie<T>() where T : Section => Parties.OfType<T>().First();
 
     /// <summary>Va à la page de ce type et la rend, pour lui dire quoi montrer.</summary>
     public T Aller<T>() where T : Section
     {
-        var section = Page<T>();
-        SectionCourante = section;
-        return section;
+        var partie = Partie<T>();
+        var page = Sections.First(s => s == partie || s is PageReunie r && r.Parties.Contains(partie));
+        (page as PageReunie)?.Montrer(partie);
+        SectionCourante = page;
+        return partie;
     }
 
     /// <summary>Revient à la page d'avant, comme dans un navigateur.</summary>
@@ -160,10 +207,14 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     {
         if (_visitees.Count == 0)
             return;
-        var avant = _visitees[^1];
+        var (page, onglet) = _visitees[^1];
         _visitees.RemoveAt(_visitees.Count - 1);
         _recule = true;
-        try { SectionCourante = avant; }
+        try
+        {
+            page.Onglet = onglet;
+            SectionCourante = page;
+        }
         finally { _recule = false; }
     }
 
@@ -213,42 +264,57 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         if (destination is null)
             return;
         Recherche = "";
+        // Une page réunie s'ouvre d'emblée au bon endroit : celle d'avant n'est pas relue pour rien.
+        if (destination.Section is PageReunie)
+            destination.Montrer();
         SectionCourante = destination.Section;
-        destination.Montrer();
+        if (destination.Section is not PageReunie)
+            destination.Montrer();
     }
 
     /// <summary>Tout ce que la recherche peut trouver, lu à la première frappe seulement.</summary>
     internal IReadOnlyList<Destination> Destinations => _destinations ??= Sections.SelectMany(s =>
-        s.Onglets.Select((o, i) => new Destination(o, s.Titre, s.Icone, s.Titre, s, () => s.Onglet = i))
-            .Prepend(new Destination(s.Titre, s.Groupe, s.Icone, s.Groupe, s, () => { }))
-            .Concat(s.Contenu.Select(c => new Destination(c.Texte, s.Titre, s.Icone, $"{s.Titre} {c.Alentour}", s, c.Montrer))))
+        OngletsDe(s).Prepend(new Destination(s.Titre, s.Groupe, s.Icone, s.Groupe, s, () => { })).Concat(ContenuDe(s)))
         .OrderBy(d => d.Texte == d.Section.Titre ? 0 : 1).ToList();
+
+    private static IEnumerable<Destination> OngletsDe(Section s) => s is PageReunie r
+        ? r.Volets.Select((v, i) => new Destination(v.Titre, s.Titre, v.Partie.Icone, $"{s.Titre} {v.Partie.Titre} {v.Voisins}", s, () => s.Onglet = i)).Where(d => d.Texte != s.Titre)
+        : s.Onglets.Select((o, i) => new Destination(o, s.Titre, s.Icone, s.Titre, s, () => s.Onglet = i));
+
+    private static IEnumerable<Destination> ContenuDe(Section s) => s is PageReunie r
+        ? r.Parties.SelectMany(p => p.Contenu.Select(c => new Destination(c.Texte, r.Volets.First(v => v.Partie == p).Titre is var volet && volet != s.Titre ? $"{s.Titre} › {volet}" : s.Titre,
+            p.Icone, $"{s.Titre} {p.Titre} {c.Alentour}", s, () => { r.Montrer(p); c.Montrer(); })))
+        : s.Contenu.Select(c => new Destination(c.Texte, s.Titre, s.Icone, $"{s.Titre} {c.Alentour}", s, c.Montrer));
 
     public static FenetrePrincipaleVM? Courante => System.Windows.Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM;
 
     public FenetrePrincipaleVM()
     {
-        // Icônes : glyphes de la police Segoe Fluent Icons, présente sur Windows 11.
+        // Une partie peut offrir plusieurs onglets à sa page, ou un seul. Icônes : glyphes de la police Segoe Fluent
+        // Icons, présente sur Windows 11.
+        var accueil = new AccueilVM();
+        var suggestions = new SuggestionsVM();
+        var nettoyage = new NettoyageVM();
+        var programmes = new ProgrammesVM();
+        var supervision = new SupervisionVM();
+        var traces = new NettoyageVM("Confidentialité", "\uEA18", "Confidentialité",
+            "Traces d'utilisation de Windows et des navigateurs. Jamais les mots de passe ; cookies décochés (ils déconnectent des sites) ; navigateur fermé obligatoire pour ses bases.",
+            Hygie.Coeur.Confidentialite.CatalogueConfidentialite.Toutes());
         Sections =
         [
-            new AccueilVM(),
-            new SuggestionsVM(),
-            new NettoyageVM { Groupe = "Ménage" },
-            new RegistreVM { Groupe = "Ménage" },
+            new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
+            Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM())),
             new EspaceVM { Groupe = "Ménage" },
-            new DemarrageVM { Groupe = "Logiciels" },
-            new ProgrammesVM { Groupe = "Logiciels" },
+            Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
+                DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), DeSoi(programmes, "Clic droit")),
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
-            new SecuriteVM { Groupe = "Le PC" },
-            new SupervisionVM { Groupe = "Le PC" },
-            new InternetVM { Groupe = "Le PC" },
+            Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
+                new Volet("Internet", new InternetVM(), 0, "débit test vitesse consommation données"), DeSoi(supervision, "Veilleurs"), DeSoi(supervision, "Plantages")),
             new SauvegardeFichiersVM { Groupe = "Le PC" },
-            new NettoyageVM("Confidentialité", "\uEA18", "Confidentialité",
-                "Traces d'utilisation de Windows et des navigateurs. Jamais les mots de passe ; cookies décochés (ils déconnectent des sites) ; navigateur fermé obligatoire pour ses bases.",
-                Hygie.Coeur.Confidentialite.CatalogueConfidentialite.Toutes()) { Groupe = "Vie privée" },
-            new BroyeurVM { Groupe = "Vie privée" },
-            new ProtectionVM { Groupe = "Vie privée" },
+            new SecuriteVM { Groupe = "Protection" },
+            new PageReunie("Vie privée", "\uE72E", new Volet("Qui regarde, qui écoute", new QuiRegardeVM(), 0, "caméra micro position"), new Volet("Traces", traces, 0, "historique cookies navigateur"),
+                new Volet("Broyeur", new BroyeurVM(), 0, "détruire effacer définitivement"), new Volet("Dossiers protégés", new ProtectionVM(), 0, "mot de passe cacher")) { Groupe = "Protection", Entete = "Vie privée" },
             new HistoriqueVM { Groupe = "Hygie" },
             new ReglagesVM { Groupe = "Hygie" },
         ];
@@ -256,18 +322,29 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Menu = new System.Windows.Data.ListCollectionView(Sections.ToList());
         Menu.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(Section.Groupe)));
         _sectionCourante = Sections[0];
-        ((AccueilVM)Sections[0]).SuggestionsComptees += n => Sections[1].Compte = n == 0 ? "" : $"{n}";
+        (_partie, _lieu) = (PartieCourante, (_sectionCourante, 0));
+        foreach (var page in Sections.OfType<PageReunie>())
+            page.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(Section.Onglet) && page == _sectionCourante)
+                    Entrer();
+            };
+        accueil.SuggestionsComptees += n => suggestions.Compte = n == 0 ? "" : $"{n}";
         _sectionCourante.Activer();
         Ronde.Change += CompterEvenements;
         Ronde.Vus += CompterEvenements;
         CompterEvenements();
     }
 
+    private static PageReunie Reunir(Section tete, string groupe, params Volet[] volets) => new(tete.Titre, tete.Icone, volets) { Groupe = groupe, Entete = tete.Titre };
+
+    private static Volet DeSoi(Section partie, string onglet) => new(onglet, partie, partie.Onglets.ToList().IndexOf(onglet));
+
     private int _comptage;
 
     private async void CompterEvenements()
     {
-        var supervision = Sections.OfType<SupervisionVM>().First();
+        var supervision = Partie<SupervisionVM>();
         int rang = ++_comptage;
         try
         {

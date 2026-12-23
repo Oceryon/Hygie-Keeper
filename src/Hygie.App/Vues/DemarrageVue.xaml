@@ -6,26 +6,26 @@
     <DockPanel Margin="32,26,32,20">
 
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Démarrage" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Démarrage'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Ce qui se lance avec Windows. Décocher désactive sans rien supprimer, comme le Gestionnaire des tâches : recocher suffit pour revenir en arrière." />
+                       Text="{app:T 'Ce qui se lance avec Windows. Décocher désactive sans rien supprimer, comme le Gestionnaire des tâches : recocher suffit pour revenir en arrière.'}" />
 
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0"
                             Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
-                               Text="Sans droits administrateur, les programmes lancés pour tous les utilisateurs ne peuvent pas être modifiés." />
+                               Text="{app:T 'Sans droits administrateur, les programmes lancés pour tous les utilisateurs ne peuvent pas être modifiés.'}" />
                 </DockPanel>
             </Border>
 
             <DockPanel Margin="0,0,0,10">
-                <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Command="{Binding ActualiserCommande}" />
-                <Button DockPanel.Dock="Right" Content="Sauvegardes" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;"
-                        Command="{Binding OuvrirSauvegardesCommande}" ToolTip="Ouvre le dossier des sauvegardes prises avant chaque suppression" />
-                <TextBox DockPanel.Dock="Right" Width="220" Margin="0,0,10,0" app:Habillage.Invite="Filtrer" app:Habillage.Recherche="True" Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}"
-                         AutomationProperties.Name="Filtrer par nom ou éditeur" />
+                <Button DockPanel.Dock="Left" Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Command="{Binding ActualiserCommande}" />
+                <Button DockPanel.Dock="Right" Content="{app:T 'Sauvegardes'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;"
+                        Command="{Binding OuvrirSauvegardesCommande}" ToolTip="{app:T 'Ouvre le dossier des sauvegardes prises avant chaque suppression'}" />
+                <TextBox DockPanel.Dock="Right" Width="220" Margin="0,0,10,0" app:Habillage.Invite="{app:T 'Filtrer'}" app:Habillage.Recherche="True" Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="{app:T 'Filtrer par nom ou éditeur'}" />
                 <Border />
             </DockPanel>
             <TextBlock Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
@@ -37,15 +37,15 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
               <StackPanel>
                 <StackPanel Visibility="{Binding ADesDisparus, Converter={StaticResource SiVrai}}">
-                    <TextBlock Text="Restes de programmes désinstallés" Style="{StaticResource TitreGroupe}" />
+                    <TextBlock Text="{app:T 'Restes de programmes désinstallés'}" Style="{StaticResource TitreGroupe}" />
                     <TextBlock Margin="10,2,10,4" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
-                               Text="Windows garde ces services, pilotes et tâches, mais leur programme n'est plus là. Les retirer ne change rien à ce qui marche." />
+                               Text="{app:T 'Windows garde ces services, pilotes et tâches, mais leur programme n\'est plus là. Les retirer ne change rien à ce qui marche.'}" />
                     <ItemsControl ItemsSource="{Binding Disparus}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel Margin="10,6">
-                                    <Button DockPanel.Dock="Right" Content="Supprimer" Style="{StaticResource BoutonPetit}" Margin="16,0,0,0" VerticalAlignment="Top"
-                                            Command="{Binding SupprimerCommande}" ToolTip="Retire ce reste, après sauvegarde. Un service ou un pilote demande les droits d'administrateur." />
+                                    <Button DockPanel.Dock="Right" Content="{app:T 'Supprimer'}" Style="{StaticResource BoutonPetit}" Margin="16,0,0,0" VerticalAlignment="Top"
+                                            Command="{Binding SupprimerCommande}" ToolTip="{app:T 'Retire ce reste, après sauvegarde. Un service ou un pilote demande les droits d\'administrateur.'}" />
                                     <StackPanel>
                                         <TextBlock Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                                         <TextBlock Text="{Binding Fichier, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
@@ -75,7 +75,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <CheckBox IsChecked="{Binding EstActif}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top" Margin="0,3,0,0"
-                                          ToolTip="Coché : lancé au démarrage. Décoché : désactivé." />
+                                          ToolTip="{app:T 'Coché : lancé au démarrage. Décoché : désactivé.'}" />
                                 <StackPanel Grid.Column="1">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
@@ -87,27 +87,27 @@
                                     <TextBlock Text="{Binding Emplacement}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
                                     <TextBlock Text="{Binding Impact, Mode=OneWay}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding Impact, Mode=OneWay, Converter={StaticResource SiTexte}}" />
-                                    <TextBlock Text="Le fichier lancé n'existe plus : entrée orpheline, sans doute laissée par une désinstallation."
+                                    <TextBlock Text="{app:T 'Le fichier lancé n\'existe plus : entrée orpheline, sans doute laissée par une désinstallation.'}"
                                                FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding CibleIntrouvable, Converter={StaticResource SiVrai}}" />
                                     <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding Note, Converter={StaticResource SiTexte}}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Top">
-                                    <Button Content="Supprimer" Style="{StaticResource BoutonPetit}" Margin="0,0,8,0"
-                                            Command="{Binding SupprimerCommande}" ToolTip="Retire cette entrée orpheline, après sauvegarde"
+                                    <Button Content="{app:T 'Supprimer'}" Style="{StaticResource BoutonPetit}" Margin="0,0,8,0"
+                                            Command="{Binding SupprimerCommande}" ToolTip="{app:T 'Retire cette entrée orpheline, après sauvegarde'}"
                                             Visibility="{Binding CibleIntrouvable, Converter={StaticResource SiVrai}}" />
-                                    <Button Content="Emplacement" Style="{StaticResource BoutonPetit}"
-                                            Command="{Binding OuvrirEmplacementCommande}" ToolTip="Ouvre l'Explorateur sur le fichier lancé" />
+                                    <Button Content="{app:T 'Emplacement'}" Style="{StaticResource BoutonPetit}"
+                                            Command="{Binding OuvrirEmplacementCommande}" ToolTip="{app:T 'Ouvre l\'Explorateur sur le fichier lancé'}" />
                                 </StackPanel>
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock Text="Services tiers (hors Microsoft)" Style="{StaticResource TitreGroupe}" />
+                <TextBlock Text="{app:T 'Services tiers (hors Microsoft)'}" Style="{StaticResource TitreGroupe}" />
                 <TextBlock Margin="10,2,10,4" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
-                           Text="« Manuel » est le réglage sûr pour alléger le démarrage : le service se lance quand un programme en a besoin. Modification réservée à l'administrateur." />
+                           Text="{app:T '« Manuel » est le réglage sûr pour alléger le démarrage : le service se lance quand un programme en a besoin. Modification réservée à l\'administrateur.'}" />
                 <ItemsControl ItemsSource="{Binding VueServices}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

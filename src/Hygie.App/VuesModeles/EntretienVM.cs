@@ -14,6 +14,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class LigneMiseAJourVM(MiseAJourWindows m)
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Titre}, {Issue}";
+
     public string Titre => m.Titre;
     public DateTime Date => m.Date;
     public string Issue => m.Issue switch
@@ -188,6 +191,9 @@ public sealed class WindowsUpdateVM : ObservableObject
 
 public sealed class GroupePlantagesVM(GroupePlantages g, string avant = "")
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Programme;
+
     /// <summary>Ce qui a changé sur le PC juste avant le premier ; vide si l'on n'en sait rien.</summary>
     public string Avant => avant;
     public string Programme => g.Programme;
@@ -330,6 +336,9 @@ public sealed class PlantagesVM : ObservableObject
 
 public sealed class PartageVM(Partage partage, Func<PartageVM, Task> retirer) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private string _etat = "";
     public Partage Partage => partage;
     public string Nom => partage.Nom;
@@ -346,6 +355,9 @@ public sealed class PartageVM(Partage partage, Func<PartageVM, Task> retirer) : 
 
 public sealed class WiFiVM(WiFiEnregistre reseau, Func<WiFiVM, Task> oublier, Func<WiFiVM, Task> aLaDemande) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private string _etat = "";
     private WiFiEnregistre _reseau = reseau;
     private AvisWiFi _avis = WiFi.Juger(reseau, DateTime.Now);
@@ -568,6 +580,9 @@ public sealed class ReseauVM : ObservableObject
 
 public sealed class ImprimanteVM(Imprimante imprimante, Func<ImprimanteVM, Task> retirer) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Nom}, {Etat}";
+
     private string _etat = "";
     private ICommand? _retirer;
 

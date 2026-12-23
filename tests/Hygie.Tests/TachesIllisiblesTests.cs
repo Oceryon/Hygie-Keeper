@@ -5,7 +5,7 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.Tests;
 
 /// <summary>
-/// Le Planificateur de tâches, joué : une tâche que Windows énumère sans savoir la rendre a arrêté la page Démarrage le
+/// Le Planificateur de tâches, joué : une tâche que Windows énumère sans savoir la rendre a arrêté l'onglet Démarrage de la page Programmes le
 /// 22/12/2026, avec « Le fichier spécifié est introuvable. (0x80070002) ».
 /// </summary>
 public sealed class TachesIllisiblesTests

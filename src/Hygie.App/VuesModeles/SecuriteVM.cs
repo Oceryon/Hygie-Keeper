@@ -18,6 +18,9 @@ internal sealed record ExamenSecurite(EtatBase? Base, BilanFailles? Failles, IRe
 
 public sealed class FailleVM(Faille faille)
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Id}, {Detail}";
+
     private static readonly CultureInfo Francais = CultureInfo.GetCultureInfo("fr-FR");
 
     public string Id => faille.Id;
@@ -160,6 +163,9 @@ public sealed class PointSecuriteVM(string nom, string detail, Niveau niveau, st
 /// <summary>Un réglage de Microsoft Defender ; mêmes propriétés que <see cref="ReglageVM"/>, pour la même ligne à l'écran.</summary>
 public sealed class ReglageDefenderVM(ReglageDefender reglage, bool enPlace, bool estAdmin) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private bool _enPlace = enPlace, _occupe;
     private string _etat = estAdmin ? "" : "Administrateur";
 
@@ -520,7 +526,7 @@ public sealed class SecuriteVM : Section
         (string libelle, Action? geste) = i switch
         {
             { Chemin: { } chemin } => ("Montrer", () => EnvoiCorbeille.Montrer(chemin)),
-            { Lien: "Démarrage" } => ("Page Démarrage", () => FenetrePrincipaleVM.Courante?.Aller<DemarrageVM>()),
+            { Lien: "Démarrage" } => ("Programmes › Démarrage", () => FenetrePrincipaleVM.Courante?.Aller<DemarrageVM>()),
             { Lien: ARecognaitre.Planificateur } => ("Planificateur", () => Lancement.Ouvrir(Path.Combine(Environment.SystemDirectory, "taskschd.msc"))),
             { Lien.Length: > 0 } => ("Réglage de Windows", () => Lancement.Ouvrir(i.Lien)),
             _ => ("", default(Action)),
@@ -545,6 +551,6 @@ public sealed class SecuriteVM : Section
             geste = () => { FenetrePrincipaleVM.Courante?.Aller<DemarrageVM>(); return Task.CompletedTask; };
         else if (p.Chemin is not null)
             geste = () => { EnvoiCorbeille.Montrer(p.Chemin); return Task.CompletedTask; };
-        return new(p.Titre, p.Detail, Niveau.Alerte, p.Conseil, p.Reparable ? "Réparer" : p.Disparu ? "Page Démarrage" : "Montrer", geste, () => Ecarter(EcartsSecurite.Faible, p.Titre));
+        return new(p.Titre, p.Detail, Niveau.Alerte, p.Conseil, p.Reparable ? "Réparer" : p.Disparu ? "Programmes › Démarrage" : "Montrer", geste, () => Ecarter(EcartsSecurite.Faible, p.Titre));
     }
 }

@@ -12,6 +12,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class ElementDemarrageVM : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private readonly DemarrageVM _parent;
     private ElementDemarrage _element;
     private bool _enCours;
@@ -117,6 +120,9 @@ public sealed class ElementDemarrageVM : ObservableObject
 /// <summary>Un service, un pilote ou une tâche dont le programme n'existe plus.</summary>
 public sealed class LanceurDisparuVM(LanceurDisparu lanceur, DemarrageVM parent)
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Titre;
+
     public string Titre => lanceur.Titre;
     public string Fichier => lanceur.Fichier;
 

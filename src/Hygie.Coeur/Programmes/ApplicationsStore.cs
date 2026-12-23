@@ -17,14 +17,19 @@ public sealed record ApplicationStore(string Nom, string Editeur, string Version
 /// </summary>
 public static class ApplicationsStore
 {
-    public static IReadOnlyList<ApplicationStore> Lister()
+    public static IReadOnlyList<ApplicationStore> Lister() => Lister(false);
+
+    /// <summary>Avec celles que Windows apporte : elles aussi demandent le micro ou la position.</summary>
+    public static IReadOnlyList<ApplicationStore> ListerTout() => Lister(true);
+
+    private static IReadOnlyList<ApplicationStore> Lister(bool dontSysteme)
     {
         var applications = new List<ApplicationStore>();
         foreach (var paquet in new PackageManager().FindPackagesForUser(""))
         {
             try
             {
-                if (paquet.IsFramework || paquet.IsResourcePackage || paquet.IsOptional || paquet.SignatureKind == PackageSignatureKind.System)
+                if (paquet.IsFramework || paquet.IsResourcePackage || paquet.IsOptional || !dontSysteme && paquet.SignatureKind == PackageSignatureKind.System)
                     continue;
                 var nom = paquet.DisplayName;
                 if (string.IsNullOrWhiteSpace(nom) || nom.StartsWith("ms-resource:", StringComparison.Ordinal))

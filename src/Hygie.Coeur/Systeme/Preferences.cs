@@ -18,6 +18,9 @@ public sealed class Preferences
     /// <summary>Clair, sombre, ou comme Windows.</summary>
     public ChoixTheme Theme { get; set; }
 
+    /// <summary>Taille de l'affichage, en pour cent ; 0 suit la taille de texte de Windows.</summary>
+    public int Taille { get; set; }
+
     /// <summary>Place de la fenêtre à la dernière fermeture ; nulle, elle s'ouvre au milieu de l'écran.</summary>
     public PlaceFenetre? Fenetre { get; set; }
 
@@ -110,6 +113,17 @@ public sealed class Preferences
 
     /// <summary>Nulle tant que la page Sauvegarde n'a rien choisi.</summary>
     public Sauvegarde.ReglageSauvegarde? Sauvegarde { get; set; }
+
+    /// <summary>Le second endroit où vont les mêmes dossiers ; nul si un seul suffit.</summary>
+    public Sauvegarde.ReglageSauvegarde? SecondeSauvegarde { get; set; }
+
+    /// <summary>Les sauvegardes réglées, la première d'abord.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IEnumerable<Sauvegarde.ReglageSauvegarde> Sauvegardes => new[] { Sauvegarde, SecondeSauvegarde }.OfType<Sauvegarde.ReglageSauvegarde>();
+
+    internal static System.Text.Json.Nodes.JsonObject EnJson(Preferences p) => JsonSerializer.SerializeToNode(p, Options)!.AsObject();
+
+    internal static Preferences DepuisJson(System.Text.Json.Nodes.JsonObject json) => json.Deserialize<Preferences>(Options) ?? new();
 
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 

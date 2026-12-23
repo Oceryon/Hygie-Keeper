@@ -17,7 +17,7 @@ public static class Elevation
     {
         if (!App.AccepterDeFermer(commandes))
             return;
-        var page = (Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM)?.SectionCourante.Titre ?? "";
+        var page = (Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM)?.PartieCourante.Titre ?? "";
         string[] arguments = [OuvertureAdministrateur.ArgumentApres, $"{Environment.ProcessId}", OuvertureAdministrateur.ArgumentPage, page];
         if (OuvertureAdministrateur.Ouvrir(Environment.ProcessPath!, arguments) || Demander($"{arguments[0]} {arguments[1]} {arguments[2]} \"{page}\"") is not null)
             ((App)Application.Current).Quitter();

@@ -58,6 +58,32 @@ internal static class Demonstration
 
     public static List<string> DossiersPersonnels() => [@"C:\Users\moi\Documents", @"C:\Users\moi\Pictures", @"C:\Users\moi\Videos", @"C:\Users\moi\Desktop"];
 
+    public static ObservationLenteur PcLent() => new()
+    {
+        Cpu = 91, Coeurs = 8, Memoire = 16 * Go, MemoireLibre = 34, Vitesse = 98, Pilotes = 1.2,
+        Programmes = [new("MsMpEng", "Antivirus Microsoft Defender", 58, 74 * Mo, 412 * Mo, 0, null), new("navigateur", "Navigateur Libre", 14, 1 * Mo, 2 * Go, 6, null),
+            new("messagerie", "Messagerie Claire", 6, 0, 640 * Mo, 1, null), new("explorer", "Explorateur Windows", 3, 0, 210 * Mo, 0, null), new("atelier", "Atelier Vidéo", 2, 0, 890 * Mo, 2, null)],
+        Disques = [new("0 C:", 93, 38), new("1 D:", 2, 4)],
+    };
+
+    public static Hygie.Coeur.Sauvegarde.SauvegardeTrouvee AncienPc() => new("PC-SALON", null, new()
+    {
+        Machine = "PC-SALON", Date = DateTime.Today.AddHours(8), Reglages = [.. CatalogueReglages.Tous.Select(r => r.Id)], Hygie = [],
+        Logiciels =
+        [
+            new("7-Zip", "7zip.7zip", "26.06", "winget"), new("Audacity", "Audacity.Audacity", "3.8", "winget"), new("Firefox", "Mozilla.Firefox.fr", "152.0", "winget"),
+            new("GIMP", "GIMP.GIMP.3", "3.2", "winget"), new("LibreOffice", "TheDocumentFoundation.LibreOffice", "26.8", "winget"), new("Notepad++", "Notepad++.Notepad++", "8.9", "winget"),
+            new("Spotify", "9NCBCSZSJRSB", "1.3", "msstore"), new("Thunderbird", "Mozilla.Thunderbird.fr", "152.0", "winget"), new("VLC", "VideoLAN.VLC", "3.0.23", "winget"),
+            new("Visual C++ 2015-2026 (x64)", "Microsoft.VCRedist.2015+.x64", "14.50", "winget"), new("Atelier Vidéo", "", "4.2", ""), new("Pilote de l'imprimante", "", "2.1", ""),
+        ],
+    });
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.LogicielCarnet> DejaInstalles() =>
+        [new("7-Zip", "7zip.7zip", "26.06", "winget"), new("Firefox", "Mozilla.Firefox.fr", "152.0", "winget")];
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.DossierARendre> DossiersDeLAncienPc() =>
+        [.. DossiersPersonnels().Select(d => new Hygie.Coeur.Sauvegarde.DossierARendre($@"E:\Hygie-Sauvegarde\PC-SALON\{Path.GetFileName(d)}", d))];
+
     public static Hygie.Coeur.Sauvegarde.TrouvailleSauvegarde Retrouves()
     {
         var jour = DateTime.Today;
@@ -204,6 +230,9 @@ internal static class Demonstration
                 securite.Montrer(Securite(), Paquets, Inconnus());
                 securite.Touches[0].EstOuvert = true;
                 break;
+            case SupervisionVM supervision:
+                supervision.EnDirect.Lenteur.Montrer(PcLent());
+                break;
             case EspaceVM espace:
                 espace.Racine = @"D:\";
                 espace.Montrer(Disque());
@@ -254,7 +283,7 @@ internal static class Demonstration
             [new("Service remplaçable : Tableau de bord clavier", @"C:\Program Files\Tableau de bord clavier\service.exe tourne avec les droits du système, et n'importe quel programme peut le remplacer.",
                 "« Réparer » rend ces fichiers aux seuls administrateurs. Le logiciel marche comme avant ; sa prochaine mise à jour peut rouvrir la porte.", @"C:\Program Files\Tableau de bord clavier\service.exe") { Reparable = true },
              new("Service sans programme : Éclairage du clavier", @"C:\Exemple\Éclairage\service.exe n'existe plus, et n'importe quel programme peut prendre sa place. Windows le lancera : il tourne avec les droits du système.",
-                "Reste d'une désinstallation : retire-le dans la page Démarrage.") { Disparu = true }],
+                "Reste d'une désinstallation : retire-le dans l'onglet Démarrage de la page Programmes.") { Disparu = true }],
             [new(Gravite.Attention, "Adresse dangereuse bloquée : cadeau-gratuit.exemple", "Demandée par navigateur.exe.", null, jour.AddDays(-3).AddHours(21.2)),
              new(Gravite.Alerte, "Menace détectée : Exemple/Essai", "facture.zip, mis en quarantaine.", null, jour.AddDays(-19).AddHours(14.5))],
             "Antivirus Exemple veille.", new Dictionary<string, bool> { ["pua"] = true });
@@ -454,6 +483,19 @@ internal static class Demonstration
             Une("Bloqueur de publicités", "Navigateur Libre", 410, "Toutes les pages"), Une("Coffre à mots de passe", "Navigateur Libre", 395, "Toutes les pages"),
             Une("Barre d'achats malins", "Navigateur Libre", 12, "Toutes les pages", origine: OrigineExtension.AutreProgramme),
             Une("Traduction rapide", "Navigateur Libre", 120, "Aucune page"), Une("Cours en vidéo", "Second navigateur", 260, "cours.exemple et 2 autres sites", active: false),
+        ];
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Securite.CapteurWindows> Capteurs()
+    {
+        var maintenant = DateTime.Now;
+        Hygie.Coeur.Securite.AccesCapteur Un(string nom, int heures, int minutes, bool enCours = false, bool bureau = true) => new(bureau ? $@"C:\Program Files\{nom}\{nom.Split(' ')[0].ToLowerInvariant()}.exe" : nom, nom, bureau,
+            maintenant.AddHours(-heures).AddMinutes(-minutes), enCours ? null : maintenant.AddHours(-heures), enCours, true);
+        return
+        [
+            new("webcam", "Caméra", true, true, [Un("Messagerie Claire", 26, 41), Un("Navigateur Libre", 190, 12)]),
+            new("microphone", "Micro", true, true, [Un("Messagerie Claire", 0, 12, enCours: true), Un("Atelier Vidéo", 50, 95), Un("Navigateur Libre", 190, 12), Un("Dictaphone", 700, 3, bureau: false)]),
+            new("location", "Position", false, false, []),
         ];
     }
 

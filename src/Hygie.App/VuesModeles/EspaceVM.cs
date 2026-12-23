@@ -26,6 +26,9 @@ public sealed class DossierVM(PoidsDossier dossier, long total)
 
 public sealed class TypeVM(PoidsType type, long total)
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Nom}, {Taille}";
+
     public string Nom => type.Nom;
     public string Detail => string.Join(", ", type.Extensions);
     public string Taille => FormatTaille.Texte(type.Taille);
@@ -35,6 +38,9 @@ public sealed class TypeVM(PoidsType type, long total)
 
 public class FichierVM(string chemin, long taille, DateTime? modification) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Path.GetFileName(Chemin)}, {Taille}";
+
     private bool _estCoche;
     public string Chemin => chemin;
     public long TailleOctets => taille;

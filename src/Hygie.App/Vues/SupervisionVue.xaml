@@ -7,40 +7,39 @@
         <StackPanel DockPanel.Dock="Top">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <CheckBox IsChecked="{Binding Notifications}" Style="{StaticResource Interrupteur}" Content="Notifications" Margin="0,0,18,0" IsEnabled="{Binding Active}"
-                              ToolTip="Six par heure au plus ; chaque veilleur choisit s'il en envoie" />
-                    <CheckBox IsChecked="{Binding Active}" Style="{StaticResource Interrupteur}" Content="Supervision active" FontWeight="SemiBold" />
+                    <CheckBox IsChecked="{Binding Notifications}" Style="{StaticResource Interrupteur}" Content="{app:T 'Notifications'}" Margin="0,0,18,0" IsEnabled="{Binding Active}"
+                              ToolTip="{app:T 'Six par heure au plus ; chaque veilleur choisit s\'il en envoie'}" />
+                    <CheckBox IsChecked="{Binding Active}" Style="{StaticResource Interrupteur}" Content="{app:T 'Supervision active'}" FontWeight="SemiBold" />
                 </StackPanel>
-                <TextBlock Text="Supervision" Style="{StaticResource TitrePage}" />
+                <TextBlock Style="{StaticResource SousTitrePage}" Margin="0,4,24,18">
+                    <Run Text="{app:T 'Ce qui se passe et ce qui change sur ce PC, noté ici et nulle part ailleurs.'}" /> <Run Text="{Binding Etat, Mode=OneWay}" />
+                </TextBlock>
             </DockPanel>
-            <TextBlock Style="{StaticResource SousTitrePage}">
-                <Run Text="Ce qui se passe et ce qui change sur ce PC, noté ici et nulle part ailleurs." /> <Run Text="{Binding Etat, Mode=OneWay}" />
-            </TextBlock>
             <Border Style="{StaticResource Bandeau}" Visibility="{Binding Intermittente, Converter={StaticResource SiVrai}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="La laisser tourner en fond" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" Command="{Binding EnFondCommande}"
-                            ToolTip="Coche dans les Réglages l'icône près de l'horloge, la croix qui range et le démarrage avec Windows" />
+                    <Button DockPanel.Dock="Right" Content="{app:T 'La laisser tourner en fond'}" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" Command="{Binding EnFondCommande}"
+                            ToolTip="{app:T 'Coche dans les Réglages l\'icône près de l\'horloge, la croix qui range et le démarrage avec Windows'}" />
                     <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Alerte}"
-                               Text="Hygie ne voit que pendant qu'elle tourne. Pour l'instant, fermer sa fenêtre ou redémarrer le PC arrête la supervision ; au retour, elle voit ce qui a changé entre-temps, mais pas tout ce qui s'est passé." />
+                               Text="{app:T 'Hygie ne voit que pendant qu\'elle tourne. Pour l\'instant, fermer sa fenêtre ou redémarrer le PC arrête la supervision ; au retour, elle voit ce qui a changé entre-temps, mais pas tout ce qui s\'est passé.'}" />
                 </DockPanel>
             </Border>
         </StackPanel>
 
-        <TabControl SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Événements">
+        <app:OngletsReunis SelectedIndex="{Binding Onglet}">
+            <TabItem Header="{app:T 'Événements'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
-                        <Button DockPanel.Dock="Right" Content="&#xE74D;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="Effacer le journal…" AutomationProperties.Name="Effacer le journal" Command="{Binding EffacerCommande}" />
-                        <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="Période" />
-                        <ComboBox ItemsSource="{Binding Gravites}" SelectedItem="{Binding GraviteMinimale}" Width="110" Margin="8,0,0,0" AutomationProperties.Name="Importance" />
-                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="180" Margin="8,0" AutomationProperties.Name="Thème" />
+                        <Button DockPanel.Dock="Right" Content="&#xE74D;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="{app:T 'Effacer le journal…'}" AutomationProperties.Name="{app:T 'Effacer le journal'}" Command="{Binding EffacerCommande}" />
+                        <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="{app:T 'Période'}" />
+                        <ComboBox ItemsSource="{Binding Gravites}" SelectedItem="{Binding GraviteMinimale}" Width="110" Margin="8,0,0,0" AutomationProperties.Name="{app:T 'Importance'}" />
+                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="180" Margin="8,0" AutomationProperties.Name="{app:T 'Thème'}" />
                         <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=250}"
-                                 app:Habillage.Invite="Chercher" app:Habillage.Recherche="True" AutomationProperties.Name="Chercher dans les événements" />
+                                 app:Habillage.Invite="{app:T 'Chercher'}" app:Habillage.Recherche="True" AutomationProperties.Name="{app:T 'Chercher dans les événements'}" />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,10,0,4" Foreground="{DynamicResource TexteDiscret}" />
                     <ListBox ItemsSource="{Binding EvenementsParJour}" Style="{StaticResource Liste}" ItemContainerStyle="{StaticResource LigneNue}" Padding="14,0"
-                             app:Habillage.Invite="Rien à montrer avec ces filtres." VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
-                             AutomationProperties.Name="Événements">
+                             app:Habillage.Invite="{app:T 'Rien à montrer avec ces filtres.'}" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
+                             AutomationProperties.Name="{app:T 'Événements'}">
                         <ListBox.GroupStyle>
                             <GroupStyle>
                                 <GroupStyle.HeaderTemplate>
@@ -55,12 +54,12 @@
                                 <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="2,7" Margin="0,0,14,0">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                            <Button Content="{Binding Page}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}"
-                                                    ToolTip="Ouvrir la page où agir" Visibility="{Binding AUnePage, Converter={StaticResource SiVrai}}" />
-                                            <Button Content="&#xE838;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="Montrer dans l'Explorateur"
-                                                    AutomationProperties.Name="Montrer dans l'Explorateur" Visibility="{Binding AMontrer, Converter={StaticResource SiVrai}}" />
-                                            <Button Content="&#xE713;" Style="{StaticResource BoutonIcone}" Command="{Binding ReglerCommande}" ToolTip="Régler ou couper ce veilleur"
-                                                    AutomationProperties.Name="Régler ce veilleur" />
+                                            <Button Content="{Binding NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}"
+                                                    ToolTip="{app:T 'Ouvrir la page où agir'}" Visibility="{Binding AUnePage, Converter={StaticResource SiVrai}}" />
+                                            <Button Content="&#xE838;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="{app:T 'Montrer dans l\'Explorateur'}"
+                                                    AutomationProperties.Name="{app:T 'Montrer dans l\'Explorateur'}" Visibility="{Binding AMontrer, Converter={StaticResource SiVrai}}" />
+                                            <Button Content="&#xE713;" Style="{StaticResource BoutonIcone}" Command="{Binding ReglerCommande}" ToolTip="{app:T 'Régler ou couper ce veilleur'}"
+                                                    AutomationProperties.Name="{app:T 'Régler ce veilleur'}" />
                                         </StackPanel>
                                         <TextBlock DockPanel.Dock="Left" Text="{Binding Heure}" Width="46" Foreground="{DynamicResource TexteDiscret}" />
                                         <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" Margin="0,1,0,0">
@@ -104,30 +103,30 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Semaine">
+            <TabItem Header="{app:T 'Semaine'}">
                 <vues:SemaineVue DataContext="{Binding Semaine}" />
             </TabItem>
 
-            <TabItem Header="Connexion">
+            <TabItem Header="{app:T 'Connexion'}">
                 <vues:ConnexionVue DataContext="{Binding Connexion}" />
             </TabItem>
 
-            <TabItem Header="En direct">
+            <TabItem Header="{app:T 'En direct'}">
                 <vues:EnDirectVue DataContext="{Binding EnDirect}" />
             </TabItem>
 
-            <TabItem Header="Veilleurs">
+            <TabItem Header="{app:T 'Veilleurs'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
-                        <Button DockPanel.Dock="Right" Content="Réglages d'origine" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OrigineCommande}" />
-                        <Button DockPanel.Dock="Right" Content="&#xE838;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="Ouvrir le dossier du journal" AutomationProperties.Name="Ouvrir le dossier du journal" Command="{Binding OuvrirDossierCommande}" />
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" Width="100" AutomationProperties.Name="Durée de conservation" />
-                        <TextBlock DockPanel.Dock="Right" Text="Garder le journal" VerticalAlignment="Center" Margin="14,0,8,0" Foreground="{DynamicResource Texte}" />
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Réglages d\'origine'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OrigineCommande}" />
+                        <Button DockPanel.Dock="Right" Content="&#xE838;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="{app:T 'Ouvrir le dossier du journal'}" AutomationProperties.Name="{app:T 'Ouvrir le dossier du journal'}" Command="{Binding OuvrirDossierCommande}" />
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" Width="100" AutomationProperties.Name="{app:T 'Durée de conservation'}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{app:T 'Garder le journal'}" VerticalAlignment="Center" Margin="14,0,8,0" Foreground="{DynamicResource Texte}" />
                         <TextBox Text="{Binding RechercheVeilleurs, UpdateSourceTrigger=PropertyChanged}"
-                                 app:Habillage.Invite="Chercher un veilleur" app:Habillage.Recherche="True" AutomationProperties.Name="Chercher un veilleur" />
+                                 app:Habillage.Invite="{app:T 'Chercher un veilleur'}" app:Habillage.Recherche="True" AutomationProperties.Name="{app:T 'Chercher un veilleur'}" />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="2,10,0,4" Foreground="{DynamicResource TexteDiscret}"
-                               Text="Jamais regardés, quel que soit le réglage : ce que tu tapes, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités et le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom ici." />
+                               Text="{app:T 'Jamais regardés, quel que soit le réglage : ce que tu tapes, le presse-papiers, l\'image de l\'écran, le titre des fenêtres, les sites visités et le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom ici.'}" />
                     <Border Style="{StaticResource Cadre}" Padding="16,4,4,10" Margin="0,6,0,0">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding VeilleursParTheme}" Focusable="False">
@@ -135,9 +134,9 @@
                                 <DataTemplate>
                                     <StackPanel Visibility="{Binding ADesVeilleurs, Converter={StaticResource SiVrai}}">
                                         <DockPanel Margin="2,14,14,4">
-                                            <Button DockPanel.Dock="Right" Content="Tout couper" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
+                                            <Button DockPanel.Dock="Right" Content="{app:T 'Tout couper'}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
                                                     AutomationProperties.Name="{Binding Nom, StringFormat=Tout couper : {0}}" Command="{Binding CouperCommande}" />
-                                            <Button DockPanel.Dock="Right" Content="Tout activer" Style="{StaticResource BoutonPetit}"
+                                            <Button DockPanel.Dock="Right" Content="{app:T 'Tout activer'}" Style="{StaticResource BoutonPetit}"
                                                     AutomationProperties.Name="{Binding Nom, StringFormat=Tout activer : {0}}" Command="{Binding ActiverCommande}" />
                                             <TextBlock Text="{Binding Nom}" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
                                         </DockPanel>
@@ -149,7 +148,7 @@
                                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="14,0,0,0" IsEnabled="{Binding Actif}">
                                                         <ComboBox ItemsSource="{Binding Seuils}" SelectedItem="{Binding Seuil}" DisplayMemberPath="Texte" Width="118" Margin="0,0,14,0"
                                                                   AutomationProperties.Name="{Binding Nom, StringFormat=Seuil de : {0}}" Visibility="{Binding AUnSeuil, Converter={StaticResource SiVrai}}" />
-                                                        <CheckBox IsChecked="{Binding Notifier}" Content="Notifier" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nom, StringFormat=Notifier : {0}}" />
+                                                        <CheckBox IsChecked="{Binding Notifier}" Content="{app:T 'Notifier'}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nom, StringFormat=Notifier : {0}}" />
                                                     </StackPanel>
                                                     <StackPanel>
                                                         <CheckBox IsChecked="{Binding Actif}" Style="{StaticResource Interrupteur}" AutomationProperties.Name="{Binding Nom}">
@@ -171,11 +170,11 @@
                                                         <Border Visibility="{Binding ADesDossiers, Converter={StaticResource SiVrai}}">
                                                         <DockPanel Margin="52,8,0,0" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                                             <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
-                                                                <Button Content="Ajouter un dossier…" Style="{StaticResource BoutonBase}" Command="{Binding AjouterDossierCommande}" />
-                                                                <Button Content="Retirer" Style="{StaticResource BoutonBase}" Margin="0,6,0,0" Command="{Binding RetirerDossierCommande}" />
+                                                                <Button Content="{app:T 'Ajouter un dossier…'}" Style="{StaticResource BoutonBase}" Command="{Binding AjouterDossierCommande}" />
+                                                                <Button Content="{app:T 'Retirer'}" Style="{StaticResource BoutonBase}" Margin="0,6,0,0" Command="{Binding RetirerDossierCommande}" />
                                                             </StackPanel>
-                                                            <ListBox ItemsSource="{Binding Dossiers}" SelectedItem="{Binding DossierChoisi}" Style="{StaticResource Liste}" app:Habillage.Invite="Aucun dossier." MinHeight="86" MaxHeight="150" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5"
-                                                                     AutomationProperties.Name="Dossiers surveillés" />
+                                                            <ListBox ItemsSource="{Binding Dossiers}" SelectedItem="{Binding DossierChoisi}" Style="{StaticResource Liste}" app:Habillage.Invite="{app:T 'Aucun dossier.'}" MinHeight="86" MaxHeight="150" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5"
+                                                                     AutomationProperties.Name="{app:T 'Dossiers surveillés'}" />
                                                         </DockPanel>
                                                         </Border>
                                                     </StackPanel>
@@ -192,12 +191,12 @@
                     </Border>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Plantages">
+            <TabItem Header="{app:T 'Plantages'}">
                 <DockPanel DataContext="{Binding Plantages}">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                        <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
-                        <Button DockPanel.Dock="Left" Content="Moniteur de fiabilité" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding FiabiliteCommande}"
-                                ToolTip="L'outil de Windows qui trace jour par jour les plantages et les installations" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Relire'}" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Moniteur de fiabilité'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding FiabiliteCommande}"
+                                ToolTip="{app:T 'L\'outil de Windows qui trace jour par jour les plantages et les installations'}" />
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
@@ -205,9 +204,9 @@
                         <StackPanel>
                         <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,8,12" Visibility="{Binding ADesServices, Converter={StaticResource SiVrai}}">
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="Page Démarrage" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" Margin="16,0,0,0" Command="{Binding VoirDemarrageCommande}" />
+                                <Button DockPanel.Dock="Right" Content="{app:T 'Voir le démarrage'}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" Margin="16,0,0,0" Command="{Binding VoirDemarrageCommande}" />
                                 <StackPanel>
-                                    <TextBlock Text="Ce qui échoue à presque chaque démarrage" Style="{StaticResource TitreCarte}" />
+                                    <TextBlock Text="{app:T 'Ce qui échoue à presque chaque démarrage'}" Style="{StaticResource TitreCarte}" />
                                     <ItemsControl ItemsSource="{Binding Services}" Focusable="False">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -256,6 +255,6 @@
                     </ScrollViewer>
                 </DockPanel>
             </TabItem>
-        </TabControl>
+        </app:OngletsReunis>
     </DockPanel>
 </UserControl>

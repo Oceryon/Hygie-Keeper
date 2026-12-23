@@ -25,6 +25,13 @@ public static class Habillage
     public static string GetNombre(DependencyObject o) => (string)o.GetValue(NombreProperty);
     public static void SetNombre(DependencyObject o, string valeur) => o.SetValue(NombreProperty, valeur);
 
+    /// <summary>La vue est l'une des parties d'une page réunie, qui porte déjà son titre. S'hérite.</summary>
+    public static readonly DependencyProperty DansPageProperty = DependencyProperty.RegisterAttached("DansPage", typeof(bool), typeof(Habillage),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetDansPage(DependencyObject o) => (bool)o.GetValue(DansPageProperty);
+    public static void SetDansPage(DependencyObject o, bool valeur) => o.SetValue(DansPageProperty, valeur);
+
     /// <summary>Texte montré tant que le champ, la liste ou le tableau est vide.</summary>
     public static readonly DependencyProperty InviteProperty =
         DependencyProperty.RegisterAttached("Invite", typeof(string), typeof(Habillage), new PropertyMetadata(""));

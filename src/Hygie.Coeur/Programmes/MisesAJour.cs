@@ -166,6 +166,43 @@ public static partial class MisesAJour
         return code == 0 ? true : (uint)code == AucunPaquet ? false : null;
     }
 
+    /// <summary>Tout ce qui est installé, avec l'identifiant qui permet de le remettre quand winget le connaît. Sans les morceaux de Windows.</summary>
+    public static async Task<IReadOnlyList<Sauvegarde.LogicielCarnet>> ListerInstallesAsync(CancellationToken jeton = default)
+    {
+        var (code, sortie) = await ExecuterAsync($"list {Commune}", jeton, lecture: true);
+        var liste = AnalyserInstalles(sortie);
+        return liste.Count > 0 ? liste : throw new InvalidOperationException($"winget n'a pas donné la liste des logiciels (code 0x{code:X8}) : {DerniereLigne(sortie)}");
+    }
+
+    /// <summary>Le tableau de « winget list » : la source est la dernière colonne, et manque sur les lignes que winget ne sait pas remettre.</summary>
+    internal static IReadOnlyList<Sauvegarde.LogicielCarnet> AnalyserInstalles(string sortie)
+    {
+        var lignes = Lignes(sortie);
+        int trait = lignes.FindIndex(l => Tirets().IsMatch(l));
+        if (trait < 1)
+            return [];
+        var debuts = Mot().Matches(lignes[trait - 1]).Select(m => m.Index).ToArray();
+        if (debuts.Length < 4)
+            return [];
+        return lignes.Skip(trait + 1).Where(l => l.Length > debuts[1]).Select(l =>
+            {
+                var (nom, id, version, source) = (Champ(l, debuts, 0), Champ(l, debuts, 1), Champ(l, debuts, 2), Champ(l, debuts, debuts.Length - 1));
+                bool connu = source is "winget" or "msstore" && Identifiant().IsMatch(id) && !id.EndsWith('…');
+                // Une application de Windows, ou livrée avec lui, qu'aucune source ne propose.
+                return !connu && !id.StartsWith(@"ARP\", StringComparison.OrdinalIgnoreCase) ? null : new Sauvegarde.LogicielCarnet(nom, connu ? id : "", version, connu ? source : "");
+            })
+            .OfType<Sauvegarde.LogicielCarnet>().Where(l => l.Nom.Length > 0).DistinctBy(l => l.Id.Length > 0 ? l.Id : l.Nom, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>Installe un logiciel qu'un carnet nomme, sans question.</summary>
+    public static async Task<ResultatMiseAJour> InstallerAsync(string id, string source, CancellationToken jeton = default)
+    {
+        if (source is not ("winget" or "msstore"))
+            throw new InvalidOperationException($"« {source} » n'est pas une source de winget.");
+        var (code, sortie) = await LancerAsync($"install --id \"{Verifie(id)}\" --exact --source {source} --silent --accept-package-agreements {Commune}", jeton);
+        return ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
+    }
+
     /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>
     public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
     {
@@ -264,10 +301,7 @@ public static partial class MisesAJour
     /// <summary>Lit tous les tableaux d'une sortie de « winget upgrade ».</summary>
     public static IReadOnlyList<MiseAJour> Analyser(string sortie)
     {
-        // La barre de progression se réécrit sur place par des retours chariot : seul le dernier état compte.
-        var lignes = sortie.Replace("\r\n", "\n").Split('\n')
-            .Select(l => l[(l.LastIndexOf('\r') + 1)..].TrimEnd())
-            .ToList();
+        var lignes = Lignes(sortie);
         var resultat = new List<MiseAJour>();
         for (int i = 1; i < lignes.Count; i++)
         {
@@ -294,6 +328,9 @@ public static partial class MisesAJour
         return resultat;
     }
 
+    /// <summary>La barre de progression se réécrit sur place par des retours chariot : seul le dernier état compte.</summary>
+    private static List<string> Lignes(string sortie) => sortie.Replace("\r\n", "\n").Split('\n').Select(l => l[(l.LastIndexOf('\r') + 1)..].TrimEnd()).ToList();
+
     private static string Champ(string ligne, int[] debuts, int colonne)
     {
         int debut = debuts[colonne];
@@ -308,7 +345,7 @@ public static partial class MisesAJour
             .Select(l => l[(l.LastIndexOf('\r') + 1)..].Trim())
             .LastOrDefault(l => l.Length > 1 && !l.All(c => "-\\|/█▒ ".Contains(c))) ?? "";
 
-    private static async Task<(int Code, string Sortie)> ExecuterAsync(string arguments, CancellationToken jeton, Action<int>? lance = null)
+    private static async Task<(int Code, string Sortie)> ExecuterAsync(string arguments, CancellationToken jeton, Action<int>? lance = null, bool lecture = false)
     {
         var info = new ProcessStartInfo(Executable(), arguments)
         {
@@ -324,7 +361,14 @@ public static partial class MisesAJour
         lance?.Invoke(processus.Id);
         var sortie = processus.StandardOutput.ReadToEndAsync(jeton);
         var erreurs = processus.StandardError.ReadToEndAsync(jeton);
-        await processus.WaitForExitAsync(jeton);
+        try { await processus.WaitForExitAsync(jeton); }
+        catch (OperationCanceledException) when (lecture)
+        {
+            // Une lecture abandonnée s'arrête ; une installation, jamais : elle laisserait un logiciel à moitié posé.
+            try { processus.Kill(true); }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { Systeme.Suivi.NoterErreur("winget", e); }
+            throw;
+        }
         var texte = await sortie + await erreurs;
         Systeme.Suivi.NoterDuree("winget", $"{arguments} : code 0x{processus.ExitCode:X8}, {DerniereLigne(texte)}", depart, 60);
         if (processus.ExitCode != 0)

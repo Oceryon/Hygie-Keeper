@@ -30,7 +30,7 @@ public static class LanceursDisparus
 {
     private const string Services = @"SYSTEM\CurrentControlSet\Services";
 
-    /// <param name="avecDemarrage">Vrai pour y mettre aussi les tâches du démarrage, que la page Démarrage montre déjà.</param>
+    /// <param name="avecDemarrage">Vrai pour y mettre aussi les tâches du démarrage, que l'onglet Démarrage de la page Programmes montre déjà.</param>
     public static IReadOnlyList<LanceurDisparu> Lister(bool avecDemarrage) =>
         [.. DesServices(Registry.LocalMachine), .. TachesPlanifiees.Disparues(avecDemarrage).Select(t => new LanceurDisparu(GenreLanceur.Tache, t.Cle, t.Nom, t.Executable!) { Tache = t })];
 

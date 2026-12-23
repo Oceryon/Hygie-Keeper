@@ -372,7 +372,7 @@ public sealed class SauvegardeTests : IDisposable
         Assert.Null(PassageSauvegarde.Annonce(r, arretee, Lundi));
         r.DernierRappel = null;
 
-        var absent = new IssueSauvegarde(null, "le disque E: n'est pas branché.");
+        var absent = new IssueSauvegarde(null, "le disque E: n'est pas branché.", Absent: true);
         Assert.Null(PassageSauvegarde.Annonce(r, absent, Lundi));
         r.Derniere = Lundi.AddDays(-9);
         Assert.Contains("9 jours", PassageSauvegarde.Annonce(r, absent, Lundi));

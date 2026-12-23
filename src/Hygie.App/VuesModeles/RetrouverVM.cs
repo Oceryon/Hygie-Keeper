@@ -165,8 +165,11 @@ public sealed class RetrouverVM : ObservableObject
     {
         if (Preferences.Lire().Sauvegarde is not { EstChoisie: true } reglage)
             return (null, "Aucune sauvegarde n'est réglée : commence par l'onglet « Copier ».");
-        if (Volumes.Retrouver(reglage.Volume) is not { } lecteur)
-            return (null, $"Branche {reglage.Description}, puis « Chercher ».");
+        // Le premier endroit absent, le second fait aussi bien l'affaire.
+        var presente = Preferences.Lire().Sauvegardes.Select(s => (Reglage: s, Lecteur: Volumes.Retrouver(s.Volume))).FirstOrDefault(s => s.Lecteur is not null);
+        if (presente.Lecteur is not { } lecteur)
+            return (null, $"{reglage.ARetablir}, puis « Chercher ».");
+        reglage = presente.Reglage;
         return (RetrouverSauvegarde.Chercher(ReglageSauvegarde.Racine(lecteur), reglage.Dossiers, cherche, jeton), "");
     }
 

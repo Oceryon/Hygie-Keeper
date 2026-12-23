@@ -36,7 +36,7 @@ public static class Installation
         cle.SetValue("DisplayVersion", Produit.Version);
         cle.SetValue("DisplayIcon", executable);
         cle.SetValue("Publisher", "Oceryon");
-        cle.SetValue("URLInfoAbout", "https://github.com/qmigl/hygie");
+        cle.SetValue("URLInfoAbout", "https://github.com/Oceryon/Hygie-Keeper");
         cle.SetValue("InstallLocation", dossier);
         cle.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
         cle.SetValue("UninstallString", $"\"{executable}\" {ArgumentDesinstaller}");
@@ -108,7 +108,7 @@ public static class Installation
         var protection = new GestionnaireProtection(GestionnaireProtection.FichierParDefaut);
         var dossiers = protection.Dossiers;
         return dossiers.Count == 0 ? protection.Avarie
-            : $"{Mots.Nombre(dossiers.Count, "dossier est encore protégé", "dossiers sont encore protégés")} par Hygie. Retire d'abord leur protection (page Dossiers protégés) :\n"
+            : $"{Mots.Nombre(dossiers.Count, "dossier est encore protégé", "dossiers sont encore protégés")} par Hygie. Retire d'abord leur protection (page Vie privée, onglet Dossiers protégés) :\n"
               + string.Join("\n", dossiers.Select(d => d.Chemin));
     }
 

@@ -29,7 +29,7 @@
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                         <Button Content="{Binding Libelle}" Style="{StaticResource BoutonPetit}" Command="{Binding AgirCommande}" Visibility="{Binding Libelle, Converter={StaticResource SiTexte}}" />
                         <Button Content="{Binding Reponse, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0" Command="{Binding EcarterCommande}" Visibility="{Binding PeutEcarter, Converter={StaticResource SiVrai}}"
-                                ToolTip="Ne plus le montrer ici ni sur l'Accueil" />
+                                ToolTip="{app:T 'Ne plus le montrer ici ni sur l\'Accueil'}" />
                     </StackPanel>
                     <StackPanel>
                         <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
@@ -59,45 +59,45 @@
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}"
-                        Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="Nécessaire pour corriger et renforcer, et pour lire tous les journaux" />
-                <Button DockPanel.Dock="Right" Content="Tout remontrer" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" Command="{Binding ReproposerCommande}"
-                        Visibility="{Binding ADesEcarts, Converter={StaticResource SiVrai}}" ToolTip="Oublie les réponses « Ignorer » et « Je connais »" />
-                <TextBlock Text="Sécurité" Style="{StaticResource TitrePage}" />
+                <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}"
+                        Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="{app:T 'Nécessaire pour corriger et renforcer, et pour lire tous les journaux'}" />
+                <Button DockPanel.Dock="Right" Content="{app:T 'Tout remontrer'}" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" Command="{Binding ReproposerCommande}"
+                        Visibility="{Binding ADesEcarts, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Oublie les réponses « Ignorer » et « Je connais »'}" />
+                <TextBlock Text="{app:T 'Sécurité'}" Style="{StaticResource TitrePage}" />
             </DockPanel>
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Les portes ouvertes de ce PC, et comment les fermer. Ton antivirus cherche les virus ; Hygie regarde ce qui les laisserait entrer." />
+                       Text="{app:T 'Les portes ouvertes de ce PC, et comment les fermer. Ton antivirus cherche les virus ; Hygie regarde ce qui les laisserait entrer.'}" />
             <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource Alerte}" Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Failles" app:Habillage.Nombre="{Binding Comptes[0]}">
+            <TabItem Header="{app:T 'Failles'}" app:Habillage.Nombre="{Binding Comptes[0]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <DockPanel Margin="0,0,0,12">
                             <Button DockPanel.Dock="Left" Content="{Binding TexteBouton}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72C;" Command="{Binding ChercherCommande}" />
-                            <CheckBox DockPanel.Dock="Right" Content="Chaque jour" Style="{StaticResource Interrupteur}" IsChecked="{Binding ChaqueJour}" VerticalAlignment="Center" Margin="16,0,0,0"
-                                      Visibility="{Binding BasePresente, Converter={StaticResource SiVrai}}" ToolTip="Hygie reprend les changements une fois par jour, environ 7 Mo, et te prévient si un de tes logiciels est touché" />
+                            <CheckBox DockPanel.Dock="Right" Content="{app:T 'Chaque jour'}" Style="{StaticResource Interrupteur}" IsChecked="{Binding ChaqueJour}" VerticalAlignment="Center" Margin="16,0,0,0"
+                                      Visibility="{Binding BasePresente, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Hygie reprend les changements une fois par jour, environ 7 Mo, et te prévient si un de tes logiciels est touché'}" />
                             <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
                         </DockPanel>
-                        <ProgressBar IsIndeterminate="True" Margin="0,0,0,12" Visibility="{Binding Occupe, Converter={StaticResource SiVrai}}" />
+                        <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{app:T 'Examen en cours'}" Margin="0,0,0,12" Visibility="{Binding Occupe, Converter={StaticResource SiVrai}}" />
 
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="0,0,0,12" Visibility="{Binding SansBase, Converter={StaticResource SiVrai}}">
                             <StackPanel>
-                                <TextBlock Text="Tes logiciels ont-ils des failles connues ?" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:T 'Tes logiciels ont-ils des failles connues ?'}" Style="{StaticResource TitreCarte}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}"
-                                           Text="Hygie prend la liste publique des failles (le NIST américain) et celle des failles que des attaquants utilisent vraiment (la CISA), puis les compare ici à ce qui est installé." />
+                                           Text="{app:T 'Hygie prend la liste publique des failles (le NIST américain) et celle des failles que des attaquants utilisent vraiment (la CISA), puis les compare ici à ce qui est installé.'}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource TexteDiscret}"
-                                           Text="Environ 120 Mo la première fois, 7 Mo par jour ensuite, et moins d'un mégaoctet gardé sur le disque. La liste est prise en entier : personne n'apprend quels logiciels tu as." />
+                                           Text="{app:T 'Environ 120 Mo la première fois, 7 Mo par jour ensuite, et moins d\'un mégaoctet gardé sur le disque. La liste est prise en entier : personne n\'apprend quels logiciels tu as.'}" />
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="0,0,0,12" Visibility="{Binding RienDeConnu, Converter={StaticResource SiVrai}}">
-                            <TextBlock Text="Aucune faille connue dans les logiciels que la base reconnaît." TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:T 'Aucune faille connue dans les logiciels que la base reconnaît.'}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </Border>
 
                         <Button Content="{Binding LibellePrets, Mode=OneWay}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE896;" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToutMettreAJourCommande}"
-                                Visibility="{Binding PlusieursPrets, Converter={StaticResource SiVrai}}" ToolTip="Les coche dans la page Mises à jour ; rien ne s'installe avant ton accord" />
+                                Visibility="{Binding PlusieursPrets, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Les coche dans la page Mises à jour ; rien ne s\'installe avant ton accord'}" />
 
                         <ItemsControl ItemsSource="{Binding Touches}" Focusable="False">
                             <ItemsControl.ItemTemplate>
@@ -115,8 +115,8 @@
                                                             <DataTemplate>
                                                                 <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,1,0,0" Padding="0,6">
                                                                     <DockPanel>
-                                                                        <Button DockPanel.Dock="Right" Content="Fiche" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OuvrirCommande}"
-                                                                                ToolTip="Ouvre sa fiche au NIST, en anglais, dans ton navigateur" AutomationProperties.Name="{Binding Id, Mode=OneWay}" />
+                                                                        <Button DockPanel.Dock="Right" Content="{app:T 'Fiche'}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OuvrirCommande}"
+                                                                                ToolTip="{app:T 'Ouvre sa fiche au NIST, en anglais, dans ton navigateur'}" AutomationProperties.Name="{Binding Id, Mode=OneWay}" />
                                                                         <StackPanel>
                                                                             <TextBlock Foreground="{DynamicResource Texte}" TextWrapping="Wrap">
                                                                                 <Run Text="{Binding Id, Mode=OneWay}" FontWeight="SemiBold" />
@@ -134,7 +134,7 @@
                                                 <WrapPanel>
                                                     <Button Content="{Binding Libelle, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="0,0,10,0" Command="{Binding AgirCommande}" />
                                                     <ToggleButton Content="{Binding LibelleDetail, Mode=OneWay}" Style="{StaticResource BoutonBascule}" Margin="0,0,10,0" IsChecked="{Binding EstOuvert}" />
-                                                    <Button Content="Ignorer" Style="{StaticResource BoutonPetit}" Command="{Binding EcarterCommande}" ToolTip="Accepte les failles connues aujourd'hui ; une nouvelle fera revenir ce logiciel" />
+                                                    <Button Content="{app:T 'Ignorer'}" Style="{StaticResource BoutonPetit}" Command="{Binding EcarterCommande}" ToolTip="{app:T 'Accepte les failles connues aujourd\'hui ; une nouvelle fera revenir ce logiciel'}" />
                                                 </WrapPanel>
                                             </StackPanel>
                                         </DockPanel>
@@ -144,7 +144,7 @@
                         </ItemsControl>
 
                         <StackPanel Visibility="{Binding ADesAbandonnes, Converter={StaticResource SiVrai}}">
-                            <TextBlock Text="Logiciels que leur éditeur ne corrige plus" Style="{StaticResource TitreSection}" Margin="0,10,0,8" />
+                            <TextBlock Text="{app:T 'Logiciels que leur éditeur ne corrige plus'}" Style="{StaticResource TitreSection}" Margin="0,10,0,8" />
                             <ItemsControl ItemsSource="{Binding Abandonnes}" ItemTemplate="{StaticResource ModelePoint}" Focusable="False" />
                         </StackPanel>
 
@@ -157,11 +157,11 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Protections" app:Habillage.Nombre="{Binding Comptes[1]}">
+            <TabItem Header="{app:T 'Protections'}" app:Habillage.Nombre="{Binding Comptes[1]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <DockPanel Margin="0,0,0,12">
-                            <Button DockPanel.Dock="Left" Content="Examiner de nouveau" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Command="{Binding ExaminerCommande}" />
+                            <Button DockPanel.Dock="Left" Content="{app:T 'Examiner de nouveau'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Command="{Binding ExaminerCommande}" />
                             <TextBlock Text="{Binding ResumeProtections, Mode=OneWay}" VerticalAlignment="Center" Margin="18,0,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Protections}" ItemTemplate="{StaticResource ModelePoint}" Focusable="False" />
@@ -169,19 +169,19 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Renforcer">
+            <TabItem Header="{app:T 'Renforcer'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TexteDiscret}"
-                                   Text="Des protections de Windows qu'il ne met pas en avant. Chacune se défait ici même ; dans la partie Windows, celles qui étaient déjà en place avant Hygie ne se retirent pas." />
+                                   Text="{app:T 'Des protections de Windows qu\'il ne met pas en avant. Chacune se défait ici même ; dans la partie Windows, celles qui étaient déjà en place avant Hygie ne se retirent pas.'}" />
                         <StackPanel Visibility="{Binding ADefender, Converter={StaticResource SiVrai}}">
-                            <TextBlock Text="Microsoft Defender" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
+                            <TextBlock Text="{app:T 'Microsoft Defender'}" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
                             <Border Style="{StaticResource Cadre}" Padding="14,4" Margin="0,0,0,16">
                                 <ItemsControl ItemsSource="{Binding Defender}" ItemTemplate="{StaticResource ModeleReglage}" Focusable="False" />
                             </Border>
                         </StackPanel>
                         <TextBlock Text="{Binding SansDefender, Mode=OneWay}" TextWrapping="Wrap" Margin="0,0,0,16" Foreground="{DynamicResource Texte}" Visibility="{Binding SansDefender, Converter={StaticResource SiTexte}}" />
-                        <TextBlock Text="Windows" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
+                        <TextBlock Text="{app:T 'Windows'}" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
                         <Border Style="{StaticResource Cadre}" Padding="14,4">
                             <ItemsControl ItemsSource="{Binding Reglages}" ItemTemplate="{StaticResource ModeleReglage}" Focusable="False" />
                         </Border>
@@ -189,40 +189,40 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Points faibles" app:Habillage.Nombre="{Binding Comptes[3]}">
+            <TabItem Header="{app:T 'Points faibles'}" app:Habillage.Nombre="{Binding Comptes[3]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TexteDiscret}"
-                                   Text="Ce qui tourne avec tous les droits, mais que n'importe quel programme peut remplacer : un virus entré sans droits les prendrait par là, sans que Windows ne demande rien." />
+                                   Text="{app:T 'Ce qui tourne avec tous les droits, mais que n\'importe quel programme peut remplacer : un virus entré sans droits les prendrait par là, sans que Windows ne demande rien.'}" />
                         <ItemsControl ItemsSource="{Binding Faibles}" ItemTemplate="{StaticResource ModelePoint}" Focusable="False" />
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Visibility="{Binding SansFaible, Converter={StaticResource SiVrai}}">
-                            <TextBlock Text="Rien de tel sur ce PC : services, tâches planifiées, dossiers de programmes et variables ont été regardés." TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:T 'Rien de tel sur ce PC : services, tâches planifiées, dossiers de programmes et variables ont été regardés.'}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="À reconnaître" app:Habillage.Nombre="{Binding Comptes[4]}">
+            <TabItem Header="{app:T 'À reconnaître'}" app:Habillage.Nombre="{Binding Comptes[4]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TexteDiscret}"
-                                   Text="Ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer : programmes sans signature, scripts, adresses détournées, certificats ajoutés. Le plus souvent, c'est toi ou un logiciel que tu as choisi : « Je connais » le range ; ce qui arrivera ensuite se montrera." />
-                        <ProgressBar IsIndeterminate="True" Margin="0,0,0,12" Visibility="{Binding ChercheInconnus, Converter={StaticResource SiVrai}}" />
-                        <Button Content="Je connais toute la liste" Style="{StaticResource BoutonBase}" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToutConnaitreCommande}"
-                                Visibility="{Binding PlusieursInconnus, Converter={StaticResource SiVrai}}" ToolTip="Sauf les lignes en alerte, qui demandent une réponse chacune" />
+                                   Text="{app:T 'Ce qui agit sans que tu le lances, et que Windows ne sait pas attribuer : programmes sans signature, scripts, adresses détournées, certificats ajoutés. Le plus souvent, c\'est toi ou un logiciel que tu as choisi : « Je connais » le range ; ce qui arrivera ensuite se montrera.'}" />
+                        <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{app:T 'Examen en cours'}" Margin="0,0,0,12" Visibility="{Binding ChercheInconnus, Converter={StaticResource SiVrai}}" />
+                        <Button Content="{app:T 'Je connais toute la liste'}" Style="{StaticResource BoutonBase}" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToutConnaitreCommande}"
+                                Visibility="{Binding PlusieursInconnus, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Sauf les lignes en alerte, qui demandent une réponse chacune'}" />
                         <ItemsControl ItemsSource="{Binding Inconnus}" ItemTemplate="{StaticResource ModelePoint}" Focusable="False" />
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Visibility="{Binding SansInconnu, Converter={StaticResource SiVrai}}">
-                            <TextBlock Text="Rien d'inconnu : démarrage, tâches, services, pilotes, réseau et autorités de confiance ont été regardés." TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:T 'Rien d\'inconnu : démarrage, tâches, services, pilotes, réseau et autorités de confiance ont été regardés.'}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Attaques">
+            <TabItem Header="{app:T 'Attaques'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource TexteDiscret}"
-                                   Text="Ce que Windows et Microsoft Defender ont arrêté depuis trois mois : virus, techniques d'exploitation, adresses dangereuses, pilotes refusés. La Supervision prévient sur le moment." />
+                                   Text="{app:T 'Ce que Windows et Microsoft Defender ont arrêté depuis trois mois : virus, techniques d\'exploitation, adresses dangereuses, pilotes refusés. La Supervision prévient sur le moment.'}" />
                         <ItemsControl ItemsSource="{Binding Attaques}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -239,28 +239,28 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Visibility="{Binding SansAttaque, Converter={StaticResource SiVrai}}">
-                            <TextBlock Text="Rien à signaler depuis trois mois." Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:T 'Rien à signaler depuis trois mois.'}" Foreground="{DynamicResource Texte}" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Réseau" app:Habillage.Nombre="{Binding Comptes[6]}">
+            <TabItem Header="{app:T 'Réseau'}" app:Habillage.Nombre="{Binding Comptes[6]}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Reseau}">
                     <StackPanel Margin="0,0,8,0">
                         <DockPanel Margin="0,0,0,10">
-                            <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                            <Button DockPanel.Dock="Left" Content="{app:T 'Relire'}" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
                             <Border />
                         </DockPanel>
-                        <TextBlock Text="Ce que ce PC ouvre au réseau" Style="{StaticResource TitreCarte}" Margin="2,0,0,6" />
+                        <TextBlock Text="{app:T 'Ce que ce PC ouvre au réseau'}" Style="{StaticResource TitreCarte}" Margin="2,0,0,6" />
                         <TextBlock Text="{Binding ResumePartages}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
-                        <Button Content="Fermer l'Assistance à distance" Style="{StaticResource BoutonBase}" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding FermerAssistanceCommande}"
+                        <Button Content="{app:T 'Fermer l\'Assistance à distance'}" Style="{StaticResource BoutonBase}" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding FermerAssistanceCommande}"
                                 Visibility="{Binding Assistance, Converter={StaticResource SiVrai}}" />
                         <ItemsControl ItemsSource="{Binding Partages}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource Cadre}" Padding="14,8" Margin="0,0,0,6">
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="Ne plus partager" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding Retirer}"
+                                            <Button DockPanel.Dock="Right" Content="{app:T 'Ne plus partager'}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding Retirer}"
                                                     AutomationProperties.Name="{Binding Nom, StringFormat=Ne plus partager {0}}" />
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                             <StackPanel>
@@ -272,23 +272,23 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="Réseaux Wi-Fi mémorisés" Style="{StaticResource TitreCarte}" Margin="2,14,0,6" />
+                        <TextBlock Text="{app:T 'Réseaux Wi-Fi mémorisés'}" Style="{StaticResource TitreCarte}" Margin="2,14,0,6" />
                         <TextBlock Text="{Binding ResumeWiFi}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
-                        <DataGrid app:Tri.Cle="wifi" ItemsSource="{Binding Reseaux}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun réseau Wi-Fi mémorisé." RowHeight="NaN" MinRowHeight="34" MaxHeight="460">
+                        <DataGrid app:Tri.Cle="wifi" AutomationProperties.Name="{app:T 'Réseaux Wi-Fi mémorisés'}" ItemsSource="{Binding Reseaux}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucun réseau Wi-Fi mémorisé.'}" RowHeight="NaN" MinRowHeight="34" MaxHeight="460">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Réseau" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Sécurité" Binding="{Binding Securite, Mode=OneWay}" Width="135" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Connexion" Binding="{Binding Connexion, Mode=OneWay}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Dernière fois" Binding="{Binding DernierAcces, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="100" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Avis" Binding="{Binding Avis, Mode=OneWay}" Width="2.2*" ElementStyle="{StaticResource CelluleLongue}" />
+                                <DataGridTextColumn Header="{app:T 'Réseau'}" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Sécurité'}" Binding="{Binding Securite, Mode=OneWay}" Width="135" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Connexion'}" Binding="{Binding Connexion, Mode=OneWay}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Dernière fois'}" Binding="{Binding DernierAcces, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="100" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Avis'}" Binding="{Binding Avis, Mode=OneWay}" Width="2.2*" ElementStyle="{StaticResource CelluleLongue}" />
                                 <DataGridTemplateColumn Width="200" MinWidth="200">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
-                                                <Button Content="À la demande" Style="{StaticResource BoutonPetit}" Command="{Binding ALaDemande}" Margin="0,0,6,0"
-                                                        Visibility="{Binding Automatique, Converter={StaticResource SiVrai}}" ToolTip="Le PC ne s'y connecte plus seul ; le réseau reste mémorisé"
+                                                <Button Content="{app:T 'À la demande'}" Style="{StaticResource BoutonPetit}" Command="{Binding ALaDemande}" Margin="0,0,6,0"
+                                                        Visibility="{Binding Automatique, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Le PC ne s\'y connecte plus seul ; le réseau reste mémorisé'}"
                                                         AutomationProperties.Name="{Binding Nom, StringFormat=Connexion à la demande pour {0}}" />
-                                                <Button Content="Oublier" Style="{StaticResource BoutonPetit}" Command="{Binding Oublier}"
+                                                <Button Content="{app:T 'Oublier'}" Style="{StaticResource BoutonPetit}" Command="{Binding Oublier}"
                                                         AutomationProperties.Name="{Binding Nom, StringFormat=Oublier le réseau {0}}" />
                                             </StackPanel>
                                         </DataTemplate>

@@ -10,9 +10,14 @@ namespace Hygie.Coeur.Sauvegarde;
 /// <param name="Disque">Numéro du disque physique ; nul si Windows ne le dit pas.</param>
 public sealed record Lecteur(string Racine, string Nom, string Volume, long Libre, long Total, bool Externe, int? Disque)
 {
+    public bool EstReseau => Volumes.EstReseau(Volume);
+
     public string Lettre => Racine[..2];
 
-    public override string ToString() => $"{Lettre} {Nom}".TrimEnd() + $", {FormatTaille.Texte(Libre)} libres sur {FormatTaille.Texte(Total)}" + (Externe ? " (disque externe)" : "");
+    /// <summary>Pour dire lequel brancher : « le disque E: Sauvegarde ».</summary>
+    public string Description => EstReseau ? $"le dossier {Racine}" : $"le disque {Lettre} {Nom}".TrimEnd();
+
+    public override string ToString() => EstReseau ? $"{Racine} (réseau)" : $"{Lettre} {Nom}".TrimEnd() + $", {FormatTaille.Texte(Libre)} libres sur {FormatTaille.Texte(Total)}" + (Externe ? " (disque externe)" : "");
 }
 
 /// <summary>
@@ -38,8 +43,62 @@ public static class Volumes
         return lecteurs;
     }
 
-    /// <summary>La racine où ce volume est branché en ce moment ; nulle s'il est absent.</summary>
-    public static string? Retrouver(string volume) => Lister().FirstOrDefault(l => string.Equals(l.Volume, volume, StringComparison.OrdinalIgnoreCase))?.Racine;
+    /// <summary>« \\serveur\partage », et non « \\?\Volume{…}\ ».</summary>
+    public static bool EstReseau(string volume) => volume.StartsWith(@"\\", StringComparison.Ordinal) && !volume.StartsWith(@"\\?\", StringComparison.Ordinal);
+
+    public static Lecteur Reseau(string dossier) => new(dossier, "", dossier, 0, 0, false, null);
+
+    /// <summary>
+    /// Le chemin réseau d'un dossier choisi, même sous une lettre (« Z:\Photos ») : la lettre est à la session, pas au PC, et
+    /// Hygie en administrateur ne la voit pas. Nul si ce dossier n'est pas sur le réseau.
+    /// </summary>
+    public static string? CheminReseau(string dossier)
+    {
+        if (EstReseau(dossier))
+            return Path.TrimEndingDirectorySeparator(dossier);
+        if (dossier is not [_, ':', ..])
+            return null;
+        int taille = 1024;
+        var nom = new StringBuilder(taille);
+        return WNetGetConnection(dossier[..2], nom, ref taille) == 0 ? Path.TrimEndingDirectorySeparator(nom + dossier[2..]) : null;
+    }
+
+    /// <summary>Un serveur éteint ne répond pas « non », il ne répond pas : on n'attend pas la minute que Windows lui laisse.</summary>
+    private static bool Repond(string dossier)
+    {
+        var question = Task.Run(() => Directory.Exists(dossier));
+        return question.Wait(TimeSpan.FromSeconds(10)) && question.Result;
+    }
+
+    /// <summary>Branché, mais Windows ne sait pas l'ouvrir : un disque BitLocker dont le mot de passe n'a pas été donné.</summary>
+    public static bool EstVerrouille(string volume) => !EstReseau(volume) && DriveInfo.GetDrives().Any(d =>
+        d.DriveType is DriveType.Fixed or DriveType.Removable && !d.IsReady && string.Equals(Identifiant(d.Name), volume, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Vrai si BitLocker protège ce lecteur, faux sinon ; nul si Windows ne le dit pas. Se lit sans droits.</summary>
+    public static bool? EstChiffre(string racine)
+    {
+        try
+        {
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
+            object? etat = shell.NameSpace(racine).Self.ExtendedProperty("System.Volume.BitLockerProtection");
+            // 1 chiffré, 3 en train de l'être, 5 protection suspendue, 6 verrouillé.
+            return etat is null ? null : Convert.ToInt32(etat, System.Globalization.CultureInfo.InvariantCulture) is 1 or 3 or 5 or 6;
+        }
+        catch (Exception e) when (ErreurWindows.Est(e)) { return null; }
+    }
+
+    /// <summary>Windows Famille ouvre un disque BitLocker, mais ne sait pas en faire un.</summary>
+    public static bool SaitChiffrer()
+    {
+        using var cle = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+        return cle?.GetValue("EditionID") is string edition && !edition.StartsWith("Core", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Place libre à cet endroit, partage réseau compris ; nulle si Windows ne le dit pas.</summary>
+    public static long? Libre(string dossier) => GetDiskFreeSpaceEx(Chemins.Prefixe(dossier), out long libre, out _, out _) ? libre : null;
+
+    /// <summary>La racine où ce volume est branché en ce moment, ou le dossier du réseau s'il répond ; nulle s'il est absent.</summary>
+    public static string? Retrouver(string volume) => EstReseau(volume) ? (Repond(volume) ? volume : null) : Lister().FirstOrDefault(l => string.Equals(l.Volume, volume, StringComparison.OrdinalIgnoreCase))?.Racine;
 
     /// <summary>« \\?\Volume{…}\ » pour « D:\ ».</summary>
     public static string? Identifiant(string racine)
@@ -82,6 +141,12 @@ public static class Volumes
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "GetVolumeNameForVolumeMountPointW")]
     private static extern bool GetVolumeNameForVolumeMountPoint(string point, StringBuilder nom, int taille);
+
+    [DllImport("mpr.dll", CharSet = CharSet.Unicode, EntryPoint = "WNetGetConnectionW")]
+    private static extern int WNetGetConnection(string lettre, StringBuilder nom, ref int taille);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "GetDiskFreeSpaceExW")]
+    private static extern bool GetDiskFreeSpaceEx(string dossier, out long libre, out long total, out long libreEnTout);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateFileW")]
     private static extern SafeFileHandle CreateFile(string nom, uint acces, uint partage, IntPtr securite, uint creation, uint options, IntPtr modele);

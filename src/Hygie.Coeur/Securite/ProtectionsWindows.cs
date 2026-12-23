@@ -217,10 +217,8 @@ public static class ProtectionsWindows
 
     private static PointSecurite Chiffrement()
     {
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
         var lecteur = Path.GetPathRoot(Environment.SystemDirectory)!;
-        object? etat = shell.NameSpace(lecteur).Self.ExtendedProperty("System.Volume.BitLockerProtection");
-        return etat is not null && Convert.ToInt32(etat, CultureInfo.InvariantCulture) is 1 or 3 or 5
+        return Sauvegarde.Volumes.EstChiffre(lecteur) == true
             ? new("Chiffrement du disque", Niveau.Bon, $"{lecteur[..2]} est chiffré. Garde sa clé de récupération ailleurs que sur ce PC.")
             : new("Chiffrement du disque", Niveau.Information, $"{lecteur[..2]} n'est pas chiffré : qui emporte le PC ou son disque lit tout. Utile d'abord sur un portable ; la clé de récupération se garde ailleurs.",
                 "ms-settings:deviceencryption", "Voir dans Windows");

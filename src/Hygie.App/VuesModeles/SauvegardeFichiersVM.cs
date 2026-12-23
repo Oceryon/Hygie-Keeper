@@ -13,7 +13,9 @@ public sealed record ChoixDuree(string Nom, int Valeur);
 /// <param name="Existante">Le lecteur porte déjà une sauvegarde Hygie de ce PC.</param>
 public sealed record LecteurSauvegardeVM(Lecteur Lecteur, bool Existante)
 {
-    public string Texte => Lecteur + (Existante ? " - sauvegarde déjà là" : "");
+    public static LecteurSauvegardeVM Aucun { get; } = new(new("", "", "", 0, 0, false, null), false);
+
+    public string Texte => this == Aucun ? "Aucun" : Lecteur + (Existante ? " - sauvegarde déjà là" : "");
 }
 
 /// <summary>
@@ -23,7 +25,11 @@ public sealed record LecteurSauvegardeVM(Lecteur Lecteur, bool Existante)
 public sealed class SauvegardeFichiersVM : Section
 {
     private ReglageSauvegarde? _reglage;
+    private ReglageSauvegarde? _reglageSecond;
     private LecteurSauvegardeVM? _lecteur;
+    private LecteurSauvegardeVM _second = LecteurSauvegardeVM.Aucun;
+    private readonly HashSet<string> _reseauxPresents = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _reseauxAjoutes = new(StringComparer.OrdinalIgnoreCase);
     private ChoixDuree _rythme;
     private ChoixDuree _duree;
     private bool _modifie;
@@ -35,17 +41,24 @@ public sealed class SauvegardeFichiersVM : Section
 
     public override string Titre => "Sauvegarde";
     public override string Icone => "\uE8F1";
-    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "PC neuf"];
+
+    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletPcNeuf = 3;
 
     public RetrouverVM Retrouver { get; } = new();
+    public EssaiVM Essai { get; } = new();
+    public PcNeufVM PcNeuf { get; } = new();
 
     public ObservableCollection<LecteurSauvegardeVM> Lecteurs { get; } = [];
+    public ObservableCollection<LecteurSauvegardeVM> Seconds { get; } = [];
     public ObservableCollection<string> Dossiers { get; } = [];
 
     public IReadOnlyList<ChoixDuree> Rythmes { get; } = [new("Toutes les heures", 1), new("Chaque jour", 24), new("Chaque semaine", 168)];
     public IReadOnlyList<ChoixDuree> Durees { get; } = [new("une semaine", 7), new("un mois", 30), new("trois mois", 90), new("un an", 365)];
 
     public ICommand ActualiserCommande { get; }
+    public ICommand ReseauCommande { get; }
+    public ICommand ChiffrerCommande { get; }
     public ICommand AjouterDossierCommande { get; }
     public ICommand RetirerDossierCommande { get; }
     public ICommand EnregistrerCommande { get; }
@@ -61,13 +74,15 @@ public sealed class SauvegardeFichiersVM : Section
         _rythme = Rythmes[1];
         _duree = Durees[1];
         ActualiserCommande = new Commande(Charger, () => !EnCours);
+        ReseauCommande = new Commande(ChoisirReseau, () => !EnCours);
+        ChiffrerCommande = new Commande(() => Lancement.Ouvrir(OutilsWindows.Chemin("control.exe"), "/name Microsoft.BitLockerDriveEncryption"));
         AjouterDossierCommande = new Commande(AjouterDossier, () => !EnCours);
         RetirerDossierCommande = new Commande(d => { Dossiers.Remove((string)d!); Toucher(); }, () => !EnCours);
         EnregistrerCommande = new CommandeAsynchrone(EnregistrerAsync, () => !EnCours && (_modifie || !EstChoisie) && Refus is null);
-        SauvegarderCommande = new CommandeAsynchrone(SauvegarderAsync, () => !EnCours && EstChoisie && !_modifie && Branche);
+        SauvegarderCommande = new CommandeAsynchrone(SauvegarderAsync, () => !EnCours && EstChoisie && !_modifie && Presents.Any());
         ArreterCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
         OuvrirCommande = new Commande(Ouvrir, () => EstChoisie && Branche);
-        ControlerCommande = new CommandeAsynchrone(ControlerAsync, () => !EnCours && Branche && _reglage?.Derniere is not null);
+        ControlerCommande = new CommandeAsynchrone(ControlerAsync, () => !EnCours && Presents.Any(r => r.Derniere is not null));
         PauseCommande = new Commande(BasculerPause, () => !EnCours && EstChoisie);
         AbandonnerCommande = new Commande(Abandonner, () => !EnCours && EstChoisie);
         Dossiers.CollectionChanged += (_, _) => Signaler(nameof(Avertissement), nameof(Refus), nameof(SansDossier));
@@ -78,8 +93,17 @@ public sealed class SauvegardeFichiersVM : Section
         // Une copie en cours tient ces champs à jour elle-même.
         if (!EnCours)
             Charger();
-        if (Onglet == 1)
+        OuvrirOnglet();
+    }
+
+    private void OuvrirOnglet()
+    {
+        if (Onglet == OngletRetrouver)
             Retrouver.Ouvrir();
+        else if (Onglet == OngletEssayer)
+            Essai.Relire();
+        else if (Onglet == OngletPcNeuf)
+            PcNeuf.Ouvrir();
     }
 
     public override void Desactiver() => Retrouver.Fermer();
@@ -90,8 +114,7 @@ public sealed class SauvegardeFichiersVM : Section
         set
         {
             base.Onglet = value;
-            if (value == 1)
-                Retrouver.Ouvrir();
+            OuvrirOnglet();
         }
     }
 
@@ -108,7 +131,12 @@ public sealed class SauvegardeFichiersVM : Section
     public string Pause => EstActive ? "Mettre en pause" : "Reprendre";
 
     /// <summary>Le disque de la sauvegarde enregistrée est branché.</summary>
-    public bool Branche => _reglage is { } r && Lecteurs.Any(l => l.Lecteur.Volume == r.Volume);
+    public bool Branche => _reglage is { } r && EstPresent(r);
+
+    private bool EstPresent(ReglageSauvegarde r) => r.EstReseau ? _reseauxPresents.Contains(r.Volume) : Lecteurs.Any(l => l.Lecteur.Volume == r.Volume);
+
+    /// <summary>Les sauvegardes réglées dont l'endroit répond en ce moment.</summary>
+    private IEnumerable<ReglageSauvegarde> Presents => new[] { _reglage, _reglageSecond }.OfType<ReglageSauvegarde>().Where(EstPresent);
 
     public bool SansDossier => Dossiers.Count == 0;
 
@@ -125,10 +153,37 @@ public sealed class SauvegardeFichiersVM : Section
         {
             if (Changer(ref _lecteur, value))
             {
+                RemplirSeconds();
                 Toucher();
-                Signaler(nameof(Avertissement), nameof(Refus));
+                Signaler(nameof(Avertissement), nameof(Refus), nameof(Chiffrement), nameof(AChiffrer));
             }
         }
+    }
+
+    /// <summary>Où faire une copie de plus ; <see cref="LecteurSauvegardeVM.Aucun"/> si un endroit suffit.</summary>
+    public LecteurSauvegardeVM? Second
+    {
+        get => _second;
+        set
+        {
+            // La liste se vide avant de se remplir : ce n'est pas un choix.
+            if (value is not null && Changer(ref _second, value))
+            {
+                Toucher();
+                Signaler(nameof(Refus));
+            }
+        }
+    }
+
+    private void RemplirSeconds()
+    {
+        var garde = _second;
+        Seconds.Clear();
+        Seconds.Add(LecteurSauvegardeVM.Aucun);
+        foreach (var l in Lecteurs.Where(l => l != _lecteur))
+            Seconds.Add(l);
+        _second = Seconds.FirstOrDefault(l => l.Lecteur.Volume == garde.Lecteur.Volume) ?? LecteurSauvegardeVM.Aucun;
+        Signaler(nameof(Second));
     }
 
     public ChoixDuree Rythme
@@ -170,8 +225,13 @@ public sealed class SauvegardeFichiersVM : Section
     /// <summary>Ce que dit la carte du haut : où en est la sauvegarde enregistrée.</summary>
     public string Etat => _reglage is not { EstChoisie: true } r ? ""
         : !r.Active ? "En pause : rien n'est copié jusqu'à « Reprendre »."
-        : r.Derniere is not { } d ? (Branche ? "Pas encore faite." : $"Pas encore faite : branche {r.Description}.")
-        : $"Dernière sauvegarde le {d:dd/MM/yyyy à HH:mm}." + (Branche ? "" : $" {r.Description} n'est pas branché : la copie reprendra dans l'heure qui suit son branchement.");
+        : r.Derniere is not { } d ? (Branche ? "Pas encore faite." : $"Pas encore faite. {r.Absence[..1].ToUpper()}{r.Absence[1..]}")
+        : $"Dernière sauvegarde le {d:dd/MM/yyyy à HH:mm}." + (Branche ? "" : $" {r.Absence[..1].ToUpper()}{r.Absence[1..]} La copie reprendra dans l'heure qui suit son retour.");
+
+    /// <summary>La même chose pour le second endroit, en une ligne.</summary>
+    public string EtatSecond => _reglageSecond is not { } r ? ""
+        : $"Second endroit, {r.Description} : " + (r.Derniere is { } d ? $"dernière copie le {d:dd/MM/yyyy à HH:mm}" : "pas encore faite") + (EstPresent(r) ? "." : r.EstReseau ? ", il ne répond pas en ce moment." : ", pas branché en ce moment.")
+            + (r.ControleMauvais ? $" Contrôle du {r.BilanControle}" : "");
 
     public string DernierBilan => _reglage?.DernierBilan ?? "";
 
@@ -194,7 +254,41 @@ public sealed class SauvegardeFichiersVM : Section
         }
     }
 
-    public string? Refus => _lecteur is { } l ? CopieSauvegarde.Refus(Dossiers.ToList(), ReglageSauvegarde.Racine(l.Lecteur.Racine)) : null;
+    public string? Refus => new[] { _lecteur, _second == LecteurSauvegardeVM.Aucun ? null : _second }.OfType<LecteurSauvegardeVM>()
+        .Select(l => CopieSauvegarde.Refus(Dossiers.ToList(), ReglageSauvegarde.Racine(l.Lecteur.Racine))).FirstOrDefault(r => r is not null);
+
+    private readonly Dictionary<string, bool?> _chiffres = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Qui trouve le disque lit-il tout ? Le chiffrement est l'affaire de Windows : il s'ouvre partout avec son mot de passe,
+    /// même sans Hygie, le jour où il ne reste que ce disque.
+    /// </summary>
+    public string Chiffrement
+    {
+        get
+        {
+            if (_lecteur is not { } l)
+                return "";
+            if (l.Lecteur.EstReseau)
+                return "Dossier du réseau : quiconque a accès à ce partage lit la copie. Le chiffrer se règle sur l'appareil qui l'héberge.";
+            return EstChiffre(l.Lecteur) switch
+            {
+                true => "Disque chiffré par BitLocker : perdu ou volé, il ne se lit pas sans son mot de passe. Garde sa clé de récupération ailleurs que sur ce PC.",
+                false when Volumes.SaitChiffrer() => "Disque pas chiffré : qui l'emporte lit tes fichiers. Windows sait le protéger par un mot de passe, et tout PC sous Windows saura l'ouvrir.",
+                false => "Disque pas chiffré : qui l'emporte lit tes fichiers. Windows Famille ne sait pas chiffrer un disque externe ; VeraCrypt, gratuit, le fait.",
+                null => "",
+            };
+        }
+    }
+
+    public bool AChiffrer => _lecteur is { Lecteur.EstReseau: false } l && EstChiffre(l.Lecteur) == false && Volumes.SaitChiffrer();
+
+    private bool? EstChiffre(Lecteur lecteur)
+    {
+        if (!_chiffres.TryGetValue(lecteur.Volume, out var chiffre))
+            _chiffres[lecteur.Volume] = chiffre = Demonstration.Active ? true : Volumes.EstChiffre(lecteur.Racine);
+        return chiffre;
+    }
 
     private readonly Dictionary<string, int?> _disques = new(StringComparer.OrdinalIgnoreCase);
 
@@ -216,11 +310,15 @@ public sealed class SauvegardeFichiersVM : Section
     /// <summary>Relit le réglage et les lecteurs, et oublie ce qui n'avait pas été enregistré.</summary>
     private void Charger()
     {
-        _reglage = Preferences.Lire().Sauvegarde;
+        var preferences = Preferences.Lire();
+        (_reglage, _reglageSecond) = (preferences.Sauvegarde, preferences.SecondeSauvegarde);
         _disques.Clear();
+        _chiffres.Clear();
         Lecteurs.Clear();
         foreach (var l in Demonstration.Active ? Demonstration.Lecteurs() : Volumes.Lister())
             Lecteurs.Add(new(l, !Demonstration.Active && Directory.Exists(ReglageSauvegarde.Racine(l.Racine))));
+        foreach (var dossier in preferences.Sauvegardes.Where(s => s.EstReseau).Select(s => s.Volume).Concat(_reseauxAjoutes).Distinct(StringComparer.OrdinalIgnoreCase))
+            Lecteurs.Add(new(Volumes.Reseau(dossier), false));
         Dossiers.Clear();
         foreach (var d in _reglage is { Dossiers.Count: > 0 } r ? r.Dossiers : Demonstration.Active ? Demonstration.DossiersPersonnels() : ReglageSauvegarde.DossiersDOrigine())
             Dossiers.Add(d);
@@ -231,10 +329,53 @@ public sealed class SauvegardeFichiersVM : Section
         _lecteur = Lecteurs.FirstOrDefault(l => l.Lecteur.Volume == _reglage?.Volume)
             ?? (_reglage is null ? Lecteurs.FirstOrDefault(l => l.Existante) ?? Lecteurs.FirstOrDefault(l => l.Lecteur.Externe)
                 ?? Lecteurs.FirstOrDefault(l => !string.Equals(l.Lecteur.Racine, systeme, StringComparison.OrdinalIgnoreCase)) : null);
+        _second = Lecteurs.FirstOrDefault(l => l.Lecteur.Volume == _reglageSecond?.Volume) ?? LecteurSauvegardeVM.Aucun;
+        // Réglé, mais débranché : le garder dans la liste, sinon « Enregistrer » l'oublierait.
+        if (_reglageSecond is { } second && _second == LecteurSauvegardeVM.Aucun)
+            Lecteurs.Add(_second = new(new(@"?:\", second.Description, second.Volume, 0, 0, false, null), false));
+        RemplirSeconds();
         _modifie = false;
-        Signaler(nameof(Lecteur), nameof(Rythme), nameof(Duree), nameof(EstChoisie), nameof(PasChoisie), nameof(EstActive), nameof(Pause), nameof(Branche),
+        _ = SonderReseauxAsync(preferences);
+        Signaler(nameof(EtatSecond), nameof(Chiffrement), nameof(AChiffrer), nameof(Lecteur), nameof(Rythme), nameof(Duree), nameof(EstChoisie), nameof(PasChoisie), nameof(EstActive), nameof(Pause), nameof(Branche),
             nameof(Etat), nameof(DernierBilan), nameof(BilanControle), nameof(ControleMauvais), nameof(Destination), nameof(BoutonEnregistrer), nameof(Avertissement), nameof(Refus), nameof(SansDossier), nameof(Conseil));
         CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>Un serveur éteint met des secondes à ne pas répondre : la page n'attend pas.</summary>
+    private async Task SonderReseauxAsync(Preferences preferences)
+    {
+        foreach (var volume in preferences.Sauvegardes.Where(s => s.EstReseau).Select(s => s.Volume))
+            if (await Task.Run(() => Volumes.Retrouver(volume)) is not null ? _reseauxPresents.Add(volume) : _reseauxPresents.Remove(volume))
+            {
+                Signaler(nameof(Branche), nameof(Etat), nameof(EtatSecond));
+                CommandManager.InvalidateRequerySuggested();
+            }
+    }
+
+    private void ChoisirReseau()
+    {
+        var dialogue = new OpenFolderDialog { Title = "Dossier du réseau où copier" };
+        if (dialogue.ShowDialog() != true)
+            return;
+        if (Volumes.CheminReseau(dialogue.FolderName) is not { } dossier)
+        {
+            Message = $"{dialogue.FolderName} est sur un disque de ce PC : choisis ce disque dans la liste.";
+            return;
+        }
+        Message = "";
+        _reseauxAjoutes.Add(dossier);
+        _reseauxPresents.Add(dossier);
+        var ajoute = Lecteurs.FirstOrDefault(l => l.Lecteur.Volume.Equals(dossier, StringComparison.OrdinalIgnoreCase));
+        if (ajoute is null)
+            Lecteurs.Add(ajoute = new(Volumes.Reseau(dossier), false));
+        // Le premier endroit déjà choisi, c'est du second qu'il s'agit.
+        if (Lecteur is null || Lecteur == ajoute)
+            Lecteur = ajoute;
+        else
+        {
+            RemplirSeconds();
+            Second = ajoute;
+        }
     }
 
     private void AjouterDossier()
@@ -263,29 +404,31 @@ public sealed class SauvegardeFichiersVM : Section
             Message = _lecteur is null ? "Choisis d'abord le disque où copier." : "Ajoute au moins un dossier.";
             return;
         }
-        bool premiere = !EstChoisie || _reglage!.Volume != l.Lecteur.Volume;
-        var reglage = new ReglageSauvegarde
+        var second = _second == LecteurSauvegardeVM.Aucun ? null : _second.Lecteur;
+        bool premiere = false;
+        var active = _reglage?.Active ?? true;
+        Preferences.Modifier(p =>
         {
-            Dossiers = Dossiers.ToList(),
-            Volume = l.Lecteur.Volume,
-            Description = $"le disque {l.Lecteur.Lettre} {l.Lecteur.Nom}".TrimEnd(),
-            Heures = _rythme.Valeur,
-            JoursVersions = _duree.Valeur,
-            Active = _reglage?.Active ?? true,
-            Derniere = premiere ? null : _reglage!.Derniere,
-            DernierBilan = premiere ? "" : _reglage!.DernierBilan,
-            Incomplete = !premiere && _reglage!.Incomplete,
-            Choisie = premiere ? DateTime.Now : _reglage!.Choisie,
-            DernierRappel = premiere ? null : _reglage!.DernierRappel,
-            DernierControle = premiere ? null : _reglage!.DernierControle,
-            BilanControle = premiere ? "" : _reglage!.BilanControle,
-            ControleMauvais = !premiere && _reglage!.ControleMauvais,
-        };
-        Preferences.Modifier(p => p.Sauvegarde = reglage);
+            // Relu ici : la tâche planifiée a pu noter une copie depuis l'ouverture de la page. Un endroit qui passe de second à premier garde son passé.
+            var avant = p.Sauvegardes.ToList();
+            p.Sauvegarde = Regler(l.Lecteur);
+            p.SecondeSauvegarde = second is null ? null : Regler(second);
+
+            ReglageSauvegarde Regler(Lecteur vers)
+            {
+                var r = avant.FirstOrDefault(a => a.Volume.Equals(vers.Volume, StringComparison.OrdinalIgnoreCase));
+                premiere |= r is null;
+                r ??= new() { Volume = vers.Volume, Choisie = DateTime.Now };
+                if (vers.Racine != @"?:\")
+                    r.Description = vers.Description;
+                (r.Dossiers, r.Heures, r.JoursVersions, r.Active) = (Dossiers.ToList(), _rythme.Valeur, _duree.Valeur, active);
+                return r;
+            }
+        });
         var refus = Planifier();
         Message = refus;
         Charger();
-        if (!premiere || !Branche)
+        if (!premiere || !Presents.Any())
             return;
         await SauvegarderAsync();
         // Le bilan de la première copie ne doit pas faire oublier que la suivante ne viendra pas seule.
@@ -332,8 +475,16 @@ public sealed class SauvegardeFichiersVM : Section
         try
         {
             var jeton = _annulation.Token;
-            var issue = await Task.Run(() => PassageSauvegarde.Passer(reglage, DateTime.Now, avance, jeton));
-            Message = issue.Bilan?.Texte ?? $"Pas de sauvegarde : {issue.Raison}";
+            var bilans = new List<string>();
+            var presents = Presents.ToList();
+            foreach (var vers in presents.Count > 0 ? presents : [reglage])
+            {
+                var issue = await Task.Run(() => PassageSauvegarde.Passer(vers, DateTime.Now, avance, jeton));
+                bilans.Add((presents.Count > 1 ? $"Vers {vers.Description} : " : "") + (issue.Bilan?.Texte ?? $"Pas de sauvegarde : {issue.Raison}"));
+                if (jeton.IsCancellationRequested)
+                    break;
+            }
+            Message = string.Join(" ", bilans);
         }
         finally
         {
@@ -371,8 +522,16 @@ public sealed class SauvegardeFichiersVM : Section
         try
         {
             var jeton = _annulation.Token;
-            var (bilan, raison) = await Task.Run(() => PassageSauvegarde.Controler(reglage, DateTime.Now, OctetsRelus, avance, jeton));
-            Message = bilan?.Texte ?? $"Pas de contrôle : {raison}";
+            var bilans = new List<string>();
+            var presents = Presents.Where(r => r.Derniere is not null).ToList();
+            foreach (var vers in presents.Count > 0 ? presents : [reglage])
+            {
+                var (bilan, raison) = await Task.Run(() => PassageSauvegarde.Controler(vers, DateTime.Now, OctetsRelus, avance, jeton));
+                bilans.Add((presents.Count > 1 ? $"Sur {vers.Description} : " : "") + (bilan?.Texte ?? $"Pas de contrôle : {raison}"));
+                if (jeton.IsCancellationRequested)
+                    break;
+            }
+            Message = string.Join(" ", bilans);
         }
         finally
         {
@@ -394,7 +553,8 @@ public sealed class SauvegardeFichiersVM : Section
 
     private void BasculerPause()
     {
-        Preferences.Modifier(p => { if (p.Sauvegarde is { } s) s.Active = !s.Active; });
+        bool active = !EstActive;
+        Preferences.Modifier(p => { foreach (var s in p.Sauvegardes) s.Active = active; });
         Charger();
     }
 
@@ -404,7 +564,7 @@ public sealed class SauvegardeFichiersVM : Section
         if (MessageBox.Show("Ne plus sauvegarder ?\n\nLa tâche planifiée est retirée. Les fichiers déjà copiés restent sur le disque de sauvegarde : Hygie n'y touche pas.",
                 "Sauvegarde", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
-        Preferences.Modifier(p => p.Sauvegarde = null);
+        Preferences.Modifier(p => (p.Sauvegarde, p.SecondeSauvegarde) = (null, null));
         if (!Demonstration.Active && !Produit.DonneesDEssai)
             try { PassageSauvegarde.Deplanifier(); }
             // Sans réglage, la tâche restée là passe et ne fait rien.

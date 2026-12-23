@@ -9,6 +9,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class ElementSuggestionVM : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private bool _estCoche;
 
     public ElementSuggestionVM(ElementSuggestion element, SuggestionVM parent)
@@ -48,6 +51,9 @@ public sealed class ElementSuggestionVM : ObservableObject
 
 public sealed class SuggestionVM : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Titre;
+
     private readonly Suggestion _suggestion;
     private bool _estOuverte;
 

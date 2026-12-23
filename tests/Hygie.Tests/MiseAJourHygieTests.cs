@@ -8,7 +8,7 @@ namespace Hygie.Tests;
 
 public sealed class MiseAJourHygieTests : IDisposable
 {
-    private const string Base = "https://github.com/qmigl/hygie/releases/download/v9/";
+    private const string Base = "https://github.com/Oceryon/Hygie-Keeper/releases/download/v9/";
 
     private readonly string _bac = Directory.CreateTempSubdirectory("hygie-maj-").FullName;
     private readonly ECDsa _cle = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -33,7 +33,7 @@ public sealed class MiseAJourHygieTests : IDisposable
         _reseau.Reponses[Base + "hygie.json"] = annonce;
         _reseau.Reponses[Base + "hygie.json.sig"] = (cle ?? _cle).SignData(annonce, HashAlgorithmName.SHA256);
         _reseau.Reponses[Base + fichier] = _installateur;
-        _reseau.Reponses["https://api.github.com/repos/qmigl/hygie/releases/latest"] = JsonSerializer.SerializeToUtf8Bytes(new
+        _reseau.Reponses[MiseAJourHygie.Publications] = JsonSerializer.SerializeToUtf8Bytes(new
         {
             assets = new[] { "hygie.json", "hygie.json.sig", fichier }.Select(n => new { name = n, browser_download_url = n == fichier && adresse is not null ? adresse : Base + n }),
         });

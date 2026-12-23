@@ -351,7 +351,8 @@ public sealed class RefonteTests : IDisposable
         int vus = 0;
         foreach (var vue in Sources("*Vue.xaml"))
         {
-            var entetes = XDocument.Load(vue).Descendants().Where(e => e.Name.LocalName == "TabItem").Select(e => (string)e.Attribute("Header")!).ToList();
+            var entetes = XDocument.Load(vue).Descendants().Where(e => e.Name.LocalName == "TabItem").Select(e => ((string)e.Attribute("Header")!)
+                .Replace("{app:T '", "").Replace("'}", "").Replace(@"\'", "'")).ToList();
             if (entetes.Count == 0)
                 continue;
             var modele = File.ReadAllText(vue.Replace(@"\Vues\", @"\VuesModeles\").Replace("Vue.xaml", "VM.cs"));
