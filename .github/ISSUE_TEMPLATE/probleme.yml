@@ -32,4 +32,4 @@ body:
       description: Relis avant de coller. Un journal contient des noms de fichiers et de logiciels de ton PC, et cette page est publique.
   - type: markdown
     attributes:
-      value: Une faille de sécurité ne se raconte pas ici. Voir [SECURITY.md](https://github.com/qmigl/hygie/blob/main/SECURITY.md).
+      value: Une faille de sécurité ne se raconte pas ici. Voir [SECURITY.md](https://github.com/Oceryon/Hygie-Keeper/blob/main/SECURITY.md).

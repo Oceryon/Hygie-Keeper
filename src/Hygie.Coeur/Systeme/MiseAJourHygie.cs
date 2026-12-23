@@ -26,7 +26,8 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
     public const string Signature = "hygie.json.sig";
     public const string ArgumentMiseAJour = "--mise-a-jour";
 
-    private const string Publications = "https://api.github.com/repos/qmigl/hygie/releases/latest";
+    /// <summary>Par le numéro du dépôt : un nom de compte se change, et n'importe qui peut reprendre l'ancien.</summary>
+    internal const string Publications = "https://api.github.com/repositories/1509075566/releases/latest";
     private const int AnnonceMax = 1 << 20;
     private const long InstallateurMax = 500L << 20;
 

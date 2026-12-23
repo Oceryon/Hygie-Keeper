@@ -13,4 +13,4 @@ body:
     id: solution
     attributes:
       label: Ce que tu imagines
-      description: La [feuille de route](https://github.com/qmigl/hygie/blob/main/FEUILLE-DE-ROUTE.md) dit ce qui est prévu, et ce qui a été écarté avec la raison.
+      description: La [feuille de route](https://github.com/Oceryon/Hygie-Keeper/blob/main/FEUILLE-DE-ROUTE.md) dit ce qui est prévu, et ce qui a été écarté avec la raison.

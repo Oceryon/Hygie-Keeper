@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/qmigl/hygie/releases/latest"><img src="https://img.shields.io/github/v/release/qmigl/hygie?style=for-the-badge&label=T%C3%A9l%C3%A9charger&color=2563EB&labelColor=101A33" alt="Télécharger la dernière version"></a>
-  <a href="https://github.com/qmigl/hygie/actions/workflows/essais.yml"><img src="https://img.shields.io/github/actions/workflow/status/qmigl/hygie/essais.yml?branch=main&style=for-the-badge&label=Essais&labelColor=101A33" alt="État des essais automatiques"></a>
+  <a href="https://github.com/Oceryon/Hygie-Keeper/releases/latest"><img src="https://img.shields.io/github/v/release/Oceryon/Hygie-Keeper?style=for-the-badge&label=T%C3%A9l%C3%A9charger&color=2563EB&labelColor=101A33" alt="Télécharger la dernière version"></a>
+  <a href="https://github.com/Oceryon/Hygie-Keeper/actions/workflows/essais.yml"><img src="https://img.shields.io/github/actions/workflow/status/Oceryon/Hygie-Keeper/essais.yml?branch=main&style=for-the-badge&label=Essais&labelColor=101A33" alt="État des essais automatiques"></a>
   <img src="https://img.shields.io/badge/Windows%2011-64%20bits-2563EB?style=for-the-badge&labelColor=101A33" alt="Windows 11, 64 bits">
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-GPL%203-2563EB?style=for-the-badge&labelColor=101A33" alt="Licence GPL 3"></a>
 </p>
@@ -124,7 +124,7 @@ Chaque refus a sa raison dans la [feuille de route](FEUILLE-DE-ROUTE.md#écarté
 
 ## Installer
 
-1. **[Télécharge `Installer-Hygie-Keeper`](https://github.com/qmigl/hygie/releases/latest)** et ouvre-le. Il faut Windows 11, en 64 bits.
+1. **[Télécharge `Installer-Hygie-Keeper`](https://github.com/Oceryon/Hygie-Keeper/releases/latest)** et ouvre-le. Il faut Windows 11, en 64 bits.
 2. Windows affiche sans doute « Windows a protégé votre ordinateur » : « Informations complémentaires », puis « Exécuter quand même ».
 3. Accepte l'accord que Windows demande pour écrire dans `C:\Program Files\Hygie`.
 
@@ -171,11 +171,11 @@ Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. De
 Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-git clone https://github.com/qmigl/hygie.git
+git clone https://github.com/Oceryon/Hygie-Keeper.git
 ```
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File hygie\outils\installer.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File Hygie-Keeper\outils\installer.ps1
 ```
 
 </details>
@@ -193,11 +193,11 @@ Hygie est jeune, écrite par une seule personne. Garde une sauvegarde, avec elle
 
 ## Participer
 
-Un problème ou une idée : [ouvre un ticket](https://github.com/qmigl/hygie/issues/new/choose). Pour le code, [CONTRIBUTING.md](CONTRIBUTING.md) et [l'architecture](docs/architecture.md). Une faille de sécurité se signale [en privé](SECURITY.md#signaler-une-faille).
+Un problème ou une idée : [ouvre un ticket](https://github.com/Oceryon/Hygie-Keeper/issues/new/choose). Pour le code, [CONTRIBUTING.md](CONTRIBUTING.md) et [l'architecture](docs/architecture.md). Une faille de sécurité se signale [en privé](SECURITY.md#signaler-une-faille).
 
 ## Le nom
 
-Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hygiène ; en anglais, « keeper » est celui qui garde et entretient. L'exécutable, le dossier de données et le dépôt s'appellent simplement « Hygie ».
+Hygie, déesse grecque de la santé et de la propreté, a donné son nom à l'hygiène ; en anglais, « keeper » est celui qui garde et entretient. L'exécutable et le dossier de données s'appellent simplement « Hygie ».
 
 Le code est original : il s'appuie sur les interfaces documentées de Windows, et aucun autre logiciel n'a été décompilé.
 

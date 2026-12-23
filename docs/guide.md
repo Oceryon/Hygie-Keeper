@@ -253,6 +253,6 @@ Thème, taille de l'affichage, icône près de l'horloge, démarrage avec Window
 
 **Windows demande l'accord pour « PowerShell » pendant l'installation.** C'est normal : le script d'installation est écrit en PowerShell, et c'est lui qui demande. S'il n'y a rien à l'écran, un bouclier clignote sans doute dans la barre des tâches.
 
-**Quelque chose s'est mal passé.** `%LocalAppData%\Hygie\erreurs.log` garde les erreurs imprévues. Pour le signaler : [tickets du projet](https://github.com/qmigl/hygie/issues). Relis un journal avant de le joindre, des noms de fichiers peuvent y figurer.
+**Quelque chose s'est mal passé.** `%LocalAppData%\Hygie\erreurs.log` garde les erreurs imprévues. Pour le signaler : [tickets du projet](https://github.com/Oceryon/Hygie-Keeper/issues). Relis un journal avant de le joindre, des noms de fichiers peuvent y figurer.
 
 **Désinstaller.** Par « Applications installées » de Windows ou les Réglages d'Hygie. Tes données ne partent que si tu le demandes, et la désinstallation attend que les dossiers protégés soient libérés.

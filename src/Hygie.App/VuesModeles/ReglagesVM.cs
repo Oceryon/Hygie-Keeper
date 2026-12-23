@@ -47,7 +47,7 @@ public sealed class ReglagesVM : Section
     });
 
     public ICommand OuvrirDepotCommande { get; } = new Commande(() =>
-        Lancement.Ouvrir("https://github.com/qmigl/hygie"));
+        Lancement.Ouvrir("https://github.com/Oceryon/Hygie-Keeper"));
 
     // Dans un processus à part : celui-ci doit se fermer pour que son dossier puisse partir.
     public ICommand DesinstallerCommande { get; } = new Commande(() =>

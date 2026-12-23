@@ -1,6 +1,6 @@
 # Contribuer
 
-Un défaut, une idée, une question : ouvre un [ticket](https://github.com/qmigl/hygie/issues). Pour une idée, jette d'abord un œil à ce qui est [écarté volontairement](FEUILLE-DE-ROUTE.md#écarté-volontairement).
+Un défaut, une idée, une question : ouvre un [ticket](https://github.com/Oceryon/Hygie-Keeper/issues). Pour une idée, jette d'abord un œil à ce qui est [écarté volontairement](FEUILLE-DE-ROUTE.md#écarté-volontairement).
 
 ## Compiler et essayer
 

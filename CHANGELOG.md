@@ -24,6 +24,10 @@ La sauvegarde sait remonter un PC entier, Hygie dit pourquoi c'est lent et qui s
 
 - Lecteur d'écran et clavier : des listes, des tableaux et des boutons se lisaient par leur nom de code ou pas du tout, et la touche Tab s'arrêtait sur des cadres vides. Chaque page a été parcourue des deux façons.
 
+### Sécurité
+
+- Le dépôt a changé d'adresse : https://github.com/Oceryon/Hygie-Keeper. Hygie cherche désormais ses versions par le numéro du dépôt, qu'aucun changement de nom ne touche. Comme avant, elle refuse tout ce qui n'est pas signé par son auteur.
+
 ### Pour qui lit le code
 
 - Les textes des pages passent par `{app:T '…'}` : ils sont prêts à être traduits. Les phrases construites dans le code restent à faire (`outils/textes.ps1` les compte).

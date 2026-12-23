@@ -4,7 +4,7 @@ Un nettoyeur qui se trompe détruit des données, et une application qui s'ouvre
 
 ## Signaler une faille
 
-Par le [formulaire privé de GitHub](https://github.com/qmigl/hygie/security/advisories/new) : seul l'auteur le lit. Dis la page concernée, ce qu'un attaquant y gagnerait, et comment le refaire. Pour un défaut sans risque, un ticket ordinaire suffit.
+Par le [formulaire privé de GitHub](https://github.com/Oceryon/Hygie-Keeper/security/advisories/new) : seul l'auteur le lit. Dis la page concernée, ce qu'un attaquant y gagnerait, et comment le refaire. Pour un défaut sans risque, un ticket ordinaire suffit.
 
 Seule la dernière version est corrigée.
 
