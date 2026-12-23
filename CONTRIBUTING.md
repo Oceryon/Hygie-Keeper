@@ -44,7 +44,7 @@ pwsh -NoProfile -File outils\essai-clics.ps1
 
 À chaque demande de fusion, GitHub compile, lance les essais, puis installe Hygie sur une machine qu'il jette ensuite et s'en sert pour de vrai : nettoyage, sauvegarde sur un second disque, restauration, broyage, changement de version, désinstallation. Le script, `outils/essai-jetable.ps1`, refuse de tourner ailleurs que là ou dans le Bac à sable de Windows.
 
-À la sortie d'une version, un second passage écrit sa fiche winget (`outils/winget.ps1`), puis installe et désinstalle par winget le fichier publié.
+À la sortie d'une version, un second passage écrit sa fiche winget (`outils/winget.ps1`), la fait vérifier et télécharger par winget, installe le fichier publié, puis demande à winget de le reconnaître et de le désinstaller.
 
 ## Lire le suivi
 
