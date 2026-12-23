@@ -112,7 +112,8 @@ internal static class Demonstration
                 Derniere = maintenant.Date.AddHours(8).AddMinutes(47), DernierBilan = $"{maintenant:dd/MM} à 08:47 : 37 fichiers ajoutés, 4 modifiés (812 Mo copiés).",
                 DernierControle = maintenant.Date.AddDays(-6), BilanControle = $"{maintenant.AddDays(-6):dd/MM} à 08:51 : 214 copies relues au hasard (512 Mo), dont 209 comparées à l'original : tout est bon." };
         });
-        VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
+        var ici = Version.Parse(Produit.Version);
+        VeilleVersion.Montrer(new($"{ici.Major}.{ici.Minor + 1}.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
     }
 
     private static List<Suggestion> Suggestions(DateTime maintenant) =>

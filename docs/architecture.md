@@ -9,7 +9,8 @@
 | `src/Hygie.Lanceur` | Petit programme natif qui ouvre Hygie en administrateur, sans variables piégées |
 | `src/Hygie.Installateur` | L'installateur à télécharger |
 | `tests/Hygie.Tests` | Essais xUnit du cœur, et contrôles des fichiers de vues |
-| `outils` | Installation, essai par clics, lecture du suivi, dessin de l'icône |
+| `outils` | Installation, essais par clics et sur un Windows jetable, fiche winget, publication, lecture du suivi, dessin de l'icône et de la page GitHub |
+| `.github` | Essais automatiques et formulaires de tickets |
 | `docs` | Guide, cette page, étude du chiffrement, images |
 
 ## Le cœur

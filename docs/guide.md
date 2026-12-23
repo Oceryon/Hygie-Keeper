@@ -83,7 +83,15 @@ L'onglet **Clic droit** montre ce que les programmes ajoutent au menu du clic dr
 
 ### Mises à jour
 
-**Logiciels** : ceux que winget connaît. La liste se relit toute seule au bout d'une demi-heure, sans toucher à ce que tu as coché ; l'heure de lecture est écrite au-dessus. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre chaque semaine » les met à jour tout seul, au jour choisi. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. Microsoft Edge ne se coche pas : il se met à jour tout seul, parfois quelques jours après que winget annonce la version. « Arrêter après celle-ci » laisse finir l'installation en cours.
+**Logiciels** : ceux que winget connaît. La liste se relit toute seule au bout d'une demi-heure, sans toucher à ce que tu as coché ; l'heure de lecture est écrite au-dessus. Une fois la base de la page Sécurité prise, ceux qui corrigent une faille connue passent en tête ; « Cocher ce qui corrige une faille » les choisit d'un geste. « Suivre » les met à jour tout seul, au jour et à l'heure choisis en bas de la page, ou chaque jour. « Réinstaller… » sert quand la nouvelle version a changé d'installateur. Microsoft Edge ne se coche pas : il se met à jour tout seul, parfois quelques jours après que winget annonce la version. « Arrêter après celle-ci » laisse finir l'installation en cours.
+
+Pour ne plus s'en occuper, trois réglages en bas de l'onglet, coupés d'origine :
+
+- **Tout suivre** : tous les logiciels, sauf ceux que tu écartes. Le microprogramme de la carte mère n'en fait jamais partie, à moins de le suivre lui-même.
+- **Attendre que le PC soit libre** : dix minutes sans clavier, souris ni plein écran. Au bout de quatre heures, le passage se fait quand même.
+- **Épargner les logiciels ouverts** : leur mise à jour attend le passage suivant, au lieu de les fermer sous tes yeux.
+
+Une version que son installateur refuse est retentée une fois par semaine. « Retirer les absents » enlève de la liste les logiciels que tu as désinstallés.
 
 **Pilotes** : en haut, les pilotes de ton matériel qui ne viennent pas de Windows, avec leur version et la page de téléchargement de leur fabricant ; « Catalogue » ouvre celui de Microsoft Update sur ce matériel. « Chercher les dernières versions » demande la dernière au catalogue de Microsoft et, pour une carte NVIDIA, à NVIDIA ; une version plus récente que la tienne ressort en couleur. AMD et Intel ne laissent pas un programme lire leur site : ouvre leur page, elle a parfois plus récent que le catalogue. Quand le catalogue a plus récent, « Installer » le prend : Hygie vérifie que le fichier est bien celui que Microsoft annonce, crée un point de restauration, et Windows l'installe s'il convient à ton matériel (droits d'administrateur nécessaires). Ce que le Gestionnaire de périphériques signale en erreur apparaît sous la liste, expliqué en mots ; un matériel sans pilote rejoint aussi la liste. En bas, les pilotes que Windows Update propose, avec un point de restauration avant.
 
@@ -133,7 +141,7 @@ Près de cinquante veilleurs notent ce qui se passe et ce qui change : programme
 - **Connexion** : les coupures d'Internet sur une semaine, un mois ou un an, avec leur durée et leur cause quand elle est connue.
 - **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques.
 - **Veilleurs** : chacun s'active, se règle et notifie ou non ; un thème entier se coupe d'un geste.
-- **Plantages** : trente jours de plantages, par programme, avec ce qui les explique le plus souvent et un bouton pour la suite (les pilotes, le test de la mémoire, le dossier du programme) ; les coupures brutales et les écrans bleus de Windows, avec ce que désigne leur code.
+- **Plantages** : trente jours de plantages, par programme, avec ce qui les explique le plus souvent et un bouton pour la suite (les pilotes, le test de la mémoire, le dossier du programme) ; les coupures brutales et les écrans bleus de Windows, avec ce que désigne leur code. Quand un logiciel se met à planter, la page rappelle ce qui a été installé ou mis à jour dans les trois jours d'avant : une piste, pas une preuve. En tête, les services et pilotes qui échouent à presque chaque démarrage ; ceux de Windows sont souvent sans gravité, et c'est dit.
 
 ![Bilan de la semaine](images/semaine.png)
 
@@ -169,7 +177,9 @@ Tes dossiers personnels copiés sur un autre disque, puis tenus à jour tout seu
 - **Un seul sens.** Rien n'est jamais effacé ni modifié sur le PC. Sur le disque, un fichier modifié ou effacé sur le PC n'est pas perdu : sa version d'avant va dans « Anciennes versions », rangée par date, pendant la durée choisie.
 - **Disque externe.** Il est reconnu même s'il change de lettre. Branche-le de temps en temps : la copie reprend dans l'heure. Au-delà d'une semaine sans lui, Hygie le rappelle.
 - **Même disque.** Un lecteur qui partage le disque de tes fichiers protège d'une fausse manœuvre, pas d'une panne : la page le dit.
-- **Récupérer un fichier.** « Ouvrir la sauvegarde », puis copie-le vers le PC : ce sont des fichiers ordinaires, lisibles sans Hygie.
+- **Récupérer un fichier.** Onglet « Retrouver » : tape une partie de son nom, choisis la version, « Rendre au PC ». Il revient dans son dossier ; si un fichier du même nom y est encore, l'ancienne version se pose à côté avec sa date dans son nom. « Rendre ailleurs… » choisit un autre dossier. Sans recherche, la page montre d'abord ce qui n'est plus sur le PC.
+- **Sans Hygie.** « Ouvrir la sauvegarde » : ce sont des fichiers ordinaires, à copier à la main depuis n'importe quel PC.
+- **Contrôle.** Une fois par mois, après une copie, Hygie relit une part des fichiers au hasard et les compare aux originaux qui n'ont pas changé. Une copie illisible ou différente se dit, avec son nom.
 - **Arrêter.** « Mettre en pause » suspend la copie ; « Ne plus sauvegarder » retire la tâche planifiée, et laisse les copies déjà faites sur le disque.
 
 ### Confidentialité

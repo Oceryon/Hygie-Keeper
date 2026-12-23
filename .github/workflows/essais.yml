@@ -33,7 +33,7 @@ jobs:
   jetable:
     name: Installation, nettoyage et sauvegarde réels
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6

@@ -25,6 +25,7 @@ La sauvegarde sait rendre ce qu'elle a copié, les mises à jour peuvent se pass
 ### Corrigé
 
 - Ouvrir une page web ou un dossier depuis Hygie en administrateur pouvait figer la fenêtre une à deux secondes.
+- Nettoyage planifié : le bilan s'annonce dès la fin du nettoyage, sans attendre que les dossiers du disque soient pesés. Cette pesée s'arrête au bout de dix minutes.
 - Broyeur : un fichier placé sur un autre disque que celui d'Hygie était bien écrasé, mais restait en place et comptait pour un échec. Il est maintenant détruit jusqu'au bout. Défaut trouvé par le premier essai sur une machine de GitHub.
 
 ### Sécurité

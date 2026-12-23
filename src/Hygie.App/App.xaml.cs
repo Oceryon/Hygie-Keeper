@@ -366,14 +366,17 @@ public partial class App : Application
                 Preferences.Lire().CasesNettoyage);
             journal.Ecrire($"# bilan : {bilan.Octets} octets, {bilan.Elements} éléments, {bilan.Ignores} laissés");
             Historique.Ajouter("Nettoyage planifié", bilan.Octets, bilan.Elements);
-            // Un relevé par semaine, pour que la page Suggestions sache ce qui a grossi même si on l'ouvre rarement.
-            long depart = System.Diagnostics.Stopwatch.GetTimestamp();
-            try { Hygie.Coeur.Suggestions.RelevesEspace.Relever(DateTime.Now, CancellationToken.None); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Journaliser(ex); }
-            Suivi.NoterDuree("relevé", "taille des dossiers", depart, 60);
             var laisses = bilan.Ignores == 0 ? "" : $", {Mots.Nombre(bilan.Ignores, "laissé")} (en cours d'utilisation)";
             Notification.Afficher("Nettoyage terminé",
                 $"{FormatTaille.Texte(bilan.Octets)} libérés, {Mots.Nombre(bilan.Elements, "élément supprimé")}{laisses}.");
+            // Un relevé par semaine, pour que la page Suggestions sache ce qui a grossi même si on l'ouvre rarement. Après
+            // l'annonce, et borné : sur un disque lent plein de petits fichiers, peser les dossiers prend des minutes.
+            long depart = System.Diagnostics.Stopwatch.GetTimestamp();
+            using (var limite = new CancellationTokenSource(TimeSpan.FromMinutes(10)))
+                try { Hygie.Coeur.Suggestions.RelevesEspace.Relever(DateTime.Now, limite.Token); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Journaliser(ex); }
+                catch (OperationCanceledException) { Suivi.Noter("relevé", "abandonné après dix minutes"); }
+            Suivi.NoterDuree("relevé", "taille des dossiers", depart, 60);
             return 0;
         }
         catch (Exception ex)

@@ -64,7 +64,8 @@ Test-Partie 'Nettoyage réel' {
     foreach ($f in $vieux, (Join-Path $dehors 'precieux.txt')) { foreach ($d in 'CreationTime', 'LastWriteTime', 'LastAccessTime') { (Get-Item $f).$d = (Get-Date).AddDays(-30) } }
     New-Item -ItemType Junction -Path $lien -Target $dehors | Out-Null
     $chrono = [Diagnostics.Stopwatch]::StartNew()
-    $code = Invoke-Programme $hygie @('--nettoyage-auto')
+    # Ces machines portent des millions de petits fichiers : la pesée des dossiers, à la fin, va jusqu'à sa limite de dix minutes.
+    $code = Invoke-Programme $hygie @('--nettoyage-auto') 720
     Write-Verdict "Le passage se termine bien, en $([int]$chrono.Elapsed.TotalSeconds) s (code $code)" ($code -eq 0)
     Write-Verdict 'Le vieux fichier temporaire est parti' (-not (Test-Path $vieux))
     Write-Verdict "Celui d'aujourd'hui est gardé" (Test-Path $neuf)

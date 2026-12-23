@@ -7,6 +7,7 @@ Ce qui est fait : [CHANGELOG.md](CHANGELOG.md).
 Rien n'est promis, et rien n'est commencé.
 
 - Certificat reconnu par Windows pour l'installateur : plus d'avertissement au premier lancement, mais un coût annuel.
+- winget : la fiche est prête et essayée à chaque version. La proposer à Microsoft demande que l'auteur signe leur accord de contribution.
 - Interface en anglais : tous les textes sont aujourd'hui écrits dans les pages.
 
 ## Écarté volontairement

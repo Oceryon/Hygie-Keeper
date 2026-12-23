@@ -32,13 +32,21 @@ Toutes les pages en PNG, avec un rapport des erreurs de liaison :
 .\src\Hygie.App\bin\Release\net10.0-windows10.0.19041.0\Hygie.exe --captures "$env:TEMP\captures" --sombre
 ```
 
-Options : `--clair`, `--pages "Accueil,Programmes"`, `--taille 900x560`, `--verifier`, et `--demo` pour un PC inventé. Les images de la documentation viennent toujours de `--demo`, et seulement des pages qu'il remplit (Accueil, Suggestions, Espace disque, Programmes, Supervision, Historique) : les autres montrent le vrai PC.
+Options : `--clair`, `--pages "Accueil,Programmes"`, `--taille 900x560`, `--verifier`, et `--demo` pour un PC inventé. Les images de la documentation viennent toujours de `--demo`, et seulement des pages qu'il remplit (Accueil, Suggestions, Espace disque, Programmes, Mises à jour, Sécurité, Supervision, Internet, Sauvegarde, Historique) : les autres montrent le vrai PC. `--contraste` montre les couleurs d'un contraste élevé. `outils/page/dessiner.py` refait la bannière et le tour animé de la page d'accueil du dépôt.
 
 De vrais clics, dans une fenêtre hors de l'écran et avec des données d'essai (trois minutes et demie) :
 
 ```powershell
 pwsh -NoProfile -File outils\essai-clics.ps1
 ```
+
+## Sur un Windows jetable
+
+À chaque demande de fusion, GitHub compile, lance les essais, puis installe Hygie sur une machine qu'il jette ensuite et s'en sert pour de vrai : nettoyage, sauvegarde sur un second disque, restauration, broyage, changement de version, désinstallation. Le script, `outils/essai-jetable.ps1`, refuse de tourner ailleurs que là ou dans le Bac à sable de Windows.
+
+À la sortie d'une version, un second passage écrit sa fiche winget (`outils/winget.ps1`), puis installe et désinstalle par winget le fichier publié.
+
+## Lire le suivi
 
 Le résumé du suivi détaillé des sept derniers jours : erreurs, gels, lenteurs, mémoire.
 
