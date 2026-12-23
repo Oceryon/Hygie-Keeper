@@ -20,21 +20,16 @@
             <DockPanel DockPanel.Dock="Top" Margin="18,16,14,14">
                 <Image DockPanel.Dock="Left" Source="Ressources/Hygie.ico" Width="34" Height="34" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{x:Static systeme:Produit.Nom}" FontFamily="{StaticResource Titres}" FontSize="18" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="{x:Static systeme:Produit.Nom}" FontFamily="{StaticResource Titres}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource MenuTitre}" />
                     <TextBlock Text="{Binding Droits}" FontSize="12" Foreground="{DynamicResource MenuDiscret}" ToolTip="{Binding DetailDroits}" />
                 </StackPanel>
             </DockPanel>
 
             <Grid DockPanel.Dock="Top" Margin="12,0,12,8">
                 <TextBox x:Name="ChampRecherche" app:Habillage.Invite="Chercher (Ctrl+K)" app:Habillage.Recherche="True" MinHeight="34" FontSize="13"
-                         Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource MenuSurvol}" BorderBrush="Transparent"
-                         Foreground="{DynamicResource MenuTexte}" CaretBrush="White" AutomationProperties.Name="Chercher une page, un réglage ou une catégorie"
-                         PreviewKeyDown="ToucheRecherche">
-                    <TextBox.Resources>
-                        <SolidColorBrush x:Key="TexteDiscret" Color="#93A4C6" />
-                        <SolidColorBrush x:Key="CarteSurvol" Color="#2A3B62" />
-                    </TextBox.Resources>
-                </TextBox>
+                         Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource MenuSurvol}" BorderBrush="{DynamicResource BordureChoisie}"
+                         Foreground="{DynamicResource MenuTexte}" CaretBrush="{DynamicResource MenuTitre}" AutomationProperties.Name="Chercher une page, un réglage ou une catégorie"
+                         PreviewKeyDown="ToucheRecherche" />
                 <Popup IsOpen="{Binding RechercheOuverte, Mode=OneWay}" PlacementTarget="{Binding ElementName=ChampRecherche}" Placement="Bottom" VerticalOffset="6"
                        AllowsTransparency="True" StaysOpen="True">
                     <Border x:Name="CadreReponses" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource BordureForte}" BorderThickness="1" CornerRadius="10" Padding="5" Margin="0,0,14,14" Width="400"
@@ -97,14 +92,14 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Cadre" Background="Transparent" CornerRadius="8" Padding="0,6,10,6" ToolTip="{Binding DetailCompte}">
+                                    <Border x:Name="Cadre" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="0,5,9,5" ToolTip="{Binding DetailCompte}">
                                         <DockPanel>
                                             <Border x:Name="Repere" DockPanel.Dock="Left" Width="3" Height="18" CornerRadius="1.5" Background="Transparent" Margin="0,0,9,0" />
                                             <TextBlock x:Name="Glyphe" DockPanel.Dock="Left" Text="{Binding Icone}" FontFamily="{StaticResource Icones}" FontSize="16" Width="28"
                                                        Foreground="{DynamicResource MenuDiscret}" VerticalAlignment="Center" />
                                             <Border DockPanel.Dock="Right" Background="{DynamicResource AccentPlein}" CornerRadius="9" MinWidth="20" Padding="6,1" VerticalAlignment="Center"
                                                     Visibility="{Binding Compte, Converter={StaticResource SiTexte}}">
-                                                <TextBlock Text="{Binding Compte}" FontSize="11.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                                                <TextBlock Text="{Binding Compte}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SurAccent}" HorizontalAlignment="Center" />
                                             </Border>
                                             <TextBlock Text="{Binding Titre}" Foreground="{DynamicResource MenuTexte}" VerticalAlignment="Center" />
                                         </DockPanel>
@@ -116,7 +111,8 @@
                                         <Trigger Property="IsSelected" Value="True">
                                             <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource MenuChoisi}" />
                                             <Setter TargetName="Repere" Property="Background" Value="{DynamicResource Degrade}" />
-                                            <Setter TargetName="Glyphe" Property="Foreground" Value="White" />
+                                            <Setter TargetName="Glyphe" Property="Foreground" Value="{DynamicResource MenuTitre}" />
+                                            <Setter TargetName="Cadre" Property="BorderBrush" Value="{DynamicResource BordureChoisie}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>

@@ -1,17 +1,87 @@
-# Hygie Keeper
+<p align="center">
+  <img src="docs/images/banniere.webp" alt="Hygie Keeper : nettoyer, ranger et surveiller Windows 11, sans rien supprimer dans ton dos. Gratuite et libre, sans compte, ni statistiques, ni publicité." width="100%">
+</p>
 
-Nettoyer, ranger et surveiller Windows 11, sans rien envoyer ailleurs et sans rien supprimer dans ton dos.
+<p align="center">
+  <a href="https://github.com/qmigl/hygie/releases/latest"><img src="https://img.shields.io/github/v/release/qmigl/hygie?style=for-the-badge&label=T%C3%A9l%C3%A9charger&color=2563EB&labelColor=101A33" alt="Télécharger la dernière version"></a>
+  <a href="https://github.com/qmigl/hygie/actions/workflows/essais.yml"><img src="https://img.shields.io/github/actions/workflow/status/qmigl/hygie/essais.yml?branch=main&style=for-the-badge&label=Essais&labelColor=101A33" alt="État des essais automatiques"></a>
+  <img src="https://img.shields.io/badge/Windows%2011-64%20bits-2563EB?style=for-the-badge&labelColor=101A33" alt="Windows 11, 64 bits">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-GPL%203-2563EB?style=for-the-badge&labelColor=101A33" alt="Licence GPL 3"></a>
+</p>
 
-![Page d'accueil : état du PC, disques, suggestions et place libérée](docs/images/accueil-sombre.png)
+<p align="center">
+  <a href="#ce-quelle-fait">Ce qu'elle fait</a> &nbsp;·&nbsp;
+  <a href="#ce-quelle-refuse-de-faire">Ce qu'elle refuse</a> &nbsp;·&nbsp;
+  <a href="#installer">Installer</a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">Guide</a> &nbsp;·&nbsp;
+  <a href="SECURITY.md">Sûreté</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Nouveautés</a>
+</p>
 
-Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, failles de sécurité, surveillance du système. Elle est gratuite, libre (GPL 3) et ne fait que ce qu'elle annonce :
+Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, sauvegarde des fichiers, surveillance du système.
 
-- **Rien ne part sans ton accord.** Aperçu, confirmation, journal ; la Corbeille et une sauvegarde partout où un retour en arrière a un sens.
-- **Rien ne quitte le PC.** Pas de compte, pas de statistiques, pas de publicité.
-- **Pas de note ni de « 1 247 problèmes trouvés ».** Une entrée de registre orpheline n'est pas une panne, et Hygie le dit.
-- **Pas de remède miracle.** Ce qui ne sert à rien n'y est pas, avec [la raison](FEUILLE-DE-ROUTE.md#écarté-volontairement).
+<table>
+<tr>
+<td width="33%" valign="top"><b>Rien ne part sans ton accord</b><br><br>Aperçu, confirmation, journal. La Corbeille ou une sauvegarde partout où un retour en arrière a un sens.</td>
+<td width="33%" valign="top"><b>Rien de ton PC n'est envoyé</b><br><br>Pas de compte, pas de statistiques, pas de publicité. <a href="SECURITY.md#vie-privée">Chaque connexion est listée</a>, avec sa raison.</td>
+<td width="33%" valign="top"><b>Pas de chiffre pour faire peur</b><br><br>Ni note, ni « 1 247 problèmes trouvés ». Une entrée de registre orpheline n'est pas une panne, et Hygie le dit.</td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="Tour animé des pages Accueil, Espace disque, Programmes, Sécurité, Supervision et Sauvegarde" width="820">
+  <br><sub>Les images montrent un PC inventé.</sub>
+</p>
 
 ## Ce qu'elle fait
+
+<table>
+<tr>
+<td width="42%" valign="middle">
+<h3>Retrouver le fichier d'hier</h3>
+Tes dossiers copiés sur un autre disque, tenus à jour tout seuls. Un fichier effacé ou abîmé se cherche par son nom, et chacune de ses versions peut revenir. La version actuelle n'est jamais écrasée.<br><br>
+Une fois par mois, Hygie relit une part des copies : un disque peut s'abîmer sans que personne le voie.
+</td>
+<td width="58%"><img src="docs/images/vue-retrouver.webp" alt="Page Sauvegarde, onglet Retrouver : cinq fichiers et leurs versions"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="58%"><img src="docs/images/vue-plantages.webp" alt="Page Supervision, onglet Plantages : services qui échouent et programmes qui plantent, avec la cause probable"></td>
+<td width="42%" valign="middle">
+<h3>Comprendre une panne</h3>
+Près de cinquante veilleurs notent ce qui change. Quand un logiciel se met à planter, Hygie rappelle ce qui a été installé juste avant, nomme le fichier en cause et dit quoi essayer.<br><br>
+Elle montre aussi ce qui échoue en silence à chaque démarrage.
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="42%" valign="middle">
+<h3>Laisser les mises à jour se faire</h3>
+Tous tes logiciels, ou ceux que tu choisis, à l'heure que tu veux. Hygie peut attendre que tu ne touches plus au PC et épargner ce qui est ouvert.<br><br>
+Ce qui corrige une faille connue passe en tête.
+</td>
+<td width="58%"><img src="docs/images/vue-mises-a-jour.webp" alt="Page Mises à jour : quatre logiciels, dont deux corrigent des failles connues"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="58%"><img src="docs/images/vue-disque.webp" alt="Page Espace disque : carte des dossiers selon leur taille"></td>
+<td width="42%" valign="middle">
+<h3>Voir où va la place</h3>
+Une carte du disque, les gros fichiers, les doublons, les photos presque identiques, et ce qui a grossi depuis la dernière fois.<br><br>
+Ce que tu retires part à la Corbeille.
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>Toutes les pages</b></summary>
+<br>
 
 | Page | À quoi elle sert |
 |---|---|
@@ -22,10 +92,12 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 | Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi |
 | Démarrage | Programmes, tâches et services lancés avec Windows |
 | Programmes | Dernière ouverture, taille, suggestion de désinstallation et sa raison, plusieurs à la suite, retrait des restes, programmes sans désinstallateur, extensions de navigateur |
-| Mises à jour | Logiciels par winget, à la demande ou chaque semaine ; pilotes par Windows Update |
-| Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu |
+| Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués |
+| Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils |
 | Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, programmes lancés sans signature, attaques bloquées |
-| Supervision | Près de cinquante veilleurs notent ce qui se passe et ce qui change ; bilan de la semaine et historique des coupures d'Internet |
+| Supervision | Près de cinquante veilleurs, bilan de la semaine, historique des coupures d'Internet, plantages |
+| Internet | Test de débit, consommation par programme, partage des mises à jour de Windows |
+| Sauvegarde | Copie des dossiers personnels sur un autre disque, anciennes versions, restauration, contrôle des copies |
 | Confidentialité | Traces d'utilisation de Windows et des navigateurs, jamais les mots de passe |
 | Broyeur | Destruction de fichiers, limite des SSD dite à l'écran |
 | Dossiers protégés | Masquage, verrou par mot de passe, chiffrement de Windows en option |
@@ -33,26 +105,64 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 
 Le détail, page par page : [guide d'utilisation](docs/guide.md).
 
-| | |
-|---|---|
-| ![Carte du disque](docs/images/espace-disque.png) | ![Programmes et suggestions de désinstallation](docs/images/programmes.png) |
-| ![Failles connues des logiciels installés](docs/images/securite.png) | ![Journal de la supervision](docs/images/supervision.png) |
+</details>
 
-Les images montrent un PC inventé.
+## Ce qu'elle refuse de faire
+
+- **Vider la mémoire.** Windows la remplit exprès ; la vider l'oblige à tout relire.
+- **« Accélérer » les jeux ou la connexion** avec des réglages miracles : aucun gain mesurable.
+- **Défragmenter le registre**, ou vider le dossier Prefetch : du risque ou du ralentissement, pour rien.
+- **Toucher aux mots de passe enregistrés**, même quand tu effaces tes traces.
+
+Chaque refus a sa raison dans la [feuille de route](FEUILLE-DE-ROUTE.md#écarté-volontairement).
 
 ## Installer
 
-Il faut Windows 11, en 64 bits.
-
-1. Télécharge `Installer-Hygie-Keeper` sur la [page des versions](https://github.com/qmigl/hygie/releases/latest) et ouvre-le.
-2. Windows affiche sans doute « Windows a protégé votre ordinateur » : il ne connaît pas l'éditeur, car un certificat reconnu par lui se paie chaque année. « Informations complémentaires », puis « Exécuter quand même ». Si le Contrôle intelligent des applications est actif, il peut refuser pour de bon.
+1. **[Télécharge `Installer-Hygie-Keeper`](https://github.com/qmigl/hygie/releases/latest)** et ouvre-le. Il faut Windows 11, en 64 bits.
+2. Windows affiche sans doute « Windows a protégé votre ordinateur » : « Informations complémentaires », puis « Exécuter quand même ».
 3. Accepte l'accord que Windows demande pour écrire dans `C:\Program Files\Hygie`.
+
+Hygie prévient ensuite quand une nouvelle version sort, et l'installe d'un clic.
+
+<details>
+<summary>Pourquoi cet avertissement de Windows ?</summary>
+<br>
+
+Windows ne connaît pas l'éditeur : un certificat reconnu par lui se paie chaque année. Si le Contrôle intelligent des applications est actif, il peut refuser pour de bon.
+
+Une fois Hygie installée, elle vérifie elle-même chaque nouvelle version : l'annonce est signée par l'auteur, avec une clé gardée hors de GitHub, et l'empreinte de l'installateur doit correspondre. [Le détail](SECURITY.md#mises-à-jour-dhygie).
+
+</details>
+
+<details>
+<summary>Ce qui s'installe avec elle, et comment la retirer</summary>
+<br>
 
 S'il manque .NET 10, le moteur gratuit de Microsoft dont Hygie a besoin, l'installateur l'ajoute avec winget.
 
-Ensuite, Hygie prévient quand une nouvelle version sort et l'installe d'un clic, dans la page Mises à jour. Elle se désinstalle depuis « Applications installées » de Windows.
+L'installateur propose d'ouvrir Hygie en administrateur sans que Windows le demande à chaque fois. Ce choix a un coût, expliqué dans [SECURITY.md](SECURITY.md#ouverture-en-administrateur), et se coupe dans les Réglages.
 
-Pour la compiler toi-même, il faut le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) :
+Elle se désinstalle depuis « Applications installées » de Windows.
+
+</details>
+
+<details>
+<summary>Sans fenêtre, pour plusieurs PC</summary>
+<br>
+
+```powershell
+.\Installer-Hygie-Keeper-1.35.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
+```
+
+Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. Depuis une console sans droits d'administrateur, Windows demande quand même son accord.
+
+</details>
+
+<details>
+<summary>La compiler toi-même</summary>
+<br>
+
+Il faut le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 git clone https://github.com/qmigl/hygie.git
@@ -62,15 +172,22 @@ git clone https://github.com/qmigl/hygie.git
 powershell -NoProfile -ExecutionPolicy Bypass -File hygie\outils\installer.ps1
 ```
 
-Installée, Hygie s'ouvre en administrateur sans que Windows le demande à chaque fois. Ce choix a un coût, expliqué dans [SECURITY.md](SECURITY.md), et se coupe dans les Réglages.
+</details>
 
-## Documentation
+## Pourquoi lui faire confiance
 
-- [Guide d'utilisation](docs/guide.md) : chaque page, les raccourcis, les questions fréquentes
-- [Sûreté](SECURITY.md) : les règles que le code s'impose, l'ouverture en administrateur, signaler une faille
-- [Journal des versions](CHANGELOG.md)
-- [Feuille de route](FEUILLE-DE-ROUTE.md) : la suite, et ce qui est écarté avec ses raisons
-- [Contribuer](CONTRIBUTING.md) et [architecture du code](docs/architecture.md)
+Un outil qui supprime des fichiers en administrateur doit des comptes.
+
+- **Tout se lit.** Le code est ouvert, commenté en français, et ne s'appuie que sur des bibliothèques de Microsoft.
+- **Tout s'essaie.** Plus de mille essais à chaque changement. Puis Hygie s'installe, nettoie, sauvegarde, restaure et se désinstalle pour de vrai, sur [un Windows que GitHub jette ensuite](outils/essai-jetable.ps1).
+- **Ses règles sont écrites.** Ce qu'elle a le droit de supprimer, à qui elle parle, ce qu'elle ne sait pas faire : [SECURITY.md](SECURITY.md).
+- **Ses défauts aussi.** Le [journal des versions](CHANGELOG.md) les raconte, y compris ceux que personne n'avait vus.
+
+Hygie est jeune, écrite par une seule personne. Garde une sauvegarde, avec elle ou sans elle.
+
+## Participer
+
+Un problème ou une idée : [ouvre un ticket](https://github.com/qmigl/hygie/issues/new/choose). Pour le code, [CONTRIBUTING.md](CONTRIBUTING.md) et [l'architecture](docs/architecture.md). Une faille de sécurité se signale [en privé](SECURITY.md#signaler-une-faille).
 
 ## Le nom
 
@@ -80,4 +197,4 @@ Le code est original : il s'appuie sur les interfaces documentées de Windows, e
 
 ## Licence
 
-Hygie est un logiciel libre, distribué sous la licence publique générale GNU, version 3 ou toute version ultérieure (GPL-3.0-or-later). Chacun peut l'utiliser, l'étudier, le modifier et le redistribuer ; toute version modifiée redistribuée reste sous la même licence. Texte complet : [LICENSE](LICENSE).
+Logiciel libre sous licence publique générale GNU, version 3 ou ultérieure (GPL-3.0-or-later). Chacun peut l'utiliser, l'étudier, le modifier et le redistribuer ; toute version modifiée redistribuée reste sous la même licence. Texte complet : [LICENSE](LICENSE).

@@ -147,7 +147,7 @@ public static class Suivi
         if (!Actif)
             return;
         using var p = Process.GetCurrentProcess();
-        Noter("état", $"mémoire {p.WorkingSet64 >> 20} Mo, dont {GC.GetTotalMemory(false) >> 20} Mo gérés ; {p.HandleCount} descripteurs ; "
+        Noter("état", $"mémoire {p.PrivateMemorySize64 >> 20} Mo à elle, dont {GC.GetTotalMemory(false) >> 20} Mo gérés ({p.WorkingSet64 >> 20} Mo en comptant les bibliothèques partagées de Windows) ; {p.HandleCount} descripteurs ; "
             + $"{p.Threads.Count} fils ; {p.TotalProcessorTime.TotalSeconds:0} s de processeur ; ouvert depuis {DateTime.Now - p.StartTime:d\\.hh\\:mm}");
     }
 

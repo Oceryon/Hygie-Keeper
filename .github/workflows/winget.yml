@@ -1,0 +1,50 @@
+# Quand une version paraît : écrire sa fiche winget, l'installer par winget avec le fichier que tout le monde télécharge,
+# puis la désinstaller. La fiche reste jointe au passage ; la proposer à Microsoft se fait à la main.
+name: winget
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version déjà publiée, par exemple 1.35.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    name: Installer par winget la version publiée
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      ETIQUETTE: ${{ github.event.release.tag_name || inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Écrire et vérifier la fiche
+        shell: pwsh
+        run: |
+          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+            Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
+            Repair-WinGetPackageManager -AllUsers
+          }
+          $fiche = outils/winget.ps1 -Version $env:ETIQUETTE.TrimStart('v') -Sortie fiche | Select-Object -Last 1
+          "FICHE=$fiche" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fiche-winget
+          path: fiche
+      - name: Installer, puis désinstaller
+        shell: pwsh
+        run: |
+          winget settings --enable LocalManifestFiles
+          winget install --manifest $env:FICHE --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "winget install : code $LASTEXITCODE" }
+          winget list --name 'Hygie Keeper' --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "winget ne retrouve pas ce qu'il vient d'installer." }
+          winget uninstall --name 'Hygie Keeper' --silent --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "winget uninstall : code $LASTEXITCODE" }
+          Start-Sleep 10
+          if (Test-Path "$env:ProgramFiles\Hygie\Hygie.exe") { throw 'Hygie est encore là.' }

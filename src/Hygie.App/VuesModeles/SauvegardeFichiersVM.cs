@@ -35,6 +35,9 @@ public sealed class SauvegardeFichiersVM : Section
 
     public override string Titre => "Sauvegarde";
     public override string Icone => "\uE8F1";
+    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver"];
+
+    public RetrouverVM Retrouver { get; } = new();
 
     public ObservableCollection<LecteurSauvegardeVM> Lecteurs { get; } = [];
     public ObservableCollection<string> Dossiers { get; } = [];
@@ -49,6 +52,7 @@ public sealed class SauvegardeFichiersVM : Section
     public ICommand SauvegarderCommande { get; }
     public ICommand ArreterCommande { get; }
     public ICommand OuvrirCommande { get; }
+    public ICommand ControlerCommande { get; }
     public ICommand PauseCommande { get; }
     public ICommand AbandonnerCommande { get; }
 
@@ -63,12 +67,33 @@ public sealed class SauvegardeFichiersVM : Section
         SauvegarderCommande = new CommandeAsynchrone(SauvegarderAsync, () => !EnCours && EstChoisie && !_modifie && Branche);
         ArreterCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
         OuvrirCommande = new Commande(Ouvrir, () => EstChoisie && Branche);
+        ControlerCommande = new CommandeAsynchrone(ControlerAsync, () => !EnCours && Branche && _reglage?.Derniere is not null);
         PauseCommande = new Commande(BasculerPause, () => !EnCours && EstChoisie);
         AbandonnerCommande = new Commande(Abandonner, () => !EnCours && EstChoisie);
         Dossiers.CollectionChanged += (_, _) => Signaler(nameof(Avertissement), nameof(Refus), nameof(SansDossier));
     }
 
-    public override void Activer() => Charger();
+    public override void Activer()
+    {
+        // Une copie en cours tient ces champs à jour elle-même.
+        if (!EnCours)
+            Charger();
+        if (Onglet == 1)
+            Retrouver.Ouvrir();
+    }
+
+    public override void Desactiver() => Retrouver.Fermer();
+
+    public override int Onglet
+    {
+        get => base.Onglet;
+        set
+        {
+            base.Onglet = value;
+            if (value == 1)
+                Retrouver.Ouvrir();
+        }
+    }
 
     private void Signaler(params string[] noms)
     {
@@ -150,6 +175,10 @@ public sealed class SauvegardeFichiersVM : Section
 
     public string DernierBilan => _reglage?.DernierBilan ?? "";
 
+    /// <summary>Ce que la dernière relecture de copies au hasard a donné.</summary>
+    public string BilanControle => _reglage is { BilanControle.Length: > 0 } r ? $"Contrôle du {r.BilanControle}" : "";
+    public bool ControleMauvais => _reglage is { ControleMauvais: true };
+
     public string Destination => _reglage is { } r ? $"Vers {r.Description}, {Rythmes.FirstOrDefault(c => c.Valeur == r.Heures)?.Nom.ToLowerInvariant() ?? $"toutes les {r.Heures} heures"}, anciennes versions gardées {Durees.FirstOrDefault(c => c.Valeur == r.JoursVersions)?.Nom ?? $"{r.JoursVersions} jours"}." : "";
 
     /// <summary>Copier sur le même disque protège d'une fausse manœuvre, pas d'une panne.</summary>
@@ -204,7 +233,7 @@ public sealed class SauvegardeFichiersVM : Section
                 ?? Lecteurs.FirstOrDefault(l => !string.Equals(l.Lecteur.Racine, systeme, StringComparison.OrdinalIgnoreCase)) : null);
         _modifie = false;
         Signaler(nameof(Lecteur), nameof(Rythme), nameof(Duree), nameof(EstChoisie), nameof(PasChoisie), nameof(EstActive), nameof(Pause), nameof(Branche),
-            nameof(Etat), nameof(DernierBilan), nameof(Destination), nameof(BoutonEnregistrer), nameof(Avertissement), nameof(Refus), nameof(SansDossier), nameof(Conseil));
+            nameof(Etat), nameof(DernierBilan), nameof(BilanControle), nameof(ControleMauvais), nameof(Destination), nameof(BoutonEnregistrer), nameof(Avertissement), nameof(Refus), nameof(SansDossier), nameof(Conseil));
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -246,6 +275,11 @@ public sealed class SauvegardeFichiersVM : Section
             Derniere = premiere ? null : _reglage!.Derniere,
             DernierBilan = premiere ? "" : _reglage!.DernierBilan,
             Incomplete = !premiere && _reglage!.Incomplete,
+            Choisie = premiere ? DateTime.Now : _reglage!.Choisie,
+            DernierRappel = premiere ? null : _reglage!.DernierRappel,
+            DernierControle = premiere ? null : _reglage!.DernierControle,
+            BilanControle = premiere ? "" : _reglage!.BilanControle,
+            ControleMauvais = !premiere && _reglage!.ControleMauvais,
         };
         Preferences.Modifier(p => p.Sauvegarde = reglage);
         var refus = Planifier();
@@ -309,6 +343,44 @@ public sealed class SauvegardeFichiersVM : Section
             _annulation = null;
             Charger();
             Message = Message;
+        }
+    }
+
+    /// <summary>À la main, on relit plus que la tâche mensuelle : quelqu'un attend une réponse.</summary>
+    private const long OctetsRelus = 2L << 30;
+
+    private async Task ControlerAsync()
+    {
+        if (_reglage is not { EstChoisie: true } reglage)
+            return;
+        if (Demonstration.Active || Produit.DonneesDEssai)
+        {
+            Message = "Données d'essai : rien n'est relu.";
+            return;
+        }
+        _annulation = new CancellationTokenSource();
+        EnCours = true;
+        Progression = 0;
+        Message = "";
+        Avancement = "Choix de copies au hasard…";
+        var avance = new Progress<AvanceSauvegarde>(a =>
+        {
+            Progression = a.OctetsTotal > 0 ? 100.0 * a.Octets / a.OctetsTotal : 0;
+            Avancement = $"{a.Faites} sur {Mots.Nombre(a.Total, "copie relue", "copies relues")}, {FormatTaille.Texte(a.Octets)} sur {FormatTaille.Texte(a.OctetsTotal)}";
+        });
+        try
+        {
+            var jeton = _annulation.Token;
+            var (bilan, raison) = await Task.Run(() => PassageSauvegarde.Controler(reglage, DateTime.Now, OctetsRelus, avance, jeton));
+            Message = bilan?.Texte ?? $"Pas de contrôle : {raison}";
+        }
+        finally
+        {
+            EnCours = false;
+            Avancement = "";
+            _annulation.Dispose();
+            _annulation = null;
+            Charger();
         }
     }
 

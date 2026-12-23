@@ -23,11 +23,15 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
     /// </summary>
     public bool SInstalleALaReouverture => Id.Equals("Discord.Discord", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Hygie ne se remplace pas pendant qu'elle travaille : sa propre page ferme, change et rouvre, dans cet ordre.</summary>
+    public bool EstHygie => Id.Equals(Systeme.Produit.IdentifiantWinget, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>winget peut le mettre à jour si on le lui demande.</summary>
-    public bool ADemander => IdComplet && !SeMetAJourSeul && !SInstalleALaReouverture;
+    public bool ADemander => IdComplet && !SeMetAJourSeul && !SInstalleALaReouverture && !EstHygie;
 
     /// <summary>Pourquoi ce paquet ne se coche pas ; vide s'il se coche.</summary>
     public string Empechement => !IdComplet ? "Identifiant tronqué par winget : à mettre à jour à la main"
+        : EstHygie ? "Elle se met à jour depuis l'onglet « Hygie Keeper », juste à côté"
         : SInstalleALaReouverture ? "Il pose lui-même sa mise à jour : quitte-le (clic droit sur son icône près de l'horloge, Quitter), puis rouvre-le"
         : !SeMetAJourSeul ? ""
         : "Se met à jour tout seul, quand Microsoft propose cette version à ton PC : rien à faire."
@@ -153,6 +157,13 @@ public static partial class MisesAJour
         if (liste.Count == 0 && code != 0 && (uint)code is not (MiseAJourInapplicable or AucunPaquet))
             throw new InvalidOperationException($"winget a échoué (code 0x{code:X8}) : {DerniereLigne(sortie)}");
         return liste;
+    }
+
+    /// <summary>Vrai si winget voit ce paquet sur le PC ; nul s'il n'a pas su répondre.</summary>
+    public static async Task<bool?> EstInstalleAsync(string id, CancellationToken jeton = default)
+    {
+        var (code, _) = await ExecuterAsync($"list --id \"{Verifie(id)}\" --exact {Commune}", jeton);
+        return code == 0 ? true : (uint)code == AucunPaquet ? false : null;
     }
 
     /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>

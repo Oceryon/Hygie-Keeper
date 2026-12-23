@@ -76,7 +76,7 @@ public static class Lancement
             try
             {
                 CederPremierPlan();
-                Ordinaire(cible, arguments);
+                SansGeler(() => Ordinaire(cible, arguments));
                 return;
             }
             catch (Exception e) when (ErreurWindows.Est(e))
@@ -86,6 +86,28 @@ public static class Lancement
                 throw new InvalidOperationException($"L'Explorateur de Windows ne répond pas : {cible} n'a pas pu être ouvert.", e);
             }
         Process.Start(new ProcessStartInfo(cible, arguments) { UseShellExecute = true })?.Dispose();
+    }
+
+    /// <summary>
+    /// L'Explorateur met parfois plusieurs secondes à répondre. On attend un court instant, pour dire une erreur
+    /// immédiate ; passé ce délai, la fenêtre reprend la main et l'ouverture se fait quand il voudra.
+    /// </summary>
+    internal static void SansGeler(Action geste)
+    {
+        Exception? erreur = null;
+        var fil = new Thread(() =>
+        {
+            try { geste(); }
+            catch (Exception e)
+            {
+                erreur = e;
+                Suivi.NoterErreur("lancement ordinaire", e);
+            }
+        }) { IsBackground = true };
+        fil.SetApartmentState(ApartmentState.STA);
+        fil.Start();
+        if (fil.Join(700) && erreur is { } e)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(e);
     }
 
     /// <summary>

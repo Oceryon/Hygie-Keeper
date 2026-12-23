@@ -54,7 +54,7 @@ public sealed class RevueInterneTests
     [InlineData(1, "2026-12-20T12:00:00", DayOfWeek.Sunday, 12)]
     [InlineData(64, "2026-12-19T09:30:00", DayOfWeek.Saturday, 9)]
     public void Lit_un_creneau_hebdomadaire(int jours, string debut, DayOfWeek jour, int heure) =>
-        Assert.Equal((jour, heure), NettoyagePlanifie.Creneau(jours, debut));
+        Assert.Equal((jour, heure, false), NettoyagePlanifie.Creneau(jours, debut));
 
     [Theory]
     [InlineData(0, "2026-12-20T12:00:00")]

@@ -50,11 +50,12 @@ public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, i
 public static class CopieSauvegarde
 {
     public const string DossierVersions = "Anciennes versions";
-    private const string Partiel = ".hygie-partiel";
-    private const string LisezMoi = "Lisez-moi Hygie.txt";
+    private const string Partiel = DossierTenu.Partiel;
+    internal const string FormatPassage = "yyyy-MM-dd HH'h'mm";
+    internal const string LisezMoi = "Lisez-moi Hygie.txt";
 
     /// <summary>FAT32 et exFAT notent l'heure à deux secondes près.</summary>
-    private static readonly TimeSpan Ecart = TimeSpan.FromSeconds(2);
+    internal static readonly TimeSpan Ecart = TimeSpan.FromSeconds(2);
 
     /// <summary>Le nom de chaque dossier dans la sauvegarde : le sien, suivi d'un numéro si deux portent le même.</summary>
     public static IReadOnlyList<(string Source, string Nom)> Noms(IReadOnlyList<string> dossiers)
@@ -239,7 +240,7 @@ public static class CopieSauvegarde
     private static bool EstReserve(FileAttributes attributs) => (attributs & (FileAttributes.Hidden | FileAttributes.System)) == (FileAttributes.Hidden | FileAttributes.System);
 
     /// <summary>Gardé en ligne (OneDrive et semblables) : le lire le téléchargerait.</summary>
-    private static bool EstEnLigne(FileInfo f)
+    internal static bool EstEnLigne(FileInfo f)
     {
         const FileAttributes RappelALOuverture = (FileAttributes)0x40000, RappelALaLecture = (FileAttributes)0x400000;
         return (f.Attributes & (FileAttributes.Offline | RappelALOuverture | RappelALaLecture)) != 0;
@@ -261,11 +262,12 @@ public static class CopieSauvegarde
         var racine = plan.Racine;
         if (plan.RienDeLu)
             return new(0, 0, 0, 0, 0, plan.Ecartes, "aucun fichier n'a pu être lu.");
-        Directory.CreateDirectory(racine);
+        using var tenus = new DossiersTenus();
+        tenus.Tenir(racine);
         long libre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(racine))!).AvailableFreeSpace;
         if (plan.ACopier + Marge > libre)
             return new(0, 0, 0, 0, 0, plan.Ecartes, $"il faudrait {FormatTaille.Texte(plan.ACopier)}, et le disque n'a que {FormatTaille.Texte(libre)} de libres.");
-        var versions = Path.Combine(racine, DossierVersions, maintenant.ToString("yyyy-MM-dd HH'h'mm", CultureInfo.InvariantCulture));
+        var versions = Path.Combine(racine, DossierVersions, maintenant.ToString(FormatPassage, CultureInfo.InvariantCulture));
         int nouveaux = 0, modifies = 0, archives = 0, laisses = 0, faites = 0, echecs = 0;
         long octets = 0, total = plan.ACopier;
         // Les copies d'abord : un passage interrompu aura au moins sauvé ce qui est neuf.
@@ -276,9 +278,9 @@ public static class CopieSauvegarde
             var cible = Path.Combine(racine, o.Relatif);
             bool reussi = o.Nature switch
             {
-                NatureCopie.Disparu => Archiver(cible, versions, o.Relatif),
-                NatureCopie.Modifie => Copier(o.Source!, cible, () => Archiver(cible, versions, o.Relatif)),
-                _ => Copier(o.Source!, cible),
+                NatureCopie.Disparu => Archiver(tenus, cible, versions, o.Relatif),
+                NatureCopie.Modifie => Copier(tenus, o.Source!, cible, () => Archiver(tenus, cible, versions, o.Relatif)),
+                _ => Copier(tenus, o.Source!, cible),
             };
             faites++;
             if (reussi)
@@ -299,6 +301,7 @@ public static class CopieSauvegarde
         // Débranché pendant les dernières copies : rien ne dit alors ce qui a vraiment été écrit.
         if (laisses > 0 && !Directory.Exists(racine))
             return Bilan("le disque de sauvegarde n'est plus là.");
+        tenus.Tenir(racine);
         int purgees = Purger(Path.Combine(racine, DossierVersions), maintenant, joursVersions);
         Suivi.Noter("sauvegarde", $"{nouveaux} nouveaux, {modifies} modifiés, {archives} mis de côté, {laisses} laissés, {octets} octets ; {purgees} anciennes versions retirées");
         EcrireLisezMoi(racine, maintenant, joursVersions);
@@ -309,13 +312,15 @@ public static class CopieSauvegarde
 
     /// <summary>Copie sous un nom provisoire, puis remplace d'un coup : une copie coupée au milieu ne passe jamais pour la bonne.</summary>
     /// <param name="ranger">Met de côté la version d'avant, une fois la nouvelle entière : un fichier ouvert, qu'on ne peut pas lire, garde ainsi sa copie.</param>
-    private static bool Copier(string source, string cible, Func<bool>? ranger = null)
+    private static bool Copier(DossiersTenus tenus, string source, string cible, Func<bool>? ranger = null)
     {
         var provisoire = cible + Partiel;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(cible)!);
-            File.Copy(source, provisoire, overwrite: true);
+            tenus.Tenir(Path.GetDirectoryName(cible)!);
+            using var lue = DossierTenu.Lire(source);
+            ExplorateurFichiers.SupprimerFichier(provisoire);
+            File.Copy(source, provisoire);
             if (ranger?.Invoke() == false)
             {
                 ExplorateurFichiers.SupprimerFichier(provisoire);
@@ -332,19 +337,24 @@ public static class CopieSauvegarde
     }
 
     /// <summary>Range l'exemplaire de la sauvegarde dans les anciennes versions ; vrai aussi s'il n'y en avait pas.</summary>
-    private static bool Archiver(string cible, string versions, string relatif)
+    private static bool Archiver(DossiersTenus tenus, string cible, string versions, string relatif)
     {
         if (!File.Exists(cible))
             return true;
         try
         {
             var rangee = Path.Combine(versions, relatif);
-            Directory.CreateDirectory(Path.GetDirectoryName(rangee)!);
+            tenus.Tenir(Path.GetDirectoryName(cible)!);
+            tenus.Tenir(Path.GetDirectoryName(rangee)!);
             File.Move(cible, rangee, overwrite: true);
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }
+
+    /// <summary>La date d'un dossier des anciennes versions ; nulle si son nom n'en est pas une.</summary>
+    internal static DateTime? Passage(string nom) =>
+        DateTime.TryParseExact(nom, FormatPassage, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
     /// <summary>Retire les passages plus vieux que le délai, et eux seuls : un dossier au nom inattendu reste.</summary>
     internal static int Purger(string versions, DateTime maintenant, int jours)
@@ -353,7 +363,7 @@ public static class CopieSauvegarde
             return 0;
         int retires = 0;
         foreach (var d in Directory.EnumerateDirectories(versions))
-            if (DateTime.TryParseExact(Path.GetFileName(d), "yyyy-MM-dd HH'h'mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && maintenant - date > TimeSpan.FromDays(jours))
+            if (Passage(Path.GetFileName(d)) is { } date && maintenant - date > TimeSpan.FromDays(jours))
                 try
                 {
                     // Un fichier en lecture seule sur le PC l'est aussi dans sa copie, et Windows refuse alors de l'effacer.
@@ -371,9 +381,9 @@ public static class CopieSauvegarde
     {
         try
         {
-            File.WriteAllText(Path.Combine(racine, LisezMoi),
+            DossierDonnees.Ecrire(Path.Combine(racine, LisezMoi),
                 $"Sauvegarde du PC {Environment.MachineName} par Hygie Keeper. Dernier passage : {maintenant:dd/MM/yyyy à HH:mm}.\r\n\r\n"
-                + "Chaque dossier est une copie ordinaire : pour récupérer un fichier, copie-le simplement vers le PC.\r\n"
+                + "Pour récupérer un fichier : dans Hygie, page Sauvegarde, onglet « Retrouver ». Sans Hygie, copie-le simplement vers le PC : chaque dossier est une copie ordinaire.\r\n"
                 + $"« {DossierVersions} » garde, par date de passage, ce qui a été modifié ou effacé sur le PC, pendant {jours} jours.\r\n");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
@@ -392,6 +402,7 @@ public static class CopieSauvegarde
         var quand = d.Date == maintenant.Date ? $"aujourd'hui à {d:HH:mm}" : $"le {d:dd/MM à HH:mm}";
         return age > TimeSpan.FromDays(14) ? [new("Sauvegarde", $"Dernière {quand}, il y a {age.Days} jours. Branche {reglage.Description}.", Optimisation.Niveau.Alerte, Page)]
             : age > TimeSpan.FromHours(reglage.Heures * 2 + 12) ? [new("Sauvegarde", $"Dernière {quand}. Branche {reglage.Description}.", Optimisation.Niveau.Information, Page)]
+            : reglage.ControleMauvais ? [new("Sauvegarde", $"Dernière {quand}, mais le contrôle a trouvé des copies douteuses : la page dit lesquelles.", Optimisation.Niveau.Alerte, Page)]
             : reglage.Incomplete ? [new("Sauvegarde", $"Dernière {quand}, incomplète : la page dit ce qui manque.", Optimisation.Niveau.Information, Page)]
             : [new("Sauvegarde", $"Dernière {quand}.", Optimisation.Niveau.Bon, Page)];
     }

@@ -10,7 +10,8 @@ namespace Hygie.App;
 /// <summary>
 /// Thème clair ou sombre : celui de Windows, suivi même quand il change application ouverte, ou celui que
 /// l'utilisateur impose dans les Réglages. Les contrôles standard prennent le thème Fluent de WPF
-/// (ThemeMode) ; nos couleurs sont remplacées ici, d'où DynamicResource dans toutes les vues.
+/// (ThemeMode) ; nos couleurs sont remplacées ici, d'où DynamicResource dans toutes les vues. Quand Windows est en
+/// contraste élevé, ses couleurs passent avant tout : qui l'a choisi en a besoin pour lire.
 /// </summary>
 public static class Theme
 {
@@ -41,7 +42,36 @@ public static class Theme
         ["Reussite"] = ("#15784A", "#4FC98D"),
         ["FondReussite"] = ("#E3F5EB", "#14302A"),
         ["Danger"] = ("#C42B2B", "#C93A3A"),
+        // Écrit sur AccentPlein, Danger ou un dégradé.
+        ["SurAccent"] = ("#FFFFFF", "#FFFFFF"),
+        ["MenuTitre"] = ("#FFFFFF", "#FFFFFF"),
+        ["MenuChampSurvol"] = ("#2A3B62", "#2A3B62"),
+        // Le fond suffit à montrer ce qui est choisi, sauf en contraste élevé, où il ne change pas.
+        ["BordureChoisie"] = ("#00FFFFFF", "#00FFFFFF"),
     };
+
+    /// <summary>
+    /// En contraste élevé, Windows ne garantit la lisibilité que par paires : texte sur fenêtre, sélection sur sa couleur.
+    /// Tous nos fonds deviennent donc celui de la fenêtre, et ce qui se distinguait par un fond le fait par une bordure.
+    /// </summary>
+    private static readonly Dictionary<string, Func<Contrastes, Color>> CouleursContraste = new()
+    {
+        ["Fond"] = c => c.Fenetre, ["Carte"] = c => c.Fenetre, ["CarteSurvol"] = c => c.Fenetre, ["Champ"] = c => c.Fenetre, ["Piste"] = c => c.Fenetre,
+        ["Menu"] = c => c.Fenetre, ["MenuSurvol"] = c => c.Fenetre, ["MenuChoisi"] = c => c.Fenetre, ["MenuChampSurvol"] = c => c.Fenetre,
+        ["MenuTexte"] = c => c.Texte, ["MenuDiscret"] = c => c.Texte, ["MenuTitre"] = c => c.Texte,
+        ["Accent"] = c => c.Lien, ["AccentPlein"] = c => c.Selection, ["AccentDoux"] = c => c.Fenetre, ["SurAccent"] = c => c.SurSelection, ["BordureChoisie"] = c => c.Selection,
+        ["Texte"] = c => c.Texte, ["TexteDiscret"] = c => c.Texte, ["Bordure"] = c => c.Texte, ["BordureForte"] = c => c.Texte, ["Contour"] = c => c.Texte,
+        ["Alerte"] = c => c.Texte, ["FondAlerte"] = c => c.Fenetre, ["BordureAlerte"] = c => c.Lien,
+        ["Reussite"] = c => c.Texte, ["FondReussite"] = c => c.Fenetre, ["Danger"] = c => c.Selection,
+    };
+
+    internal sealed record Contrastes(Color Fenetre, Color Texte, Color Selection, Color SurSelection, Color Lien)
+    {
+        public static Contrastes Windows => new(SystemColors.WindowColor, SystemColors.WindowTextColor, SystemColors.HighlightColor, SystemColors.HighlightTextColor, SystemColors.HotTrackColor);
+
+        /// <summary>« Ciel nocturne », livré avec Windows 11 : pour voir le résultat sans changer l'écran de personne.</summary>
+        public static Contrastes Exemple => new(Couleur("#000000"), Couleur("#FFFFFF"), Couleur("#D6B4FD"), Couleur("#2B2B2B"), Couleur("#8080FF"));
+    }
 
     /// <summary>Remplissage des jauges et des graphiques ; du bleu vers le cyan.</summary>
     private static readonly (string Debut, string Fin) Degrade = ("#2F6FEB", "#22B8E6");
@@ -66,6 +96,9 @@ public static class Theme
 
     public static bool Sombre { get; private set; }
 
+    /// <summary>Windows est en contraste élevé : ses couleurs remplacent les nôtres.</summary>
+    public static bool Contraste { get; private set; }
+
     /// <summary>Les couleurs viennent de changer : ce qui les a copiées doit les relire.</summary>
     public static event Action? Change;
 
@@ -74,7 +107,7 @@ public static class Theme
         Choisir(application, Preferences.Lire().Theme);
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
-            if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)
+            if (e.Category is UserPreferenceCategory.Accessibility or UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)
                 application.Dispatcher.BeginInvoke(() => Appliquer(application, _impose));
         };
     }
@@ -86,23 +119,34 @@ public static class Theme
         Appliquer(application, _impose);
     }
 
-    internal static void Appliquer(Application application, bool? impose = null)
+    /// <param name="exemple">Pour les captures : un contraste élevé donné, au lieu de celui de Windows.</param>
+    internal static void Appliquer(Application application, bool? impose = null, Contrastes? exemple = null)
     {
-        bool sombre = Sombre = impose ?? EstSombre();
+        var contrastes = exemple ?? (SystemParameters.HighContrast ? Contrastes.Windows : null);
+        Contraste = contrastes is not null;
+        bool sombre = Sombre = contrastes is { Fenetre: var f } ? f.R + f.G + f.B < 384 : impose ?? EstSombre();
 #pragma warning disable WPF0001 // ThemeMode est livré par WPF 9+, encore marqué « à l'essai ».
         var mode = sombre ? ThemeMode.Dark : ThemeMode.Light;
         if (application.ThemeMode != mode)
             application.ThemeMode = mode;
 #pragma warning restore WPF0001
         foreach (var (cle, (clair, fonce)) in Couleurs)
-            application.Resources[cle] = Fige(new SolidColorBrush(Couleur(sombre ? fonce : clair)));
+            application.Resources[cle] = Fige(new SolidColorBrush(contrastes is null ? Couleur(sombre ? fonce : clair) : CouleursContraste[cle](contrastes)));
         foreach (var (cle, notre) in Fluent)
             application.Resources[cle] = application.Resources[notre];
-        application.Resources["Degrade"] = Fige(new LinearGradientBrush(Couleur(Degrade.Debut), Couleur(Degrade.Fin), 0));
-        application.Resources["DegradeAlerte"] = Fige(new LinearGradientBrush(Couleur(DegradeAlerte.Debut), Couleur(DegradeAlerte.Fin), 0));
-        // Sous une courbe : la même couleur, qui s'efface vers le bas.
-        var haut = Couleur(Degrade.Debut);
-        application.Resources["SousCourbe"] = Fige(new LinearGradientBrush(Color.FromArgb(90, haut.R, haut.G, haut.B), Color.FromArgb(0, haut.R, haut.G, haut.B), 90));
+        if (contrastes is not null)
+        {
+            application.Resources["Degrade"] = application.Resources["DegradeAlerte"] = application.Resources["AccentPlein"];
+            application.Resources["SousCourbe"] = Brushes.Transparent;
+        }
+        else
+        {
+            application.Resources["Degrade"] = Fige(new LinearGradientBrush(Couleur(Degrade.Debut), Couleur(Degrade.Fin), 0));
+            application.Resources["DegradeAlerte"] = Fige(new LinearGradientBrush(Couleur(DegradeAlerte.Debut), Couleur(DegradeAlerte.Fin), 0));
+            // Sous une courbe : la même couleur, qui s'efface vers le bas.
+            var haut = Couleur(Degrade.Debut);
+            application.Resources["SousCourbe"] = Fige(new LinearGradientBrush(Color.FromArgb(90, haut.R, haut.G, haut.B), Color.FromArgb(0, haut.R, haut.G, haut.B), 90));
+        }
         foreach (Window fenetre in application.Windows)
             Habiller(fenetre);
         Change?.Invoke();

@@ -103,7 +103,7 @@ public sealed class CarteDisque : FrameworkElement
             var teinte = Melange(pale, plein, plusLourd == 0 ? 0 : Math.Sqrt(e.Part / plusLourd));
             var fond = new SolidColorBrush(teinte);
             double rond = Math.Min(Arrondi, Math.Min(cadre.Width, cadre.Height) / 4);
-            d.DrawRoundedRectangle(fond, c.Rang == _survol ? new Pen((Brush)FindResource("Texte"), 2) : null, cadre, rond, rond);
+            d.DrawRoundedRectangle(fond, c.Rang == _survol || Theme.Contraste ? new Pen((Brush)FindResource("Texte"), c.Rang == _survol ? 2 : 1) : null, cadre, rond, rond);
             if (cadre.Width < 54 || cadre.Height < 24)
                 continue;
             var encre = Luminance(teinte) > 0.36 ? Brushes.Black : Brushes.White;

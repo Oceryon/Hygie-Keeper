@@ -88,7 +88,10 @@ public static class CheminReel
         return SetFileInformationByHandle(poignee, Disposition, ref oui, 1);
     }
 
-    /// <summary>Change le nom du fichier ouvert, sans le quitter de son dossier.</summary>
+    /// <summary>
+    /// Change le nom du fichier ouvert, dans son dossier. Par ntdll : SetFileInformationByHandle lit un nom sans dossier
+    /// depuis le dossier de travail d'Hygie, et y déplacerait le fichier, ou échouerait s'il est sur un autre disque.
+    /// </summary>
     internal static void Renommer(SafeFileHandle poignee, string nom)
     {
         // FILE_RENAME_INFO : remplacer (aligné sur un pointeur), dossier, longueur, nom.
@@ -96,8 +99,9 @@ public static class CheminReel
         var bloc = new byte[IntPtr.Size * 2 + 4 + octets.Length + 2];
         BitConverter.TryWriteBytes(bloc.AsSpan(IntPtr.Size * 2), octets.Length);
         octets.CopyTo(bloc, IntPtr.Size * 2 + 4);
-        if (!SetFileInformationByHandle(poignee, Renommage, bloc, (uint)bloc.Length))
-            throw new IOException(new Win32Exception().Message);
+        int etat = NtSetInformationFile(poignee, out _, bloc, (uint)bloc.Length, Renommage);
+        if (etat < 0)
+            throw new IOException(new Win32Exception((int)RtlNtStatusToDosError(etat)).Message);
     }
 
     /// <summary>Ouvre sans suivre un lien posé au bout du chemin, dossiers compris.</summary>
@@ -132,7 +136,8 @@ public static class CheminReel
         return n == 0 || n >= tampon.Length ? chemin : new string(tampon, 0, (int)n);
     }
 
-    private const int Renommage = 3, Disposition = 4, AttributsEtEtiquette = 9, DispositionEtendue = 21;
+    private const int Renommage = 10;  // FileRenameInformation, numérotation de ntdll
+    private const int Disposition = 4, AttributsEtEtiquette = 9, DispositionEtendue = 21;
 
     private struct FILE_ATTRIBUTE_TAG_INFO
     {
@@ -156,9 +161,16 @@ public static class CheminReel
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetFileInformationByHandle(SafeFileHandle fichier, int genre, ref uint infos, uint taille);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetFileInformationByHandle(SafeFileHandle fichier, int genre, byte[] infos, uint taille);
+    [DllImport("ntdll.dll")]
+    private static extern int NtSetInformationFile(SafeFileHandle fichier, out IO_STATUS_BLOCK etat, byte[] infos, uint taille, int genre);
+
+    [DllImport("ntdll.dll")]
+    private static extern uint RtlNtStatusToDosError(int etat);
+
+    private struct IO_STATUS_BLOCK
+    {
+        public IntPtr Etat, Information;
+    }
 }
 
 /// <summary>Qui peut remplacer un programme ? Sert à Hygie administrateur avant d'en lancer un, et à la page Sécurité.</summary>

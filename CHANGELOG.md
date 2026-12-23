@@ -1,6 +1,40 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.34 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.35 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.35.0 (23/12/2026)
+
+La sauvegarde sait rendre ce qu'elle a copié, les mises à jour peuvent se passer de toi, et la supervision rapproche une panne de ce qui l'a précédée.
+
+### Ajouté
+
+- Sauvegarde, onglet « Retrouver » : cherche un fichier par son nom, y compris s'il a disparu du PC, montre ses versions précédentes et rend celle que tu choisis. Rien n'est écrasé : une ancienne version revient à côté de l'actuelle, avec sa date dans son nom.
+- Sauvegarde : une fois par mois, Hygie relit une part des copies et les compare aux originaux. Un disque qui rend autre chose que ce qu'on lui a confié se dit, avec le nom des fichiers. Le contrôle se lance aussi d'un bouton.
+- Sauvegarde choisie mais jamais faite : elle se rappelle comme une sauvegarde en retard.
+- Mises à jour planifiées : « Tout suivre » met à jour tous les logiciels sauf ceux que tu écartes, chaque jour si tu veux. « Attendre que le PC soit libre » patiente jusqu'à dix minutes sans clavier, souris ni plein écran, quatre heures au plus. « Épargner les logiciels ouverts » remet les leurs au passage suivant. Ces trois réglages sont coupés tant que tu ne les demandes pas, et le microprogramme de la carte mère n'est jamais suivi d'office.
+- Mises à jour planifiées : « Retirer les absents » enlève de la liste les logiciels suivis qui ne sont plus installés.
+- Supervision, onglet Plantages : les services et pilotes qui échouent à presque chaque démarrage, avec leur éditeur et ce que cela change ; et, pour un logiciel qui se met à planter, ce qui a été installé ou mis à jour juste avant.
+- Contraste élevé de Windows : Hygie en prend les couleurs.
+- Installateur : `--silencieux` installe sans fenêtre, `--journal <fichier>` écrit ce qui s'est passé. C'est ce que demande winget, où Hygie n'est pas encore proposée.
+
+### Changé
+
+- Mises à jour planifiées : une version que son installateur refuse n'est plus redemandée chaque jour, seulement chaque semaine.
+- Suivi : la mémoire notée est celle d'Hygie seule. L'ancienne mesure comptait aussi les bibliothèques que Windows partage entre tous les programmes, et montrait le triple.
+
+### Corrigé
+
+- Ouvrir une page web ou un dossier depuis Hygie en administrateur pouvait figer la fenêtre une à deux secondes.
+- Nettoyage planifié : le bilan s'annonce dès la fin du nettoyage, sans attendre que les dossiers du disque soient pesés. Cette pesée s'arrête au bout de dix minutes.
+- Broyeur : un fichier placé sur un autre disque que celui d'Hygie était bien écrasé, mais restait en place et comptait pour un échec. Il est maintenant détruit jusqu'au bout. Défaut trouvé par le premier essai sur une machine de GitHub.
+
+### Sécurité
+
+- Sauvegarde en administrateur : un dossier du disque de sauvegarde remplacé par un lien pendant la copie ne peut plus la détourner vers un autre endroit du PC.
+
+### Pour qui lit le code
+
+- Chaque demande de fusion est compilée et essayée par GitHub, puis Hygie est installée et utilisée pour de vrai sur un Windows jeté ensuite : nettoyage, sauvegarde sur un second disque, restauration, changement de version, désinstallation (`outils/essai-jetable.ps1`).
 
 ## 1.34.3 (23/12/2026)
 

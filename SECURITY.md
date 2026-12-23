@@ -4,7 +4,7 @@ Un nettoyeur qui se trompe détruit des données, et une application qui s'ouvre
 
 ## Signaler une faille
 
-Ouvre un [ticket](https://github.com/qmigl/hygie/issues) qui dit seulement « faille de sécurité » et la page concernée, sans le détail : on conviendra là d'un échange privé. Pour un défaut sans risque, un ticket ordinaire suffit.
+Par le [formulaire privé de GitHub](https://github.com/qmigl/hygie/security/advisories/new) : seul l'auteur le lit. Dis la page concernée, ce qu'un attaquant y gagnerait, et comment le refaire. Pour un défaut sans risque, un ticket ordinaire suffit.
 
 Seule la dernière version est corrigée.
 
@@ -67,7 +67,7 @@ Hygie tourne souvent en administrateur : ce qu'elle installe doit venir de son a
 - Signature absente ou fausse, empreinte différente, version plus ancienne : refus, et le fichier est supprimé. Un compte GitHub piraté ne suffit pas.
 - En administrateur, l'installateur est posé dans Program Files et tenu ouvert entre son contrôle et son lancement : aucun programme sans ces droits ne peut le remplacer.
 - L'ancienne version n'est retirée qu'une fois la nouvelle complète à sa place.
-- Rien ne s'installe sans ton clic.
+- Rien ne s'installe sans ton clic, ou sans la commande `--silencieux` donnée à l'installateur. En silence, il ne donne jamais à Hygie l'ouverture en administrateur permanente, et refuse de revenir à une version plus ancienne.
 
 Cette signature ne remplace pas celle que Windows attend. Au premier téléchargement, rien ne prouve l'auteur à part la page d'où vient le fichier.
 

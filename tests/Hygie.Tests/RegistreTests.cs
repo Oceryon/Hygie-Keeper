@@ -130,8 +130,19 @@ public sealed class RegistreTests : IDisposable
     [InlineData(@"C:\Windows\System32\notepad.exe")]  // présent
     [InlineData(@"C:\Windows\SystemApps\Absent\x.exe")] // dossier de Windows
     [InlineData("")]
-    public void N_affirme_pas_une_absence_qu_il_ne_peut_pas_verifier(string chemin) =>
+    public void N_affirme_pas_une_absence_qu_il_ne_peut_pas_verifier(string chemin)
+    {
+        // En administrateur sur un Windows Server, comme chez GitHub, ce dossier se lit : l'absence y est certaine.
+        if (chemin.Contains("WindowsApps") && Lisible(@"C:\Program Files\WindowsApps"))
+            return;
         Assert.False(NettoyageRegistre.CibleAbsente(chemin));
+
+        static bool Lisible(string dossier)
+        {
+            try { return Directory.EnumerateFileSystemEntries(dossier).Any() || true; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        }
+    }
 
     [Fact]
     public void Un_lecteur_debranche_ne_vaut_pas_absence()

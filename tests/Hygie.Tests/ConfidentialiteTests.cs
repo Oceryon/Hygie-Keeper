@@ -1,3 +1,4 @@
+using Hygie.Coeur.Systeme;
 using Microsoft.Win32;
 using Hygie.Coeur.Confidentialite;
 
@@ -144,7 +145,33 @@ public sealed class ConfidentialiteTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => Broyeur.Broyer([@"C:\"], null, CancellationToken.None));
     }
 
+    /// <summary>Le disque virtuel des machines de GitHub ne répond pas à cette question.</summary>
     [Fact]
-    public void Sait_dire_si_le_disque_systeme_est_un_SSD() =>
-        Assert.NotNull(Disques.EstSsd(Environment.GetFolderPath(Environment.SpecialFolder.Windows)));
+    public void Sait_dire_si_le_disque_systeme_est_un_SSD()
+    {
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true")
+            Assert.NotNull(Disques.EstSsd(Environment.GetFolderPath(Environment.SpecialFolder.Windows)));
+    }
+
+    /// <summary>
+    /// Trouvé chez GitHub, où le dépôt et les fichiers d'essai sont sur deux disques : le changement de nom déplaçait le
+    /// fichier dans le dossier de travail, donc rien ne se broyait hors du disque d'Hygie.
+    /// </summary>
+    [Fact]
+    public void Le_fichier_broye_change_de_nom_sans_changer_de_dossier()
+    {
+        var bac = Directory.CreateTempSubdirectory("hygie-nom-").FullName;
+        try
+        {
+            var fichier = Path.Combine(bac, "secret.txt");
+            File.WriteAllText(fichier, "secret");
+            using (var flux = Broyeur.Ecraser(fichier))
+            {
+                CheminReel.Renommer(flux.SafeFileHandle, "0123456789");
+                Assert.Equal("0123456789", Path.GetFileName(CheminReel.De(flux.SafeFileHandle)));
+                Assert.Equal(["0123456789"], Directory.GetFiles(bac).Select(Path.GetFileName));
+            }
+        }
+        finally { Directory.Delete(bac, recursive: true); }
+    }
 }

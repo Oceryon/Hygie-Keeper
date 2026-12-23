@@ -86,6 +86,46 @@ public sealed class AttaquesTests : IDisposable
     }
 
     [Fact]
+    public void Une_sauvegarde_ne_se_rend_pas_dans_un_dossier_echange()
+    {
+        Jonction(Path.Combine(_bac, "photos"), _victime);
+        var version = Path.Combine(_bac, "neuve.dll");
+        File.WriteAllText(version, "piège");
+        var v = new Hygie.Coeur.Sauvegarde.VersionSauvee(version, DateTime.Now, 5, null);
+        Assert.Throws<IOException>(() => Hygie.Coeur.Sauvegarde.RetrouverSauvegarde.Rendre(v, Path.Combine(_bac, "photos", "neuve.dll")));
+        Assert.Throws<IOException>(() => Hygie.Coeur.Sauvegarde.RetrouverSauvegarde.Rendre(v, Path.Combine(_bac, "photos", "sous", "neuve.dll")));
+        Assert.Equal([Important], Directory.GetFileSystemEntries(_victime));
+        // Un vrai dossier, lui, la reçoit, et rien de provisoire n'y reste.
+        var posee = Hygie.Coeur.Sauvegarde.RetrouverSauvegarde.Rendre(v, Path.Combine(_bac, "vrai", "dossier", "neuve.dll"));
+        Assert.Equal([posee], Directory.GetFileSystemEntries(Path.GetDirectoryName(posee)!));
+    }
+
+    [Fact]
+    public void Ni_ne_s_ecrit_ni_ne_lit_a_travers_une_jonction()
+    {
+        var pc = Path.Combine(_bac, "Images");
+        Directory.CreateDirectory(pc);
+        File.WriteAllText(Path.Combine(pc, "neuve.dll"), "piège");
+        var disque = Path.Combine(_bac, "disque");
+        Directory.CreateDirectory(disque);
+        Jonction(Path.Combine(disque, "Images"), _victime);
+        Hygie.Coeur.Sauvegarde.BilanSauvegarde Passer() => Hygie.Coeur.Sauvegarde.CopieSauvegarde.Executer(
+            Hygie.Coeur.Sauvegarde.CopieSauvegarde.Preparer([pc], disque, CancellationToken.None), DateTime.Now, 30, null, CancellationToken.None);
+        Assert.Equal(1, Passer().Laisses);
+        Assert.Equal([Important], Directory.GetFileSystemEntries(_victime));
+        Directory.Delete(Path.Combine(disque, "Images"));
+        Assert.Equal(1, Passer().Nouveaux);
+        Assert.Equal(["Images", "Lisez-moi Hygie.txt"], Directory.GetFileSystemEntries(disque).Select(Path.GetFileName).Order());
+        // Entre le relevé et la copie, le dossier du PC devient une jonction : le fichier de la victime ne sort pas.
+        File.WriteAllText(Path.Combine(pc, "important.dll"), "le mien");
+        var plan = Hygie.Coeur.Sauvegarde.CopieSauvegarde.Preparer([pc], disque, CancellationToken.None);
+        Directory.Delete(pc, recursive: true);
+        Jonction(pc, _victime);
+        Assert.Equal(1, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Executer(plan, DateTime.Now, 30, null, CancellationToken.None).Laisses);
+        Assert.False(File.Exists(Path.Combine(disque, "Images", "important.dll")));
+    }
+
+    [Fact]
     public void Un_second_nom_du_meme_fichier_est_refuse_en_ecriture()
     {
         var second = Path.Combine(_bac, "preferences.json.tmp");

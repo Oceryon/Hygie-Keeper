@@ -32,8 +32,23 @@ public sealed class Preferences
     /// <summary>Part libre, en pourcentage, sous laquelle un lecteur est signalé.</summary>
     public int SeuilDisque { get; set; } = 10;
 
-    /// <summary>Identifiants winget mis à jour chaque semaine sans intervention.</summary>
+    /// <summary>Identifiants winget mis à jour par le passage planifié, sans intervention.</summary>
     public List<string> PaquetsPlanifies { get; set; } = [];
+
+    /// <summary>Le passage planifié met à jour tout ce que la page propose, sauf <see cref="PaquetsLaisses"/>.</summary>
+    public bool SuivreTout { get; set; }
+
+    /// <summary>Identifiants winget que le passage planifié laisse de côté quand il suit tout.</summary>
+    public List<string> PaquetsLaisses { get; set; } = [];
+
+    /// <summary>Le passage planifié attend que personne ne se serve du PC, quatre heures au plus.</summary>
+    public bool AttendreCalme { get; set; }
+
+    /// <summary>Dernier échec du passage planifié, par identifiant : une version refusée ne se retente pas chaque jour.</summary>
+    public Dictionary<string, Hygie.Coeur.Programmes.EchecMiseAJour> EchecsPlanifies { get; set; } = [];
+
+    /// <summary>Le passage planifié ne touche pas à un logiciel ouvert.</summary>
+    public bool LaisserOuverts { get; set; }
 
     /// <summary>Identifiants winget que la page Mises à jour ne propose plus.</summary>
     public List<string> MisesAJourEcartees { get; set; } = [];

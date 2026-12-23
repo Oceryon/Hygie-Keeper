@@ -358,7 +358,7 @@ public sealed class RefonteTests : IDisposable
             Assert.Contains($"Onglets {{ get; }} = [{string.Join(", ", entetes.Select(e => $"\"{e}\""))}];", modele);
             vus++;
         }
-        Assert.Equal(8, vus);
+        Assert.Equal(9, vus);
     }
 
     /// <summary>Une couleur écrite dans une vue ne suivrait pas le thème. Seul le menu, toujours sombre, en a deux.</summary>
@@ -377,6 +377,25 @@ public sealed class RefonteTests : IDisposable
             .Select(m => m.Groups[1].Value)).Distinct();
         foreach (var cle in demandees)
             Assert.Contains($"\"{cle}\"", theme);
+    }
+
+    /// <summary>Une couleur oubliée ici arrêterait Hygie à l'ouverture, seulement chez ceux qui ont besoin du contraste élevé.</summary>
+    [Fact]
+    public void Chaque_couleur_a_son_equivalent_en_contraste_eleve()
+    {
+        var theme = File.ReadAllText(Path.Combine(Racine(), "src", "Hygie.App", "Theme.cs"));
+        var cles = System.Text.RegularExpressions.Regex.Matches(theme, @"\[""(\w+)""\] = \(""#").Select(m => m.Groups[1].Value).ToList();
+        Assert.True(cles.Count > 25, $"{cles.Count} couleurs lues");
+        foreach (var cle in cles)
+            Assert.Contains($"[\"{cle}\"] = c => c.", theme);
+    }
+
+    /// <summary>Du blanc écrit en dur disparaît sur les couleurs claires d'un contraste élevé.</summary>
+    [Fact]
+    public void Aucune_vue_n_ecrit_en_blanc_fixe()
+    {
+        foreach (var vue in Sources("*.xaml"))
+            Assert.DoesNotMatch(@"(Foreground|Stroke|Fill|CaretBrush)""?( Value)?=""White""", File.ReadAllText(vue));
     }
 
     /// <summary>Un bouton réduit à une icône doit dire son nom aux lecteurs d'écran.</summary>
@@ -427,7 +446,7 @@ public sealed class RefonteTests : IDisposable
     {
         int liens = 0;
         foreach (var page in Directory.GetFiles(Racine(), "*.md").Concat(Directory.GetFiles(Path.Combine(Racine(), "docs"), "*.md")))
-            foreach (System.Text.RegularExpressions.Match lien in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(page), @"\]\(([^)]+)\)"))
+            foreach (System.Text.RegularExpressions.Match lien in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(page), @"(?:\]\(|(?:src|href)="")([^)""]+)[)""]"))
             {
                 var morceaux = lien.Groups[1].Value.Split('#');
                 if (morceaux[0].StartsWith("http"))
@@ -435,9 +454,13 @@ public sealed class RefonteTests : IDisposable
                 var cible = morceaux[0].Length == 0 ? page : Path.Combine(Path.GetDirectoryName(page)!, morceaux[0]);
                 Assert.True(File.Exists(cible), $"{Path.GetFileName(page)} : {lien.Groups[1].Value}");
                 if (morceaux.Length > 1)
-                    Assert.Contains(File.ReadAllLines(cible), l => l.StartsWith('#') && l.TrimStart('#', ' ').ToLowerInvariant().Replace(' ', '-') == morceaux[1]);
+                    Assert.Contains(File.ReadAllLines(cible), l => l.StartsWith('#') && Ancre(l) == morceaux[1]);
                 liens++;
             }
-        Assert.True(liens > 20, $"{liens} liens lus seulement");
+        Assert.True(liens > 40, $"{liens} liens lus seulement");
+
+        // Comme GitHub : en minuscules, sans ponctuation, espaces changées en tirets.
+        static string Ancre(string titre) =>
+            string.Concat(titre.TrimStart('#', ' ').ToLowerInvariant().Where(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_')).Replace(' ', '-');
     }
 }

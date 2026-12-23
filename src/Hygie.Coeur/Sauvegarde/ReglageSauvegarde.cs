@@ -25,6 +25,17 @@ public sealed class ReglageSauvegarde
     /// <summary>Le dernier passage a laissé des fichiers ou des dossiers de côté.</summary>
     public bool Incomplete { get; set; }
 
+    /// <summary>Quand ce disque a été choisi : une sauvegarde jamais faite se rappelle à partir de là.</summary>
+    public DateTime? Choisie { get; set; }
+
+    /// <summary>Dernière relecture de copies prises au hasard, et ce qu'elle a donné.</summary>
+    public DateTime? DernierControle { get; set; }
+
+    public string BilanControle { get; set; } = "";
+
+    /// <summary>Le dernier contrôle a trouvé une copie illisible ou différente de l'original.</summary>
+    public bool ControleMauvais { get; set; }
+
     /// <summary>Dernier rappel d'une sauvegarde en retard, pour ne pas le répéter toutes les heures.</summary>
     public DateTime? DernierRappel { get; set; }
 
@@ -34,6 +45,9 @@ public sealed class ReglageSauvegarde
     public bool EstChoisie => Volume.Length > 0 && Dossiers.Count > 0;
 
     public bool EstDue(DateTime maintenant) => Active && EstChoisie && (Derniere is not { } d || maintenant - d >= TimeSpan.FromHours(Heures));
+
+    /// <summary>Un contrôle par mois suffit : relire use un disque dur et prend quelques minutes.</summary>
+    public bool ControleDu(DateTime maintenant) => Derniere is not null && (DernierControle is not { } d || maintenant - d >= TimeSpan.FromDays(30));
 
     /// <summary>Dossier de la sauvegarde sur ce lecteur : un par PC, pour qu'un même disque serve à plusieurs.</summary>
     public static string Racine(string lecteur) => Path.Combine(lecteur, "Hygie-Sauvegarde", Environment.MachineName);

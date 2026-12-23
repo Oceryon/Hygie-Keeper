@@ -1,0 +1,16 @@
+name: Une idée
+description: Quelque chose qu'Hygie devrait faire, ou faire autrement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Ce que tu cherches à faire sur ton PC, avant la solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Ce que tu imagines
+      description: La [feuille de route](https://github.com/qmigl/hygie/blob/main/FEUILLE-DE-ROUTE.md) dit ce qui est prévu, et ce qui a été écarté avec la raison.
