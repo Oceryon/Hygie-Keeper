@@ -221,13 +221,13 @@
             </TabItem>
             <TabItem Header="{app:T 'PC neuf'}">
                 <DockPanel DataContext="{Binding PcNeuf}">
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Content="{app:T 'Enregistrer le carnet de ce PC…'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding EcrireCommande}"
+                    <WrapPanel DockPanel.Dock="Top">
+                        <ComboBox Width="300" Margin="0,0,8,8" ItemsSource="{Binding Sauvegardes}" SelectedItem="{Binding Choisie}" AutomationProperties.Name="{app:T 'Sauvegarde à reprendre'}" app:Habillage.Invite="{app:T 'Aucune sauvegarde trouvée'}" />
+                        <Button Content="{app:T 'Chercher'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding ChercherCommande}" ToolTip="{app:T 'Relire les disques branchés'}" />
+                        <Button Content="{app:T 'Ouvrir un carnet…'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding OuvrirCommande}" />
+                        <Button Content="{app:T 'Enregistrer le carnet de ce PC…'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding EcrireCommande}"
                                 ToolTip="{app:T 'Un seul fichier, à ouvrir ici sur l\'autre PC. La sauvegarde en garde déjà un, tenu à jour chaque jour'}" />
-                        <Button DockPanel.Dock="Right" Content="{app:T 'Ouvrir un carnet…'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OuvrirCommande}" />
-                        <Button DockPanel.Dock="Right" Content="{app:T 'Chercher'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ChercherCommande}" ToolTip="{app:T 'Relire les disques branchés'}" />
-                        <ComboBox ItemsSource="{Binding Sauvegardes}" SelectedItem="{Binding Choisie}" AutomationProperties.Name="{app:T 'Sauvegarde à reprendre'}" app:Habillage.Invite="{app:T 'Aucune sauvegarde trouvée'}" />
-                    </DockPanel>
+                    </WrapPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" TextWrapping="Wrap" Margin="2,0,0,8" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"
                                Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
