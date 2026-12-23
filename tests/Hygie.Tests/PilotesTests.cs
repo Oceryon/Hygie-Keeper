@@ -34,7 +34,7 @@ public sealed class PilotesTests
         try
         {
             var demandes = new List<string>();
-            var bilan = await MisesAJourPlanifiees.ExecuterAsync(["Editeur.Bon", "editeur.casse", "Editeur.DejaAJour", "Microsoft.Edge"],
+            var bilan = await MisesAJourPlanifiees.ExecuterAsync(new(["Editeur.Bon", "editeur.casse", "Editeur.DejaAJour", "Microsoft.Edge"]),
                 () => Task.FromResult<IReadOnlyList<MiseAJour>>(
                 [
                     new("Bon", "Editeur.Bon", "1", "2", "winget"),
@@ -53,7 +53,7 @@ public sealed class PilotesTests
             Assert.EndsWith("À jour : Bon. Échec : Cassé.", MisesAJourPlanifiees.DernierPassage());
 
             demandes.Clear();
-            await MisesAJourPlanifiees.ExecuterAsync([], () => throw new InvalidOperationException("winget ne doit pas être interrogé"));
+            await MisesAJourPlanifiees.ExecuterAsync(new([]), () => throw new InvalidOperationException("winget ne doit pas être interrogé"));
             Assert.Empty(demandes);
         }
         finally

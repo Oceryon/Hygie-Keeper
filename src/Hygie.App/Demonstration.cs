@@ -58,6 +58,24 @@ internal static class Demonstration
 
     public static List<string> DossiersPersonnels() => [@"C:\Users\moi\Documents", @"C:\Users\moi\Pictures", @"C:\Users\moi\Videos", @"C:\Users\moi\Desktop"];
 
+    public static Hygie.Coeur.Sauvegarde.TrouvailleSauvegarde Retrouves()
+    {
+        var jour = DateTime.Today;
+        const string Racine = @"E:\Hygie-Sauvegarde\PC";
+        Hygie.Coeur.Sauvegarde.VersionSauvee Version(string relatif, double modifie, double taille, double? cote) =>
+            new($@"{Racine}\{relatif}", jour.AddDays(-modifie), (long)(taille * Mo), cote is { } c ? jour.AddDays(-c) : null);
+        Hygie.Coeur.Sauvegarde.FichierSauve Fichier(string relatif, bool present, params Hygie.Coeur.Sauvegarde.VersionSauvee[] versions) =>
+            new(relatif, $@"C:\Users\moi\{relatif}", versions, present);
+        return new(
+        [
+            Fichier(@"Documents\Roman\chapitre 12.docx", false, Version(@"Documents\Roman\chapitre 12.docx", 1.4, 0.4, 0.6), Version(@"Documents\Roman\chapitre 12.docx", 4.3, 0.4, 1.6), Version(@"Documents\Roman\chapitre 12.docx", 9.4, 0.3, 4.6)),
+            Fichier(@"Pictures\Été\plage au soir.jpg", false, Version(@"Pictures\Été\plage au soir.jpg", 160.3, 7.2, 2.6)),
+            Fichier(@"Documents\budget maison.xlsx", true, Version(@"Documents\budget maison.xlsx", 0.5, 0.1, null), Version(@"Documents\budget maison.xlsx", 6.4, 0.1, 1.6)),
+            Fichier(@"Documents\Lettres\assurance.docx", true, Version(@"Documents\Lettres\assurance.docx", 3.4, 0.1, null), Version(@"Documents\Lettres\assurance.docx", 12.3, 0.1, 3.6)),
+            Fichier(@"Desktop\recettes.txt", true, Version(@"Desktop\recettes.txt", 5.2, 0.1, null), Version(@"Desktop\recettes.txt", 40.2, 0.1, 5.6)),
+        ], 5);
+    }
+
     /// <summary>Écrit l'historique, la dernière vérification, l'examen et le journal. À appeler avant d'ouvrir la fenêtre.</summary>
     public static void Preparer()
     {
@@ -91,7 +109,8 @@ internal static class Demonstration
         {
             p.EvenementsVus = maintenant.Date.AddDays(-2);
             p.Sauvegarde = new() { Dossiers = DossiersPersonnels(), Volume = VolumeExterne, Description = "le disque E: Sauvegarde", Heures = 24, JoursVersions = 30,
-                Derniere = maintenant.Date.AddHours(8).AddMinutes(47), DernierBilan = $"{maintenant:dd/MM} à 08:47 : 37 fichiers ajoutés, 4 modifiés (812 Mo copiés)." };
+                Derniere = maintenant.Date.AddHours(8).AddMinutes(47), DernierBilan = $"{maintenant:dd/MM} à 08:47 : 37 fichiers ajoutés, 4 modifiés (812 Mo copiés).",
+                DernierControle = maintenant.Date.AddDays(-6), BilanControle = $"{maintenant.AddDays(-6):dd/MM} à 08:51 : 214 copies relues au hasard (512 Mo), dont 209 comparées à l'original : tout est bon." };
         });
         VeilleVersion.Montrer(new("9.0.0", $"{DateTime.Today:dd/MM/yyyy}", "Un exemple de nouvelle version.\n\n### Ajouté\n\n- Ce que la version apporte, en quelques lignes.\n- Une autre nouveauté.", "Hygie.exe", 8 * Mo, ""));
     }

@@ -24,30 +24,54 @@ public static class PassageSauvegarde
             return new(null, "aucun disque ni dossier choisi.");
         if (Volumes.Retrouver(reglage.Volume) is not { } lecteur)
             return new(null, $"{reglage.Description} n'est pas branché.");
+        var (bilan, raison) = Seul(() =>
+        {
+            var plan = CopieSauvegarde.Preparer(reglage.Dossiers, ReglageSauvegarde.Racine(lecteur), jeton);
+            var fait = CopieSauvegarde.Executer(plan, maintenant, reglage.JoursVersions, avance, jeton);
+            Noter(reglage.Volume, maintenant, fait);
+            return fait;
+        });
+        return new(bilan, raison);
+    }
+
+    /// <summary>Relit des copies prises au hasard et en garde le bilan ; nul, avec la raison, si rien n'a pu être relu.</summary>
+    public static (BilanControle? Bilan, string? Raison) Controler(ReglageSauvegarde reglage, DateTime maintenant, long octets, IProgress<AvanceSauvegarde>? avance, CancellationToken jeton)
+    {
+        if (Volumes.Retrouver(reglage.Volume) is not { } lecteur)
+            return (null, $"{reglage.Description} n'est pas branché.");
+        return Seul(() =>
+        {
+            var bilan = ControleSauvegarde.Relire(ReglageSauvegarde.Racine(lecteur), reglage.Dossiers, octets, Random.Shared, avance, jeton);
+            Preferences.Modifier(p =>
+            {
+                if (p.Sauvegarde is { } s && s.Volume == reglage.Volume && bilan.Lus > 0)
+                    (s.DernierControle, s.BilanControle, s.ControleMauvais) = (maintenant, $"{maintenant:dd/MM à HH:mm} : {bilan.Texte}", !bilan.Bon);
+            });
+            return bilan;
+        });
+    }
+
+    /// <summary>Fait ce travail si aucune autre Hygie ne touche à la sauvegarde ; sinon, ou s'il échoue, rend la raison.</summary>
+    private static (T? Fait, string? Raison) Seul<T>(Func<T> travail) where T : class
+    {
         Mutex exclusion;
         try { exclusion = new Mutex(false, Exclusion); }
         // Ouvert par une Hygie en administrateur : l'autre a la main.
-        catch (UnauthorizedAccessException) { return new(null, "une autre sauvegarde est en cours."); }
+        catch (UnauthorizedAccessException) { return (null, "une autre sauvegarde est en cours."); }
         using (exclusion)
         {
             bool tenue;
             try { tenue = exclusion.WaitOne(0); }
             catch (AbandonedMutexException) { tenue = true; }
             if (!tenue)
-                return new(null, "une autre sauvegarde est en cours.");
-            try
-            {
-                var plan = CopieSauvegarde.Preparer(reglage.Dossiers, ReglageSauvegarde.Racine(lecteur), jeton);
-                var bilan = CopieSauvegarde.Executer(plan, maintenant, reglage.JoursVersions, avance, jeton);
-                Noter(reglage.Volume, maintenant, bilan);
-                return new(bilan, null);
-            }
+                return (null, "une autre sauvegarde est en cours.");
+            try { return (travail(), null); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
                 Suivi.NoterErreur("sauvegarde", e);
-                return new(null, e.Message);
+                return (null, e.Message);
             }
-            catch (OperationCanceledException) { return new(null, "arrêtée à ta demande."); }
+            catch (OperationCanceledException) { return (null, "arrêtée à ta demande."); }
             finally { exclusion.ReleaseMutex(); }
         }
     }
@@ -70,10 +94,10 @@ public static class PassageSauvegarde
             return avant.DernierRappel is { } dit && maintenant - dit < TimeSpan.FromDays(1) ? null : arretee.Texte;
         if (issue.Bilan is { } b)
             return !b.Complet || avant.Derniere is null ? b.Texte : null;
-        return avant.Derniere is { } d && maintenant - d > TimeSpan.FromDays(JoursAvantRappel)
+        return (avant.Derniere ?? avant.Choisie) is { } d && maintenant - d > TimeSpan.FromDays(JoursAvantRappel)
             && (avant.DernierRappel is not { } r || maintenant - r > TimeSpan.FromDays(3))
             && issue.Raison is { } raison && raison.EndsWith("pas branché.", StringComparison.Ordinal)
-            ? $"Dernière sauvegarde il y a {(maintenant - d).Days} jours : {raison}" : null;
+            ? $"{(avant.Derniere is null ? "Aucune sauvegarde depuis que tu l'as réglée," : "Dernière sauvegarde")} il y a {(maintenant - d).Days} jours : {raison}" : null;
     }
 
     public static bool EstPlanifiee() => NettoyagePlanifie.Lire(Tache) is not null;

@@ -91,7 +91,7 @@ public sealed class AmeliorationsTests : IDisposable
         File.WriteAllLines(MisesAJourPlanifiees.Journal, Enumerable.Range(0, 20_000).Select(i => $"{i:D6} une ligne de journal assez longue"));
         Assert.True(new FileInfo(MisesAJourPlanifiees.Journal).Length > MisesAJourPlanifiees.TailleMaximale);
 
-        await MisesAJourPlanifiees.ExecuterAsync([]);
+        await MisesAJourPlanifiees.ExecuterAsync(new([]));
 
         var lignes = File.ReadAllLines(MisesAJourPlanifiees.Journal);
         Assert.Equal(10_001, lignes.Length);

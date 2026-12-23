@@ -7,7 +7,8 @@ using Hygie.Coeur.Systeme;
 
 namespace Hygie.App.VuesModeles;
 
-public sealed record JourVM(DayOfWeek Jour, string Nom);
+/// <param name="Tous">Chaque jour, et non un jour de la semaine.</param>
+public sealed record JourVM(DayOfWeek Jour, string Nom, bool Tous = false);
 
 /// <summary>Le nettoyage de chaque semaine, dans les Réglages.</summary>
 public sealed class PlanificationVM : ObservableObject
@@ -78,7 +79,8 @@ public sealed class PlanificationVM : ObservableObject
             EtatPlanification = "Aucun nettoyage planifié." + bilan;
             return;
         }
-        if (!p.Modifiee)
+        // Un passage quotidien se règle à la main dans le Planificateur : la liste ne le propose pas.
+        if (!p.Modifiee && !p.Quotidien)
         {
             Jour = Jours.Single(j => j.Jour == p.Jour);
             Heure = p.Heure;

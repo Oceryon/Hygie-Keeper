@@ -7,11 +7,13 @@ namespace Hygie.Coeur.Surveillance;
 /// La tâche a été changée à la main dans le Planificateur et ne se résume plus à un jour et une heure :
 /// Jour et Heure n'ont alors pas de sens.
 /// </param>
+/// <param name="Quotidien">Tous les jours à cette heure : Jour n'a alors pas de sens.</param>
 /// <param name="Illisible">La tâche est là, mais Windows ne sait plus la rendre.</param>
-public sealed record Planification(DayOfWeek Jour, int Heure, string Executable, DateTime? DerniereExecution, DateTime? Prochaine, bool Modifiee = false, bool Illisible = false)
+public sealed record Planification(DayOfWeek Jour, int Heure, string Executable, DateTime? DerniereExecution, DateTime? Prochaine, bool Modifiee = false, bool Illisible = false, bool Quotidien = false)
 {
     public string Texte => Illisible ? "La tâche est là, mais Windows ne sait plus la lire : enregistre-la de nouveau."
         : Modifiee ? "Tâche modifiée à la main dans le Planificateur de tâches."
+        : Quotidien ? $"Chaque jour à {Heure} h."
         : $"Chaque {CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetDayName(Jour)} à {Heure} h.";
 }
 
@@ -28,6 +30,7 @@ public static class NettoyagePlanifie
     public const string NomMisesAJour = "Hygie - mises à jour planifiées";
     public const string ArgumentMisesAJour = "--mises-a-jour-auto";
 
+    private const int TousLesJours = 0b111_1111;
     private const int TriggerHebdomadaire = 3;
     private const int ActionExecutable = 0;
     private const int CreerOuMettreAJour = 6;
@@ -54,7 +57,7 @@ public static class NettoyagePlanifie
     private static Planification Lire(dynamic tache)
     {
         dynamic definition = tache.Definition;
-        (DayOfWeek Jour, int Heure)? creneau = null;
+        (DayOfWeek Jour, int Heure, bool Quotidien)? creneau = null;
         var executable = "";
         if ((int)definition.Triggers.Count == 1)
         {
@@ -69,15 +72,15 @@ public static class NettoyagePlanifie
                 executable = (string)action.Path;
         }
         return new Planification(creneau?.Jour ?? DayOfWeek.Sunday, creneau?.Heure ?? 0, executable,
-            Date((DateTime)tache.LastRunTime), Date((DateTime)tache.NextRunTime), Modifiee: creneau is null);
+            Date((DateTime)tache.LastRunTime), Date((DateTime)tache.NextRunTime), Modifiee: creneau is null, Quotidien: creneau?.Quotidien ?? false);
     }
 
-    /// <summary>Nul si le déclencheur hebdomadaire ne tient pas en un jour et une heure.</summary>
-    internal static (DayOfWeek Jour, int Heure)? Creneau(int jours, string? debut)
+    /// <summary>Nul si le déclencheur hebdomadaire ne tient pas en une heure, un jour précis ou tous les jours.</summary>
+    internal static (DayOfWeek Jour, int Heure, bool Quotidien)? Creneau(int jours, string? debut)
     {
         var choisis = Enumerable.Range(0, 7).Where(j => (jours & (1 << j)) != 0).ToList();
-        return choisis.Count == 1 && DateTime.TryParse(debut, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-            ? ((DayOfWeek)choisis[0], date.Hour)
+        return choisis.Count is 1 or 7 && DateTime.TryParse(debut, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? ((DayOfWeek)choisis[0], date.Hour, choisis.Count == 7)
             : null;
     }
 
@@ -85,7 +88,7 @@ public static class NettoyagePlanifie
     /// <param name="eleve">Passage en administrateur : à ne demander que pour un exécutable que rien ne peut remplacer.</param>
     public static void Enregistrer(string executable, DayOfWeek jour, int heure, string nom = NomParDefaut,
         string argument = Argument, string description = "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).",
-        string limite = "PT1H", bool eleve = false)
+        string limite = "PT1H", bool eleve = false, bool quotidien = false)
     {
         dynamic service = Service();
         dynamic definition = service.NewTask(0);
@@ -101,15 +104,15 @@ public static class NettoyagePlanifie
         definition.Settings.Enabled = true;
 
         dynamic declencheur = definition.Triggers.Create(TriggerHebdomadaire);
-        declencheur.StartBoundary = ProchainDebut(DateTime.Now, jour, heure).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
-        declencheur.DaysOfWeek = (short)(1 << (int)jour);
+        declencheur.StartBoundary = (quotidien ? ProchainDebut(DateTime.Now, heure) : ProchainDebut(DateTime.Now, jour, heure)).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+        declencheur.DaysOfWeek = (short)(quotidien ? TousLesJours : 1 << (int)jour);
         declencheur.WeeksInterval = (short)1;
 
         dynamic action = definition.Actions.Create(ActionExecutable);
         action.Path = eleve ? Systeme.OuvertureAdministrateur.Lanceur(executable) : executable;
         action.Arguments = argument;
 
-        Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {jour} à {heure} h, {executable} {argument}");
+        Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {(quotidien ? "chaque jour" : jour)} à {heure} h, {executable} {argument}");
         try
         {
             if (eleve)
@@ -242,6 +245,12 @@ public static class NettoyagePlanifie
     {
         var date = maintenant.Date.AddHours(heure).AddDays(((int)jour - (int)maintenant.DayOfWeek + 7) % 7);
         return date <= maintenant ? date.AddDays(7) : date;
+    }
+
+    internal static DateTime ProchainDebut(DateTime maintenant, int heure)
+    {
+        var date = maintenant.Date.AddHours(heure);
+        return date <= maintenant ? date.AddDays(1) : date;
     }
 
     private static DateTime? Date(DateTime d) => d.Year < 2000 ? null : d;

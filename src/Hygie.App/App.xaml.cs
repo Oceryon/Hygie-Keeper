@@ -4,6 +4,7 @@ using System.Windows.Threading;
 using Hygie.App.VuesModeles;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Surveillance;
+using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Systeme;
 
 namespace Hygie.App;
@@ -324,9 +325,17 @@ public partial class App : Application
         int code = 0;
         try
         {
-            var suivis = Preferences.Lire().PaquetsPlanifies;
-            var bilan = await Task.Run(() => Hygie.Coeur.Programmes.MisesAJourPlanifiees.ExecuterAsync(suivis));
-            Notification.Afficher("Mises à jour de la semaine", bilan.Texte);
+            var p = Preferences.Lire();
+            if (p.AttendreCalme && !await Task.Run(AttendreCalme))
+            {
+                Shutdown(0);
+                return;
+            }
+            var bilan = await Task.Run(() => MisesAJourPlanifiees.ExecuterAsync(ChoixSuivi.Lire(p), ouvert: p.LaisserOuverts ? ProgrammesOuverts.Est : null, echecs: p.EchecsPlanifies));
+            Preferences.Modifier(x => x.EchecsPlanifies = p.EchecsPlanifies);
+            // Un passage quotidien qui n'a rien fait n'a rien à dire.
+            if (bilan.Faites.Count + bilan.Echouees.Count > 0 || NettoyagePlanifie.Lire(NettoyagePlanifie.NomMisesAJour) is not { Quotidien: true })
+                Notification.Afficher("Mises à jour planifiées", bilan.Texte);
         }
         catch (Exception ex)
         {
@@ -335,6 +344,16 @@ public partial class App : Application
             code = 1;
         }
         Shutdown(code);
+    }
+
+    /// <summary>Faux si un installateur d'Hygie a demandé la place pendant l'attente.</summary>
+    private static bool AttendreCalme()
+    {
+        using var place = InstanceUnique.DemandeDePlace();
+        var libre = Hygie.Coeur.Surveillance.PcLibre.Attendre(TimeSpan.FromHours(4), pause => !place.WaitOne(pause));
+        if (!libre)
+            Suivi.Noter("mises à jour", "passage abandonné : un installateur demande la place");
+        return libre;
     }
 
     private static int NettoyerSansFenetre()
@@ -380,6 +399,10 @@ public partial class App : Application
                 if (issue.Bilan is null or { Arret: not null })
                     Preferences.Modifier(p => { if (p.Sauvegarde is { } s) s.DernierRappel = maintenant; });
             }
+            // Le disque est là, la copie vient d'être faite : le bon moment pour en relire une part, une fois par mois.
+            if (issue.Bilan is { Arret: null } && Preferences.Lire().Sauvegarde is { } apres && apres.ControleDu(maintenant)
+                && Hygie.Coeur.Sauvegarde.PassageSauvegarde.Controler(apres, maintenant, 512L << 20, null, CancellationToken.None).Bilan is { Bon: false } controle)
+                Notification.Afficher("Sauvegarde à regarder", controle.Texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
             return issue.Bilan is { Arret: null } || issue.Bilan is null ? 0 : 1;
         }
         catch (Exception ex)

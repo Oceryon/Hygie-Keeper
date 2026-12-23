@@ -53,6 +53,9 @@ internal sealed class InstanceUnique : IDisposable
             _ecoutes.Add(ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => geste(), null, Timeout.Infinite, executeOnlyOnce: false));
     }
 
+    /// <summary>Levé quand un installateur veut la place : un passage qui attend que le PC soit libre doit alors la rendre.</summary>
+    public static EventWaitHandle DemandeDePlace() => Signal(".Place");
+
     /// <summary>Demande à l'autre Hygie de se fermer. Faux si elle tourne encore après ce délai : elle travaille, ou ne connaît pas cette demande.</summary>
     public static bool FaireQuitter(TimeSpan patience)
     {
@@ -68,6 +71,9 @@ internal sealed class InstanceUnique : IDisposable
                 return false;
             Thread.Sleep(200);
         }
+        if (EventWaitHandle.TryOpenExisting(Nom + ".Place", out var place))
+            using (place)
+                place.Set();
         return true;
     }
 

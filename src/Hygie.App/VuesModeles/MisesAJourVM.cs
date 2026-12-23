@@ -131,7 +131,7 @@ public sealed class MisesAJourVM : Section
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
         SuivreCommande = new Commande(() =>
         {
-            Planifiees.Suivre(Paquets.Where(p => p.EstCoche).Select(p => p.Id).ToList(), true);
+            Planifiees.Suivre(Paquets.Where(p => p.EstCoche).Select(p => p.Id).ToList(), !Planifiees.Tout);
             foreach (var p in Paquets)
                 p.EstCoche = false;
         }, () => Paquets.Any(p => p.EstCoche));
@@ -140,7 +140,9 @@ public sealed class MisesAJourVM : Section
             var choisis = Paquets.Where(p => p.EstCoche).ToList();
             var ids = choisis.Select(p => p.Id).ToList();
             Preferences.Modifier(p => p.MisesAJourEcartees = p.MisesAJourEcartees.Union(ids, StringComparer.OrdinalIgnoreCase).ToList());
-            Planifiees.Suivre(ids, false);
+            // Écartés, ils ne sont plus proposés au passage planifié non plus.
+            if (!Planifiees.Tout)
+                Planifiees.Suivre(ids, false);
             MisesAJour.Oublier(ids);
             foreach (var p in choisis)
                 Paquets.Remove(p);

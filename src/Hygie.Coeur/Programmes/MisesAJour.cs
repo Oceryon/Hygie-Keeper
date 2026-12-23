@@ -155,6 +155,13 @@ public static partial class MisesAJour
         return liste;
     }
 
+    /// <summary>Vrai si winget voit ce paquet sur le PC ; nul s'il n'a pas su répondre.</summary>
+    public static async Task<bool?> EstInstalleAsync(string id, CancellationToken jeton = default)
+    {
+        var (code, _) = await ExecuterAsync($"list --id \"{Verifie(id)}\" --exact {Commune}", jeton);
+        return code == 0 ? true : (uint)code == AucunPaquet ? false : null;
+    }
+
     /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>
     public static async Task<ResultatMiseAJour> MettreAJourAsync(string id, CancellationToken jeton = default)
     {

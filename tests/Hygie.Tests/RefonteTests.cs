@@ -358,7 +358,7 @@ public sealed class RefonteTests : IDisposable
             Assert.Contains($"Onglets {{ get; }} = [{string.Join(", ", entetes.Select(e => $"\"{e}\""))}];", modele);
             vus++;
         }
-        Assert.Equal(8, vus);
+        Assert.Equal(9, vus);
     }
 
     /// <summary>Une couleur écrite dans une vue ne suivrait pas le thème. Seul le menu, toujours sombre, en a deux.</summary>
