@@ -169,7 +169,7 @@ public static partial class MisesAJour
     /// <summary>Tout ce qui est installé, avec l'identifiant qui permet de le remettre quand winget le connaît. Sans les morceaux de Windows.</summary>
     public static async Task<IReadOnlyList<Sauvegarde.LogicielCarnet>> ListerInstallesAsync(CancellationToken jeton = default)
     {
-        var (code, sortie) = await ExecuterAsync($"list {Commune}", jeton);
+        var (code, sortie) = await ExecuterAsync($"list {Commune}", jeton, lecture: true);
         var liste = AnalyserInstalles(sortie);
         return liste.Count > 0 ? liste : throw new InvalidOperationException($"winget n'a pas donné la liste des logiciels (code 0x{code:X8}) : {DerniereLigne(sortie)}");
     }
@@ -345,7 +345,7 @@ public static partial class MisesAJour
             .Select(l => l[(l.LastIndexOf('\r') + 1)..].Trim())
             .LastOrDefault(l => l.Length > 1 && !l.All(c => "-\\|/█▒ ".Contains(c))) ?? "";
 
-    private static async Task<(int Code, string Sortie)> ExecuterAsync(string arguments, CancellationToken jeton, Action<int>? lance = null)
+    private static async Task<(int Code, string Sortie)> ExecuterAsync(string arguments, CancellationToken jeton, Action<int>? lance = null, bool lecture = false)
     {
         var info = new ProcessStartInfo(Executable(), arguments)
         {
@@ -361,7 +361,14 @@ public static partial class MisesAJour
         lance?.Invoke(processus.Id);
         var sortie = processus.StandardOutput.ReadToEndAsync(jeton);
         var erreurs = processus.StandardError.ReadToEndAsync(jeton);
-        await processus.WaitForExitAsync(jeton);
+        try { await processus.WaitForExitAsync(jeton); }
+        catch (OperationCanceledException) when (lecture)
+        {
+            // Une lecture abandonnée s'arrête ; une installation, jamais : elle laisserait un logiciel à moitié posé.
+            try { processus.Kill(true); }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { Systeme.Suivi.NoterErreur("winget", e); }
+            throw;
+        }
         var texte = await sortie + await erreurs;
         Systeme.Suivi.NoterDuree("winget", $"{arguments} : code 0x{processus.ExitCode:X8}, {DerniereLigne(texte)}", depart, 60);
         if (processus.ExitCode != 0)

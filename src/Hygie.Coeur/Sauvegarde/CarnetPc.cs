@@ -73,11 +73,20 @@ public static class CarnetPc
 
     // --- Écrire ---
 
-    public static async Task<Carnet> ReleverAsync(IReadOnlyList<string> dossiers, DateTime maintenant, CancellationToken jeton = default)
+    /// <summary>winget répond en quelques secondes ; quand il se bloque, la sauvegarde ne l'attend pas.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(1);
+
+    public static Task<Carnet> ReleverAsync(IReadOnlyList<string> dossiers, DateTime maintenant, CancellationToken jeton = default) =>
+        ReleverAsync(dossiers, maintenant, MisesAJour.ListerInstallesAsync, Patience, jeton);
+
+    internal static async Task<Carnet> ReleverAsync(IReadOnlyList<string> dossiers, DateTime maintenant, Func<CancellationToken, Task<IReadOnlyList<LogicielCarnet>>> lister, TimeSpan patience, CancellationToken jeton)
     {
         IReadOnlyList<LogicielCarnet> logiciels = [];
+        using var limite = CancellationTokenSource.CreateLinkedTokenSource(jeton);
+        limite.CancelAfter(patience);
         // Sans winget, le reste du carnet vaut encore d'être gardé.
-        try { logiciels = await MisesAJour.ListerInstallesAsync(jeton); }
+        try { logiciels = await lister(limite.Token); }
+        catch (OperationCanceledException e) when (!jeton.IsCancellationRequested) { Suivi.NoterErreur("carnet", e); }
         catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { Suivi.NoterErreur("carnet", e); }
         var gestionnaire = new GestionnaireReglages(SourcesRegistre.Systeme());
         return new()

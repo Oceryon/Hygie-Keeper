@@ -26,6 +26,23 @@ public sealed class CarnetPcTests : IDisposable
         """;
 
     [Fact]
+    public async Task Winget_bloque_ne_retient_pas_la_sauvegarde()
+    {
+        async Task<IReadOnlyList<LogicielCarnet>> Bloque(CancellationToken jeton)
+        {
+            await Task.Delay(Timeout.Infinite, jeton);
+            return [];
+        }
+        var carnet = await CarnetPc.ReleverAsync([_racine], DateTime.Now, Bloque, TimeSpan.FromMilliseconds(50), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(20));
+        Assert.Empty(carnet.Logiciels);
+        Assert.Single(carnet.Dossiers);
+
+        // Une sauvegarde arrêtée par l'utilisateur, elle, s'arrête vraiment.
+        using var arret = new CancellationTokenSource(50);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => CarnetPc.ReleverAsync([_racine], DateTime.Now, Bloque, TimeSpan.FromMinutes(5), arret.Token).WaitAsync(TimeSpan.FromSeconds(20)));
+    }
+
+    [Fact]
     public void La_liste_de_winget_garde_ce_qui_se_reinstalle_et_nomme_le_reste()
     {
         var liste = MisesAJour.AnalyserInstalles(ListeWinget);
