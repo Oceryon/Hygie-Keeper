@@ -1,5 +1,8 @@
-# Quand une version paraît : écrire sa fiche winget, l'installer par winget avec le fichier que tout le monde télécharge,
-# puis la désinstaller. La fiche reste jointe au passage ; la proposer à Microsoft se fait à la main.
+# Quand une version paraît : écrire sa fiche winget, la faire vérifier et télécharger par winget, installer le fichier que
+# tout le monde télécharge, puis le faire reconnaître et désinstaller par winget. La fiche reste jointe au passage ; la
+# proposer à Microsoft se fait à la main.
+# « winget install » n'est pas essayé : avec une fiche locale, SmartScreen ouvre une fenêtre que personne ne peut fermer
+# ici, et cette protection ne se coupe pas pour un essai. winget ne la montre pas pour un paquet de sa source officielle.
 name: winget
 
 on:
@@ -16,7 +19,7 @@ permissions:
 
 jobs:
   winget:
-    name: Installer par winget la version publiée
+    name: Fiche winget de la version publiée
     runs-on: windows-2025
     timeout-minutes: 15
     env:
@@ -36,15 +39,31 @@ jobs:
         with:
           name: fiche-winget
           path: fiche
-      - name: Installer, puis désinstaller
+      - name: Télécharger, installer, reconnaître, désinstaller
         shell: pwsh
         run: |
+          function Invoke-Winget([string[]]$arguments, [int]$secondes = 180) {
+            Write-Host "winget $arguments"
+            $p = Start-Process winget -ArgumentList ($arguments + '--disable-interactivity', '--accept-source-agreements') -PassThru -NoNewWindow
+            $null = $p.Handle
+            if (-not $p.WaitForExit($secondes * 1000)) {
+              Write-Host "Bloqué. Fenêtres ouvertes :"
+              Get-Process | Where-Object { $_.MainWindowTitle -or $_.Name -match 'smartscreen|hygie|consent' } | Format-Table Id, Name, MainWindowTitle, StartTime | Out-String | Write-Host
+              $p.Kill($true)
+              throw "winget $($arguments[0]) ne finit pas"
+            }
+            if ($p.ExitCode -ne 0) { throw "winget $($arguments[0]) : code $($p.ExitCode)" }
+          }
           winget settings --enable LocalManifestFiles
-          winget install --manifest $env:FICHE --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) { throw "winget install : code $LASTEXITCODE" }
-          winget list --name 'Hygie Keeper' --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) { throw "winget ne retrouve pas ce qu'il vient d'installer." }
-          winget uninstall --name 'Hygie Keeper' --silent --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) { throw "winget uninstall : code $LASTEXITCODE" }
+          Invoke-Winget download, --manifest, $env:FICHE, --download-directory, telecharge, --accept-package-agreements
+          $version = $env:ETIQUETTE.TrimStart('v')
+          $installateur = Join-Path $env:RUNNER_TEMP 'installateur-hygie.exe'
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$version/Installer-Hygie-Keeper-$version.exe" -OutFile $installateur
+          $p = Start-Process $installateur -ArgumentList '--silencieux', '--journal', "$env:RUNNER_TEMP\installation.log" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(240000)) { $p.Kill($true); throw "L'installateur ne finit pas." }
+          if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\installation.log"; throw "Installateur : code $($p.ExitCode)" }
+          Invoke-Winget list, --name, '"Hygie Keeper"'
+          Invoke-Winget uninstall, --name, '"Hygie Keeper"', --silent
           Start-Sleep 10
           if (Test-Path "$env:ProgramFiles\Hygie\Hygie.exe") { throw 'Hygie est encore là.' }
