@@ -379,6 +379,25 @@ public sealed class RefonteTests : IDisposable
             Assert.Contains($"\"{cle}\"", theme);
     }
 
+    /// <summary>Une couleur oubliée ici arrêterait Hygie à l'ouverture, seulement chez ceux qui ont besoin du contraste élevé.</summary>
+    [Fact]
+    public void Chaque_couleur_a_son_equivalent_en_contraste_eleve()
+    {
+        var theme = File.ReadAllText(Path.Combine(Racine(), "src", "Hygie.App", "Theme.cs"));
+        var cles = System.Text.RegularExpressions.Regex.Matches(theme, @"\[""(\w+)""\] = \(""#").Select(m => m.Groups[1].Value).ToList();
+        Assert.True(cles.Count > 25, $"{cles.Count} couleurs lues");
+        foreach (var cle in cles)
+            Assert.Contains($"[\"{cle}\"] = c => c.", theme);
+    }
+
+    /// <summary>Du blanc écrit en dur disparaît sur les couleurs claires d'un contraste élevé.</summary>
+    [Fact]
+    public void Aucune_vue_n_ecrit_en_blanc_fixe()
+    {
+        foreach (var vue in Sources("*.xaml"))
+            Assert.DoesNotMatch(@"(Foreground|Stroke|Fill|CaretBrush)""?( Value)?=""White""", File.ReadAllText(vue));
+    }
+
     /// <summary>Un bouton réduit à une icône doit dire son nom aux lecteurs d'écran.</summary>
     [Fact]
     public void Chaque_bouton_icone_a_un_nom()

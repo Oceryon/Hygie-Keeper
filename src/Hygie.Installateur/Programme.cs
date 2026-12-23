@@ -8,11 +8,17 @@ namespace Hygie.Installateur
 {
     /// <summary>
     /// Installe ou met à jour Hygie. Sans argument, une fenêtre et un bouton ; lancé par Hygie (--mise-a-jour), il
-    /// commence tout seul et rend à Hygie les arguments qui suivent.
+    /// commence tout seul et rend à Hygie les arguments qui suivent. Avec --silencieux, ni fenêtre ni question, hormis celle
+    /// de Windows pour écrire dans Program Files : c'est ainsi que winget l'appelle.
     /// </summary>
     internal static class Programme
     {
         private const string ArgumentMiseAJour = "--mise-a-jour";
+
+        private const string ArgumentSilencieux = "--silencieux";
+
+        /// <summary>Suivi d'un chemin : où écrire ce qui n'a pas marché, faute de fenêtre pour le dire.</summary>
+        private const string ArgumentJournal = "--journal";
 
         /// <summary>Pose l'application dans un dossier, sans rien déclarer à Windows : pour les essais.</summary>
         private const string ArgumentEssai = "--essai";
@@ -37,6 +43,8 @@ namespace Hygie.Installateur
                         Pose.Installer(archive, Path.GetFullPath(arguments[1]));
                     return 0;
                 }
+                if (arguments.Contains(ArgumentSilencieux))
+                    return Silencieux(arguments);
             }
             catch (Exception e)
             {
@@ -47,6 +55,47 @@ namespace Hygie.Installateur
             var fenetre = new Fenetre(miseAJour, miseAJour ? arguments.Skip(1).ToArray() : new string[0]);
             new Application().Run(fenetre);
             return fenetre.Reussie ? 0 : 1;
+        }
+
+        private static int Silencieux(string[] arguments)
+        {
+            int j = Array.IndexOf(arguments, ArgumentJournal);
+            var journal = j >= 0 && j + 1 < arguments.Length ? arguments[j + 1] : null;
+            var etape = "";
+            try
+            {
+                etape = "version";
+                if (Etapes.VersionInstallee() > Etapes.Version)
+                    throw new Obstacle("une version plus récente est déjà installée.");
+                etape = ".NET 10";
+                if (!Etapes.DotNetPresent())
+                    Etapes.PoserDotNet();
+                etape = "fermeture d'Hygie";
+                bool ouverte = Etapes.Fermer();
+                etape = "copie";
+                // Les droits d'administrateur permanents ne se donnent pas sans que quelqu'un l'ait choisi.
+                Etapes.Copier(administrateur: false);
+                etape = "déclaration à Windows";
+                Etapes.Declarer();
+                if (ouverte)
+                    Etapes.Ouvrir(new[] { "--zone" });
+                Noter("Hygie Keeper " + Etapes.Version + " installée dans " + Etapes.Cible + ".");
+                return 0;
+            }
+            catch (Exception e)
+            {
+                Noter("Arrêt à l'étape « " + etape + " » : " + e.Message);
+                return 1;
+            }
+
+            void Noter(string texte)
+            {
+                if (journal is null)
+                    return;
+                // Un journal impossible à écrire ne change rien à l'installation.
+                try { File.WriteAllText(journal, texte + Environment.NewLine); }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException || e is NotSupportedException) { }
+            }
         }
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll")]

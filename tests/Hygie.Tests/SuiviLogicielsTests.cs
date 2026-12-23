@@ -36,7 +36,7 @@ public sealed class SuiviLogicielsTests : IDisposable
     [Fact]
     public async Task Tout_suivre_sauf_les_laisses_et_la_carte_mere()
     {
-        MiseAJour[] liste = [Paquet("Editeur.A"), Paquet("Editeur.B"), Paquet("GIGABYTE.BIOS"), Paquet("Intel.Outil", "Intel Firmware Update"), Paquet("Microsoft.Edge"), Paquet("Editeur.Tronq…")];
+        MiseAJour[] liste = [Paquet("Editeur.A"), Paquet("Editeur.B"), Paquet("GIGABYTE.BIOS"), Paquet("Intel.Outil", "Intel Firmware Update"), Paquet("Microsoft.Edge"), Paquet("Oceryon.HygieKeeper"), Paquet("Editeur.Tronq…")];
         Assert.Equal(["Editeur.A"], (await Passer(new([], Tout: true, ["editeur.b"]), liste)).Demandes);
         // Choisi un par un, un outil de BIOS reste suivi.
         Assert.Equal(["Editeur.A", "GIGABYTE.BIOS"], (await Passer(new(["GIGABYTE.BIOS"], Tout: true, ["Editeur.B"]), liste)).Demandes);

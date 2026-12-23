@@ -143,7 +143,7 @@
     </Style>
 
     <Style x:Key="BoutonPlein" TargetType="Button" BasedOn="{StaticResource BoutonBase}">
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource SurAccent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Template">
             <Setter.Value>
@@ -301,7 +301,7 @@
                         </Grid.ColumnDefinitions>
                         <Border x:Name="Case" Width="20" Height="20" CornerRadius="5" BorderThickness="1.5" Background="Transparent"
                                 BorderBrush="{DynamicResource Contour}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                            <Path x:Name="Coche" Data="M3.5,8.5 L7,12 L13.5,5" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                            <Path x:Name="Coche" Data="M3.5,8.5 L7,12 L13.5,5" Stroke="{DynamicResource SurAccent}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                   StrokeLineJoin="Round" Visibility="Collapsed" />
                         </Border>
                         <ContentPresenter x:Name="Contenu" Grid.Column="1" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -357,7 +357,7 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Rail" Property="Background" Value="{DynamicResource AccentPlein}" />
                             <Setter TargetName="Rail" Property="BorderBrush" Value="{DynamicResource AccentPlein}" />
-                            <Setter TargetName="Bouton" Property="Fill" Value="White" />
+                            <Setter TargetName="Bouton" Property="Fill" Value="{DynamicResource SurAccent}" />
                             <Setter TargetName="Bouton" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="Bouton" Property="Margin" Value="0,0,3.5,0" />
                         </Trigger>
@@ -509,7 +509,7 @@
                             <ContentPresenter x:Name="Contenu" ContentSource="Header" Margin="1,8,1,11" Opacity="0.7" TextElement.FontSize="14.5" />
                             <Border Background="{DynamicResource AccentPlein}" CornerRadius="9" MinWidth="20" Padding="6,1" Margin="6,0,0,3" VerticalAlignment="Center"
                                     Visibility="{TemplateBinding app:Habillage.Nombre, Converter={StaticResource SiTexte}}">
-                                <TextBlock Text="{TemplateBinding app:Habillage.Nombre}" FontSize="11.5" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                                <TextBlock Text="{TemplateBinding app:Habillage.Nombre}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SurAccent}" HorizontalAlignment="Center" />
                             </Border>
                         </StackPanel>
                         <Border x:Name="Trait" Height="3" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{DynamicResource Degrade}" Visibility="Hidden" />
@@ -634,7 +634,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridRow">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="Cadre" Background="Transparent" CornerRadius="7" Margin="3,0" />
+                        <Border x:Name="Cadre" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Margin="3,0" />
                         <SelectiveScrollingGrid>
                             <SelectiveScrollingGrid.RowDefinitions>
                                 <RowDefinition Height="*" />
@@ -650,6 +650,7 @@
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource AccentDoux}" />
+                            <Setter TargetName="Cadre" Property="BorderBrush" Value="{DynamicResource BordureChoisie}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -724,7 +725,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Cadre" Background="Transparent" CornerRadius="7" Padding="10,6">
+                    <Border x:Name="Cadre" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="9,5">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -733,6 +734,7 @@
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource AccentDoux}" />
+                            <Setter TargetName="Cadre" Property="BorderBrush" Value="{DynamicResource BordureChoisie}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

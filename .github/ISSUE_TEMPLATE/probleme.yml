@@ -1,0 +1,27 @@
+name: Quelque chose ne va pas
+description: Une page qui se trompe, un message d'erreur, un nettoyage qui ne fait pas ce qu'il dit.
+labels: [bug]
+body:
+  - type: textarea
+    id: faits
+    attributes:
+      label: Ce qui s'est passé
+      description: Ce que tu faisais, ce que tu attendais, ce qu'Hygie a fait. Le texte exact du message aide beaucoup.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version d'Hygie
+      description: En bas du menu de gauche.
+      placeholder: 1.35.0
+    validations:
+      required: true
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal ou capture
+      description: Relis avant de coller. Un journal contient des noms de fichiers et de logiciels de ton PC, et cette page est publique.
+  - type: markdown
+    attributes:
+      value: Une faille de sécurité ne se raconte pas ici. Voir [SECURITY.md](https://github.com/qmigl/hygie/blob/main/SECURITY.md).

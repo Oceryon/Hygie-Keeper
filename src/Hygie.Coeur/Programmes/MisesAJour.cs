@@ -23,11 +23,15 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
     /// </summary>
     public bool SInstalleALaReouverture => Id.Equals("Discord.Discord", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Hygie ne se remplace pas pendant qu'elle travaille : sa propre page ferme, change et rouvre, dans cet ordre.</summary>
+    public bool EstHygie => Id.Equals(Systeme.Produit.IdentifiantWinget, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>winget peut le mettre à jour si on le lui demande.</summary>
-    public bool ADemander => IdComplet && !SeMetAJourSeul && !SInstalleALaReouverture;
+    public bool ADemander => IdComplet && !SeMetAJourSeul && !SInstalleALaReouverture && !EstHygie;
 
     /// <summary>Pourquoi ce paquet ne se coche pas ; vide s'il se coche.</summary>
     public string Empechement => !IdComplet ? "Identifiant tronqué par winget : à mettre à jour à la main"
+        : EstHygie ? "Elle se met à jour depuis l'onglet « Hygie Keeper », juste à côté"
         : SInstalleALaReouverture ? "Il pose lui-même sa mise à jour : quitte-le (clic droit sur son icône près de l'horloge, Quitter), puis rouvre-le"
         : !SeMetAJourSeul ? ""
         : "Se met à jour tout seul, quand Microsoft propose cette version à ton PC : rien à faire."

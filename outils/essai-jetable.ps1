@@ -1,0 +1,148 @@
+﻿#Requires -Version 7
+# Essaie pour de vrai, sur un Windows qui ne sert à rien d'autre : installation, nettoyage, sauvegarde sur un second disque,
+# restauration, tâches planifiées, changement de version, désinstallation. Tout ce qu'un essai sur un vrai PC n'ose pas.
+# Refuse de tourner ailleurs que sur une machine jetable : celles que GitHub prête, ou le Bac à sable de Windows.
+# Usage : pwsh -NoProfile -File outils\essai-jetable.ps1 -Installateur <Installer-Hygie-Keeper-x.y.z.exe>
+param([Parameter(Mandatory)][string]$Installateur)
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$github = $env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted'
+if (-not $github -and $env:USERNAME -ne 'WDAGUtilityAccount') {
+    throw 'Cet essai nettoie et désinstalle pour de vrai : il ne tourne que chez GitHub ou dans le Bac à sable de Windows.'
+}
+$Installateur = (Resolve-Path $Installateur).Path
+$script:echecs = 0
+function Write-Verdict([string]$quoi, [bool]$ok) {
+    if (-not $ok) { $script:echecs++ }
+    Write-Host ("{0}  {1}" -f ($ok ? 'OK    ' : 'ÉCHEC '), $quoi)
+}
+function Test-Partie([string]$nom, [scriptblock]$quoi) {
+    Write-Host "`n--- $nom ---"
+    try { & $quoi } catch { Write-Verdict "$nom : $($_.Exception.GetBaseException().Message)" $false }
+}
+# Une fenêtre inattendue bloquerait la machine jusqu'à sa limite de temps : au bout du délai, c'est un échec.
+function Invoke-Programme([string]$programme, [string[]]$arguments, [int]$secondes = 240) {
+    $p = Start-Process $programme -ArgumentList $arguments -PassThru
+    $null = $p.Handle
+    if (-not $p.WaitForExit($secondes * 1000)) { $p.Kill($true); throw "$(Split-Path -Leaf $programme) $arguments ne finit pas" }
+    $p.ExitCode
+}
+function Wait-Que([scriptblock]$condition, [int]$secondes = 30) {
+    for ($i = 0; $i -lt $secondes * 2; $i++) { if (& $condition) { return $true }; Start-Sleep -Milliseconds 500 }
+    $false
+}
+$hygie = Join-Path $env:ProgramFiles 'Hygie\Hygie.exe'
+$inscription = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Hygie'
+$raccourci = Join-Path ([Environment]::GetFolderPath('Programs')) 'Hygie Keeper.lnk'
+$donnees = Join-Path $env:LOCALAPPDATA 'Hygie'
+$journal = Join-Path ([IO.Path]::GetTempPath()) 'installation-hygie.txt'
+
+Test-Partie 'Installation silencieuse' {
+    $code = Invoke-Programme $Installateur @('--silencieux', '--journal', "`"$journal`"") 600
+    if (Test-Path $journal) { Get-Content $journal | Write-Host }
+    Write-Verdict "L'installateur réussit sans fenêtre (code $code)" ($code -eq 0)
+    Write-Verdict 'Hygie est dans Program Files' (Test-Path $hygie)
+    Write-Verdict 'Elle est déclarée à Windows, dans sa version' ((Get-ItemProperty $inscription).DisplayVersion -eq [Diagnostics.FileVersionInfo]::GetVersionInfo($hygie).FileVersion.Substring(0, 6).TrimEnd('.'))
+    Write-Verdict 'Le raccourci du menu Démarrer est posé' (Test-Path $raccourci)
+    Write-Verdict "Rien n'est planifié sans qu'on le demande" (-not (Get-ScheduledTask -TaskName 'Hygie*' -ErrorAction SilentlyContinue))
+}
+if (-not (Test-Path $hygie)) { throw "Hygie n'est pas installée : la suite n'aurait pas de sens." }
+Add-Type -Path (Join-Path (Split-Path $hygie) 'Hygie.Coeur.dll')
+$aucun = [Threading.CancellationToken]::None
+
+Test-Partie 'Nettoyage réel' {
+    $temp = [IO.Path]::GetTempPath()
+    $vieux = Join-Path $temp 'hygie-essai-vieux.tmp'; $neuf = Join-Path $temp 'hygie-essai-neuf.tmp'
+    $dehors = Join-Path $env:PUBLIC 'hygie-essai-dehors'; $lien = Join-Path $temp 'hygie-essai-lien'
+    New-Item -ItemType Directory -Force $dehors | Out-Null
+    foreach ($f in $vieux, $neuf, (Join-Path $dehors 'precieux.txt')) { [IO.File]::WriteAllText($f, 'essai') }
+    foreach ($f in $vieux, (Join-Path $dehors 'precieux.txt')) { foreach ($d in 'CreationTime', 'LastWriteTime', 'LastAccessTime') { (Get-Item $f).$d = (Get-Date).AddDays(-30) } }
+    New-Item -ItemType Junction -Path $lien -Target $dehors | Out-Null
+    $code = Invoke-Programme $hygie @('--nettoyage-auto')
+    Write-Verdict "Le passage se termine bien (code $code)" ($code -eq 0)
+    Write-Verdict 'Le vieux fichier temporaire est parti' (-not (Test-Path $vieux))
+    Write-Verdict "Celui d'aujourd'hui est gardé" (Test-Path $neuf)
+    Write-Verdict "Un lien vers un autre dossier n'est pas suivi" (Test-Path (Join-Path $dehors 'precieux.txt'))
+    $journaux = @(Get-ChildItem (Join-Path $donnees 'journaux') -Filter 'nettoyage-*.log' -ErrorAction SilentlyContinue)
+    Write-Verdict 'Le journal nomme ce qui est parti' ([bool]($journaux | Select-String -SimpleMatch 'hygie-essai-vieux.tmp'))
+}
+
+$disque = Join-Path $env:SystemDrive 'hygie-essai.vhdx'
+$documents = Join-Path $env:PUBLIC 'hygie-essai-documents'
+Test-Partie 'Sauvegarde sur un second disque' {
+    $commandes = Join-Path ([IO.Path]::GetTempPath()) 'diskpart-hygie.txt'
+    Set-Content $commandes "create vdisk file=`"$disque`" maximum=512 type=expandable", "select vdisk file=`"$disque`"", 'attach vdisk', 'create partition primary', 'format fs=ntfs label=HygieEssai quick', 'assign'
+    diskpart /s $commandes | Out-Null
+    $volume = [Hygie.Coeur.Sauvegarde.Volumes]::Lister() | Where-Object Nom -eq 'HygieEssai'
+    Write-Verdict "Hygie voit le second disque ($volume)" ($null -ne $volume)
+    Write-Verdict "Elle sait que ce n'est pas celui de Windows" ($volume.Disque -ne ([Hygie.Coeur.Sauvegarde.Volumes]::Lister() | Where-Object Racine -eq "$env:SystemDrive\").Disque)
+    New-Item -ItemType Directory -Force (Join-Path $documents 'Été') | Out-Null
+    $fichier = Join-Path $documents 'Été\carnet.txt'
+    [IO.File]::WriteAllText($fichier, 'première version')
+    [Hygie.Coeur.Systeme.Preferences]::Modifier([Action[Hygie.Coeur.Systeme.Preferences]] {
+        param($p)
+        $p.Sauvegarde = [Hygie.Coeur.Sauvegarde.ReglageSauvegarde]::new()
+        $p.Sauvegarde.Dossiers.Add($documents); $p.Sauvegarde.Volume = $volume.Volume; $p.Sauvegarde.Choisie = Get-Date
+    }) | Out-Null
+
+    # Par le Planificateur, comme chez tout le monde : l'heure est la seule chose qu'on n'attend pas.
+    [Hygie.Coeur.Sauvegarde.PassageSauvegarde]::Planifier($hygie)
+    function Invoke-Tache {
+        $nom = [Hygie.Coeur.Sauvegarde.PassageSauvegarde]::Tache
+        $avant = (Get-ScheduledTaskInfo -TaskName $nom).LastRunTime
+        Start-ScheduledTask -TaskName $nom
+        (Wait-Que { (Get-ScheduledTaskInfo -TaskName $nom).LastRunTime -ne $avant -and (Get-ScheduledTask -TaskName $nom).State -ne 'Running' } 90) -and (Get-ScheduledTaskInfo -TaskName $nom).LastTaskResult -eq 0
+    }
+    Write-Verdict 'La tâche planifiée passe' (Invoke-Tache)
+    $racine = [Hygie.Coeur.Sauvegarde.ReglageSauvegarde]::Racine($volume.Racine)
+    $copie = Get-ChildItem $racine -Recurse -Filter 'carnet.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
+    Write-Verdict 'La copie est sur le second disque, identique' ($copie -and [IO.File]::ReadAllText($copie.FullName) -eq 'première version')
+
+    [IO.File]::WriteAllText($fichier, 'seconde version, plus longue')
+    [Hygie.Coeur.Systeme.Preferences]::Modifier([Action[Hygie.Coeur.Systeme.Preferences]] { param($p) $p.Sauvegarde.Derniere = (Get-Date).AddDays(-2) }) | Out-Null
+    Write-Verdict 'Le passage suivant aussi' (Invoke-Tache)
+    [IO.File]::Delete($fichier)
+    $dossiers = [Collections.Generic.List[string]]@($documents)
+    $trouve = [Hygie.Coeur.Sauvegarde.RetrouverSauvegarde]::Chercher($racine, $dossiers, 'carnet', $aucun).Fichiers | Select-Object -First 1
+    Write-Verdict 'Le fichier effacé du PC se retrouve, avec ses deux versions' ($trouve.Versions.Count -eq 2 -and -not $trouve.SurLePc)
+    $rendus = @($trouve.Versions | Sort-Object Modifie | ForEach-Object { [IO.File]::ReadAllText([Hygie.Coeur.Sauvegarde.RetrouverSauvegarde]::Rendre($_, $trouve.Cible)) })
+    Write-Verdict 'Les deux versions reviennent, sans que la seconde écrase la première' (($rendus | Sort-Object) -join '|' -eq 'première version|seconde version, plus longue')
+    $controle = [Hygie.Coeur.Sauvegarde.ControleSauvegarde]::Relire($racine, $dossiers, 1MB, [Random]::new(1), $null, $aucun)
+    Write-Verdict "La relecture est bonne ($($controle.Texte))" $controle.Bon
+
+    # Débranché sans prévenir, comme un câble qu'on arrache.
+    Set-Content $commandes "select vdisk file=`"$disque`"", 'detach vdisk'
+    diskpart /s $commandes | Out-Null
+    [Hygie.Coeur.Systeme.Preferences]::Modifier([Action[Hygie.Coeur.Systeme.Preferences]] { param($p) $p.Sauvegarde.Derniere = (Get-Date).AddDays(-2) }) | Out-Null
+    Write-Verdict 'Disque débranché : la tâche passe son tour sans erreur' (Invoke-Tache)
+}
+
+Test-Partie 'Changement de version, Hygie ouverte' {
+    Start-Process $hygie -ArgumentList '--zone'
+    Write-Verdict "Hygie s'ouvre dans la zone de notification" (Wait-Que { Get-Process Hygie -ErrorAction SilentlyContinue })
+    Start-Sleep 8
+    $avant = (Get-Process Hygie | Select-Object -First 1).Id
+    $code = Invoke-Programme $Installateur @('--silencieux', '--journal', "`"$journal`"")
+    Get-Content $journal | Write-Host
+    Write-Verdict "Elle se ferme, change et se rouvre (code $code)" ($code -eq 0 -and (Wait-Que { (Get-Process Hygie -ErrorAction SilentlyContinue | Select-Object -First 1).Id -notin $null, $avant }))
+    Write-Verdict 'Les réglages sont gardés' ([Hygie.Coeur.Systeme.Preferences]::Lire().Sauvegarde.Dossiers.Count -eq 1)
+    Write-Verdict 'La tâche planifiée aussi' ([Hygie.Coeur.Sauvegarde.PassageSauvegarde]::EstPlanifiee())
+    Start-Sleep 5
+}
+
+Test-Partie 'Désinstallation' {
+    $erreurs = Join-Path $donnees 'erreurs.log'
+    if (Test-Path $erreurs) { Get-Content $erreurs | Write-Host }
+    Write-Verdict "Hygie n'a noté aucune erreur imprévue" (-not (Test-Path $erreurs))
+    $commande = (Get-ItemProperty $inscription).QuietUninstallString
+    $code = Invoke-Programme $hygie @('--desinstaller', '--silencieux')
+    Write-Verdict "Elle se désinstalle sans fenêtre (code $code), par la commande déclarée à Windows" ($code -eq 0 -and $commande -like '*--desinstaller --silencieux')
+    Write-Verdict 'Plus de tâche planifiée' (-not (Get-ScheduledTask -TaskName 'Hygie*' -ErrorAction SilentlyContinue))
+    Write-Verdict 'Plus de raccourci ni de déclaration' (-not (Test-Path $raccourci) -and -not (Test-Path $inscription))
+    # Cette session a chargé la bibliothèque du dossier installé : elle seule peut l'empêcher de partir en entier.
+    Write-Verdict "Plus d'Hygie dans Program Files" (Wait-Que { -not (Test-Path $hygie) } 60)
+    Write-Verdict 'Les données restent, puisque personne n''a demandé de les retirer' (Test-Path (Join-Path $donnees 'preferences.json'))
+}
+
+Write-Host ($script:echecs -eq 0 ? "`nTout est bon." : "`n$($script:echecs) point(s) à regarder.")
+exit [Math]::Min($script:echecs, 1)

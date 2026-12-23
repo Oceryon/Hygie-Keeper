@@ -44,7 +44,7 @@
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="&#xE721;" />
-                                        <Setter Property="Foreground" Value="White" />
+                                        <Setter Property="Foreground" Value="{DynamicResource SurAccent}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding EstAlerte}" Value="True">
                                                 <Setter Property="Text" Value="&#xE7BA;" />

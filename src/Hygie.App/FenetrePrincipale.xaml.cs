@@ -21,6 +21,8 @@ public partial class FenetrePrincipale : Window
     {
         InitializeComponent();
         SourceInitialized += (_, _) => Theme.Habiller(this);
+        HabillerRecherche();
+        Theme.Change += HabillerRecherche;
         PreviewKeyDown += Raccourci;
         PreviewMouseDown += (_, e) =>
         {
@@ -37,6 +39,13 @@ public partial class FenetrePrincipale : Window
             if (Modele.RechercheOuverte)
                 Modele.Recherche = "";
         };
+    }
+
+    /// <summary>Le champ est posé sur le menu, sombre dans les deux thèmes : il en prend les couleurs, pas celles des pages.</summary>
+    private void HabillerRecherche()
+    {
+        foreach (var (cle, menu) in new[] { ("TexteDiscret", "MenuDiscret"), ("CarteSurvol", "MenuChampSurvol") })
+            ChampRecherche.Resources[cle] = Application.Current.Resources[menu];
     }
 
     // --- Place de la fenêtre ---

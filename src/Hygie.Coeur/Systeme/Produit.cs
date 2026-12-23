@@ -8,6 +8,9 @@ public static class Produit
 {
     public const string Nom = "Hygie Keeper";
 
+    /// <summary>Son nom chez winget, le gestionnaire de paquets de Windows (voir outils/winget.ps1).</summary>
+    public const string IdentifiantWinget = "Oceryon.HygieKeeper";
+
     /// <summary>Noms qu'a portés le raccourci du menu Démarrer ; la désinstallation les retire aussi.</summary>
     internal static IReadOnlyList<string> AnciensNoms { get; } = ["Hygie Cleaner", "Hygie"];
 
