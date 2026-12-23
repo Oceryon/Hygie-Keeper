@@ -1,6 +1,6 @@
 # Contribuer
 
-Un défaut, une idée, une question : ouvre un [ticket](https://codeberg.org/oceryon/hygie/issues). Pour une idée, jette d'abord un œil à ce qui est [écarté volontairement](FEUILLE-DE-ROUTE.md#écarté-volontairement).
+Un défaut, une idée, une question : ouvre un [ticket](https://github.com/qmigl/hygie/issues). Pour une idée, jette d'abord un œil à ce qui est [écarté volontairement](FEUILLE-DE-ROUTE.md#écarté-volontairement).
 
 ## Compiler et essayer
 
@@ -71,4 +71,4 @@ Réservé à qui détient la clé de publication. Version dans `Directory.Build.
 pwsh -NoProfile -File outils\publier.ps1 -Cle <chemin de la clé>
 ```
 
-Cela construit, signe et vérifie dans `publication\`, sans rien envoyer ; `-EnLigne` publie sur Codeberg. Un dérivé d'Hygie doit avoir sa propre clé et sa propre adresse, toutes deux dans `MiseAJourHygie.cs`.
+Cela construit, signe et vérifie dans `publication\`, sans rien envoyer ; `-EnLigne` publie sur GitHub. Un dérivé d'Hygie doit avoir sa propre clé et sa propre adresse, toutes deux dans `MiseAJourHygie.cs`.

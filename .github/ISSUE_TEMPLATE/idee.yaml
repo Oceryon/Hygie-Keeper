@@ -1,6 +1,5 @@
 name: Proposer une idée
-about: Une fonction, un réglage, une amélioration
-title: ""
+description: Une fonction, un réglage, une amélioration
 body:
   - type: textarea
     id: besoin

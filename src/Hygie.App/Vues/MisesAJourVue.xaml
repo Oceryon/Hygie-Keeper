@@ -8,7 +8,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Mises à jour" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Les logiciels par winget, le gestionnaire de paquets de Windows ; les pilotes de ton matériel, chez leur fabricant ou par Windows Update ; Hygie elle-même, sur Codeberg." />
+                       Text="Les logiciels par winget, le gestionnaire de paquets de Windows ; les pilotes de ton matériel, chez leur fabricant ou par Windows Update ; Hygie elle-même, sur GitHub." />
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
@@ -258,7 +258,7 @@
                                     <Button Content="{Binding TexteInstaller}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Margin="0,0,10,0" Command="{Binding InstallerCommande}"
                                             Visibility="{Binding ADisponible, Converter={StaticResource SiVrai}}" />
                                     <Button Content="Chercher maintenant" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding ChercherCommande}" />
-                                    <Button Content="Toutes les versions" Style="{StaticResource BoutonBase}" Command="{Binding VoirCommande}" ToolTip="Ouvre la page des publications sur Codeberg" />
+                                    <Button Content="Toutes les versions" Style="{StaticResource BoutonBase}" Command="{Binding VoirCommande}" ToolTip="Ouvre la page des publications sur GitHub" />
                                 </WrapPanel>
                                 <ProgressBar Value="{Binding Avance, Mode=OneWay}" Maximum="1" Margin="0,14,0,0" Visibility="{Binding Telecharge, Converter={StaticResource SiVrai}}" AutomationProperties.Name="Téléchargement" />
                                 <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" Margin="0,12,0,0">

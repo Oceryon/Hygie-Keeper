@@ -59,7 +59,7 @@ public sealed class VersionHygieVM : ObservableObject
 
     public ICommand ChercherCommande { get; }
     public ICommand InstallerCommande { get; }
-    public ICommand VoirCommande { get; } = new Commande(() => Lancement.Ouvrir("https://codeberg.org/oceryon/hygie/releases"));
+    public ICommand VoirCommande { get; } = new Commande(() => Lancement.Ouvrir("https://github.com/qmigl/hygie/releases"));
 
     public VersionHygieVM()
     {
@@ -83,7 +83,7 @@ public sealed class VersionHygieVM : ObservableObject
     private async Task ChercherAsync()
     {
         Echec = false;
-        Etat = "Recherche sur Codeberg…";
+        Etat = "Recherche sur GitHub…";
         try { await VeilleVersion.ChercherAsync(); }
         catch (ErreurMiseAJour e) { Rater(e); }
     }

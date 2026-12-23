@@ -1,6 +1,5 @@
 name: Signaler un défaut
-about: Quelque chose ne marche pas comme prévu
-title: ""
+description: Quelque chose ne marche pas comme prévu
 body:
   - type: markdown
     attributes:
