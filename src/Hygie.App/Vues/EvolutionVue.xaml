@@ -4,28 +4,28 @@
              xmlns:app="clr-namespace:Hygie.App">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top">
-            <TextBlock Text="Comparer à" VerticalAlignment="Center" Margin="2,0,10,0" Foreground="{DynamicResource Texte}" />
-            <ComboBox ItemsSource="{Binding Reperes}" SelectedItem="{Binding Repere}" Width="240" HorizontalAlignment="Left" AutomationProperties.Name="Date de comparaison" />
+            <TextBlock Text="{app:T 'Comparer à'}" VerticalAlignment="Center" Margin="2,0,10,0" Foreground="{DynamicResource Texte}" />
+            <ComboBox ItemsSource="{Binding Reperes}" SelectedItem="{Binding Repere}" Width="240" HorizontalAlignment="Left" AutomationProperties.Name="{app:T 'Date de comparaison'}" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Montrer" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Command="{Binding MontrerCommande}" ToolTip="Montrer ce dossier dans l'Explorateur" />
-                <Button Content="Examiner" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE9D9;" Margin="10,0,0,0" Command="{Binding ExaminerCommande}" ToolTip="Analyser ce dossier, pour voir ce qui y prend la place" />
-                <Button Content="Peser à nouveau" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding PeserCommande}" />
+                <Button Content="{app:T 'Montrer'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Command="{Binding MontrerCommande}" ToolTip="{app:T 'Montrer ce dossier dans l\'Explorateur'}" />
+                <Button Content="{app:T 'Examiner'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE9D9;" Margin="10,0,0,0" Command="{Binding ExaminerCommande}" ToolTip="{app:T 'Analyser ce dossier, pour voir ce qui y prend la place'}" />
+                <Button Content="{app:T 'Peser à nouveau'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding PeserCommande}" />
             </StackPanel>
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,10,0,6" Foreground="{DynamicResource Texte}" />
-        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" AutomationProperties.Name="Comparaison en cours" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" AutomationProperties.Name="{app:T 'Comparaison en cours'}" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         <TextBlock DockPanel.Dock="Bottom" Margin="2,10,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}"
-                   Text="Sont pesés les dossiers de ton profil, des programmes et de leurs données, sur le disque de Windows. Une pesée par jour est gardée deux semaines, puis une par semaine pendant deux mois." />
-        <DataGrid app:Tri.Cle="evolution" AutomationProperties.Name="Dossiers qui ont grossi" ItemsSource="{Binding Lignes}" SelectedItem="{Binding Choisi}" Style="{StaticResource Tableau}" app:Habillage.Invite="Rien à comparer pour l'instant.">
+                   Text="{app:T 'Sont pesés les dossiers de ton profil, des programmes et de leurs données, sur le disque de Windows. Une pesée par jour est gardée deux semaines, puis une par semaine pendant deux mois.'}" />
+        <DataGrid app:Tri.Cle="evolution" AutomationProperties.Name="{app:T 'Dossiers qui ont grossi'}" ItemsSource="{Binding Lignes}" SelectedItem="{Binding Choisi}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Rien à comparer pour l\'instant.'}">
             <DataGrid.InputBindings>
                 <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ExaminerCommande}" />
             </DataGrid.InputBindings>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Dossier" Binding="{Binding Nom}" Width="*" MinWidth="120" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="Écart" Binding="{Binding Ecart}" SortMemberPath="Gain" Width="95" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                <DataGridTextColumn Header="Avant" Binding="{Binding Avant}" SortMemberPath="OctetsAvant" Width="85" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                <DataGridTextColumn Header="Maintenant" Binding="{Binding Maintenant}" SortMemberPath="OctetsMaintenant" Width="100" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                <DataGridTextColumn Header="Emplacement" Binding="{Binding Chemin}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Dossier'}" Binding="{Binding Nom}" Width="*" MinWidth="120" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Écart'}" Binding="{Binding Ecart}" SortMemberPath="Gain" Width="95" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                <DataGridTextColumn Header="{app:T 'Avant'}" Binding="{Binding Avant}" SortMemberPath="OctetsAvant" Width="85" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                <DataGridTextColumn Header="{app:T 'Maintenant'}" Binding="{Binding Maintenant}" SortMemberPath="OctetsMaintenant" Width="100" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                <DataGridTextColumn Header="{app:T 'Emplacement'}" Binding="{Binding Chemin}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

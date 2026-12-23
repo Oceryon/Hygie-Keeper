@@ -59,16 +59,16 @@
                             </TextBlock>
                         </Border>
                         <StackPanel DockPanel.Dock="Right" Margin="20,0,0,0" VerticalAlignment="Center">
-                            <Button Content="Tout vérifier" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding VerifierCommande}" />
-                            <Button Content="Tout régler…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE90F;" Margin="0,8,0,0" Command="{Binding ToutRegler.PreparerCommande}"
-                                    ToolTip="Nettoyage, registre et mises à jour des logiciels à la suite, après t'avoir montré ce qui sera fait" />
+                            <Button Content="{app:T 'Tout vérifier'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding VerifierCommande}" />
+                            <Button Content="{app:T 'Tout régler…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE90F;" Margin="0,8,0,0" Command="{Binding ToutRegler.PreparerCommande}"
+                                    ToolTip="{app:T 'Nettoyage, registre et mises à jour des logiciels à la suite, après t\'avoir montré ce qui sera fait'}" />
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding TitreEtat}" Style="{StaticResource TitrePage}" Visibility="Visible" />
                             <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
                         </StackPanel>
                     </DockPanel>
-                    <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="Avancement de la vérification" Margin="0,18,0,0" Visibility="{Binding Verifie, Converter={StaticResource SiVrai}}" />
+                    <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="{app:T 'Avancement de la vérification'}" Margin="0,18,0,0" Visibility="{Binding Verifie, Converter={StaticResource SiVrai}}" />
                     <ItemsControl ItemsSource="{Binding Points}" Margin="0,8,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -122,7 +122,7 @@
             <!-- Tout régler : ce qui sera fait, puis ce qui l'a été -->
             <Border Style="{StaticResource Cadre}" Padding="22,16" Margin="0,12,0,0" DataContext="{Binding ToutRegler}" Visibility="{Binding Ouvert, Converter={StaticResource SiVrai}}">
                 <StackPanel>
-                    <TextBlock Text="Tout régler" Style="{StaticResource TitreCarte}" />
+                    <TextBlock Text="{app:T 'Tout régler'}" Style="{StaticResource TitreCarte}" />
                     <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,3,0,4" Style="{StaticResource Discret}" AutomationProperties.LiveSetting="Polite" />
                     <ItemsControl ItemsSource="{Binding Lignes}" Focusable="False">
                         <ItemsControl.ItemTemplate>
@@ -135,7 +135,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <WrapPanel Margin="0,14,0,0">
-                        <Button Content="Régler" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE73E;" Margin="0,0,10,0" Command="{Binding ReglerCommande}" Visibility="{Binding PeutRegler, Converter={StaticResource SiVrai}}" />
+                        <Button Content="{app:T 'Régler'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE73E;" Margin="0,0,10,0" Command="{Binding ReglerCommande}" Visibility="{Binding PeutRegler, Converter={StaticResource SiVrai}}" />
                         <Button Content="{Binding TexteFermer}" Style="{StaticResource BoutonBase}" Command="{Binding FermerCommande}" />
                     </WrapPanel>
                 </StackPanel>
@@ -143,44 +143,44 @@
 
             <!-- Quatre chiffres, quatre portes -->
             <UniformGrid Rows="1" Margin="-6,12,-6,0">
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirEspaceCommande}" AutomationProperties.Name="Disque : voir ce qui prend de la place">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirEspaceCommande}" AutomationProperties.Name="{app:T 'Disque : voir ce qui prend de la place'}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEDA2;" Style="{StaticResource IconeTuile}" />
-                            <TextBlock Text="Disque" Style="{StaticResource Discret}" />
+                            <TextBlock Text="{app:T 'Disque'}" Style="{StaticResource Discret}" />
                         </StackPanel>
                         <TextBlock Text="{Binding LecteurSysteme.Part}" Style="{StaticResource ChiffreTuile}" />
                         <TextBlock Text="{Binding LecteurSysteme.Nom}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirHistoriqueCommande}" AutomationProperties.Name="Place libérée : voir l'historique">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirHistoriqueCommande}" AutomationProperties.Name="{app:T 'Place libérée : voir l\'historique'}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEA99;" Style="{StaticResource IconeTuile}" />
-                            <TextBlock Text="Libérés" Style="{StaticResource Discret}" />
+                            <TextBlock Text="{app:T 'Libérés'}" Style="{StaticResource Discret}" />
                         </StackPanel>
                         <TextBlock Text="{Binding Liberes}" Style="{StaticResource ChiffreTuile}" />
-                        <TextBlock Text="en trente jours" Style="{StaticResource Petit}" />
+                        <TextBlock Text="{app:T 'en trente jours'}" Style="{StaticResource Petit}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSuggestionsCommande}" AutomationProperties.Name="Voir les suggestions">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSuggestionsCommande}" AutomationProperties.Name="{app:T 'Voir les suggestions'}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE82F;" Style="{StaticResource IconeTuile}" />
-                            <TextBlock Text="Suggestions" Style="{StaticResource Discret}" />
+                            <TextBlock Text="{app:T 'Suggestions'}" Style="{StaticResource Discret}" />
                         </StackPanel>
                         <TextBlock Text="{Binding NombreSuggestions}" Style="{StaticResource ChiffreTuile}" />
                         <TextBlock Text="{Binding GainSuggestions}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSupervisionCommande}" AutomationProperties.Name="Voir les événements">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSupervisionCommande}" AutomationProperties.Name="{app:T 'Voir les événements'}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7B3;" Style="{StaticResource IconeTuile}" />
-                            <TextBlock Text="Événements" Style="{StaticResource Discret}" />
+                            <TextBlock Text="{app:T 'Événements'}" Style="{StaticResource Discret}" />
                         </StackPanel>
                         <TextBlock Text="{Binding NombreEvenements}" Style="{StaticResource ChiffreTuile}" />
-                        <TextBlock Text="depuis ta visite" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{app:T 'depuis ta visite'}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
             </UniformGrid>
@@ -189,8 +189,8 @@
                 <Border Style="{StaticResource CadrePlein}" Margin="6">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top">
-                            <Button DockPanel.Dock="Right" Content="Tout voir" Style="{StaticResource BoutonNu}" Command="{Binding VoirSuggestionsCommande}" AutomationProperties.Name="Voir toutes les suggestions" />
-                            <TextBlock Text="Suggestions" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
+                            <Button DockPanel.Dock="Right" Content="{app:T 'Tout voir'}" Style="{StaticResource BoutonNu}" Command="{Binding VoirSuggestionsCommande}" AutomationProperties.Name="{app:T 'Voir toutes les suggestions'}" />
+                            <TextBlock Text="{app:T 'Suggestions'}" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
                         </DockPanel>
                         <StackPanel>
                             <ItemsControl ItemsSource="{Binding Suggestions}" ItemTemplate="{StaticResource Ligne}" Focusable="False" />
@@ -201,8 +201,8 @@
                 <Border Style="{StaticResource CadrePlein}" Margin="6">
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top">
-                            <Button DockPanel.Dock="Right" Content="Tout voir" Style="{StaticResource BoutonNu}" Command="{Binding VoirSupervisionCommande}" AutomationProperties.Name="Voir tous les événements" />
-                            <TextBlock Text="Supervision" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
+                            <Button DockPanel.Dock="Right" Content="{app:T 'Tout voir'}" Style="{StaticResource BoutonNu}" Command="{Binding VoirSupervisionCommande}" AutomationProperties.Name="{app:T 'Voir tous les événements'}" />
+                            <TextBlock Text="{app:T 'Supervision'}" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
                         </DockPanel>
                         <StackPanel>
                             <ItemsControl ItemsSource="{Binding Evenements}" ItemTemplate="{StaticResource Ligne}" Focusable="False" />
@@ -212,20 +212,20 @@
                 </Border>
             </UniformGrid>
 
-            <TextBlock Text="Lecteurs" Style="{StaticResource TitreSection}" />
+            <TextBlock Text="{app:T 'Lecteurs'}" Style="{StaticResource TitreSection}" />
             <ItemsControl ItemsSource="{Binding Lecteurs}" Margin="-6,0" Focusable="False">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding AnalyserCommande}" ToolTip="Voir ce qui prend de la place" AutomationProperties.Name="{Binding}">
+                        <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding AnalyserCommande}" ToolTip="{app:T 'Voir ce qui prend de la place'}" AutomationProperties.Name="{Binding}">
                             <StackPanel>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Part}" Style="{StaticResource Discret}" />
                                     <TextBlock Text="{Binding Nom}" Style="{StaticResource TitreCarte}" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
-                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" AutomationProperties.Name="Place occupée" Margin="0,9,0,8">
+                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" AutomationProperties.Name="{app:T 'Place occupée'}" Margin="0,9,0,8">
                                     <ProgressBar.Style>
                                         <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
                                             <Style.Triggers>
@@ -243,13 +243,13 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock Text="Place libérée" Style="{StaticResource TitreSection}" />
+            <TextBlock Text="{app:T 'Place libérée'}" Style="{StaticResource TitreSection}" />
             <Border Style="{StaticResource CadrePlein}">
                 <StackPanel>
                     <TextBlock Text="{Binding Bilan}" TextWrapping="Wrap" Style="{StaticResource TitreCarte}" />
                     <TextBlock Text="{Binding Planification}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
                     <StackPanel Visibility="{Binding ADesPassages, Converter={StaticResource SiVrai}}">
-                    <TextBlock Text="Par semaine, sur trois mois" Style="{StaticResource Petit}" Margin="0,16,0,0" />
+                    <TextBlock Text="{app:T 'Par semaine, sur trois mois'}" Style="{StaticResource Petit}" Margin="0,16,0,0" />
                     <ItemsControl ItemsSource="{Binding Barres}" Style="{StaticResource Histogramme}" Margin="0,4,0,0" />
                     <ItemsControl ItemsSource="{Binding Passages}" Margin="0,16,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
@@ -271,14 +271,14 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="Outils de Windows" Style="{StaticResource TitreSection}" />
+            <TextBlock Text="{app:T 'Outils de Windows'}" Style="{StaticResource TitreSection}" />
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" Style="{StaticResource Discret}"
-                       Text="Pour ce qu'Hygie ne refait pas exprès : les fichiers système et le magasin de composants sont mieux traités par Windows lui-même." />
+                       Text="{app:T 'Pour ce qu\'Hygie ne refait pas exprès : les fichiers système et le magasin de composants sont mieux traités par Windows lui-même.'}" />
             <WrapPanel>
-                <Button Content="Créer un point de restauration" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE81C;" Margin="0,0,10,10" Command="{Binding PointDeRestaurationCommande}"
-                        ToolTip="À faire avant de désinstaller un programme important ou de changer un service" />
-                <Button Content="Nettoyage de disque de Windows" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xEDA2;" Margin="0,0,10,10" Command="{Binding NettoyageDeDisqueCommande}" />
-                <Button Content="Nettoyer les composants (DISM)" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE90F;" Margin="0,0,10,10" Command="{Binding NettoyageComposantsCommande}" />
+                <Button Content="{app:T 'Créer un point de restauration'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE81C;" Margin="0,0,10,10" Command="{Binding PointDeRestaurationCommande}"
+                        ToolTip="{app:T 'À faire avant de désinstaller un programme important ou de changer un service'}" />
+                <Button Content="{app:T 'Nettoyage de disque de Windows'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xEDA2;" Margin="0,0,10,10" Command="{Binding NettoyageDeDisqueCommande}" />
+                <Button Content="{app:T 'Nettoyer les composants (DISM)'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE90F;" Margin="0,0,10,10" Command="{Binding NettoyageComposantsCommande}" />
             </WrapPanel>
             <TextBlock Text="{Binding MessageOutils}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}"
                        Visibility="{Binding MessageOutils, Converter={StaticResource SiTexte}}" />

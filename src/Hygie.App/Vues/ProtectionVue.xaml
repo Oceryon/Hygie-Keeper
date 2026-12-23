@@ -5,48 +5,48 @@
              x:Name="Racine">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Text="Dossiers protégés" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Dossiers protégés'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Masquer un dossier aux regards et le verrouiller par mot de passe." />
+                       Text="{app:T 'Masquer un dossier aux regards et le verrouiller par mot de passe.'}" />
             <Border Style="{StaticResource Bandeau}">
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
-                           Text="Limite à connaître : le verrou est une règle d'autorisation de Windows, pas du chiffrement. Il arrête les autres comptes et les curieux, pas un administrateur ni quelqu'un qui démarre le disque sur un autre système. « Chiffrer » confie le contenu à Windows (EFS), avec une clé liée à ton compte : perdre le compte sans sa sauvegarde, c'est perdre les fichiers, et quiconque ouvre ta session les lit. Pour tout le disque : BitLocker ; pour un coffre à mot de passe : VeraCrypt." />
+                           Text="{app:T 'Limite à connaître : le verrou est une règle d\'autorisation de Windows, pas du chiffrement. Il arrête les autres comptes et les curieux, pas un administrateur ni quelqu\'un qui démarre le disque sur un autre système. « Chiffrer » confie le contenu à Windows (EFS), avec une clé liée à ton compte : perdre le compte sans sa sauvegarde, c\'est perdre les fichiers, et quiconque ouvre ta session les lit. Pour tout le disque : BitLocker ; pour un coffre à mot de passe : VeraCrypt.'}" />
             </Border>
 
             <!-- Premier usage : choisir le mot de passe -->
             <StackPanel Visibility="{Binding DemandeCreation, Converter={StaticResource SiVrai}}">
                 <Border Style="{StaticResource CadrePlein}" HorizontalAlignment="Left" MinWidth="380">
                     <StackPanel>
-                        <TextBlock Text="Choisis un mot de passe" Style="{StaticResource TitreCarte}" />
-                        <TextBlock Text="Il ouvre et referme tous tes dossiers protégés." Margin="0,3,0,14" Style="{StaticResource Discret}" />
-                        <Label Content="Mot de passe, 8 caractères au moins" Target="{Binding ElementName=Nouveau}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
-                        <PasswordBox x:Name="Nouveau" AutomationProperties.Name="Nouveau mot de passe" />
-                        <Label Content="Encore une fois" Target="{Binding ElementName=Confirmation}" Padding="0,12,0,5" Foreground="{DynamicResource Texte}" />
-                        <PasswordBox x:Name="Confirmation" AutomationProperties.Name="Confirmation du mot de passe" />
-                        <Button Content="Enregistrer le mot de passe" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="Definir" />
+                        <TextBlock Text="{app:T 'Choisis un mot de passe'}" Style="{StaticResource TitreCarte}" />
+                        <TextBlock Text="{app:T 'Il ouvre et referme tous tes dossiers protégés.'}" Margin="0,3,0,14" Style="{StaticResource Discret}" />
+                        <Label Content="{app:T 'Mot de passe, 8 caractères au moins'}" Target="{Binding ElementName=Nouveau}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
+                        <PasswordBox x:Name="Nouveau" AutomationProperties.Name="{app:T 'Nouveau mot de passe'}" />
+                        <Label Content="{app:T 'Encore une fois'}" Target="{Binding ElementName=Confirmation}" Padding="0,12,0,5" Foreground="{DynamicResource Texte}" />
+                        <PasswordBox x:Name="Confirmation" AutomationProperties.Name="{app:T 'Confirmation du mot de passe'}" />
+                        <Button Content="{app:T 'Enregistrer le mot de passe'}" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="Definir" />
                     </StackPanel>
                 </Border>
             </StackPanel>
 
             <!-- Protection fermée -->
             <StackPanel Visibility="{Binding DemandeOuverture, Converter={StaticResource SiVrai}}">
-                <Label Content="Mot de passe" FontWeight="SemiBold" Target="{Binding ElementName=Saisie}" Padding="0,0,0,6" Foreground="{DynamicResource Texte}" />
+                <Label Content="{app:T 'Mot de passe'}" FontWeight="SemiBold" Target="{Binding ElementName=Saisie}" Padding="0,0,0,6" Foreground="{DynamicResource Texte}" />
                 <StackPanel Orientation="Horizontal">
-                    <PasswordBox x:Name="Saisie" Width="280" KeyDown="SaisieTouche" AutomationProperties.Name="Mot de passe" />
-                    <Button Content="Ouvrir" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Click="Ouvrir" />
+                    <PasswordBox x:Name="Saisie" Width="280" KeyDown="SaisieTouche" AutomationProperties.Name="{app:T 'Mot de passe'}" />
+                    <Button Content="{app:T 'Ouvrir'}" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Click="Ouvrir" />
                 </StackPanel>
             </StackPanel>
 
             <!-- Protection ouverte -->
             <StackPanel Visibility="{Binding EstOuvert, Converter={StaticResource SiVrai}}">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                    <Button Content="Protéger un dossier…" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72E;" Command="{Binding AjouterCommande}" />
-                    <CheckBox Content="Masquer" IsChecked="{Binding Masquer}" VerticalAlignment="Center" Margin="16,0,0,0" />
-                    <CheckBox Content="Verrouiller" IsChecked="{Binding Verrouiller}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                    <CheckBox Content="Chiffrer" IsChecked="{Binding Chiffrer}" VerticalAlignment="Center" Margin="12,0,0,0"
-                              ToolTip="Chiffrement de fichiers intégré à Windows (EFS) : illisible pour les autres comptes et hors de ce Windows, transparent pour toi" />
-                    <Button Content="Fermer" Style="{StaticResource BoutonBase}" Margin="24,0,0,0" Command="{Binding FermerCommande}"
-                            ToolTip="Redemander le mot de passe" />
+                    <Button Content="{app:T 'Protéger un dossier…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72E;" Command="{Binding AjouterCommande}" />
+                    <CheckBox Content="{app:T 'Masquer'}" IsChecked="{Binding Masquer}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                    <CheckBox Content="{app:T 'Verrouiller'}" IsChecked="{Binding Verrouiller}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <CheckBox Content="{app:T 'Chiffrer'}" IsChecked="{Binding Chiffrer}" VerticalAlignment="Center" Margin="12,0,0,0"
+                              ToolTip="{app:T 'Chiffrement de fichiers intégré à Windows (EFS) : illisible pour les autres comptes et hors de ce Windows, transparent pour toi'}" />
+                    <Button Content="{app:T 'Fermer'}" Style="{StaticResource BoutonBase}" Margin="24,0,0,0" Command="{Binding FermerCommande}"
+                            ToolTip="{app:T 'Redemander le mot de passe'}" />
                 </StackPanel>
                 <ItemsControl ItemsSource="{Binding Dossiers}">
                     <ItemsControl.ItemTemplate>
@@ -55,13 +55,13 @@
                                     Padding="14,10" Margin="0,0,0,8">
                                 <DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Button Content="Ouvrir" Style="{StaticResource BoutonPetit}"
+                                        <Button Content="{app:T 'Ouvrir'}" Style="{StaticResource BoutonPetit}"
                                                 Command="{Binding DataContext.OuvrirDossierCommande, ElementName=Racine}" CommandParameter="{Binding}"
                                                 Visibility="{Binding PeutOuvrir, Converter={StaticResource SiVrai}}" />
-                                        <Button Content="Refermer" Style="{StaticResource BoutonPrincipal}" Padding="10,3"
+                                        <Button Content="{app:T 'Refermer'}" Style="{StaticResource BoutonPrincipal}" Padding="10,3"
                                                 Command="{Binding DataContext.RefermerCommande, ElementName=Racine}" CommandParameter="{Binding}"
                                                 Visibility="{Binding EstOuvert, Converter={StaticResource SiVrai}}" />
-                                        <Button Content="Retirer" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
+                                        <Button Content="{app:T 'Retirer'}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
                                                 Command="{Binding DataContext.RetirerCommande, ElementName=Racine}" CommandParameter="{Binding}" />
                                     </StackPanel>
                                     <StackPanel>
@@ -75,17 +75,17 @@
                 </ItemsControl>
                 <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                     <StackPanel>
-                        <TextBlock Text="Changer de mot de passe" Style="{StaticResource TitreCarte}" Margin="0,0,0,10" />
+                        <TextBlock Text="{app:T 'Changer de mot de passe'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,10" />
                         <WrapPanel>
                             <StackPanel Margin="0,0,10,0">
-                                <Label Content="Nouveau" Target="{Binding ElementName=Changement}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
-                                <PasswordBox x:Name="Changement" Width="210" AutomationProperties.Name="Nouveau mot de passe" />
+                                <Label Content="{app:T 'Nouveau'}" Target="{Binding ElementName=Changement}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
+                                <PasswordBox x:Name="Changement" Width="210" AutomationProperties.Name="{app:T 'Nouveau mot de passe'}" />
                             </StackPanel>
                             <StackPanel Margin="0,0,10,0">
-                                <Label Content="Encore une fois" Target="{Binding ElementName=ChangementConfirmation}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
-                                <PasswordBox x:Name="ChangementConfirmation" Width="210" AutomationProperties.Name="Confirmation du nouveau mot de passe" />
+                                <Label Content="{app:T 'Encore une fois'}" Target="{Binding ElementName=ChangementConfirmation}" Padding="0,0,0,5" Foreground="{DynamicResource Texte}" />
+                                <PasswordBox x:Name="ChangementConfirmation" Width="210" AutomationProperties.Name="{app:T 'Confirmation du nouveau mot de passe'}" />
                             </StackPanel>
-                            <Button Content="Changer" Style="{StaticResource BoutonBase}" VerticalAlignment="Bottom" Click="ChangerMotDePasse" />
+                            <Button Content="{app:T 'Changer'}" Style="{StaticResource BoutonBase}" VerticalAlignment="Bottom" Click="ChangerMotDePasse" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>

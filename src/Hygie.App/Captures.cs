@@ -9,7 +9,7 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.App;
 
 /// <summary>
-/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair|--contraste] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo] [--acces] [--zoom 150]</c>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair|--contraste] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo] [--acces] [--zoom 150] [--langue-essai]</c>
 /// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
 /// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
 /// </summary>
@@ -48,6 +48,8 @@ internal static class Captures
         int d = Array.IndexOf(arguments, "--espace");
         int z = Array.IndexOf(arguments, "--zoom");
         TailleTexte.Imposee = z >= 0 && int.TryParse(arguments[z + 1], out var zoom) ? zoom : 100;
+        // Chaque texte prêt à être traduit s'affiche entre crochets.
+        Langue.Essai = arguments.Contains("--langue-essai");
         FenetrePrincipale fenetre;
         try
         {

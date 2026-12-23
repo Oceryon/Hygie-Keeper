@@ -12,32 +12,32 @@
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0"
                             Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
-                               Text="Sans droits administrateur, les catégories système (Windows Update, Windows\Temp…) sont grisées." />
+                               Text="{app:T 'Sans droits administrateur, les catégories système (Windows Update, Windows\\Temp…) sont grisées.'}" />
                 </DockPanel>
             </Border>
 
             <DockPanel Margin="0,0,0,10">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                    <Button Content="Analyser" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
-                    <Button Content="Nettoyer" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xEA99;" Margin="10,0,0,0" Command="{Binding NettoyerCommande}" />
-                    <Button Content="Annuler" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AnnulerCommande}"
+                    <Button Content="{app:T 'Analyser'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
+                    <Button Content="{app:T 'Nettoyer'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xEA99;" Margin="10,0,0,0" Command="{Binding NettoyerCommande}" />
+                    <Button Content="{app:T 'Annuler'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AnnulerCommande}"
                             Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
                 </StackPanel>
-                <Button DockPanel.Dock="Right" Content="Journaux" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8A5;"
-                        Command="{Binding OuvrirJournauxCommande}" ToolTip="Ouvre le dossier où chaque nettoyage liste les fichiers supprimés" />
-                <Button DockPanel.Dock="Right" Content="Chaque semaine…" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE787;" Margin="0,0,8,0"
-                        Command="{Binding PlanifierCommande}" ToolTip="Règle le nettoyage planifié, dans la page Réglages"
+                <Button DockPanel.Dock="Right" Content="{app:T 'Journaux'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8A5;"
+                        Command="{Binding OuvrirJournauxCommande}" ToolTip="{app:T 'Ouvre le dossier où chaque nettoyage liste les fichiers supprimés'}" />
+                <Button DockPanel.Dock="Right" Content="{app:T 'Chaque semaine…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE787;" Margin="0,0,8,0"
+                        Command="{Binding PlanifierCommande}" ToolTip="{app:T 'Règle le nettoyage planifié, dans la page Réglages'}"
                         Visibility="{Binding EstMenage, Converter={StaticResource SiVrai}}" />
-                <Button DockPanel.Dock="Right" Content="Cases d'origine" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding CasesOrigineCommande}"
-                        ToolTip="Recoche ce qu'Hygie propose par défaut" Visibility="{Binding CasesChangees, Converter={StaticResource SiVrai}}" />
+                <Button DockPanel.Dock="Right" Content="{app:T 'Cases d\'origine'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding CasesOrigineCommande}"
+                        ToolTip="{app:T 'Recoche ce qu\'Hygie propose par défaut'}" Visibility="{Binding CasesChangees, Converter={StaticResource SiVrai}}" />
                 <Border />
             </DockPanel>
             <TextBlock Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
 
-            <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="Avancement" Margin="0,0,0,12"
+            <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="{app:T 'Avancement'}" Margin="0,0,0,12"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         </StackPanel>
 

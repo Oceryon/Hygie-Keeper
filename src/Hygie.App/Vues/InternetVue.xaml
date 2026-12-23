@@ -5,47 +5,47 @@
              x:Name="Racine">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left">
-            <TextBlock Text="Internet" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Internet'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Ce que ta connexion donne vraiment, ce qui s'en sert, et ce qui la prend en fond." />
+                       Text="{app:T 'Ce que ta connexion donne vraiment, ce qui s\'en sert, et ce qui la prend en fond.'}" />
 
             <!-- Test de débit -->
             <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,18">
                 <StackPanel>
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                            <Button Content="Lancer le test" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xEC4A;" Command="{Binding TesterCommande}"
+                            <Button Content="{app:T 'Lancer le test'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xEC4A;" Command="{Binding TesterCommande}"
                                     Visibility="{Binding EnCours, Converter={StaticResource SiFaux}}" />
-                            <Button Content="Arrêter" Style="{StaticResource BoutonBase}" Command="{Binding ArreterCommande}"
+                            <Button Content="{app:T 'Arrêter'}" Style="{StaticResource BoutonBase}" Command="{Binding ArreterCommande}"
                                     Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
                         </StackPanel>
                         <StackPanel Margin="0,0,16,0">
-                            <TextBlock Text="Test de débit" Style="{StaticResource TitreCarte}" />
+                            <TextBlock Text="{app:T 'Test de débit'}" Style="{StaticResource TitreCarte}" />
                             <TextBlock Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,3,0,0"
-                                       Text="Une trentaine de secondes. Le test échange des données sans signification avec Cloudflare (speed.cloudflare.com), qui voit l'adresse de ta box ; rien de ton PC n'est envoyé. Il ne se lance jamais tout seul." />
+                                       Text="{app:T 'Une trentaine de secondes. Le test échange des données sans signification avec Cloudflare (speed.cloudflare.com), qui voit l\'adresse de ta box ; rien de ton PC n\'est envoyé. Il ne se lance jamais tout seul.'}" />
                         </StackPanel>
                     </DockPanel>
                     <StackPanel Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" Margin="0,14,0,0">
-                        <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="Avancement du test" />
+                        <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="{app:T 'Avancement du test'}" />
                         <TextBlock Text="{Binding Etape}" Style="{StaticResource Petit}" Margin="0,5,0,0" />
                     </StackPanel>
                     <StackPanel Visibility="{Binding AResultat, Converter={StaticResource SiVrai}}" Margin="0,16,0,0">
                         <UniformGrid Columns="4">
                             <StackPanel>
-                                <TextBlock Text="Descente" Style="{StaticResource Discret}" />
+                                <TextBlock Text="{app:T 'Descente'}" Style="{StaticResource Discret}" />
                                 <TextBlock Text="{Binding Descente}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="Montée" Style="{StaticResource Discret}" />
+                                <TextBlock Text="{app:T 'Montée'}" Style="{StaticResource Discret}" />
                                 <TextBlock Text="{Binding Montee}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="Latence" Style="{StaticResource Discret}" />
+                                <TextBlock Text="{app:T 'Latence'}" Style="{StaticResource Discret}" />
                                 <TextBlock Text="{Binding Latence}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                 <TextBlock Text="{Binding Gigue}" Style="{StaticResource Petit}" />
                             </StackPanel>
-                            <StackPanel ToolTip="Latence mesurée pendant que la ligne est pleine : ce que ressent un appel vidéo quand un téléchargement tourne">
-                                <TextBlock Text="Latence ligne pleine" Style="{StaticResource Discret}" />
+                            <StackPanel ToolTip="{app:T 'Latence mesurée pendant que la ligne est pleine : ce que ressent un appel vidéo quand un téléchargement tourne'}">
+                                <TextBlock Text="{app:T 'Latence ligne pleine'}" Style="{StaticResource Discret}" />
                                 <TextBlock Text="{Binding LatenceEnCharge}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                             </StackPanel>
                         </UniformGrid>
@@ -66,15 +66,15 @@
 
             <!-- Historique -->
             <StackPanel Visibility="{Binding AHistorique, Converter={StaticResource SiVrai}}">
-                <TextBlock Text="Tests précédents" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
+                <TextBlock Text="{app:T 'Tests précédents'}" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
                 <DataGrid ItemsSource="{Binding Historique}" Style="{StaticResource Tableau}" MaxHeight="260" Margin="0,0,0,18"
-                          AutomationProperties.Name="Tests précédents">
+                          AutomationProperties.Name="{app:T 'Tests précédents'}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="110" />
-                        <DataGridTextColumn Header="Descente" Binding="{Binding Descente}" Width="120" />
-                        <DataGridTextColumn Header="Montée" Binding="{Binding Montee}" Width="120" />
-                        <DataGridTextColumn Header="Latence" Binding="{Binding Latence}" Width="90" />
-                        <DataGridTextColumn Header="Liaison" Binding="{Binding Liaison}" Width="*" />
+                        <DataGridTextColumn Header="{app:T 'Date'}" Binding="{Binding Date}" Width="110" />
+                        <DataGridTextColumn Header="{app:T 'Descente'}" Binding="{Binding Descente}" Width="120" />
+                        <DataGridTextColumn Header="{app:T 'Montée'}" Binding="{Binding Montee}" Width="120" />
+                        <DataGridTextColumn Header="{app:T 'Latence'}" Binding="{Binding Latence}" Width="90" />
+                        <DataGridTextColumn Header="{app:T 'Liaison'}" Binding="{Binding Liaison}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>
@@ -91,11 +91,11 @@
             <!-- Ce qui s'en sert -->
             <DockPanel Margin="0,0,0,8">
                 <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" DisplayMemberPath="Nom" Width="130"
-                          AutomationProperties.Name="Période" VerticalAlignment="Center" />
-                <TextBlock Text="Qui s'en est servi" Style="{StaticResource TitreSection}" Margin="0" VerticalAlignment="Center" />
+                          AutomationProperties.Name="{app:T 'Période'}" VerticalAlignment="Center" />
+                <TextBlock Text="{app:T 'Qui s\'en est servi'}" Style="{StaticResource TitreSection}" Margin="0" VerticalAlignment="Center" />
             </DockPanel>
             <TextBlock Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,0,0,10"
-                       Text="Le compte que Windows tient lui-même, programme par programme : seulement des totaux, ni les sites ni le contenu." />
+                       Text="{app:T 'Le compte que Windows tient lui-même, programme par programme : seulement des totaux, ni les sites ni le contenu.'}" />
             <ItemsControl ItemsSource="{Binding Consommations}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -118,22 +118,22 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Button Content="Utilisation des données dans Windows" Style="{StaticResource BoutonBase}" Command="{Binding UtilisationCommande}" HorizontalAlignment="Left" Margin="0,10,0,18" />
+            <Button Content="{app:T 'Utilisation des données dans Windows'}" Style="{StaticResource BoutonBase}" Command="{Binding UtilisationCommande}" HorizontalAlignment="Left" Margin="0,10,0,18" />
 
             <!-- Ce qui la prend en fond -->
-            <TextBlock Text="Mises à jour de Windows" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
+            <TextBlock Text="{app:T 'Mises à jour de Windows'}" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
             <TextBlock Text="{Binding Distribution}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
             <WrapPanel Margin="0,10,0,18">
-                <Button Content="Garder le partage à la maison" Style="{StaticResource BoutonPrincipal}" Command="{Binding LimiterCommande}" Margin="0,0,10,6"
+                <Button Content="{app:T 'Garder le partage à la maison'}" Style="{StaticResource BoutonPrincipal}" Command="{Binding LimiterCommande}" Margin="0,0,10,6"
                         Visibility="{Binding PeutLimiter, Converter={StaticResource SiVrai}}"
-                        ToolTip="Windows n'échange plus ses mises à jour qu'avec les PC de la maison ; tes mises à jour n'en sont pas ralenties" />
-                <Button Content="Plafonner leur débit" Style="{StaticResource BoutonBase}" Command="{Binding ParametresDebitCommande}" Margin="0,0,10,6"
-                        ToolTip="Ouvre les options avancées de l'Optimisation de la distribution dans les Paramètres" />
+                        ToolTip="{app:T 'Windows n\'échange plus ses mises à jour qu\'avec les PC de la maison ; tes mises à jour n\'en sont pas ralenties'}" />
+                <Button Content="{app:T 'Plafonner leur débit'}" Style="{StaticResource BoutonBase}" Command="{Binding ParametresDebitCommande}" Margin="0,0,10,6"
+                        ToolTip="{app:T 'Ouvre les options avancées de l\'Optimisation de la distribution dans les Paramètres'}" />
             </WrapPanel>
 
             <Border Style="{StaticResource Bandeau}">
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}"
-                           Text="Pas de réglage miracle : les « accélérateurs » qui retouchent TCP, Nagle ou la « bande passante réservée » ne font rien gagner sur une connexion actuelle, et en dérèglent parfois. Ce qui compte vraiment : un câble plutôt que le Wi-Fi quand c'est possible, et ce qui télécharge en fond pendant qu'on joue ou qu'on appelle." />
+                           Text="{app:T 'Pas de réglage miracle : les « accélérateurs » qui retouchent TCP, Nagle ou la « bande passante réservée » ne font rien gagner sur une connexion actuelle, et en dérèglent parfois. Ce qui compte vraiment : un câble plutôt que le Wi-Fi quand c\'est possible, et ce qui télécharge en fond pendant qu\'on joue ou qu\'on appelle.'}" />
             </Border>
         </StackPanel>
     </ScrollViewer>

@@ -4,20 +4,20 @@
              xmlns:app="clr-namespace:Hygie.App">
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Registre" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Registre'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Entrées qui pointent vers un fichier ou un programme disparu. C'est du rangement : Windows ne sera pas plus rapide après. Les entrées de démarrage et de désinstallation orphelines se retirent dans la page Programmes." />
+                       Text="{app:T 'Entrées qui pointent vers un fichier ou un programme disparu. C\'est du rangement : Windows ne sera pas plus rapide après. Les entrées de démarrage et de désinstallation orphelines se retirent dans la page Programmes.'}" />
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}" />
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}" />
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}"
-                               Text="Sans droits administrateur, les entrées communes à tous les comptes sont montrées mais pas modifiables." />
+                               Text="{app:T 'Sans droits administrateur, les entrées communes à tous les comptes sont montrées mais pas modifiables.'}" />
                 </DockPanel>
             </Border>
             <DockPanel Margin="0,0,0,12">
-                <Button DockPanel.Dock="Left" Content="Analyser" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
-                <Button DockPanel.Dock="Left" Content="Retirer la sélection" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Margin="10,0,0,0" Command="{Binding RetirerCommande}" />
+                <Button DockPanel.Dock="Left" Content="{app:T 'Analyser'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
+                <Button DockPanel.Dock="Left" Content="{app:T 'Retirer la sélection'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Margin="10,0,0,0" Command="{Binding RetirerCommande}" />
                 <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
             </DockPanel>
         </StackPanel>
@@ -38,7 +38,7 @@
                             <StackPanel Margin="10,8">
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="32" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" />
-                                    <ToggleButton DockPanel.Dock="Right" Content="Détail" Style="{StaticResource BoutonBascule}" IsChecked="{Binding EstOuverte}" VerticalAlignment="Top" Margin="16,0,0,0" />
+                                    <ToggleButton DockPanel.Dock="Right" Content="{app:T 'Détail'}" Style="{StaticResource BoutonBascule}" IsChecked="{Binding EstOuverte}" VerticalAlignment="Top" Margin="16,0,0,0" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Compte, Mode=OneWay}" VerticalAlignment="Top" Margin="16,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                     <StackPanel>
                                         <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />

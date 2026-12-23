@@ -23,16 +23,16 @@
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Relancer en administrateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}"
-                        Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="Nécessaire pour les réglages marqués « Administrateur » et la pause de Windows Update" />
-                <TextBlock Text="Optimisation" Style="{StaticResource TitrePage}" />
+                <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerEnAdminCommande}"
+                        Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="{app:T 'Nécessaire pour les réglages marqués « Administrateur » et la pause de Windows Update'}" />
+                <TextBlock Text="{app:T 'Optimisation'}" Style="{StaticResource TitrePage}" />
             </DockPanel>
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Ce qui bride le PC sans prévenir, et des réglages de Windows. Décocher un réglage remet l'état d'avant ; s'il était « Déjà en place » sans Hygie, Windows reprend sa valeur d'origine." />
+                       Text="{app:T 'Ce qui bride le PC sans prévenir, et des réglages de Windows. Décocher un réglage remet l\'état d\'avant ; s\'il était « Déjà en place » sans Hygie, Windows reprend sa valeur d\'origine.'}" />
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Diagnostic">
+            <TabItem Header="{app:T 'Diagnostic'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <ItemsControl ItemsSource="{Binding Constats}">
@@ -71,11 +71,11 @@
                         </ItemsControl>
                         <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
                             <DockPanel>
-                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Modes}" AutomationProperties.Name="Mode d'alimentation" SelectedItem="{Binding Mode}" DisplayMemberPath="Nom" MinWidth="220" VerticalAlignment="Center" />
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Modes}" AutomationProperties.Name="{app:T 'Mode d\'alimentation'}" SelectedItem="{Binding Mode}" DisplayMemberPath="Nom" MinWidth="220" VerticalAlignment="Center" />
                                 <StackPanel Margin="0,0,16,0">
-                                    <TextBlock Text="Mode d'alimentation" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:T 'Mode d\'alimentation'}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
-                                               Text="« Haute performance » garde le processeur prêt, au prix d'un peu de courant et de chaleur. Sur un portable, l'autonomie en souffre." />
+                                               Text="{app:T '« Haute performance » garde le processeur prêt, au prix d\'un peu de courant et de chaleur. Sur un portable, l\'autonomie en souffre.'}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -84,11 +84,11 @@
                                 <DataTemplate>
                                     <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="Rapport complet" Style="{StaticResource BoutonBase}" VerticalAlignment="Center" Margin="16,0,0,0"
-                                                    Command="{Binding DataContext.RapportBatterieCommande, ElementName=Racine}" ToolTip="Le rapport de batterie de Windows (powercfg), ouvert dans le navigateur" />
+                                            <Button DockPanel.Dock="Right" Content="{app:T 'Rapport complet'}" Style="{StaticResource BoutonBase}" VerticalAlignment="Center" Margin="16,0,0,0"
+                                                    Command="{Binding DataContext.RapportBatterieCommande, ElementName=Racine}" ToolTip="{app:T 'Le rapport de batterie de Windows (powercfg), ouvert dans le navigateur'}" />
                                             <StackPanel>
                                                 <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource Texte}">
-                                                    <Run Text="Batterie : " /><Run Text="{Binding Sante, Mode=OneWay}" /><Run Text=" % de sa capacité d'origine" />
+                                                    <Run Text="{app:T 'Batterie : '}" /><Run Text="{Binding Sante, Mode=OneWay}" /><Run Text="{app:T ' % de sa capacité d\'origine'}" />
                                                 </TextBlock>
                                                 <TextBlock Text="{Binding Detail, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
                                                 <TextBlock Text="{Binding Avis, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource Texte}" />
@@ -101,34 +101,34 @@
                         <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="{Binding Veille.Bouton}" Style="{StaticResource BoutonBase}" Command="{Binding VeilleCommande}" VerticalAlignment="Center" Margin="16,0,0,0"
-                                        Visibility="{Binding AVeilleAction, Converter={StaticResource SiVrai}}" ToolTip="Par powercfg, l'outil de Windows ; exige les droits administrateur" />
+                                        Visibility="{Binding AVeilleAction, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Par powercfg, l\'outil de Windows ; exige les droits administrateur'}" />
                                 <StackPanel>
-                                    <TextBlock Text="Veille prolongée" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:T 'Veille prolongée'}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                     <TextBlock Text="{Binding Veille.Texte}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="Relancer le TRIM" Style="{StaticResource BoutonBase}" Command="{Binding TrimCommande}"
-                                    ToolTip="Rend au SSD la liste des blocs libres (defrag /L). Aucune défragmentation." />
-                            <Button Content="Examiner de nouveau" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding ExaminerCommande}" />
+                            <Button Content="{app:T 'Relancer le TRIM'}" Style="{StaticResource BoutonBase}" Command="{Binding TrimCommande}"
+                                    ToolTip="{app:T 'Rend au SSD la liste des blocs libres (defrag /L). Aucune défragmentation.'}" />
+                            <Button Content="{app:T 'Examiner de nouveau'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding ExaminerCommande}" />
                             <TextBlock Text="{Binding EtatDiagnostic}" VerticalAlignment="Center" Margin="16,0" Foreground="{DynamicResource Texte}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Fiche du PC">
+            <TabItem Header="{app:T 'Fiche du PC'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                        <Button DockPanel.Dock="Left" Content="Copier la fiche" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8C8;" Command="{Binding CopierFicheCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Copier la fiche'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8C8;" Command="{Binding CopierFicheCommande}" />
                         <TextBlock VerticalAlignment="Center" Margin="18,0,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Text" Value="{Binding EtatFiche}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding EtatFiche}" Value="">
-                                            <Setter Property="Text" Value="De quoi est fait ce PC. Utile pour demander de l'aide ou acheter une pièce." />
+                                            <Setter Property="Text" Value="{app:T 'De quoi est fait ce PC. Utile pour demander de l\'aide ou acheter une pièce.'}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -165,7 +165,7 @@
                 </DockPanel>
             </TabItem>
 
-            <TabItem Header="Windows">
+            <TabItem Header="{app:T 'Windows'}">
                 <Border Style="{StaticResource Cadre}" Padding="14,4,4,4">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding ReglagesWindows}" ItemTemplate="{StaticResource ModeleReglage}" Margin="0,-4,10,0">
@@ -183,14 +183,14 @@
                 </Border>
             </TabItem>
 
-            <TabItem Header="Jeux">
+            <TabItem Header="{app:T 'Jeux'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <Border Style="{StaticResource Cadre}" Padding="16,12">
                             <StackPanel>
-                                <TextBlock Text="Session de jeu" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:T 'Session de jeu'}" Style="{StaticResource TitreCarte}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource TexteDiscret}"
-                                           Text="Le temps de jouer : ferme les programmes choisis, met en pause ce qui travaille en fond, et remet tout à la fin. Un programme est prié de se fermer, jamais forcé." />
+                                           Text="{app:T 'Le temps de jouer : ferme les programmes choisis, met en pause ce qui travaille en fond, et remet tout à la fin. Un programme est prié de se fermer, jamais forcé.'}" />
                                 <ItemsControl ItemsSource="{Binding ProgrammesSession}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -205,13 +205,13 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
-                                    <TextBlock Text="Ajouter un programme ouvert :" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                    <ComboBox ItemsSource="{Binding ProgrammesOuverts}" AutomationProperties.Name="Programme ouvert à ajouter" SelectedItem="{Binding ProgrammeOuvert}" DisplayMemberPath="Nom" MinWidth="200" Margin="10,0" />
-                                    <Button Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
+                                    <TextBlock Text="{app:T 'Ajouter un programme ouvert :'}" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                    <ComboBox ItemsSource="{Binding ProgrammesOuverts}" AutomationProperties.Name="{app:T 'Programme ouvert à ajouter'}" SelectedItem="{Binding ProgrammeOuvert}" DisplayMemberPath="Nom" MinWidth="200" Margin="10,0" />
+                                    <Button Content="{app:T 'Parcourir…'}" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
                                 </StackPanel>
-                                <CheckBox IsChecked="{Binding ArreterOneDrive}" Style="{StaticResource Interrupteur}" Margin="0,6,0,0" Content="Arrêter OneDrive" Visibility="{Binding AOneDrive, Converter={StaticResource SiVrai}}" />
+                                <CheckBox IsChecked="{Binding ArreterOneDrive}" Style="{StaticResource Interrupteur}" Margin="0,6,0,0" Content="{app:T 'Arrêter OneDrive'}" Visibility="{Binding AOneDrive, Converter={StaticResource SiVrai}}" />
                                 <CheckBox IsChecked="{Binding SuspendreMisesAJour}" IsEnabled="{Binding EstAdmin}" Style="{StaticResource Interrupteur}" Margin="0,10,0,14"
-                                          Content="Suspendre Windows Update, 12 heures au plus (administrateur)" />
+                                          Content="{app:T 'Suspendre Windows Update, 12 heures au plus (administrateur)'}" />
                                 <DockPanel>
                                     <Button DockPanel.Dock="Left" Content="{Binding TexteBoutonSession, Mode=OneWay}" Style="{StaticResource BoutonPrincipal}" Command="{Binding SessionCommande}" />
                                     <TextBlock Text="{Binding EtatSession}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="{DynamicResource Texte}" />
@@ -224,26 +224,26 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Imprimantes">
+            <TabItem Header="{app:T 'Imprimantes'}">
                 <DockPanel DataContext="{Binding Imprimantes}">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                        <Button DockPanel.Dock="Left" Content="Débloquer l'impression" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE749;" Command="{Binding DebloquerCommande}"
-                                ToolTip="Arrête le service d'impression, vide les files, le relance ; exige les droits administrateur" />
-                        <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
-                        <Button DockPanel.Dock="Left" Content="Paramètres des imprimantes" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ParametresCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Débloquer l\'impression'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE749;" Command="{Binding DebloquerCommande}"
+                                ToolTip="{app:T 'Arrête le service d\'impression, vide les files, le relance ; exige les droits administrateur'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Relire'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Paramètres des imprimantes'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ParametresCommande}" />
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
-                    <DataGrid app:Tri.Cle="imprimantes" AutomationProperties.Name="Imprimantes" ItemsSource="{Binding Liste}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune imprimante." RowHeight="NaN" MinRowHeight="34">
+                    <DataGrid app:Tri.Cle="imprimantes" AutomationProperties.Name="{app:T 'Imprimantes'}" ItemsSource="{Binding Liste}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucune imprimante.'}" RowHeight="NaN" MinRowHeight="34">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Imprimante" Binding="{Binding Nom, Mode=OneWay}" Width="1.5*" MinWidth="160" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Genre" Binding="{Binding Genre, Mode=OneWay}" Width="90" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="File d'attente" Binding="{Binding File, Mode=OneWay}" Width="1.3*" ElementStyle="{StaticResource CelluleLongue}" />
-                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Imprimante'}" Binding="{Binding Nom, Mode=OneWay}" Width="1.5*" MinWidth="160" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Genre'}" Binding="{Binding Genre, Mode=OneWay}" Width="90" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'File d\'attente'}" Binding="{Binding File, Mode=OneWay}" Width="1.3*" ElementStyle="{StaticResource CelluleLongue}" />
+                            <DataGridTextColumn Header="{app:T 'État'}" Binding="{Binding Etat, Mode=OneWay}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTemplateColumn Width="90" MinWidth="90">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Content="Retirer" Style="{StaticResource BoutonPetit}" Command="{Binding Retirer}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <Button Content="{app:T 'Retirer'}" Style="{StaticResource BoutonPetit}" Command="{Binding Retirer}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                 AutomationProperties.Name="{Binding Nom, StringFormat='Retirer {0}'}" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -252,23 +252,23 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Veille">
+            <TabItem Header="{app:T 'Veille'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Veilles}">
                     <StackPanel Margin="0,0,8,0">
                         <WrapPanel Margin="0,0,0,10">
-                            <Button Content="Relire" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
-                            <Button Content="Options d'alimentation" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AlimentationCommande}"
-                                    ToolTip="Dans les paramètres avancés du mode choisi : Veille, « Autoriser les minuteurs de réveil »" />
+                            <Button Content="{app:T 'Relire'}" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                            <Button Content="{app:T 'Options d\'alimentation'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding AlimentationCommande}"
+                                    ToolTip="{app:T 'Dans les paramètres avancés du mode choisi : Veille, « Autoriser les minuteurs de réveil »'}" />
                         </WrapPanel>
                         <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
-                        <TextBlock Text="Ce qui peut réveiller le PC" Style="{StaticResource TitreCarte}" Margin="2,4,0,6" />
+                        <TextBlock Text="{app:T 'Ce qui peut réveiller le PC'}" Style="{StaticResource TitreCarte}" Margin="2,4,0,6" />
                         <ItemsControl ItemsSource="{Binding Appareils}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource Cadre}" Padding="14,8" Margin="0,0,0,6">
                                         <DockPanel>
                                             <Button DockPanel.Dock="Right" Content="{Binding Bouton}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding Basculer}"
-                                                    ToolTip="Par powercfg ; exige les droits administrateur" AutomationProperties.Name="{Binding Nom, StringFormat='Réveil par {0}'}" />
+                                                    ToolTip="{app:T 'Par powercfg ; exige les droits administrateur'}" AutomationProperties.Name="{Binding Nom, StringFormat='Réveil par {0}'}" />
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                                                 <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
@@ -278,11 +278,11 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="Réveils des trente derniers jours" Style="{StaticResource TitreCarte}" Margin="2,12,0,6" />
-                        <DataGrid app:Tri.Cle="reveils" AutomationProperties.Name="Réveils du PC" ItemsSource="{Binding Reveils}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun réveil noté par Windows." MaxHeight="360">
+                        <TextBlock Text="{app:T 'Réveils des trente derniers jours'}" Style="{StaticResource TitreCarte}" Margin="2,12,0,6" />
+                        <DataGrid app:Tri.Cle="reveils" AutomationProperties.Name="{app:T 'Réveils du PC'}" ItemsSource="{Binding Reveils}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucun réveil noté par Windows.'}" MaxHeight="360">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Le" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy HH:mm}" Width="140" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Ce qui l'a réveillé" Binding="{Binding Source, Mode=OneWay}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Le'}" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy HH:mm}" Width="140" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Ce qui l\'a réveillé'}" Binding="{Binding Source, Mode=OneWay}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>

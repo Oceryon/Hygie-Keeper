@@ -4,25 +4,25 @@
              xmlns:app="clr-namespace:Hygie.App">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,26,32,20">
-            <TextBlock Text="Suggestions" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Suggestions'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Ce que toi seul peux trancher, d'après ce qu'Hygie a vu sur ce PC. Rien ne part sans ton accord." />
+                       Text="{app:T 'Ce que toi seul peux trancher, d\'après ce qu\'Hygie a vu sur ce PC. Rien ne part sans ton accord.'}" />
 
             <DockPanel Margin="0,0,0,14">
-                <Button DockPanel.Dock="Left" Content="Examiner à nouveau" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72C;" Command="{Binding ExaminerCommande}" />
-                <Button DockPanel.Dock="Right" Content="Tout reproposer" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" Command="{Binding ToutReproposerCommande}"
+                <Button DockPanel.Dock="Left" Content="{app:T 'Examiner à nouveau'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72C;" Command="{Binding ExaminerCommande}" />
+                <Button DockPanel.Dock="Right" Content="{app:T 'Tout reproposer'}" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" Command="{Binding ToutReproposerCommande}"
                         Visibility="{Binding ADesEcartees, Converter={StaticResource SiVrai}}"
-                        ToolTip="Oublie les réponses « Dans un mois », « Ne plus proposer » et « Garder »" />
+                        ToolTip="{app:T 'Oublie les réponses « Dans un mois », « Ne plus proposer » et « Garder »'}" />
                 <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
             </DockPanel>
-            <ProgressBar IsIndeterminate="True" AutomationProperties.Name="Examen en cours" Margin="0,0,0,14"
+            <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{app:T 'Examen en cours'}" Margin="0,0,0,14"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
             <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" Margin="0,0,0,14" Foreground="{DynamicResource Alerte}"
                        Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
 
             <Border Style="{StaticResource Cadre}" Background="{DynamicResource Piste}" Padding="16,8" Margin="0,0,0,12" Visibility="{Binding Reponse, Converter={StaticResource SiTexte}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Annuler" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding AnnulerCommande}" AutomationProperties.Name="Annuler cette réponse" />
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Annuler'}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding AnnulerCommande}" AutomationProperties.Name="{app:T 'Annuler cette réponse'}" />
                     <TextBlock Text="{Binding Reponse}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
                 </DockPanel>
             </Border>
@@ -46,9 +46,9 @@
                                                     <DockPanel>
                                                         <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" VerticalAlignment="Center" Margin="0,0,10,0"
                                                                   AutomationProperties.Name="{Binding Nom}" Visibility="{Binding EstJetable, Converter={StaticResource SiVrai}}" />
-                                                        <Button DockPanel.Dock="Right" Content="Garder" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
+                                                        <Button DockPanel.Dock="Right" Content="{app:T 'Garder'}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
                                                                 Command="{Binding GarderCommande}" Visibility="{Binding PeutGarder, Converter={StaticResource SiVrai}}"
-                                                                ToolTip="Ne plus proposer celui-ci ; les autres restent" />
+                                                                ToolTip="{app:T 'Ne plus proposer celui-ci ; les autres restent'}" />
                                                         <Button DockPanel.Dock="Right" Content="{Binding Libelle}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0"
                                                                 Command="{Binding ActionCommande}" Visibility="{Binding Libelle, Converter={StaticResource SiTexte}}" />
                                                         <TextBlock DockPanel.Dock="Right" Text="{Binding Taille}" Width="80" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
@@ -61,7 +61,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    <Button Content="{app:T 'Cochés à la Corbeille'}" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,8,0,0"
                                             Command="{Binding CorbeilleCommande}" Visibility="{Binding PeutJeter, Converter={StaticResource SiVrai}}" />
                                 </StackPanel>
 
@@ -70,8 +70,8 @@
                                             Visibility="{Binding ADesElements, Converter={StaticResource SiVrai}}" />
                                     <Button Content="{Binding LibelleSuite}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding AgirCommande}"
                                             Visibility="{Binding LibelleSuite, Converter={StaticResource SiTexte}}" />
-                                    <Button Content="Dans un mois" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding PlusTardCommande}" />
-                                    <Button Content="Ne plus proposer" Style="{StaticResource BoutonBase}" Command="{Binding JamaisCommande}" />
+                                    <Button Content="{app:T 'Dans un mois'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding PlusTardCommande}" />
+                                    <Button Content="{app:T 'Ne plus proposer'}" Style="{StaticResource BoutonBase}" Command="{Binding JamaisCommande}" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -82,12 +82,12 @@
             <Border BorderBrush="{DynamicResource Accent}" BorderThickness="3,0,0,0" Padding="16,4" Margin="0,8,0,0"
                     Visibility="{Binding ConseilTitre, Converter={StaticResource SiTexte}}">
                 <StackPanel>
-                    <TextBlock Text="Un conseil" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
+                    <TextBlock Text="{app:T 'Un conseil'}" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
                     <TextBlock Text="{Binding ConseilTitre}" Style="{StaticResource TitreCarte}" Margin="0,2,0,0" />
                     <TextBlock Text="{Binding ConseilRaison}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource Texte}" />
                     <WrapPanel>
-                        <Button Content="Un autre" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding ConseilSuivantCommande}" />
-                        <Button Content="Compris" Style="{StaticResource BoutonBase}" Command="{Binding ConseilComprisCommande}" ToolTip="Ce conseil ne reviendra pas" />
+                        <Button Content="{app:T 'Un autre'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding ConseilSuivantCommande}" />
+                        <Button Content="{app:T 'Compris'}" Style="{StaticResource BoutonBase}" Command="{Binding ConseilComprisCommande}" ToolTip="{app:T 'Ce conseil ne reviendra pas'}" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

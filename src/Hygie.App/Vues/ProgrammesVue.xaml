@@ -24,8 +24,8 @@
     </UserControl.Resources>
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Programmes" Style="{StaticResource TitrePage}" />
-            <TextBlock Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui. Coche plusieurs lignes pour les enchaîner. « Ouvert le » vide : Windows n'en sait rien, le programme sert peut-être. Survole une suggestion pour savoir sur quoi elle repose.">
+            <TextBlock Text="{app:T 'Programmes'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:T 'Désinstaller par le désinstallateur du programme, puis retirer ce qu\'il laisse derrière lui. Coche plusieurs lignes pour les enchaîner. « Ouvert le » vide : Windows n\'en sait rien, le programme sert peut-être. Survole une suggestion pour savoir sur quoi elle repose.'}">
                 <!-- Il ne parle que du premier onglet. -->
                 <TextBlock.Style>
                     <Style TargetType="TextBlock" BasedOn="{StaticResource SousTitrePage}">
@@ -41,28 +41,28 @@
         </StackPanel>
 
         <app:OngletsReunis SelectedIndex="{Binding Onglet}">
-            <TabItem Header="Programmes">
+            <TabItem Header="{app:T 'Programmes'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
-                        <Button DockPanel.Dock="Left" Content="{Binding TexteDesinstaller}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Command="{Binding DesinstallerCommande}" ToolTip="Les programmes cochés, ou la ligne choisie" />
-                        <Button DockPanel.Dock="Left" Content="Je le garde" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xEB51;" Margin="10,0,0,0"
-                                Command="{Binding GarderCommande}" ToolTip="Ne plus rien suggérer pour ce programme" />
-                        <Button DockPanel.Dock="Left" Content="Chercher les restes" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
-                                Command="{Binding ChercherRestesCommande}" ToolTip="Pour une entrée dont le désinstallateur a disparu" />
-                        <Button DockPanel.Dock="Left" Content="Programme absent de la liste…" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
-                                Command="{Binding RetirerDossierCommande}" ToolTip="Copié à la main, ou sans désinstallateur : choisis son dossier, Hygie montre ce qui va avec avant d'y toucher" />
-                        <Button DockPanel.Dock="Left" Content="Ne plus attendre" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Visibility="{Binding EnSerie, Converter={StaticResource SiVrai}}"
-                                Command="{Binding ArreterCommande}" ToolTip="Laisse finir le désinstallateur ouvert, et n'en lance pas d'autre" />
-                        <Button DockPanel.Dock="Right" Content="&#xE72C;" Style="{StaticResource BoutonIcone}" FontSize="16" Command="{Binding ActualiserCommande}" ToolTip="Actualiser (F5)" AutomationProperties.Name="Actualiser" />
-                        <Button DockPanel.Dock="Right" Content="&#xE74E;" Style="{StaticResource BoutonIcone}" FontSize="16" Command="{Binding ExporterCommande}" ToolTip="Exporter la liste affichée pour un tableur" AutomationProperties.Name="Exporter la liste" />
+                        <Button DockPanel.Dock="Left" Content="{Binding TexteDesinstaller}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Command="{Binding DesinstallerCommande}" ToolTip="{app:T 'Les programmes cochés, ou la ligne choisie'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Je le garde'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xEB51;" Margin="10,0,0,0"
+                                Command="{Binding GarderCommande}" ToolTip="{app:T 'Ne plus rien suggérer pour ce programme'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Chercher les restes'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
+                                Command="{Binding ChercherRestesCommande}" ToolTip="{app:T 'Pour une entrée dont le désinstallateur a disparu'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Programme absent de la liste…'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
+                                Command="{Binding RetirerDossierCommande}" ToolTip="{app:T 'Copié à la main, ou sans désinstallateur : choisis son dossier, Hygie montre ce qui va avec avant d\'y toucher'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Ne plus attendre'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Visibility="{Binding EnSerie, Converter={StaticResource SiVrai}}"
+                                Command="{Binding ArreterCommande}" ToolTip="{app:T 'Laisse finir le désinstallateur ouvert, et n\'en lance pas d\'autre'}" />
+                        <Button DockPanel.Dock="Right" Content="&#xE72C;" Style="{StaticResource BoutonIcone}" FontSize="16" Command="{Binding ActualiserCommande}" ToolTip="{app:T 'Actualiser (F5)'}" AutomationProperties.Name="{app:T 'Actualiser'}" />
+                        <Button DockPanel.Dock="Right" Content="&#xE74E;" Style="{StaticResource BoutonIcone}" FontSize="16" Command="{Binding ExporterCommande}" ToolTip="{app:T 'Exporter la liste affichée pour un tableur'}" AutomationProperties.Name="{app:T 'Exporter la liste'}" />
                         <Border />
                     </DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,10,0,10">
-                        <TextBox DockPanel.Dock="Left" Width="220" VerticalAlignment="Center" app:Habillage.Invite="Filtrer par nom ou éditeur" app:Habillage.Recherche="True" AutomationProperties.Name="Filtrer par nom ou éditeur"
+                        <TextBox DockPanel.Dock="Left" Width="220" VerticalAlignment="Center" app:Habillage.Invite="{app:T 'Filtrer par nom ou éditeur'}" app:Habillage.Recherche="True" AutomationProperties.Name="{app:T 'Filtrer par nom ou éditeur'}"
                                  Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}" />
-                        <Button DockPanel.Dock="Left" Content="Tout décocher" Style="{StaticResource BoutonPetit}" Margin="10,0,0,0" VerticalAlignment="Center"
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Tout décocher'}" Style="{StaticResource BoutonPetit}" Margin="10,0,0,0" VerticalAlignment="Center"
                                 Command="{Binding DecocherCommande}" Visibility="{Binding DesCoches, Converter={StaticResource SiVrai}}" />
-                        <CheckBox DockPanel.Dock="Right" Content="Seulement les suggestions" Style="{StaticResource Interrupteur}" IsChecked="{Binding SeulementSuggeres}" VerticalAlignment="Center" />
+                        <CheckBox DockPanel.Dock="Right" Content="{app:T 'Seulement les suggestions'}" Style="{StaticResource Interrupteur}" IsChecked="{Binding SeulementSuggeres}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="16,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
 
@@ -70,8 +70,8 @@
                             Visibility="{Binding MessageRestes, Converter={StaticResource SiTexte}}">
                         <DockPanel>
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <Button DockPanel.Dock="Right" Content="&#xE711;" Style="{StaticResource BoutonIcone}" Command="{Binding FermerRestesCommande}" ToolTip="Fermer" AutomationProperties.Name="Fermer la liste des restes" />
-                                <Button DockPanel.Dock="Right" Content="Retirer la sélection" Style="{StaticResource BoutonPrincipal}" Margin="12,0,0,0"
+                                <Button DockPanel.Dock="Right" Content="&#xE711;" Style="{StaticResource BoutonIcone}" Command="{Binding FermerRestesCommande}" ToolTip="{app:T 'Fermer'}" AutomationProperties.Name="{app:T 'Fermer la liste des restes'}" />
+                                <Button DockPanel.Dock="Right" Content="{app:T 'Retirer la sélection'}" Style="{StaticResource BoutonPrincipal}" Margin="12,0,0,0"
                                         Command="{Binding SupprimerRestesCommande}" />
                                 <TextBlock Text="{Binding MessageRestes}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"
                                            Foreground="{DynamicResource Texte}" />
@@ -95,18 +95,18 @@
                         </DockPanel>
                     </Border>
 
-                    <DataGrid app:Tri.Cle="programmes" AutomationProperties.Name="Programmes installés" FrozenColumnCount="1" ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun programme avec ce filtre.">
+                    <DataGrid app:Tri.Cle="programmes" AutomationProperties.Name="{app:T 'Programmes installés'}" FrozenColumnCount="1" ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucun programme avec ce filtre.'}">
                         <DataGrid.ContextMenu>
                             <ContextMenu>
-                                <MenuItem Header="Désinstaller…" Command="{Binding DesinstallerCommande}" />
-                                <MenuItem Header="Je le garde" Command="{Binding GarderCommande}" />
+                                <MenuItem Header="{app:T 'Désinstaller…'}" Command="{Binding DesinstallerCommande}" />
+                                <MenuItem Header="{app:T 'Je le garde'}" Command="{Binding GarderCommande}" />
                                 <Separator />
-                                <MenuItem Header="Ouvrir son dossier" Command="{Binding OuvrirDossierCommande}" />
-                                <MenuItem Header="Copier le nom et la version" Command="{Binding CopierNomCommande}" />
+                                <MenuItem Header="{app:T 'Ouvrir son dossier'}" Command="{Binding OuvrirDossierCommande}" />
+                                <MenuItem Header="{app:T 'Copier le nom et la version'}" Command="{Binding CopierNomCommande}" />
                             </ContextMenu>
                         </DataGrid.ContextMenu>
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="Nom" SortMemberPath="Nom" ClipboardContentBinding="{Binding Nom}" Width="2.4*" MinWidth="186">
+                            <DataGridTemplateColumn Header="{app:T 'Nom'}" SortMemberPath="Nom" ClipboardContentBinding="{Binding Nom}" Width="2.4*" MinWidth="186">
                                 <DataGridTemplateColumn.CellStyle>
                                     <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                         <Setter Property="AutomationProperties.Name" Value="{Binding Nom}" />
@@ -137,55 +137,55 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" MinWidth="66" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="70" MinWidth="58" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Installé le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="92" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="78" MinWidth="76" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="92" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="192" MinWidth="190" ElementStyle="{StaticResource TexteAvis}" />
-                            <DataGridTextColumn Header="Pour" Binding="{Binding Portee}" Width="54" MinWidth="50" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Éditeur'}" Binding="{Binding Editeur}" Width="*" MinWidth="66" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Version'}" Binding="{Binding Version}" Width="70" MinWidth="58" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Installé le'}" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="92" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="78" MinWidth="76" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="{app:T 'Ouvert le'}" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="92" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Suggestion'}" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="192" MinWidth="190" ElementStyle="{StaticResource TexteAvis}" />
+                            <DataGridTextColumn Header="{app:T 'Pour'}" Binding="{Binding Portee}" Width="54" MinWidth="50" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Microsoft Store">
+            <TabItem Header="{app:T 'Microsoft Store'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                        <Button DockPanel.Dock="Left" Content="Désinstaller" Style="{StaticResource BoutonPrincipal}" Command="{Binding Store.DesinstallerCommande}" />
-                        <Button DockPanel.Dock="Left" Content="Je la garde" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
-                                Command="{Binding Store.GarderCommande}" ToolTip="Ne plus rien suggérer pour cette application" />
-                        <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding Store.ActualiserCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Désinstaller'}" Style="{StaticResource BoutonPrincipal}" Command="{Binding Store.DesinstallerCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Je la garde'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0"
+                                Command="{Binding Store.GarderCommande}" ToolTip="{app:T 'Ne plus rien suggérer pour cette application'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding Store.ActualiserCommande}" />
                         <TextBlock Text="{Binding Store.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
-                    <DataGrid app:Tri.Cle="store" AutomationProperties.Name="Applications du Microsoft Store" FrozenColumnCount="1" ItemsSource="{Binding Store.Applications}" SelectedItem="{Binding Store.Selection}" Style="{StaticResource Tableau}">
+                    <DataGrid app:Tri.Cle="store" AutomationProperties.Name="{app:T 'Applications du Microsoft Store'}" FrozenColumnCount="1" ItemsSource="{Binding Store.Applications}" SelectedItem="{Binding Store.Selection}" Style="{StaticResource Tableau}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="130" MinWidth="70" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Installée le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" MinWidth="66" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="Ouvert le" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Suggestion" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" MinWidth="160" ElementStyle="{StaticResource TexteAvis}" />
+                            <DataGridTextColumn Header="{app:T 'Nom'}" Binding="{Binding Nom}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Éditeur'}" Binding="{Binding Editeur}" Width="*" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Version'}" Binding="{Binding Version}" Width="130" MinWidth="70" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Installée le'}" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="72" MinWidth="66" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="{app:T 'Ouvert le'}" Binding="{Binding Ouverture, StringFormat=dd/MM/yyyy}" Width="98" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Suggestion'}" Binding="{Binding Avis.Titre}" SortMemberPath="RangAvis" Width="188" MinWidth="160" ElementStyle="{StaticResource TexteAvis}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Extensions">
+            <TabItem Header="{app:T 'Extensions'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                        <Button DockPanel.Dock="Left" Content="Gérer dans le navigateur" Style="{StaticResource BoutonPrincipal}" Command="{Binding Extensions.GererCommande}"
-                                ToolTip="Ouvre le navigateur et copie l'adresse de la page où l'extension se retire" />
-                        <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding Extensions.ActualiserCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Gérer dans le navigateur'}" Style="{StaticResource BoutonPrincipal}" Command="{Binding Extensions.GererCommande}"
+                                ToolTip="{app:T 'Ouvre le navigateur et copie l\'adresse de la page où l\'extension se retire'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding Extensions.ActualiserCommande}" />
                         <TextBlock Text="{Binding Extensions.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Petit}" Margin="2,10,0,0" TextWrapping="Wrap"
-                               Text="« Toutes les pages » : l'extension voit ce que tu lis et ce que tu tapes, mots de passe compris. C'est normal pour un bloqueur de publicités ou un gestionnaire de mots de passe, moins pour un thème ou un jeu. Une extension posée par un autre programme, que tu ne reconnais pas, mérite d'être retirée." />
-                    <DataGrid app:Tri.Cle="extensions" AutomationProperties.Name="Extensions des navigateurs" FrozenColumnCount="1" ItemsSource="{Binding Extensions.Extensions}" SelectedItem="{Binding Extensions.Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune extension dans les navigateurs de ce compte.">
+                               Text="{app:T '« Toutes les pages » : l\'extension voit ce que tu lis et ce que tu tapes, mots de passe compris. C\'est normal pour un bloqueur de publicités ou un gestionnaire de mots de passe, moins pour un thème ou un jeu. Une extension posée par un autre programme, que tu ne reconnais pas, mérite d\'être retirée.'}" />
+                    <DataGrid app:Tri.Cle="extensions" AutomationProperties.Name="{app:T 'Extensions des navigateurs'}" FrozenColumnCount="1" ItemsSource="{Binding Extensions.Extensions}" SelectedItem="{Binding Extensions.Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucune extension dans les navigateurs de ce compte.'}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="190" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Navigateur" Binding="{Binding Navigateur}" Width="104" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="En service" Binding="{Binding EnService}" Width="92" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Peut lire" Binding="{Binding Acces}" Width="*" MinWidth="150">
+                            <DataGridTextColumn Header="{app:T 'Nom'}" Binding="{Binding Nom}" Width="2*" MinWidth="190" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Navigateur'}" Binding="{Binding Navigateur}" Width="104" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'En service'}" Binding="{Binding EnService}" Width="92" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Peut lire'}" Binding="{Binding Acces}" Width="*" MinWidth="150">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource CelluleTexte}">
                                         <Style.Triggers>
@@ -200,7 +200,7 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Posée par" Binding="{Binding OrigineTexte}" Width="168" MinWidth="130">
+                            <DataGridTextColumn Header="{app:T 'Posée par'}" Binding="{Binding OrigineTexte}" Width="168" MinWidth="130">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource CelluleTexte}">
                                         <Style.Triggers>
@@ -211,24 +211,24 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Installée le" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Installée le'}" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="100" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-            <TabItem Header="Clic droit">
+            <TabItem Header="{app:T 'Clic droit'}">
                 <DockPanel DataContext="{Binding ClicDroit}">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                        <Button DockPanel.Dock="Left" Content="Relire" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Relire'}" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" />
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
-                    <DataGrid app:Tri.Cle="clic-droit" AutomationProperties.Name="Entrées du clic droit" ItemsSource="{Binding Entrees}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune entrée ajoutée par un programme." RowHeight="NaN" MinRowHeight="34">
+                    <DataGrid app:Tri.Cle="clic-droit" AutomationProperties.Name="{app:T 'Entrées du clic droit'}" ItemsSource="{Binding Entrees}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucune entrée ajoutée par un programme.'}" RowHeight="NaN" MinRowHeight="34">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Entrée" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="150" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Où" Binding="{Binding Ou, Mode=OneWay}" Width="170" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="Fichier" Binding="{Binding Fichier, Mode=OneWay}" Width="1.6*" ElementStyle="{StaticResource CelluleLongue}" />
-                            <DataGridTextColumn Header="État" Binding="{Binding Etat, Mode=OneWay}" Width="120" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Entrée'}" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="150" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Où'}" Binding="{Binding Ou, Mode=OneWay}" Width="170" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Fichier'}" Binding="{Binding Fichier, Mode=OneWay}" Width="1.6*" ElementStyle="{StaticResource CelluleLongue}" />
+                            <DataGridTextColumn Header="{app:T 'État'}" Binding="{Binding Etat, Mode=OneWay}" Width="120" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTemplateColumn Width="110" MinWidth="110">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>

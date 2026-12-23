@@ -396,7 +396,7 @@
                             <TextBlock x:Name="Loupe" DockPanel.Dock="Left" Text="&#xE721;" FontFamily="{StaticResource Icones}" FontSize="14" Margin="11,0,0,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TexteDiscret}" Visibility="Collapsed" />
                             <Button x:Name="Vider" DockPanel.Dock="Right" Style="{StaticResource BoutonIcone}" Content="&#xE894;" FontSize="11" Padding="6" Margin="0,0,5,0" Focusable="False"
-                                    Command="{x:Static app:Habillage.Vider}" ToolTip="Vider" AutomationProperties.Name="Vider le champ" Visibility="Collapsed" />
+                                    Command="{x:Static app:Habillage.Vider}" ToolTip="{app:T 'Vider'}" AutomationProperties.Name="{app:T 'Vider le champ'}" Visibility="Collapsed" />
                             <Grid>
                                 <!-- WPF donne déjà la marge intérieure à cet élément : la répéter ici doublerait la hauteur du champ. -->
                                 <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="False" />

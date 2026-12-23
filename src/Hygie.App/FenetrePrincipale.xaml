@@ -18,7 +18,7 @@
 
         <DockPanel Background="{DynamicResource Menu}">
             <Button x:Name="Loupe" DockPanel.Dock="Top" Content="&#xE721;" FontFamily="{StaticResource Icones}" FontSize="16" Style="{StaticResource BoutonMenu}" Margin="10,14,10,6" Padding="0,8" Visibility="Collapsed"
-                    HorizontalContentAlignment="Center" ToolTip="Chercher (Ctrl+K)" AutomationProperties.Name="Chercher et montrer le menu entier" Click="OuvrirRecherche" />
+                    HorizontalContentAlignment="Center" ToolTip="{app:T 'Chercher (Ctrl+K)'}" AutomationProperties.Name="{app:T 'Chercher et montrer le menu entier'}" Click="OuvrirRecherche" />
             <DockPanel x:Name="Enseigne" DockPanel.Dock="Top" Margin="18,16,14,14">
                 <Image DockPanel.Dock="Left" Source="Ressources/Hygie.ico" Width="34" Height="34" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel VerticalAlignment="Center">
@@ -28,9 +28,9 @@
             </DockPanel>
 
             <Grid x:Name="ZoneRecherche" DockPanel.Dock="Top" Margin="12,0,12,8" KeyboardNavigation.TabIndex="1">
-                <TextBox x:Name="ChampRecherche" app:Habillage.Invite="Chercher (Ctrl+K)" app:Habillage.Recherche="True" MinHeight="34" FontSize="13"
+                <TextBox x:Name="ChampRecherche" app:Habillage.Invite="{app:T 'Chercher (Ctrl+K)'}" app:Habillage.Recherche="True" MinHeight="34" FontSize="13"
                          Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource MenuSurvol}" BorderBrush="{DynamicResource BordureChoisie}"
-                         Foreground="{DynamicResource MenuTexte}" CaretBrush="{DynamicResource MenuTitre}" AutomationProperties.Name="Chercher une page, un réglage ou une catégorie"
+                         Foreground="{DynamicResource MenuTexte}" CaretBrush="{DynamicResource MenuTitre}" AutomationProperties.Name="{app:T 'Chercher une page, un réglage ou une catégorie'}"
                          PreviewKeyDown="ToucheRecherche" />
                 <Popup IsOpen="{Binding RechercheOuverte, Mode=OneWay}" PlacementTarget="{Binding ElementName=ChampRecherche}" Placement="Bottom" VerticalOffset="6"
                        AllowsTransparency="True" StaysOpen="True">
@@ -42,7 +42,7 @@
                         <StackPanel>
                             <ListBox x:Name="ListeReponses" ItemsSource="{Binding Reponses}" SelectedItem="{Binding Choisie}" Background="Transparent" BorderThickness="0" Focusable="False"
                                      ItemContainerStyle="{StaticResource LigneListe}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseLeftButtonUp="ReponseCliquee"
-                                     AutomationProperties.Name="Réponses">
+                                     AutomationProperties.Name="{app:T 'Réponses'}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <DockPanel Background="Transparent">
@@ -55,7 +55,7 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <TextBlock Text="Rien de ce nom. Essaie un mot plus court." Margin="12,10" Foreground="{DynamicResource TexteDiscret}"
+                            <TextBlock Text="{app:T 'Rien de ce nom. Essaie un mot plus court.'}" Margin="12,10" Foreground="{DynamicResource TexteDiscret}"
                                        Visibility="{Binding SansReponse, Converter={StaticResource SiVrai}}" />
                         </StackPanel>
                     </Border>
@@ -63,10 +63,10 @@
             </Grid>
 
             <Button x:Name="BoutonVersion" KeyboardNavigation.TabIndex="3" DockPanel.Dock="Bottom" Content="{Binding Version}" Command="{Binding VoirVersionCommande}" FontSize="11.5" Margin="12,2,12,8" HorizontalAlignment="Left"
-                    Style="{StaticResource BoutonMenu}" ToolTip="Chercher une mise à jour d'Hygie" />
+                    Style="{StaticResource BoutonMenu}" ToolTip="{app:T 'Chercher une mise à jour d\'Hygie'}" />
 
             <ListBox x:Name="Menu" KeyboardNavigation.TabIndex="2" ItemsSource="{Binding Menu}" SelectedItem="{Binding SectionCourante}" IsSynchronizedWithCurrentItem="False"
-                     Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Pages">
+                     Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{app:T 'Pages'}">
                 <ListBox.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>
