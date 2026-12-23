@@ -278,11 +278,11 @@ try {
     Write-Verdict 'Le panneau se ferme, rien n''est parti' (-not (@(Get-Textes $f) -match '^Décoche ce que') -and -not (Test-Path "$donnees\historique.tsv"))
     Stop-Essai
 
-    # --- Nouvelle version d'Hygie : une vraie question à Codeberg ---
+    # --- Nouvelle version d'Hygie : une vraie question à GitHub ---
     $f = Start-Page 'Mises à jour' 60
     Select-Onglet 'Hygie Keeper'
     Invoke-Bouton (Find-Element $f 'Chercher maintenant')
-    foreach ($i in 1..60) { Start-Sleep 1; $lus = @(Get-Textes $f); if ($lus -match 'Dernière recherche|Codeberg ne répond pas') { break } }
+    foreach ($i in 1..60) { Start-Sleep 1; $lus = @(Get-Textes $f); if ($lus -match 'Dernière recherche|GitHub ne répond pas') { break } }
     Write-Verdict "Nouvelle version cherchée : $(@($lus -match 'Dernière recherche')[0])" ([bool]($lus -match 'Dernière recherche'))
     Stop-Essai
 

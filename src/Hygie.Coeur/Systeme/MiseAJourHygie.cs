@@ -16,8 +16,8 @@ public sealed record VersionPubliee(string Version, string Date, string Notes, s
 public sealed class ErreurMiseAJour(string message, Exception? cause = null) : Exception(message, cause);
 
 /// <summary>
-/// Cherche une nouvelle Hygie sur Codeberg et la télécharge. Hygie tourne souvent en administrateur : rien n'est lancé
-/// sans la signature de la clé de publication, qui ne quitte pas le PC de l'auteur. Un compte Codeberg piraté, ou une
+/// Cherche une nouvelle Hygie sur GitHub et la télécharge. Hygie tourne souvent en administrateur : rien n'est lancé
+/// sans la signature de la clé de publication, qui ne quitte pas le PC de l'auteur. Un compte GitHub piraté, ou une
 /// connexion détournée, ne suffit donc pas à faire installer autre chose.
 /// </summary>
 public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? clePublique = null)
@@ -26,7 +26,7 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
     public const string Signature = "hygie.json.sig";
     public const string ArgumentMiseAJour = "--mise-a-jour";
 
-    private const string Publications = "https://codeberg.org/api/v1/repos/oceryon/hygie/releases/latest";
+    private const string Publications = "https://api.github.com/repos/qmigl/hygie/releases/latest";
     private const int AnnonceMax = 1 << 20;
     private const long InstallateurMax = 500L << 20;
 
@@ -65,7 +65,7 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
         catch (Exception e) when (e is HttpRequestException or JsonException or KeyNotFoundException or InvalidOperationException
             || e is OperationCanceledException && !jeton.IsCancellationRequested)
         {
-            throw new ErreurMiseAJour("Codeberg ne répond pas comme prévu. Vérifie ta connexion, ou réessaie plus tard.", e);
+            throw new ErreurMiseAJour("GitHub ne répond pas comme prévu. Vérifie ta connexion, ou réessaie plus tard.", e);
         }
     }
 
@@ -164,7 +164,7 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
     {
         var client = reseau is null ? new HttpClient() : new HttpClient(reseau, disposeHandler: false);
         client.Timeout = limite;
-        // Ni version, ni système, ni identifiant : Codeberg n'apprend rien de plus qu'à l'ouverture d'une page.
+        // Ni version, ni système, ni identifiant : GitHub n'apprend rien de plus qu'à l'ouverture d'une page.
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Hygie", null));
         return client;
     }

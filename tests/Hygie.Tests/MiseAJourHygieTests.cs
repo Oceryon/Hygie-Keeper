@@ -8,7 +8,7 @@ namespace Hygie.Tests;
 
 public sealed class MiseAJourHygieTests : IDisposable
 {
-    private const string Base = "https://codeberg.org/oceryon/hygie/releases/download/v9/";
+    private const string Base = "https://github.com/qmigl/hygie/releases/download/v9/";
 
     private readonly string _bac = Directory.CreateTempSubdirectory("hygie-maj-").FullName;
     private readonly ECDsa _cle = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -23,7 +23,7 @@ public sealed class MiseAJourHygieTests : IDisposable
         Directory.Delete(_bac, recursive: true);
     }
 
-    /// <summary>Publie une version sur le faux Codeberg, comme le ferait outils/publier.ps1.</summary>
+    /// <summary>Publie une version sur le faux GitHub, comme le ferait outils/publier.ps1.</summary>
     private void Publier(string version, ECDsa? cle = null, string fichier = "Hygie.exe", string? adresse = null)
     {
         var annonce = JsonSerializer.SerializeToUtf8Bytes(new
@@ -33,7 +33,7 @@ public sealed class MiseAJourHygieTests : IDisposable
         _reseau.Reponses[Base + "hygie.json"] = annonce;
         _reseau.Reponses[Base + "hygie.json.sig"] = (cle ?? _cle).SignData(annonce, HashAlgorithmName.SHA256);
         _reseau.Reponses[Base + fichier] = _installateur;
-        _reseau.Reponses["https://codeberg.org/api/v1/repos/oceryon/hygie/releases/latest"] = JsonSerializer.SerializeToUtf8Bytes(new
+        _reseau.Reponses["https://api.github.com/repos/qmigl/hygie/releases/latest"] = JsonSerializer.SerializeToUtf8Bytes(new
         {
             assets = new[] { "hygie.json", "hygie.json.sig", fichier }.Select(n => new { name = n, browser_download_url = n == fichier && adresse is not null ? adresse : Base + n }),
         });
@@ -114,7 +114,7 @@ public sealed class MiseAJourHygieTests : IDisposable
     [Fact]
     public async Task Refuse_de_telecharger_sans_chiffrement()
     {
-        Publier("1.23.0", adresse: "http://codeberg.org/Hygie.exe");
+        Publier("1.23.0", adresse: "http://github.com/Hygie.exe");
         var version = await Service.ChercherAsync("1.22.0");
 
         await Assert.ThrowsAsync<ErreurMiseAJour>(() => Service.TelechargerAsync(version!, Path.Combine(_bac, "depot")));

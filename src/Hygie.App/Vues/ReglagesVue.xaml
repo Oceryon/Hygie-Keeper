@@ -126,7 +126,7 @@
                                     <TextBlock Text="{Binding Donnees, StringFormat='Données : {0}'}" Margin="0,4,0,14" TextWrapping="Wrap" Style="{StaticResource Discret}" />
                                     <WrapPanel>
                                         <Button Content="Ouvrir le dossier de données" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="0,0,10,8" Command="{Binding OuvrirDonneesCommande}" />
-                                        <Button Content="Code source sur Codeberg" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE943;" Margin="0,0,10,8" Command="{Binding OuvrirDepotCommande}" />
+                                        <Button Content="Code source sur GitHub" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE943;" Margin="0,0,10,8" Command="{Binding OuvrirDepotCommande}" />
                                         <Button Content="Désinstaller Hygie…" Style="{StaticResource BoutonBase}" Margin="0,0,10,8" Command="{Binding DesinstallerCommande}"
                                                 ToolTip="Retire l'application, ses tâches et ses inscriptions ; les données seulement si tu le demandes" />
                                     </WrapPanel>

@@ -44,7 +44,7 @@ Les images montrent un PC inventé.
 
 Il faut Windows 11, en 64 bits.
 
-1. Télécharge `Installer-Hygie-Keeper` sur la [page des versions](https://codeberg.org/oceryon/hygie/releases/latest) et ouvre-le.
+1. Télécharge `Installer-Hygie-Keeper` sur la [page des versions](https://github.com/qmigl/hygie/releases/latest) et ouvre-le.
 2. Windows affiche sans doute « Windows a protégé votre ordinateur » : il ne connaît pas l'éditeur, car un certificat reconnu par lui se paie chaque année. « Informations complémentaires », puis « Exécuter quand même ». Si le Contrôle intelligent des applications est actif, il peut refuser pour de bon.
 3. Accepte l'accord que Windows demande pour écrire dans `C:\Program Files\Hygie`.
 
@@ -55,7 +55,7 @@ Ensuite, Hygie prévient quand une nouvelle version sort et l'installe d'un clic
 Pour la compiler toi-même, il faut le [SDK .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) :
 
 ```powershell
-git clone https://codeberg.org/oceryon/hygie.git
+git clone https://github.com/qmigl/hygie.git
 ```
 
 ```powershell

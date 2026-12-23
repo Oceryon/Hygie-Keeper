@@ -36,7 +36,7 @@ public static class Installation
         cle.SetValue("DisplayVersion", Produit.Version);
         cle.SetValue("DisplayIcon", executable);
         cle.SetValue("Publisher", "Oceryon");
-        cle.SetValue("URLInfoAbout", "https://codeberg.org/oceryon/hygie");
+        cle.SetValue("URLInfoAbout", "https://github.com/qmigl/hygie");
         cle.SetValue("InstallLocation", dossier);
         cle.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
         cle.SetValue("UninstallString", $"\"{executable}\" {ArgumentDesinstaller}");

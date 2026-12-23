@@ -56,7 +56,7 @@ public sealed class Preferences
     /// <summary>Cases du Nettoyage qui s'écartent de celles d'origine, par identifiant de catégorie.</summary>
     public Dictionary<string, bool> CasesNettoyage { get; set; } = [];
 
-    /// <summary>Demander chaque jour à Codeberg si une nouvelle Hygie est publiée.</summary>
+    /// <summary>Demander chaque jour à GitHub si une nouvelle Hygie est publiée.</summary>
     public bool ChercherVersions { get; set; } = true;
 
     public DateTime? DerniereRechercheVersion { get; set; }

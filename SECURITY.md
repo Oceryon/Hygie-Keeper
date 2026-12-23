@@ -4,7 +4,7 @@ Un nettoyeur qui se trompe détruit des données, et une application qui s'ouvre
 
 ## Signaler une faille
 
-Ouvre un [ticket](https://codeberg.org/oceryon/hygie/issues) qui dit seulement « faille de sécurité » et la page concernée, sans le détail : on conviendra là d'un échange privé. Pour un défaut sans risque, un ticket ordinaire suffit.
+Ouvre un [ticket](https://github.com/qmigl/hygie/issues) qui dit seulement « faille de sécurité » et la page concernée, sans le détail : on conviendra là d'un échange privé. Pour un défaut sans risque, un ticket ordinaire suffit.
 
 Seule la dernière version est corrigée.
 
@@ -39,7 +39,7 @@ Les essais de `AttaquesTests.cs` jouent le rôle de ce programme.
 Hygie n'envoie rien de ce qu'elle voit sur ton PC. Ses échanges avec Internet :
 
 - winget et Windows Update, quand tu lances « Tout vérifier », que tu ouvres la page Mises à jour, que la page Sécurité trouve un logiciel à corriger ou que tu as planifié des mises à jour ; winget aussi quatre fois par jour, pour dire ce qui attend, ce qui se coupe dans Mises à jour, onglet « Logiciels » ;
-- Codeberg, une fois par jour et à chaque ouverture, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, Codeberg voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper ».
+- GitHub, une fois par jour et à chaque ouverture, pour savoir si une nouvelle Hygie est sortie. La demande ne porte que le nom « Hygie » : ni version, ni identifiant. Comme tout site visité, GitHub (Microsoft) voit ton adresse IP. Cela se coupe dans Mises à jour, onglet « Hygie Keeper ».
 
 - le NIST (`nvd.nist.gov`) et la CISA (`cisa.gov`), seulement après ton premier « Chercher les failles », puis une fois par jour. Hygie prend leurs listes entières, les mêmes pour tout le monde, et compare ici : aucun nom de logiciel ne part. « Chaque jour » se coupe dans la page Sécurité. Le bouton « Fiche » ouvre la page d'une faille dans ton navigateur.
 
@@ -63,8 +63,8 @@ Ce que cela coûte : un logiciel malveillant déjà actif dans ta session peut v
 
 Hygie tourne souvent en administrateur : ce qu'elle installe doit venir de son auteur, pas seulement de la bonne page.
 
-- Chaque version est annoncée par un fichier signé (ECDSA P-256), qui donne l'empreinte de l'installateur. La clé secrète reste chez l'auteur, hors de Codeberg ; sa moitié publique est dans le code.
-- Signature absente ou fausse, empreinte différente, version plus ancienne : refus, et le fichier est supprimé. Un compte Codeberg piraté ne suffit pas.
+- Chaque version est annoncée par un fichier signé (ECDSA P-256), qui donne l'empreinte de l'installateur. La clé secrète reste chez l'auteur, hors de GitHub ; sa moitié publique est dans le code.
+- Signature absente ou fausse, empreinte différente, version plus ancienne : refus, et le fichier est supprimé. Un compte GitHub piraté ne suffit pas.
 - En administrateur, l'installateur est posé dans Program Files et tenu ouvert entre son contrôle et son lancement : aucun programme sans ces droits ne peut le remplacer.
 - L'ancienne version n'est retirée qu'une fois la nouvelle complète à sa place.
 - Rien ne s'installe sans ton clic.

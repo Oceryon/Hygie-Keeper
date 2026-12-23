@@ -2,6 +2,14 @@
 
 La plus récente en haut. Les versions 0.1 à 1.34 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.34.2 (23/12/2026)
+
+Hygie déménage : son code, ses versions et ses tickets sont maintenant sur GitHub.
+
+### Changé
+
+- Mises à jour, onglet Hygie Keeper : les nouvelles versions se cherchent sur GitHub. Rien à régler, et la signature reste la même : une version que l'auteur n'a pas signée est refusée, d'où qu'elle vienne.
+
 ## 1.34.1 (23/12/2026)
 
 Une tâche planifiée abîmée ne vide plus la page Démarrage, ce que Windows refuse de lire se dit, et la réparation de Windows va jusqu'au bout.

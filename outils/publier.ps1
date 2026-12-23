@@ -1,15 +1,16 @@
 ﻿#Requires -Version 7
-# Publie une version d'Hygie sur Codeberg : installateur, annonce et signature. Réservé à qui détient la clé de publication.
+# Publie une version d'Hygie sur GitHub : installateur, annonce et signature. Réservé à qui détient la clé de publication.
 # Sans -EnLigne, tout est construit, signé et vérifié dans publication\, mais rien ne part.
 # Usage : pwsh -NoProfile -File outils\publier.ps1 -Cle <cle-publication.pem> [-EnLigne]
 param([Parameter(Mandatory)][string]$Cle, [switch]$EnLigne)
 $ErrorActionPreference = 'Stop'
 $depot = Split-Path $PSScriptRoot
-$projet = 'oceryon/hygie'
+$projet = 'qmigl/hygie'
 $version = ([xml](Get-Content -Raw (Join-Path $depot 'Directory.Build.props'))).Project.PropertyGroup.Version
 
 # La version publiée doit être celle que tout le monde peut relire.
 if ($EnLigne) {
+    if ((git -C $depot remote get-url origin) -notmatch "github\.com[:/]$projet(\.git)?$") { throw "origin n'est pas le dépôt GitHub $projet." }
     git -C $depot fetch --quiet --all --prune
     if (git -C $depot status --porcelain) { throw 'Des changements ne sont pas enregistrés dans git.' }
     if ((git -C $depot rev-parse HEAD) -ne (git -C $depot rev-parse origin/main)) { throw "Ce dépôt n'est pas exactement origin/main." }
@@ -45,18 +46,16 @@ $signataire.Dispose()
 Write-Host "Construit et signé : $installateur"
 if (-not $EnLigne) { Write-Host 'Rien n''est parti : ajoute -EnLigne pour publier.'; return }
 
-$secret = (@('protocol=https', 'host=codeberg.org', '') -join "`n" | git credential fill) | Where-Object { $_ -like 'password=*' }
-if (-not $secret) { throw 'Git ne connaît pas de jeton pour codeberg.org.' }
-$api = "https://codeberg.org/api/v1/repos/$projet"
-$appel = @{ Headers = @{ Authorization = "token $($secret.Substring(9))" }; TimeoutSec = 600 }
+$secret = (@('protocol=https', 'host=github.com', '') -join "`n" | git credential fill) | Where-Object { $_ -like 'password=*' }
+if (-not $secret) { throw 'Git ne connaît pas de jeton pour github.com.' }
+$appel = @{ Headers = @{ Authorization = "Bearer $($secret.Substring(9))"; Accept = 'application/vnd.github+json' }; TimeoutSec = 600 }
 function Send-Json([string]$methode, [string]$adresse, $corps) {
     Invoke-RestMethod @appel -Method $methode -Uri $adresse -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes(($corps | ConvertTo-Json)))
 }
-if (-not (Invoke-RestMethod @appel -Uri $api).has_releases) { Send-Json PATCH $api @{ has_releases = $true } | Out-Null }
 # En brouillon d'abord : une Hygie qui chercherait pendant l'envoi verrait une version sans installateur.
-$publication = Send-Json POST "$api/releases" @{ tag_name = "v$version"; target_commitish = (git -C $depot rev-parse HEAD); name = "Hygie Keeper $version"; body = $notes; draft = $true }
+$publication = Send-Json POST "https://api.github.com/repos/$projet/releases" @{ tag_name = "v$version"; target_commitish = (git -C $depot rev-parse HEAD); name = "Hygie Keeper $version"; body = $notes; draft = $true }
 foreach ($fichier in $installateur, $annonce, $signature) {
-    Invoke-RestMethod @appel -Method Post -Uri "$api/releases/$($publication.id)/assets?name=$(Split-Path -Leaf $fichier)" -Form @{ attachment = Get-Item $fichier } | Out-Null
+    Invoke-RestMethod @appel -Method Post -Uri "https://uploads.github.com/repos/$projet/releases/$($publication.id)/assets?name=$(Split-Path -Leaf $fichier)" -ContentType 'application/octet-stream' -InFile $fichier | Out-Null
 }
-$finale = Send-Json PATCH "$api/releases/$($publication.id)" @{ draft = $false }
+$finale = Send-Json PATCH "https://api.github.com/repos/$projet/releases/$($publication.id)" @{ draft = $false }
 Write-Host "Publiée : $($finale.html_url)"
