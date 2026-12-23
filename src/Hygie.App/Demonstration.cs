@@ -61,7 +61,8 @@ internal static class Demonstration
     public static ObservationLenteur PcLent() => new()
     {
         Cpu = 91, Coeurs = 8, Memoire = 16 * Go, MemoireLibre = 34, Vitesse = 98, Pilotes = 1.2,
-        Programmes = [new("MsMpEng", "Antivirus Microsoft Defender", 58, 74 * Mo, 412 * Mo, 0, null), new("firefox", "Firefox", 14, 1 * Mo, 2 * Go, 6, null)],
+        Programmes = [new("MsMpEng", "Antivirus Microsoft Defender", 58, 74 * Mo, 412 * Mo, 0, null), new("navigateur", "Navigateur Libre", 14, 1 * Mo, 2 * Go, 6, null),
+            new("messagerie", "Messagerie Claire", 6, 0, 640 * Mo, 1, null), new("explorer", "Explorateur Windows", 3, 0, 210 * Mo, 0, null), new("atelier", "Atelier Vidéo", 2, 0, 890 * Mo, 2, null)],
         Disques = [new("0 C:", 93, 38), new("1 D:", 2, 4)],
     };
 

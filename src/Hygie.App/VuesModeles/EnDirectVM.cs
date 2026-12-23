@@ -195,6 +195,11 @@ public sealed class EnDirectVM : ObservableObject
 
     public void Activer()
     {
+        if (Demonstration.Active)
+        {
+            Inventer(Demonstration.PcLent());
+            return;
+        }
         _ = MesurerAsync();
         _minuteur.Start();
         if (!_disquesCharges)
@@ -202,6 +207,23 @@ public sealed class EnDirectVM : ObservableObject
     }
 
     public void Desactiver() => _minuteur.Stop();
+
+    /// <summary>Le PC inventé des images : ni les programmes ni les disques du vrai.</summary>
+    private void Inventer(ObservationLenteur o)
+    {
+        IReadOnlyList<double> Courbe(double milieu, double ampleur) => [.. Enumerable.Range(0, Mesures).Select(i => milieu + ampleur * (Math.Sin(i / 5.0) + Math.Sin(i / 2.3) / 2))];
+        Cpu = o.Cpu;
+        MemoirePart = 100 - o.MemoireLibre;
+        MemoireTexte = $"{o.Memoire * MemoirePart / 100 / Giga:N1} / {o.Memoire / Giga:N0} Go";
+        (CpuPasse, MemoirePasse, RecuPasse) = (Courbe(82, 7), Courbe(MemoirePart, 1.5), Courbe(900_000, 400_000));
+        (ReseauTexte, ReseauEnvoi) = ("1,2 Mo/s", "Envoi : 84 Ko/s");
+        Programmes.Clear();
+        foreach (var p in o.Programmes.OrderByDescending(p => p.Cpu))
+            Programmes.Add(new(p.Description, p.Description == p.Nom ? "" : p.Nom, $"{p.Cpu:N1} %", FormatTaille.Texte(p.Memoire), "", null));
+        Disques.Clear();
+        Disques.Add(new("Disque Exemple 500", "SSD · 476 Go", "Bon", false, "41 °C · usure 6 % · 4 210 h de fonctionnement"));
+        Disques.Add(new("Disque Exemple 1000", "Disque dur · 931 Go", "Bon", false, "36 °C · 12 480 h de fonctionnement"));
+    }
 
     private async Task MesurerAsync()
     {

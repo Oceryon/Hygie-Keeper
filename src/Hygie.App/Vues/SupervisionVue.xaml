@@ -204,7 +204,7 @@
                         <StackPanel>
                         <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,8,12" Visibility="{Binding ADesServices, Converter={StaticResource SiVrai}}">
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="{app:T 'Page Démarrage'}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" Margin="16,0,0,0" Command="{Binding VoirDemarrageCommande}" />
+                                <Button DockPanel.Dock="Right" Content="{app:T 'Voir le démarrage'}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" Margin="16,0,0,0" Command="{Binding VoirDemarrageCommande}" />
                                 <StackPanel>
                                     <TextBlock Text="{app:T 'Ce qui échoue à presque chaque démarrage'}" Style="{StaticResource TitreCarte}" />
                                     <ItemsControl ItemsSource="{Binding Services}" Focusable="False">
