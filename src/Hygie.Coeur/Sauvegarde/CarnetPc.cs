@@ -115,14 +115,22 @@ public static class CarnetPc
     }
 
     /// <summary>À la fin d'une sauvegarde. Un logiciel de plus ou de moins dans la journée peut attendre demain ; un échec aussi.</summary>
-    public static async Task TenirAJourAsync(string racine, IReadOnlyList<string> dossiers, DateTime maintenant, CancellationToken jeton = default)
+    /// <remarks>
+    /// Le passage planifié tourne sur le fil de la fenêtre. Attendre là une réponse qui revient par ce même fil bloquerait
+    /// pour toujours : le relevé se fait donc à côté.
+    /// </remarks>
+    public static void TenirAJour(string racine, IReadOnlyList<string> dossiers, DateTime maintenant, CancellationToken jeton = default,
+        Func<CancellationToken, Task<IReadOnlyList<LogicielCarnet>>>? lister = null) =>
+        Task.Run(() => TenirAJourAsync(racine, dossiers, maintenant, lister ?? MisesAJour.ListerInstallesAsync, jeton), CancellationToken.None).GetAwaiter().GetResult();
+
+    private static async Task TenirAJourAsync(string racine, IReadOnlyList<string> dossiers, DateTime maintenant, Func<CancellationToken, Task<IReadOnlyList<LogicielCarnet>>> lister, CancellationToken jeton)
     {
         var fichier = Path.Combine(racine, Fichier);
         try
         {
             if (File.Exists(fichier) && maintenant - File.GetLastWriteTime(fichier) is var age && age >= TimeSpan.Zero && age < TimeSpan.FromHours(20))
                 return;
-            var carnet = await ReleverAsync(dossiers, maintenant, jeton);
+            var carnet = await ReleverAsync(dossiers, maintenant, lister, Patience, jeton);
             // winget en panne ce jour-là : la liste d'hier vaut mieux qu'une liste vide.
             if (carnet.Logiciels.Count == 0 && Lire(fichier) is { Logiciels.Count: > 0 } avant)
                 carnet.Logiciels = avant.Logiciels;

@@ -25,6 +25,31 @@ public sealed class CarnetPcTests : IDisposable
         Spotify                      9NCBCSZSJRSB                           1.3                   msstore
         """;
 
+    /// <summary>Un fil de fenêtre occupé à attendre : ce qu'on lui confie n'est jamais fait.</summary>
+    private sealed class FilOccupe : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback suite, object? etat) { }
+    }
+
+    /// <summary>Le premier passage planifié sur un Windows jetable ne finissait jamais.</summary>
+    [Fact]
+    public void Le_carnet_ne_bloque_pas_le_fil_de_la_fenetre()
+    {
+        async Task<IReadOnlyList<LogicielCarnet>> Lister(CancellationToken jeton)
+        {
+            await Task.Delay(20, jeton);
+            return [new("7-Zip", "7zip.7zip", "26.06", "winget")];
+        }
+        var fil = new Thread(() =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new FilOccupe());
+            CarnetPc.TenirAJour(_racine, [_racine], DateTime.Now, default, Lister);
+        }) { IsBackground = true };
+        fil.Start();
+        Assert.True(fil.Join(TimeSpan.FromSeconds(20)), "Le passage attend une réponse qui ne peut pas venir.");
+        Assert.Single(CarnetPc.Lire(Path.Combine(_racine, CarnetPc.Fichier))!.Logiciels);
+    }
+
     [Fact]
     public async Task Winget_bloque_ne_retient_pas_la_sauvegarde()
     {

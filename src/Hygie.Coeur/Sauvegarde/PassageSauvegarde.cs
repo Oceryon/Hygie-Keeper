@@ -35,7 +35,7 @@ public static class PassageSauvegarde
             Noter(reglage.Volume, maintenant, fait);
             // Le carnet part avec les copies : le jour où le PC meurt, c'est là qu'on le cherchera.
             if (fait.Arret is null)
-                CarnetPc.TenirAJourAsync(plan.Racine, reglage.Dossiers, maintenant, jeton).GetAwaiter().GetResult();
+                CarnetPc.TenirAJour(plan.Racine, reglage.Dossiers, maintenant, jeton);
             return fait;
         });
         return new(bilan, raison);
