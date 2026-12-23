@@ -446,7 +446,7 @@ public sealed class RefonteTests : IDisposable
     {
         int liens = 0;
         foreach (var page in Directory.GetFiles(Racine(), "*.md").Concat(Directory.GetFiles(Path.Combine(Racine(), "docs"), "*.md")))
-            foreach (System.Text.RegularExpressions.Match lien in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(page), @"\]\(([^)]+)\)"))
+            foreach (System.Text.RegularExpressions.Match lien in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(page), @"(?:\]\(|(?:src|href)="")([^)""]+)[)""]"))
             {
                 var morceaux = lien.Groups[1].Value.Split('#');
                 if (morceaux[0].StartsWith("http"))
@@ -454,9 +454,13 @@ public sealed class RefonteTests : IDisposable
                 var cible = morceaux[0].Length == 0 ? page : Path.Combine(Path.GetDirectoryName(page)!, morceaux[0]);
                 Assert.True(File.Exists(cible), $"{Path.GetFileName(page)} : {lien.Groups[1].Value}");
                 if (morceaux.Length > 1)
-                    Assert.Contains(File.ReadAllLines(cible), l => l.StartsWith('#') && l.TrimStart('#', ' ').ToLowerInvariant().Replace(' ', '-') == morceaux[1]);
+                    Assert.Contains(File.ReadAllLines(cible), l => l.StartsWith('#') && Ancre(l) == morceaux[1]);
                 liens++;
             }
-        Assert.True(liens > 20, $"{liens} liens lus seulement");
+        Assert.True(liens > 40, $"{liens} liens lus seulement");
+
+        // Comme GitHub : en minuscules, sans ponctuation, espaces changées en tirets.
+        static string Ancre(string titre) =>
+            string.Concat(titre.TrimStart('#', ' ').ToLowerInvariant().Where(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_')).Replace(' ', '-');
     }
 }
