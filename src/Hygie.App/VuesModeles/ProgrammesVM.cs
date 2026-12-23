@@ -412,6 +412,10 @@ public sealed class ProgrammesVM : Section
         await ChargerAsync();
         if (partis.Count > 0)
             await ChercherRestesAsync(partis);
+        // Une même application web s'inscrit une fois par profil du navigateur : en retirer une laisse les autres.
+        var encore = partis.Select(p => p.Nom).Distinct().Where(n => Programmes.Any(l => l.Nom.Equals(n, StringComparison.OrdinalIgnoreCase))).ToList();
+        if (encore.Count > 0)
+            Resume = $"{string.Join(", ", encore.Select(n => $"« {n} »"))} : une entrée est retirée, il en reste une autre du même nom dans la liste.";
         if (restes.Count > 0)
             Resume = restes.Count == 1
                 ? $"« {restes[0].Nom} » est toujours installé (annulé, ou encore en cours). Actualise quand ce sera fini."

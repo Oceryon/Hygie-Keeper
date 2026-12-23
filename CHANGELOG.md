@@ -2,9 +2,9 @@
 
 La plus récente en haut. Les versions 0.1 à 1.34 datent toutes de la même semaine : Hygie est jeune.
 
-## 1.34.1 (22/12/2026)
+## 1.34.1 (23/12/2026)
 
-Une tâche planifiée abîmée ne vide plus la page Démarrage, et ce que Windows refuse de lire se dit.
+Une tâche planifiée abîmée ne vide plus la page Démarrage, ce que Windows refuse de lire se dit, et la réparation de Windows va jusqu'au bout.
 
 ### Changé
 
@@ -12,9 +12,16 @@ Une tâche planifiée abîmée ne vide plus la page Démarrage, et ce que Window
 - Supervision : après son premier passage, un veilleur de journal reprend là où il s'était arrêté, au lieu de faire relire le journal entier à Windows toutes les minutes. Quelques millièmes de seconde au lieu d'une, et jusqu'à dix sur un PC chargé.
 - Fermer Hygie, ou la relancer en administrateur, pendant qu'elle travaille pose maintenant la question.
 - Programmes : « Désinstaller les 3 » ne compte que ce qui peut l'être, et la question nomme les programmes cochés dont le désinstallateur a disparu.
+- Supervision, température des disques : l'alerte dit depuis quand, la température habituelle, la limite que le disque annonce lui-même et quoi faire. Elle devient grave à l'approche de cette limite. Le retour au calme et le maximum d'un jour trop chaud s'écrivent aussi. Les disques qui donnent leur température d'eux-mêmes, dont la plupart des SSD NVMe, n'ont plus besoin des droits d'administrateur.
+- À reconnaître : une autorité de confiance ajoutée dit quel programme l'a posée, quand il en garde une copie ou s'est installé dans la même heure.
 
 ### Corrigé
 
+- Mises à jour, « Réparer les fichiers de Windows » : Hygie abandonnait au bout d'une heure, alors que Windows continuait. Elle attend maintenant la fin, dit depuis quand l'étape dure, ne lance pas une seconde réparation par-dessus la première, et vérifie les fichiers même si DISM a échoué. Quand des fichiers de Windows sont perdus, elle le dit et mène à la réinstallation sur place, qui garde fichiers et logiciels. « Nettoyer les composants » n'abandonne plus non plus.
+- Windows Update : les mises à jour cumulatives successives comptaient chacune pour un échec, à jamais. Seule la plus récente compte, et plus du tout si le PC la contient déjà. Plusieurs codes d'erreur de plus sont expliqués, et des composants abîmés mènent à la réparation.
+- Windows Update : en français, les signatures quotidiennes de l'antivirus n'étaient pas reconnues et encombraient l'historique.
+- Sécurité : juste après l'allumage, Microsoft Defender était interrogé alors qu'un autre antivirus prenait sa place, d'où un « Antivirus inviolable » à revoir et une erreur.
+- Programmes : une application web installée par Edge ou Chrome dans un profil effacé depuis se présentait comme un programme, que rien ne pouvait désinstaller. C'est maintenant un reste, à effacer par « Chercher les restes ». Quand une autre entrée de même nom demeure après un retrait, la page le dit.
 - Démarrage : « Erreur inattendue : Le fichier spécifié est introuvable » et une page vide, dès qu'une seule tâche planifiée était abîmée. Les autres se lisent, et la page nomme celle qui manque. La même tâche faisait échouer « Tout vérifier » (Démarrage), le veilleur des tâches planifiées, l'examen des programmes dans Suggestions, « À reconnaître » et la recherche des restes après une désinstallation.
 - Sécurité, Réseau, Internet, Pilotes, Imprimantes, Applications du Store : une seule lecture refusée par Windows effaçait la page ou montrait une erreur. Chaque partie se lit maintenant seule, et « rien à signaler » ne s'affiche plus pour ce qui n'a pas été lu.
 - Suggestions : peser les dossiers en gardait des milliers ouverts à la fois.

@@ -77,6 +77,16 @@ public static class ReglagesDefender
         return null;
     }
 
+    /// <summary>Defender protège lui-même ce PC. Faux aussi quand il ne répond pas : son service est alors arrêté.</summary>
+    internal static bool EstActif()
+    {
+        using var recherche = new ManagementObjectSearcher(Espace, "SELECT AMRunningMode, AntivirusEnabled FROM MSFT_MpComputerStatus");
+        foreach (ManagementObject p in recherche.Get())
+            using (p)
+                return p["AntivirusEnabled"] is true && "Normal".Equals(p["AMRunningMode"] as string, StringComparison.OrdinalIgnoreCase);
+        return false;
+    }
+
     /// <summary>1 bloque ; 2 ne fait qu'écrire dans un journal, et ne protège donc de rien.</summary>
     internal static Dictionary<string, bool> Interpreter(int indesirables, int reseau, string[]? regles, byte[]? actions)
     {

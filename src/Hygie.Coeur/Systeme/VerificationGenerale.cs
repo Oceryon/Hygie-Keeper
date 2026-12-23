@@ -47,7 +47,7 @@ public static class VerificationGenerale
         Simple("Place libre", "Espace disque", _ => Place(DisquesPleins.Chercher(Preferences.Lire().SeuilDisque), Preferences.Lire().SeuilDisque)),
         Simple("Matériel", "Optimisation", _ => Diagnostic.Examiner(DateTime.Now).Select(c => new PointVerifie(c.Sujet, c.Detail, c.Niveau, "Optimisation")).ToList()),
         new("Mises à jour", PageLogiciels, async jeton => [Logiciels((await MisesAJour.ListerProposeesAsync(jeton)).Count(p => !p.SeMetAJourSeul))]),
-        Simple("Windows Update", PageWindowsUpdate, _ => [MisesAJourWindows(WindowsUpdate.Echecs(WindowsUpdate.Historique()), WindowsUpdate.RedemarrageAttendu(Microsoft.Win32.Registry.LocalMachine))]),
+        Simple("Windows Update", PageWindowsUpdate, _ => [MisesAJourWindows(WindowsUpdate.Echecs(WindowsUpdate.Historique(), WindowsUpdate.VersionDuPc(Microsoft.Win32.Registry.LocalMachine)), WindowsUpdate.RedemarrageAttendu(Microsoft.Win32.Registry.LocalMachine))]),
         Simple("Nettoyage", "Nettoyage", jeton => [Nettoyage(CatalogueNettoyage.Toutes(), Privileges.EstAdministrateur(), jeton)]),
         Simple("Protections", "Sécurité › Protections", _ => [Protections(ProtectionsWindows.Examiner(DateTime.Now), Preferences.Lire())]),
         Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
@@ -104,7 +104,8 @@ public static class VerificationGenerale
         var attente = redemarrage ? " Windows attend aussi un redémarrage pour finir d'installer." : "";
         if (echecs.Count > 0)
             return new("Windows Update", $"{Mots.Nombre(echecs.Count, "mise à jour de Windows échoue", "mises à jour de Windows échouent")} : "
-                + string.Join(", ", echecs.Take(3).Select(e => e.Kb ?? e.Titre)) + (echecs.Count > 3 ? "…" : ".") + attente,
+                + string.Join(", ", echecs.Take(3).Select(e => e.Kb ?? e.Titre)) + (echecs.Count > 3 ? "…" : ".")
+                + (echecs.Any(e => e.ComposantsAbimes) ? " Des composants de Windows sont abîmés : « Réparer les fichiers de Windows »." : "") + attente,
                 echecs.Any(e => e.Echecs >= 2) ? Niveau.Alerte : Niveau.Information, PageWindowsUpdate);
         return redemarrage
             ? new("Windows Update", "Windows attend un redémarrage pour finir d'installer ses mises à jour.", Niveau.Information, PageWindowsUpdate)

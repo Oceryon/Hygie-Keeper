@@ -1,10 +1,16 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Management;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Hygie.Coeur.Systeme;
+
+/// <summary>Ce que DISM et le vérificateur de fichiers ont fait.</summary>
+/// <param name="AReinstaller">Des fichiers de Windows sont perdus : il ne reste que la réinstallation sur place.</param>
+public sealed record Reparation(string Texte, bool AReinstaller);
 
 /// <summary>
 /// Outils de Windows qu'Hygie lance plutôt que de les refaire : ils touchent à des zones
@@ -33,16 +39,44 @@ public static partial class OutilsWindows
     /// Nettoyage du magasin de composants (WinSxS) par DISM, sans fenêtre : Hygie doit être administrateur. Rend ce qu'il
     /// faut en dire. DISM ne s'interrompt pas : l'arrêter au milieu laisserait le travail à refaire.
     /// </summary>
-    /// <exception cref="TimeoutException">DISM n'a pas fini en une heure.</exception>
-    public static async Task<string> NettoyerComposantsAsync(IProgress<double> avance)
+    public static async Task<string> NettoyerComposantsAsync(IProgress<string> avance)
     {
+        if (await Task.Run(DismTravaille))
+            return DejaEnCours;
         var lecteur = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!);
         long avant = lecteur.AvailableFreeSpace;
-        var (code, _) = await ExecuterAsync("dism.exe", NettoyageComposants, TimeSpan.FromHours(1), avance: avance);
+        using var etape = new Etape("", avance);
+        var (code, _) = await ExecuterAsync("dism.exe", NettoyageComposants, SansLimite, avance: etape);
         long gagne = lecteur.AvailableFreeSpace - avant;
         Suivi.Noter("composants", $"DISM a fini par le code 0x{code:X8}, {gagne} octets de plus");
         return CompteRendu(code, gagne, lecteur.Name[..2]);
     }
+
+    /// <summary>
+    /// Une réparation a déjà demandé près de deux heures : renoncer avant la fin laisserait DISM travailler sans que
+    /// personne ne lise son résultat.
+    /// </summary>
+    private static readonly TimeSpan SansLimite = Timeout.InfiniteTimeSpan;
+
+    public const string DejaEnCours = "DISM travaille déjà sur les composants de Windows, lancé plus tôt ou par un autre programme. Laisse-le finir avant de recommencer : cela peut dépasser deux heures.";
+
+    /// <summary>
+    /// Un DISM lancé avant une fermeture d'Hygie continue sans elle, et un second échouerait. Celui qui ne fait que lire
+    /// l'état de Windows ne dure pas, et ne gêne rien.
+    /// </summary>
+    public static bool DismTravaille()
+    {
+        try
+        {
+            using var recherche = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE Name = 'dism.exe'");
+            return recherche.Get().Cast<ManagementObject>().Any(p => EstUnTravail(p["CommandLine"] as string));
+        }
+        catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <param name="commande">Nulle quand Windows la cache, faute de droits : dans le doute, il travaille.</param>
+    internal static bool EstUnTravail(string? commande) =>
+        commande is null || new[] { "/restorehealth", "/startcomponentcleanup" }.Any(c => commande.Contains(c, StringComparison.OrdinalIgnoreCase));
 
     private const int RedemarrageNecessaire = 3010;  // ERROR_SUCCESS_REBOOT_REQUIRED
 
@@ -51,8 +85,18 @@ public static partial class OutilsWindows
         0 => "Composants nettoyés. " + (gagne >= 50L << 20 ? $"{FormatTaille.Texte(gagne)} de plus sur {lecteur}" : "Il n'y avait presque rien à gagner."),
         RedemarrageNecessaire => "Composants nettoyés. Redémarre le PC pour finir.",
         0x800F0806 => "Windows attend un redémarrage pour finir une mise à jour : redémarre le PC, puis recommence.",  // CBS_E_PENDING
+        FichiersIntrouvables or 0x800736B3 or 0x80073712 => $"Des fichiers de Windows manquent, et Windows Update ne les fournit plus (erreur 0x{unchecked((uint)code):X8}).",
+        0x80240034 or 0x80246010 or 0x800F0906 or 0x800F0907 => $"Windows Update n'a pas pu fournir les fichiers à remettre (erreur 0x{unchecked((uint)code):X8}). Vérifie la connexion, coupe un VPN s'il y en a un, puis recommence.",
         var autre => $"DISM s'est arrêté sur l'erreur 0x{autre:X8}. Le détail est dans {Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Logs\DISM\dism.log")}.",
     };
+
+    private const uint FichiersIntrouvables = 0x800F081F;  // CBS_E_SOURCE_MISSING
+
+    /// <summary>
+    /// Des fichiers de Windows manquent et rien ne les rendra : seule la réinstallation sur place en vient à bout.
+    /// 0x800736B3 et 0x80073712 : ERROR_SXS_ASSEMBLY_NOT_FOUND, ERROR_SXS_COMPONENT_STORE_CORRUPT.
+    /// </summary>
+    internal static bool ComposantsPerdus(int code) => unchecked((uint)code) is FichiersIntrouvables or 0x800736B3 or 0x80073712;
 
     /// <summary>Le même sans les droits d'administrateur : Windows les demande, dans une fenêtre qui attend une touche à la fin.</summary>
     public static bool NettoyageDesComposants() =>
@@ -61,20 +105,32 @@ public static partial class OutilsWindows
     private const string RemiseEnEtat = "/online /cleanup-image /restorehealth";
 
     /// <summary>La même réparation sans fenêtre : Hygie doit être administrateur. Rend ce qu'il faut en dire.</summary>
-    /// <param name="avance">Reçoit l'étape en cours et son pourcentage.</param>
-    /// <exception cref="TimeoutException">Une des deux étapes n'a pas fini en une heure.</exception>
-    public static async Task<string> ReparerWindowsAsync(IProgress<string> avance)
+    /// <param name="avance">Reçoit l'étape en cours, son pourcentage et sa durée.</param>
+    public static async Task<Reparation> ReparerWindowsAsync(IProgress<string> avance)
     {
-        var limite = TimeSpan.FromHours(1);
-        var (code, _) = await ExecuterAsync("dism.exe", RemiseEnEtat, limite, avance: new Etape("Étape 1 sur 2, les composants", avance));
+        if (await Task.Run(DismTravaille))
+            return new(DejaEnCours, false);
+        int code, fin;
+        string sortie;
+        using (var etape = new Etape("Étape 1 sur 2, les composants", avance))
+            (code, _) = await ExecuterAsync("dism.exe", RemiseEnEtat, SansLimite, avance: etape);
         Suivi.Noter("réparation", $"DISM a fini par le code 0x{code:X8}");
-        if (code is not (0 or RedemarrageNecessaire))
-            return $"Rien n'a été réparé. {CompteRendu(code, 0, "")}";
-        // Seul de son espèce : sfc écrit en UTF-16 quand on le redirige.
-        var (fin, sortie) = await ExecuterAsync("sfc.exe", "/scannow", limite, avance: new Etape("Étape 2 sur 2, les fichiers de Windows", avance), page: Encoding.Unicode);
+        // Même après un échec de DISM : sfc répare ce que le magasin de composants a encore de sain.
+        // Seul de son espèce, il écrit en UTF-16 quand on le redirige.
+        using (var etape = new Etape("Étape 2 sur 2, les fichiers de Windows", avance))
+            (fin, sortie) = await ExecuterAsync("sfc.exe", "/scannow", SansLimite, avance: etape, page: Encoding.Unicode);
         Suivi.Noter("réparation", $"sfc a fini par le code 0x{fin:X8}");
-        return (Conclusion(sortie) is { Length: > 0 } dit ? $"Réparation terminée. Windows conclut : {dit}" : $"Le vérificateur de fichiers s'est arrêté sur le code 0x{fin:X8}.")
-            + (code == RedemarrageNecessaire ? " Redémarre le PC pour finir." : "");
+        return Bilan(code, fin, Conclusion(sortie));
+    }
+
+    internal static Reparation Bilan(int dism, int sfc, string conclusion)
+    {
+        var fichiers = conclusion.Length > 0 ? $"Fichiers de Windows : {conclusion}" : $"Le vérificateur de fichiers s'est arrêté sur le code 0x{sfc:X8}.";
+        if (dism is 0 or RedemarrageNecessaire)
+            return new($"Réparation terminée. Les composants sont en ordre. {fichiers}" + (dism == RedemarrageNecessaire ? " Redémarre le PC pour finir." : ""), false);
+        bool perdus = ComposantsPerdus(dism);
+        return new($"Les composants n'ont pas pu être réparés. {CompteRendu(dism, 0, "")} {fichiers}"
+            + (perdus ? " Ce qui reste à faire : réinstaller Windows sur place (« Ouvrir Récupération »), ce qui garde tes fichiers et tes logiciels." : ""), perdus);
     }
 
     /// <summary>Ce que sfc écrit après sa dernière ligne d'avancement.</summary>
@@ -84,18 +140,45 @@ public static partial class OutilsWindows
         return string.Join(" ", lignes.Skip(lignes.FindLastIndex(l => l.Contains('%')) + 1));
     }
 
-    private sealed class Etape(string nom, IProgress<string> avance) : IProgress<double>
+    /// <summary>
+    /// DISM reste parfois une demi-heure sur le même pourcentage : la durée, elle, avance, et montre que rien n'est figé.
+    /// </summary>
+    internal sealed class Etape : IProgress<double>, IDisposable
     {
-        public void Report(double value) => avance.Report($"{nom} : {value:0} %");
+        private readonly string _nom;
+        private readonly IProgress<string> _avance;
+        private readonly long _depart = Stopwatch.GetTimestamp();
+        private readonly Timer _rappel;
+        private double _pourcent;
+
+        public Etape(string nom, IProgress<string> avance)
+        {
+            (_nom, _avance) = (nom, avance);
+            var minute = TimeSpan.FromMinutes(1);
+            _rappel = new Timer(_ => Dire(), null, minute, minute);
+        }
+
+        public void Report(double value)
+        {
+            Volatile.Write(ref _pourcent, value);
+            Dire();
+        }
+
+        private void Dire() => _avance.Report(Texte(_nom, Volatile.Read(ref _pourcent), Stopwatch.GetElapsedTime(_depart)));
+
+        internal static string Texte(string nom, double pourcent, TimeSpan duree) =>
+            (nom.Length > 0 ? $"{nom} : " : "") + $"{pourcent:0} %" + (duree.TotalMinutes < 1 ? "" : $", depuis {Mots.Duree(duree)}");
+
+        public void Dispose() => _rappel.Dispose();
     }
 
     /// <summary>
     /// Réparation des fichiers de Windows : DISM remet le magasin de composants d'aplomb depuis Windows Update, puis le
-    /// vérificateur de fichiers système (sfc) répare ce qui en dépend. La fenêtre attend une touche à la fin ;
-    /// compter de dix minutes à une demi-heure.
+    /// vérificateur de fichiers système (sfc) répare ce qui en dépend, même si DISM a échoué. La fenêtre attend une
+    /// touche à la fin.
     /// </summary>
     public static bool ReparationDeWindows() =>
-        LancerEnAdmin("cmd.exe", $"/d /c \"\"{Chemin("dism.exe")}\" {RemiseEnEtat} && \"{Chemin("sfc.exe")}\" /scannow & pause\"");
+        LancerEnAdmin("cmd.exe", $"/d /c \"\"{Chemin("dism.exe")}\" {RemiseEnEtat} & \"{Chemin("sfc.exe")}\" /scannow & pause\"");
 
     /// <summary>
     /// Un outil se lance par son chemin entier : par son seul nom, Windows regarderait d'abord dans le registre de
@@ -107,6 +190,7 @@ public static partial class OutilsWindows
     /// Lance un outil de System32 sans fenêtre, avec les droits d'Hygie, et attend sa fin. Sa sortie est lue dans la page
     /// de codes du système, celle qu'emploient pnputil et powercfg quand on la redirige.
     /// </summary>
+    /// <param name="limite"><see cref="Timeout.InfiniteTimeSpan"/> pour attendre jusqu'au bout.</param>
     /// <param name="avance">Reçoit le dernier pourcentage écrit par l'outil.</param>
     /// <param name="page">Pour un outil qui n'écrit pas dans la page de codes du système.</param>
     public static async Task<(int Code, string Sortie)> ExecuterAsync(string outil, string arguments, TimeSpan limite, CancellationToken jeton = default, IProgress<double>? avance = null, Encoding? page = null)

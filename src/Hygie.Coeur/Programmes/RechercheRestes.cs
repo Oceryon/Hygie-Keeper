@@ -50,6 +50,9 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
 
     public IReadOnlyList<Reste> Chercher(ProgrammeInstalle programme)
     {
+        // Rien d'autre à chercher : le même nom peut être celui d'un vrai programme, qui garderait ses dossiers.
+        if (programme.ProfilDisparu)
+            return Orpheline(inventaire.Racine(programme.Portee), programme.CleRegistre);
         if (EstMicrosoft(programme))
             return [];
         var installes = inventaire.ListerTout();
@@ -121,6 +124,12 @@ public sealed partial class RechercheRestes(InventaireProgrammes inventaire, IRe
                 AjouterCle(racine, $@"{logiciels}\{nom}", "Réglages au nom du programme");
             }
         return restes;
+    }
+
+    private static IReadOnlyList<Reste> Orpheline(RegistryKey racine, string sousCle)
+    {
+        using var entree = racine.OpenSubKey(sousCle);
+        return entree is null ? [] : [new Reste(TypeReste.CleRegistre, $@"{racine.Name}\{sousCle}", 0, "Entrée d'une application web dont le profil n'existe plus", racine, sousCle)];
     }
 
     public static (int Retires, List<string> Sauvegardes) Supprimer(IEnumerable<Reste> restes, string? journaux = null)

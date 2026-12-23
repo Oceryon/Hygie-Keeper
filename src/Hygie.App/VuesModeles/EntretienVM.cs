@@ -32,6 +32,7 @@ public sealed class WindowsUpdateVM : ObservableObject
 {
     private string _resume = "Lecture de l'historique de Windows Update…";
     private string _reparation = "";
+    private bool _aReinstaller;
     private string _attente = "Clique « Chercher ce qui attend » : Windows Update peut mettre une minute à répondre.";
     private bool _occupe;
     private readonly Fraicheur _lecture = new();
@@ -43,6 +44,7 @@ public sealed class WindowsUpdateVM : ObservableObject
     public ICommand ActualiserCommande { get; }
     public ICommand ChercherAttenteCommande { get; }
     public ICommand OuvrirReglagesCommande { get; } = new Commande(() => Lancement.Ouvrir("ms-settings:windowsupdate"));
+    public ICommand RecuperationCommande { get; } = new Commande(() => Lancement.Ouvrir("ms-settings:recovery"));
     public ICommand ReparerCommande { get; }
 
     public string Resume
@@ -56,6 +58,13 @@ public sealed class WindowsUpdateVM : ObservableObject
     {
         get => _reparation;
         private set => Changer(ref _reparation, value);
+    }
+
+    /// <summary>La réparation a trouvé des fichiers de Windows perdus : le bouton qui mène à la réinstallation sur place se montre.</summary>
+    public bool AReinstaller
+    {
+        get => _aReinstaller;
+        private set => Changer(ref _aReinstaller, value);
     }
 
     public string Attente
@@ -90,8 +99,13 @@ public sealed class WindowsUpdateVM : ObservableObject
         _occupe = true;
         try
         {
-            var (historique, redemarrage) = await Task.Run(() => (WindowsUpdate.Historique(), WindowsUpdate.RedemarrageAttendu(Registry.LocalMachine)));
+            var (historique, redemarrage, travaille) = await Task.Run(() => (WindowsUpdate.Historique(), WindowsUpdate.RedemarrageAttendu(Registry.LocalMachine), OutilsWindows.DismTravaille()));
             Montrer(historique, redemarrage);
+            // Lancée avant une fermeture d'Hygie, une réparation continue sans elle : le dire évite d'en relancer une.
+            if (travaille && Reparation.Length == 0)
+                Reparation = OutilsWindows.DejaEnCours;
+            else if (!travaille && Reparation == OutilsWindows.DejaEnCours)
+                Reparation = "";
         }
         catch (Exception e) when (ErreurWindows.Est(e))
         {
@@ -107,7 +121,7 @@ public sealed class WindowsUpdateVM : ObservableObject
     public void Montrer(IReadOnlyList<MiseAJourWindows> historique, bool redemarrage)
     {
         Echecs.Clear();
-        foreach (var e in WindowsUpdate.Echecs(historique))
+        foreach (var e in WindowsUpdate.Echecs(historique, Demonstration.Active ? null : WindowsUpdate.VersionDuPc(Registry.LocalMachine)))
             Echecs.Add(e);
         Historique.Clear();
         foreach (var m in historique.OrderByDescending(m => m.Date).Take(60))
@@ -151,11 +165,19 @@ public sealed class WindowsUpdateVM : ObservableObject
     {
         bool admin = Privileges.EstAdministrateur();
         if (MessageBox.Show("Réparer les fichiers de Windows ?\n\nDISM remet d'aplomb les composants de Windows depuis Windows Update, puis le vérificateur de fichiers système répare ce qui en dépend. "
-                + "Compte de dix minutes à une demi-heure" + (admin ? "." : " ; la fenêtre attend une touche à la fin, pour lire le résultat. Windows demande les droits d'administrateur."),
+                + "Compte d'une demi-heure à plus de deux heures : Hygie attend la fin, et dit les deux résultats" + (admin ? "." : " ; la fenêtre attend une touche à la fin, pour lire le résultat. Windows demande les droits d'administrateur."),
                 "Windows Update", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK)
             return;
         if (admin)
-            await TravailLong.ExecuterAsync("Réparation des fichiers de Windows ; tu peux changer de page.", "Réparation interrompue", m => Reparation = m, OutilsWindows.ReparerWindowsAsync);
+        {
+            AReinstaller = false;
+            await TravailLong.ExecuterAsync("Réparation des fichiers de Windows ; tu peux changer de page.", "Réparation interrompue", m => Reparation = m, async avance =>
+            {
+                var bilan = await OutilsWindows.ReparerWindowsAsync(avance);
+                AReinstaller = bilan.AReinstaller;
+                return bilan.Texte;
+            });
+        }
         else if (!OutilsWindows.ReparationDeWindows())
             Reparation = "Élévation refusée : rien n'a été lancé.";
     }

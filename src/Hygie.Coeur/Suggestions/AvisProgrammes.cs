@@ -93,6 +93,11 @@ public static partial class AvisProgrammes
     private static IEnumerable<Avis> Constats(ProgrammeInstalle p, UsageProgramme usage, IReadOnlyList<(ProgrammeInstalle Programme, UsageProgramme Usage)> tous, ContexteAvis contexte)
     {
         var maintenant = contexte.Maintenant;
+        if (p.ProfilDisparu)
+        {
+            yield return new(NiveauAvis.Conseille, "Reste d'une application web", "Edge ou Chrome l'avait installée dans un profil qui n'existe plus : il ne peut plus la retirer. « Chercher les restes » efface son entrée, après en avoir gardé une copie.");
+            yield break;
+        }
         if (!p.DesinstallateurPresent)
         {
             yield return new(NiveauAvis.Conseille, "Désinstallateur introuvable", "Le programme a sans doute disparu, son entrée est restée. « Chercher les restes » montre ce qu'il a laissé.");

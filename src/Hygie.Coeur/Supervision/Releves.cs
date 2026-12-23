@@ -446,8 +446,9 @@ internal static partial class Releves
     internal static Dictionary<string, string> ParModele(IEnumerable<SanteDisque> disques) =>
         disques.GroupBy(d => d.Nom).ToDictionary(g => g.Key, g => (g.FirstOrDefault(d => d.Alerte) ?? g.First()).Sante);
 
-    public static Dictionary<string, double> Temperatures() => SanteDisques.Lire().Where(d => d.Temperature is not null).GroupBy(d => d.Nom)
-        .ToDictionary(g => g.Key, g => (double)g.Max(d => d.Temperature!.Value));
+    /// <summary>De deux disques du même modèle, le plus chaud.</summary>
+    public static Dictionary<string, TemperatureDisque> Temperatures() => SanteDisques.Lire().Where(d => d.Temperature is not null).GroupBy(d => d.Nom)
+        .ToDictionary(g => g.Key, g => g.MaxBy(d => d.Temperature) is var chaud ? new TemperatureDisque(chaud!.Temperature!.Value, chaud.Limite) : null!);
 
     /// <summary>Appareils branchés en ce moment : USB, Bluetooth, écrans. Un appareil à plusieurs fonctions ne compte qu'une fois.</summary>
     public static Dictionary<string, string> Appareils()

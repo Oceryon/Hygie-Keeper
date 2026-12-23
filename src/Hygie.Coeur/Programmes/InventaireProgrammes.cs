@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using Hygie.Coeur.Demarrage;
 
@@ -12,7 +13,7 @@ public enum PorteeInstallation
     Machine32,
 }
 
-public sealed record ProgrammeInstalle(
+public sealed partial record ProgrammeInstalle(
     string Nom,
     string? Editeur,
     string? Version,
@@ -29,13 +30,25 @@ public sealed record ProgrammeInstalle(
     /// <summary>Rang de l'icône dans ce fichier ; négatif, c'est son numéro de ressource.</summary>
     public int RangIcone { get; init; }
 
+    /// <summary>
+    /// Application web installée par Edge ou Chrome dans un profil effacé depuis, souvent celui, jetable, d'un outil qui
+    /// pilote le navigateur sans fenêtre : le navigateur est là, mais n'a plus rien à désinstaller.
+    /// </summary>
+    public bool ProfilDisparu => Profil().Match(CommandeDesinstallation) is { Success: true } m
+        && Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(Environment.ExpandEnvironmentVariables(m.Groups["dossier"].Value).TrimEnd('\\'));
+
+    [GeneratedRegex("""
+        "--user-data-dir=(?<dossier>[^"]+)"|--user-data-dir="(?<dossier>[^"]+)"|--user-data-dir=(?<dossier>[^"\s]+)
+        """, RegexOptions.IgnoreCase)]
+    private static partial Regex Profil();
+
     /// <summary>Faux quand l'entrée survit à un programme disparu (désinstallateur introuvable).</summary>
     public bool DesinstallateurPresent
     {
         get
         {
             var exe = LigneCommande.Resoudre(LigneCommande.Executable(CommandeDesinstallation));
-            return exe is null || !Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(exe);
+            return (exe is null || !Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(exe)) && !ProfilDisparu;
         }
     }
 }
@@ -76,7 +89,8 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
     public IReadOnlyList<ProgrammeInstalle> Lister() =>
         ListerTout()
             .GroupBy(p => (p.Nom.ToLowerInvariant(), p.Version))
-            .Select(g => g.First())
+            // Une entrée morte ne cache pas celle, vivante, de même nom.
+            .Select(g => g.FirstOrDefault(p => p.DesinstallateurPresent) ?? g.First())
             .OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 

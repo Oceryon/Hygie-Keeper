@@ -218,8 +218,8 @@ public sealed class AccueilVM : Section
                 : "Élévation refusée : DISM n'a pas été lancé.";
             return;
         }
-        await TravailLong.ExecuterAsync("DISM nettoie les composants de Windows. Compte quelques minutes ; tu peux changer de page.", "Composants non nettoyés", m => MessageOutils = m,
-            avance => OutilsWindows.NettoyerComposantsAsync(new Progress<double>(p => avance.Report($"{p:0} %"))));
+        await TravailLong.ExecuterAsync("DISM nettoie les composants de Windows. Compte quelques minutes, parfois plus d'une heure ; tu peux changer de page.", "Composants non nettoyés", m => MessageOutils = m,
+            OutilsWindows.NettoyerComposantsAsync);
     }
 
     public override IEnumerable<(string, string, Action)> Contenu =>

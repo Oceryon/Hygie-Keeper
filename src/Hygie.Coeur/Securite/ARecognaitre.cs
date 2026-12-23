@@ -6,6 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 using Hygie.Coeur.Demarrage;
 using Hygie.Coeur.Optimisation;
+using Hygie.Coeur.Programmes;
 using Hygie.Coeur.Supervision;
 using Hygie.Coeur.Systeme;
 using Microsoft.CSharp.RuntimeBinder;
@@ -46,7 +47,7 @@ public static partial class ARecognaitre
         Chercher("le fichier hosts", () => Hosts(LireHosts()));
         Chercher("le proxy", () => Proxys(Registry.CurrentUser));
         Chercher("les serveurs DNS", () => ServeursDns(Registry.LocalMachine));
-        Chercher("les autorités de confiance", () => Racines(Releves.Racines(), Connues()));
+        Chercher("les autorités de confiance", () => Racines(Releves.Racines(), Connues(), Origine));
         Chercher("les exclusions de Microsoft Defender", () => Exclusions(LireExclusions()));
         return new([.. vus.OrderByDescending(i => i.Niveau == Niveau.Alerte)], lectures.Manquees);
 
@@ -352,14 +353,69 @@ public static partial class ARecognaitre
         return empreinte => RacinesDOrigine.Contains(empreinte, StringComparer.OrdinalIgnoreCase) || liste.AsSpan().IndexOf(Convert.FromHexString(empreinte)) >= 0;
     }
 
-    internal static IEnumerable<Inconnu> Racines(IReadOnlyDictionary<string, string> posees, Func<string, bool> connue) =>
+    internal static IEnumerable<Inconnu> Racines(IReadOnlyDictionary<string, string> posees, Func<string, bool> connue, Func<string, string>? origine = null) =>
         posees.Where(p => !connue(p.Key)).Select(p =>
         {
             bool cleIci = CleSurCePc(p.Key);
-            return new Inconnu($"racine {p.Key}", $"Autorité de confiance ajoutée : {p.Value}", $"{(cleIci ? "Sa clé secrète est sur ce PC : un programme peut s'en servir pour imiter n'importe quel site. " : "")}Empreinte {p.Key}.",
+            return new Inconnu($"racine {p.Key}", $"Autorité de confiance ajoutée : {p.Value}", $"{(cleIci ? "Sa clé secrète est sur ce PC : un programme peut s'en servir pour imiter n'importe quel site. " : "")}{origine?.Invoke(p.Key)}Empreinte {p.Key}.",
                 "Qui tient ce certificat peut lire tes connexions chiffrées. Un antivirus, un filtre de publicité ou un outil de développement en ajoute parfois un ; sinon, retire-le : Windows + R, « certmgr.msc » ou « certlm.msc », Autorités de certification racines.",
                 cleIci ? Niveau.Alerte : Niveau.Information);
         });
+
+    /// <summary>Le programme qui l'a sans doute posée : il en garde une copie, ou s'est installé dans la même heure qu'elle.</summary>
+    private static string Origine(string empreinte)
+    {
+        foreach (var lieu in new[] { StoreLocation.LocalMachine, StoreLocation.CurrentUser })
+        {
+            using var magasin = new X509Store(StoreName.Root, lieu);
+            try { magasin.Open(OpenFlags.ReadOnly | OpenFlags.OpenExistingOnly); }
+            catch (System.Security.Cryptography.CryptographicException) { continue; }
+            foreach (var c in magasin.Certificates)
+                using (c)
+                    if (c.Thumbprint.Equals(empreinte, StringComparison.OrdinalIgnoreCase))
+                        return PoseePar(new InventaireProgrammes(SourcesProgrammes.Systeme()).ListerTout()
+                            .SelectMany(p => DossiersDe(p).Select(d => (p.Nom, d))), empreinte, c.NotBefore);
+        }
+        return "";
+    }
+
+    private static IEnumerable<string> DossiersDe(ProgrammeInstalle p)
+    {
+        var communs = new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.CommonApplicationData, Environment.SpecialFolder.UserProfile,
+            Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolder.ApplicationData }.Select(Environment.GetFolderPath).ToList();
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        return new[] { p.DossierInstallation, Path.GetDirectoryName(InventaireProgrammes.Decouper(p.CommandeDesinstallation).Executable), Path.GetDirectoryName(p.Icone) }
+            .OfType<string>().Where(d => Path.IsPathFullyQualified(d) && Path.GetDirectoryName(d) is not null && !Chemins.EstDans(d, windows) && !communs.Any(c => Chemins.Egaux(c, d)))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+    }
+
+    internal static string PoseePar(IEnumerable<(string Nom, string Dossier)> programmes, string empreinte, DateTime creee)
+    {
+        var chercheur = Stopwatch.StartNew();
+        var proches = new List<string>();
+        var options = new System.IO.EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true, MaxRecursionDepth = 3 };
+        foreach (var (nom, dossier) in programmes.Where(p => Directory.Exists(p.Dossier)))
+        {
+            // Des centaines de programmes sur un disque lent : la date de leur dossier suffit alors.
+            if (chercheur.Elapsed < TimeSpan.FromSeconds(5) && Directory.EnumerateFiles(dossier, "*.crt", options).Concat(Directory.EnumerateFiles(dossier, "*.cer", options)).Any(f => EstCertificat(f, empreinte)))
+                return $"Posée par {nom}, qui en garde une copie dans son dossier. ";
+            if ((Directory.GetCreationTime(dossier) - creee).Duration() <= TimeSpan.FromHours(1) && !proches.Contains(nom))
+                proches.Add(nom);
+        }
+        return proches.Count is 1 or 2 ? $"Sans doute posée par {string.Join(" ou ", proches)}, installé dans la même heure, le {creee:dd/MM/yyyy}. " : "";
+    }
+
+    private static bool EstCertificat(string fichier, string empreinte)
+    {
+        try
+        {
+            if (new FileInfo(fichier).Length > 64 << 10)
+                return false;
+            using var c = X509CertificateLoader.LoadCertificateFromFile(fichier);
+            return c.Thumbprint.Equals(empreinte, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception e) when (e is System.Security.Cryptography.CryptographicException or IOException or UnauthorizedAccessException) { return false; }
+    }
 
     private static bool CleSurCePc(string empreinte)
     {
