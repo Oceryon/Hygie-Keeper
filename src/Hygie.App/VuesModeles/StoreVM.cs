@@ -10,6 +10,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class ApplicationStoreVM(ApplicationStore application, DateTime? ouverture, Avis avis, long? taille) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private long? _taille = taille;
     private Avis _avis = avis;
 

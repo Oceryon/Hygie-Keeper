@@ -37,6 +37,9 @@ public sealed class PiloteVM(PilotePropose pilote) : ObservableObject
 /// <summary>Un périphérique en erreur, et le catalogue de Microsoft cherché sur son identifiant.</summary>
 public sealed class PanneVM(PeripheriqueEnPanne panne)
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Nom} : {Probleme}";
+
     public string Nom => panne.Nom;
     public string Probleme => panne.Probleme;
     public bool ACatalogue => panne.Catalogue is not null;
@@ -45,6 +48,9 @@ public sealed class PanneVM(PeripheriqueEnPanne panne)
 
 public sealed class PiloteMaterielVM : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Materiel;
+
     private string _derniere = "";
     private string _derniereDetail = "Clique « Chercher les dernières versions ».";
     private bool _enRetard;

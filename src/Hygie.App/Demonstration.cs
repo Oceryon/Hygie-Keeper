@@ -282,7 +282,7 @@ internal static class Demonstration
             [new("Service remplaçable : Tableau de bord clavier", @"C:\Program Files\Tableau de bord clavier\service.exe tourne avec les droits du système, et n'importe quel programme peut le remplacer.",
                 "« Réparer » rend ces fichiers aux seuls administrateurs. Le logiciel marche comme avant ; sa prochaine mise à jour peut rouvrir la porte.", @"C:\Program Files\Tableau de bord clavier\service.exe") { Reparable = true },
              new("Service sans programme : Éclairage du clavier", @"C:\Exemple\Éclairage\service.exe n'existe plus, et n'importe quel programme peut prendre sa place. Windows le lancera : il tourne avec les droits du système.",
-                "Reste d'une désinstallation : retire-le dans la page Démarrage.") { Disparu = true }],
+                "Reste d'une désinstallation : retire-le dans l'onglet Démarrage de la page Programmes.") { Disparu = true }],
             [new(Gravite.Attention, "Adresse dangereuse bloquée : cadeau-gratuit.exemple", "Demandée par navigateur.exe.", null, jour.AddDays(-3).AddHours(21.2)),
              new(Gravite.Alerte, "Menace détectée : Exemple/Essai", "facture.zip, mis en quarantaine.", null, jour.AddDays(-19).AddHours(14.5))],
             "Antivirus Exemple veille.", new Dictionary<string, bool> { ["pua"] = true });
@@ -482,6 +482,19 @@ internal static class Demonstration
             Une("Bloqueur de publicités", "Navigateur Libre", 410, "Toutes les pages"), Une("Coffre à mots de passe", "Navigateur Libre", 395, "Toutes les pages"),
             Une("Barre d'achats malins", "Navigateur Libre", 12, "Toutes les pages", origine: OrigineExtension.AutreProgramme),
             Une("Traduction rapide", "Navigateur Libre", 120, "Aucune page"), Une("Cours en vidéo", "Second navigateur", 260, "cours.exemple et 2 autres sites", active: false),
+        ];
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Securite.CapteurWindows> Capteurs()
+    {
+        var maintenant = DateTime.Now;
+        Hygie.Coeur.Securite.AccesCapteur Un(string nom, int heures, int minutes, bool enCours = false, bool bureau = true) => new(bureau ? $@"C:\Program Files\{nom}\{nom.Split(' ')[0].ToLowerInvariant()}.exe" : nom, nom, bureau,
+            maintenant.AddHours(-heures).AddMinutes(-minutes), enCours ? null : maintenant.AddHours(-heures), enCours, true);
+        return
+        [
+            new("webcam", "Caméra", true, true, [Un("Messagerie Claire", 26, 41), Un("Navigateur Libre", 190, 12)]),
+            new("microphone", "Micro", true, true, [Un("Messagerie Claire", 0, 12, enCours: true), Un("Atelier Vidéo", 50, 95), Un("Navigateur Libre", 190, 12), Un("Dictaphone", 700, 3, bureau: false)]),
+            new("location", "Position", false, false, []),
         ];
     }
 

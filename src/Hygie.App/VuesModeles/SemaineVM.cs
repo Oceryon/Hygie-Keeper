@@ -12,6 +12,7 @@ public sealed class LigneBilanVM(LigneBilan ligne)
     public string Titre => ligne.Titre;
     public string Detail => ligne.Detail;
     public string Page => ligne.Page;
+    public string NomPage => FenetrePrincipaleVM.Courante?.Nommer(Page) ?? Page;
     public bool AUnePage => ligne.Page.Length > 0;
     public bool EstAttention => ligne.Gravite == Gravite.Attention;
     public bool EstAlerte => ligne.Gravite == Gravite.Alerte;

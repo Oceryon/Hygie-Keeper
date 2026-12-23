@@ -11,11 +11,10 @@
                               ToolTip="Six par heure au plus ; chaque veilleur choisit s'il en envoie" />
                     <CheckBox IsChecked="{Binding Active}" Style="{StaticResource Interrupteur}" Content="Supervision active" FontWeight="SemiBold" />
                 </StackPanel>
-                <TextBlock Text="Supervision" Style="{StaticResource TitrePage}" />
+                <TextBlock Style="{StaticResource SousTitrePage}" Margin="0,4,24,18">
+                    <Run Text="Ce qui se passe et ce qui change sur ce PC, noté ici et nulle part ailleurs." /> <Run Text="{Binding Etat, Mode=OneWay}" />
+                </TextBlock>
             </DockPanel>
-            <TextBlock Style="{StaticResource SousTitrePage}">
-                <Run Text="Ce qui se passe et ce qui change sur ce PC, noté ici et nulle part ailleurs." /> <Run Text="{Binding Etat, Mode=OneWay}" />
-            </TextBlock>
             <Border Style="{StaticResource Bandeau}" Visibility="{Binding Intermittente, Converter={StaticResource SiVrai}}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="La laisser tourner en fond" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" Command="{Binding EnFondCommande}"
@@ -26,7 +25,7 @@
             </Border>
         </StackPanel>
 
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsReunis SelectedIndex="{Binding Onglet}">
             <TabItem Header="Événements">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
@@ -55,7 +54,7 @@
                                 <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="2,7" Margin="0,0,14,0">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                            <Button Content="{Binding Page}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}"
+                                            <Button Content="{Binding NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}"
                                                     ToolTip="Ouvrir la page où agir" Visibility="{Binding AUnePage, Converter={StaticResource SiVrai}}" />
                                             <Button Content="&#xE838;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="Montrer dans l'Explorateur"
                                                     AutomationProperties.Name="Montrer dans l'Explorateur" Visibility="{Binding AMontrer, Converter={StaticResource SiVrai}}" />
@@ -256,6 +255,6 @@
                     </ScrollViewer>
                 </DockPanel>
             </TabItem>
-        </TabControl>
+        </app:OngletsReunis>
     </DockPanel>
 </UserControl>

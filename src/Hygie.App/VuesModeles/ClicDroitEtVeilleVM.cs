@@ -11,6 +11,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class EntreeClicDroitVM(EntreeClicDroit entree, Func<EntreeClicDroitVM, Task> basculer) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Nom}, {Etat}";
+
     private EntreeClicDroit _entree = entree;
     private ICommand? _basculer;
 
@@ -120,6 +123,9 @@ public sealed class ClicDroitVM : ObservableObject
 
 public sealed class AppareilReveilVM(string nom, Func<AppareilReveilVM, Task> basculer) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private bool _retire;
     private string _etat = "Peut réveiller le PC";
     private ICommand? _basculer;

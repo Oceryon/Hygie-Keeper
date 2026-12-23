@@ -6,7 +6,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Registre" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Entrées qui pointent vers un fichier ou un programme disparu. C'est du rangement : Windows ne sera pas plus rapide après. Les entrées de démarrage et de désinstallation orphelines se retirent dans les pages Démarrage et Programmes." />
+                       Text="Entrées qui pointent vers un fichier ou un programme disparu. C'est du rangement : Windows ne sera pas plus rapide après. Les entrées de démarrage et de désinstallation orphelines se retirent dans la page Programmes." />
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
                 <DockPanel>

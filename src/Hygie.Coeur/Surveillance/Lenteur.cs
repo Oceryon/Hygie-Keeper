@@ -216,7 +216,7 @@ public static class Lenteur
         "searchindexer" or "searchprotocolhost" or "searchfilterhost" => "Windows range tes fichiers pour la recherche. Cela arrive après beaucoup de copies, et s'arrête tout seul.",
         "ngen" or "mscorsvw" => "Windows prépare des programmes après une mise à jour de .NET. Quelques minutes, une fois.",
         "onedrive" or "dropbox" or "googledrivefs" => "Il synchronise tes fichiers. Tu peux le mettre en pause depuis son icône, près de l'horloge.",
-        "wmiprvse" => "Un programme interroge Windows sans arrêt, souvent un outil du fabricant du PC. Redémarrer règle la plupart des cas ; sinon, cherche-le dans la page Démarrage.",
+        "wmiprvse" => "Un programme interroge Windows sans arrêt, souvent un outil du fabricant du PC. Redémarrer règle la plupart des cas ; sinon, cherche-le dans l'onglet Démarrage de la page Programmes.",
         "system" or "registry" => "C'est Windows lui-même, le plus souvent pour un pilote. Redémarre ; si cela revient, mets les pilotes à jour.",
         "memory compression" or "memcompression" => "Windows tasse la mémoire, faute de place : ferme de gros programmes.",
         "dwm" => "Il dessine les fenêtres. Trop occupé, c'est souvent le pilote graphique : mets-le à jour.",

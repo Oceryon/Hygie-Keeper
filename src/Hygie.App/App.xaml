@@ -9,6 +9,8 @@
                 <ResourceDictionary Source="Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
+            <DataTemplate DataType="{x:Type vm:PageReunie}"><vues:PageReunieVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:QuiRegardeVM}"><vues:QuiRegardeVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:NettoyageVM}"><vues:NettoyageVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DemarrageVM}"><vues:DemarrageVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ProgrammesVM}"><vues:ProgrammesVue /></DataTemplate>

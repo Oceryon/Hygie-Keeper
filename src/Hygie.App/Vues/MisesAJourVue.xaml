@@ -46,9 +46,9 @@
                                         ToolTip="Le Store met à jour lui-même ses applications ; ce bouton ouvre sa page" />
                                 <WrapPanel>
                                     <TextBlock Text="Mettre à jour tout seul" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
-                                    <ComboBox ItemsSource="{Binding Planifiees.Jours}" SelectedItem="{Binding Planifiees.Jour}" DisplayMemberPath="Nom" Width="120" />
+                                    <ComboBox ItemsSource="{Binding Planifiees.Jours}" AutomationProperties.Name="Jour des mises à jour planifiées" SelectedItem="{Binding Planifiees.Jour}" DisplayMemberPath="Nom" Width="120" />
                                     <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
-                                    <ComboBox ItemsSource="{Binding Planifiees.Heures}" SelectedItem="{Binding Planifiees.Heure}" Width="76" />
+                                    <ComboBox ItemsSource="{Binding Planifiees.Heures}" AutomationProperties.Name="Heure des mises à jour planifiées" SelectedItem="{Binding Planifiees.Heure}" Width="76" />
                                     <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,14,0" Foreground="{DynamicResource Texte}" />
                                     <Button Content="Enregistrer" Style="{StaticResource BoutonBase}" Command="{Binding Planifiees.PlanifierCommande}" />
                                     <Button Content="Arrêter" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding Planifiees.DeplanifierCommande}" />
@@ -106,7 +106,7 @@
                         </ScrollViewer>
                     </Border>
 
-                    <DataGrid app:Tri.Cle="paquets" ItemsSource="{Binding Paquets}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour en attente." IsReadOnly="False" CanUserAddRows="False" RowHeight="NaN" MinRowHeight="36">
+                    <DataGrid app:Tri.Cle="paquets" AutomationProperties.Name="Mises à jour des logiciels" ItemsSource="{Binding Paquets}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour en attente." IsReadOnly="False" CanUserAddRows="False" RowHeight="NaN" MinRowHeight="36">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -161,7 +161,7 @@
                         <Button Content="Chercher les dernières versions" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Command="{Binding Pilotes.ChercherVersionsCommande}"
                                 ToolTip="Demande au catalogue de Microsoft Update et à NVIDIA ; rien n'est installé" />
                     </StackPanel>
-                    <DataGrid DockPanel.Dock="Top" app:Tri.Cle="pilotes-materiel" ItemsSource="{Binding Pilotes.Materiel}" Style="{StaticResource Tableau}" MaxHeight="330" Margin="0,0,0,18"
+                    <DataGrid DockPanel.Dock="Top" app:Tri.Cle="pilotes-materiel" AutomationProperties.Name="Pilotes du matériel" ItemsSource="{Binding Pilotes.Materiel}" Style="{StaticResource Tableau}" MaxHeight="330" Margin="0,0,0,18"
                               app:Habillage.Invite="Aucun pilote de fabricant : Windows Update s'occupe de tout." IsReadOnly="True" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Matériel" Binding="{Binding Materiel, Mode=OneWay}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
@@ -240,7 +240,7 @@
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Pilotes.Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                    <DataGrid app:Tri.Cle="pilotes" ItemsSource="{Binding Pilotes.Pilotes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun pilote proposé par Windows Update." IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
+                    <DataGrid app:Tri.Cle="pilotes" AutomationProperties.Name="Pilotes proposés" ItemsSource="{Binding Pilotes.Pilotes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun pilote proposé par Windows Update." IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -315,7 +315,7 @@
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                    <DataGrid app:Tri.Cle="anciens-pilotes" ItemsSource="{Binding Anciens}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune ancienne version de pilote." IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
+                    <DataGrid app:Tri.Cle="anciens-pilotes" AutomationProperties.Name="Anciens pilotes" ItemsSource="{Binding Anciens}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune ancienne version de pilote." IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -377,7 +377,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="Historique" Style="{StaticResource TitreCarte}" Margin="2,10,0,6" />
-                        <DataGrid app:Tri.Cle="windows-update" ItemsSource="{Binding Historique}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour dans l'historique." RowHeight="NaN" MinRowHeight="34" MaxHeight="420">
+                        <DataGrid app:Tri.Cle="windows-update" AutomationProperties.Name="Mises à jour de Windows" ItemsSource="{Binding Historique}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune mise à jour dans l'historique." RowHeight="NaN" MinRowHeight="34" MaxHeight="420">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Mise à jour" Binding="{Binding Titre, Mode=OneWay}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Le" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" ElementStyle="{StaticResource CelluleTexte}" />

@@ -23,14 +23,24 @@
         </Style>
     </UserControl.Resources>
     <DockPanel Margin="32,26,32,20">
-
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Programmes" Style="{StaticResource TitrePage}" />
-            <TextBlock Style="{StaticResource SousTitrePage}"
-                       Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui. Coche plusieurs lignes pour les enchaîner. « Ouvert le » vide : Windows n'en sait rien, le programme sert peut-être. Survole une suggestion pour savoir sur quoi elle repose." />
+            <TextBlock Text="Désinstaller par le désinstallateur du programme, puis retirer ce qu'il laisse derrière lui. Coche plusieurs lignes pour les enchaîner. « Ouvert le » vide : Windows n'en sait rien, le programme sert peut-être. Survole une suggestion pour savoir sur quoi elle repose.">
+                <!-- Il ne parle que du premier onglet. -->
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SousTitrePage}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Onglet}" Value="0">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </StackPanel>
 
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsReunis SelectedIndex="{Binding Onglet}">
             <TabItem Header="Programmes">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
@@ -85,7 +95,7 @@
                         </DockPanel>
                     </Border>
 
-                    <DataGrid app:Tri.Cle="programmes" FrozenColumnCount="1" ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun programme avec ce filtre.">
+                    <DataGrid app:Tri.Cle="programmes" AutomationProperties.Name="Programmes installés" FrozenColumnCount="1" ItemsSource="{Binding VueProgrammes}" SelectedItem="{Binding Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun programme avec ce filtre.">
                         <DataGrid.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Désinstaller…" Command="{Binding DesinstallerCommande}" />
@@ -147,7 +157,7 @@
                         <Button DockPanel.Dock="Left" Content="Actualiser" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding Store.ActualiserCommande}" />
                         <TextBlock Text="{Binding Store.Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
-                    <DataGrid app:Tri.Cle="store" FrozenColumnCount="1" ItemsSource="{Binding Store.Applications}" SelectedItem="{Binding Store.Selection}" Style="{StaticResource Tableau}">
+                    <DataGrid app:Tri.Cle="store" AutomationProperties.Name="Applications du Microsoft Store" FrozenColumnCount="1" ItemsSource="{Binding Store.Applications}" SelectedItem="{Binding Store.Selection}" Style="{StaticResource Tableau}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="*" MinWidth="86" ElementStyle="{StaticResource CelluleTexte}" />
@@ -170,7 +180,7 @@
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Petit}" Margin="2,10,0,0" TextWrapping="Wrap"
                                Text="« Toutes les pages » : l'extension voit ce que tu lis et ce que tu tapes, mots de passe compris. C'est normal pour un bloqueur de publicités ou un gestionnaire de mots de passe, moins pour un thème ou un jeu. Une extension posée par un autre programme, que tu ne reconnais pas, mérite d'être retirée." />
-                    <DataGrid app:Tri.Cle="extensions" FrozenColumnCount="1" ItemsSource="{Binding Extensions.Extensions}" SelectedItem="{Binding Extensions.Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune extension dans les navigateurs de ce compte.">
+                    <DataGrid app:Tri.Cle="extensions" AutomationProperties.Name="Extensions des navigateurs" FrozenColumnCount="1" ItemsSource="{Binding Extensions.Extensions}" SelectedItem="{Binding Extensions.Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune extension dans les navigateurs de ce compte.">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="2*" MinWidth="190" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Navigateur" Binding="{Binding Navigateur}" Width="104" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
@@ -213,7 +223,7 @@
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
-                    <DataGrid app:Tri.Cle="clic-droit" ItemsSource="{Binding Entrees}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune entrée ajoutée par un programme." RowHeight="NaN" MinRowHeight="34">
+                    <DataGrid app:Tri.Cle="clic-droit" AutomationProperties.Name="Entrées du clic droit" ItemsSource="{Binding Entrees}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune entrée ajoutée par un programme." RowHeight="NaN" MinRowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Entrée" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="150" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Où" Binding="{Binding Ou, Mode=OneWay}" Width="170" ElementStyle="{StaticResource CelluleTexte}" />
@@ -231,6 +241,6 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-        </TabControl>
+        </app:OngletsReunis>
     </DockPanel>
 </UserControl>

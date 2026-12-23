@@ -13,6 +13,9 @@ namespace Hygie.App.VuesModeles;
 /// <param name="retenir">Garde le choix de la case d'une fois sur l'autre ; nul quand la page repart toujours de ses cases d'origine.</param>
 public sealed class CategorieVM(ICategorieNettoyage categorie, bool estAdmin, bool? retenue = null, Action<string, bool?>? retenir = null) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private bool _estCochee = (retenue ?? categorie.CocheeParDefaut) && (!categorie.NecessiteAdmin || estAdmin);
     private ResultatAnalyse? _analyse;
     private string _statut = "";

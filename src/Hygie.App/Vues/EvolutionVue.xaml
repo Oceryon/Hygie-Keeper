@@ -13,10 +13,10 @@
             </StackPanel>
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,10,0,6" Foreground="{DynamicResource Texte}" />
-        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" AutomationProperties.Name="Comparaison en cours" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         <TextBlock DockPanel.Dock="Bottom" Margin="2,10,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}"
                    Text="Sont pesés les dossiers de ton profil, des programmes et de leurs données, sur le disque de Windows. Une pesée par jour est gardée deux semaines, puis une par semaine pendant deux mois." />
-        <DataGrid app:Tri.Cle="evolution" ItemsSource="{Binding Lignes}" SelectedItem="{Binding Choisi}" Style="{StaticResource Tableau}" app:Habillage.Invite="Rien à comparer pour l'instant.">
+        <DataGrid app:Tri.Cle="evolution" AutomationProperties.Name="Dossiers qui ont grossi" ItemsSource="{Binding Lignes}" SelectedItem="{Binding Choisi}" Style="{StaticResource Tableau}" app:Habillage.Invite="Rien à comparer pour l'instant.">
             <DataGrid.InputBindings>
                 <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ExaminerCommande}" />
             </DataGrid.InputBindings>

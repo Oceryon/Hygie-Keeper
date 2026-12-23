@@ -33,6 +33,12 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource Texte}" />
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+        <!-- Dans une page réunie, l'onglet dit déjà ce titre. -->
+        <Style.Triggers>
+            <Trigger Property="app:Habillage.DansPage" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="SousTitrePage" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14" />
@@ -536,13 +542,30 @@
                     <DockPanel>
                         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1">
                             <!-- Pas TabPanel : sur deux rangées, il étire les onglets et les change de place à chaque clic. -->
-                            <WrapPanel IsItemsHost="True" Margin="0,0,0,-1" KeyboardNavigation.TabIndex="1" />
+                            <WrapPanel IsItemsHost="True" Margin="0,0,0,-1" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </Border>
                         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="0,16,0,0" KeyboardNavigation.TabIndex="2" />
                     </DockPanel>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- La rangée de la page réunie porte ces onglets : il n'en reste que le contenu. -->
+    <Style TargetType="app:OngletsReunis">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="app:OngletsReunis">
+                    <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Une suite de cartes n'est pas un arrêt de la touche Tab : ce sont ses boutons qui en sont. -->
+    <Style TargetType="ItemsControl">
+        <Setter Property="Focusable" Value="False" />
     </Style>
 
     <!-- Tableaux -->
@@ -651,6 +674,10 @@
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource AccentDoux}" />
                             <Setter TargetName="Cadre" Property="BorderBrush" Value="{DynamicResource BordureChoisie}" />
+                        </Trigger>
+                        <!-- Au clavier, on doit voir où l'on est avant même de choisir la ligne. -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Cadre" Property="BorderBrush" Value="{DynamicResource Accent}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

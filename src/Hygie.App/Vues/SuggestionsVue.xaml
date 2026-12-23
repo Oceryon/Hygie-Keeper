@@ -15,7 +15,7 @@
                         ToolTip="Oublie les réponses « Dans un mois », « Ne plus proposer » et « Garder »" />
                 <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
             </DockPanel>
-            <ProgressBar IsIndeterminate="True" Margin="0,0,0,14"
+            <ProgressBar IsIndeterminate="True" AutomationProperties.Name="Examen en cours" Margin="0,0,0,14"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
             <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" Margin="0,0,0,14" Foreground="{DynamicResource Alerte}"
                        Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />

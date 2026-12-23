@@ -24,14 +24,14 @@
                             <ColumnDefinition Width="10" />
                             <ColumnDefinition Width="3*" />
                         </Grid.ColumnDefinitions>
-                        <DataGrid app:Tri.Cle="passages" ItemsSource="{Binding Passages}" SelectedItem="{Binding Passage}" Style="{StaticResource Tableau}" app:Habillage.Invite="Chaque nettoyage laissera ici la liste de ce qu'il a supprimé.">
+                        <DataGrid app:Tri.Cle="passages" AutomationProperties.Name="Nettoyages passés" ItemsSource="{Binding Passages}" SelectedItem="{Binding Passage}" Style="{StaticResource Tableau}" app:Habillage.Invite="Chaque nettoyage laissera ici la liste de ce qu'il a supprimé.">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Passage" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="132" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Origine" Binding="{Binding Origine}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Libéré" Binding="{Binding Libere}" SortMemberPath="Octets" Width="75" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                             </DataGrid.Columns>
                         </DataGrid>
-                        <DataGrid app:Tri.Cle="lignes" Grid.Column="2" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Choisis un passage, ou cherche un fichier.">
+                        <DataGrid app:Tri.Cle="lignes" AutomationProperties.Name="Détail du passage" Grid.Column="2" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" app:Habillage.Invite="Choisis un passage, ou cherche un fichier.">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="75" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Taille" Binding="{Binding Taille}" SortMemberPath="Octets" Width="75" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
@@ -87,7 +87,7 @@
                     </StackPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding MessageSauvegardes}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}"
                                Visibility="{Binding MessageSauvegardes, Converter={StaticResource SiTexte}}" />
-                    <DataGrid app:Tri.Cle="sauvegardes" ItemsSource="{Binding ListeSauvegardes}" SelectedItem="{Binding Sauvegarde}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune sauvegarde : rien n'a encore été retiré du registre ni du Planificateur de tâches.">
+                    <DataGrid app:Tri.Cle="sauvegardes" AutomationProperties.Name="Sauvegardes prises avant une suppression" ItemsSource="{Binding ListeSauvegardes}" SelectedItem="{Binding Sauvegarde}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune sauvegarde : rien n'a encore été retiré du registre ni du Planificateur de tâches.">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Prise le" Binding="{Binding Date, StringFormat=dd/MM/yyyy HH:mm}" SortMemberPath="Date" Width="130" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Nature" Binding="{Binding Genre}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />

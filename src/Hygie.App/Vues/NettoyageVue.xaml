@@ -37,7 +37,7 @@
             </DockPanel>
             <TextBlock Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
 
-            <ProgressBar Value="{Binding Progression, Mode=OneWay}" Margin="0,0,0,12"
+            <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="Avancement" Margin="0,0,0,12"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         </StackPanel>
 

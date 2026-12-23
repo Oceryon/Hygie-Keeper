@@ -27,6 +27,7 @@ public sealed class EvenementVM
     }
 
     public Evenement Evenement { get; }
+    public string NomPage => FenetrePrincipaleVM.Courante?.Nommer(Page) ?? Page;
     public string Titre => Evenement.Titre;
     public string Detail => Evenement.Detail;
     public string Heure => $"{Evenement.Date:HH:mm}";
@@ -203,7 +204,8 @@ public sealed class SupervisionVM : Section
     public override string Titre => "Supervision";
     public override string Icone => "";
     public override IReadOnlyList<string> Onglets { get; } = ["Événements", "Semaine", "Connexion", "En direct", "Veilleurs", "Plantages"];
-    public override IEnumerable<(string, string, Action)> Contenu => Veilleurs.Select(v => (v.Nom, $"{v.Groupe} {v.Description}", new Action(() => AllerRegler(v.Veilleur))));
+    public override IEnumerable<(string, string, Action)> Contenu => Veilleurs.Select(v => (v.Nom, $"{v.Groupe} {v.Description}", new Action(() => AllerRegler(v.Veilleur))))
+        .Prepend(("Pourquoi c'est lent, là ?", "rame ralenti lenteur bloque fige coupable processeur", () => Onglet = Onglets.ToList().IndexOf("En direct")));
 
     public EnDirectVM EnDirect { get; } = new();
     public SemaineVM Semaine { get; } = new();

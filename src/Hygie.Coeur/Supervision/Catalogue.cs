@@ -147,7 +147,7 @@ public static partial class CatalogueSupervision
         Etat("failles", Securite, "Failles de tes logiciels", "Une faille connue vient toucher un logiciel installé ici, ou des attaquants se mettent à s'en servir. Demande la base de failles de la page Sécurité, prise une première fois.",
             Horaire, Releves.Failles, Faille, rapprocher: (c, avant, _) => avant.ContainsKey(Releves.BasePresente) ? c : null) with { NotifieDOrigine = true, Page = "Sécurité" },
         new("capteurs", Securite, "Caméra, micro, position, écran", "Quelle application s'en sert, quand et combien de temps. La première fois d'une application est soulignée ; les suivantes font une ligne du journal.", DemiMinute,
-            c => new SondeEtat(c, Releves.UsagesDesCapteurs, Capteur)) { NotifieDOrigine = true },
+            c => new SondeEtat(c, Releves.UsagesDesCapteurs, Capteur)) { NotifieDOrigine = true, Page = "Qui regarde, qui écoute" },
         new("ecoute", Securite, "Programme ouvert au réseau", "Un programme qui n'attendait personne se met à accepter des connexions venues d'ailleurs. Les trois premiers jours servent à connaître les habitués.", Courant,
             c => new SondeNouveaute(c, () => Connexions(c, x => x.Ecoute && !System.Net.IPAddress.IsLoopback(x.Locale.Address), (nom, liens) =>
                 new(Gravite.Information, $"{Nom(c, nom)} accepte des connexions du réseau",

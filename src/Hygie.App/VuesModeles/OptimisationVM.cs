@@ -13,6 +13,9 @@ namespace Hygie.App.VuesModeles;
 
 public sealed class ReglageVM(Reglage reglage, GestionnaireReglages gestionnaire, bool estAdmin) : ObservableObject
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => Nom;
+
     private string _etat = "";
 
     public string Groupe => reglage.Groupe;
@@ -62,6 +65,9 @@ public sealed class ReglageVM(Reglage reglage, GestionnaireReglages gestionnaire
 
 public sealed class ConstatVM(Constat constat)
 {
+    /// <summary>Ce que disent les lecteurs d'écran.</summary>
+    public override string ToString() => $"{Sujet} : {Detail}";
+
     public string Sujet => constat.Sujet;
     public string Detail => constat.Detail;
     public string Conseil => constat.Conseil;

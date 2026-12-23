@@ -167,7 +167,7 @@ public static partial class ARecognaitre
     private static bool EstTache(LanceSeul l) => l.Par.StartsWith("la tâche ", StringComparison.Ordinal);
 
     /// <summary>La page Démarrage ne montre que les tâches lancées à l'ouverture.</summary>
-    private static string Ou(LanceSeul l) => EstTache(l) ? "le Planificateur de tâches de Windows" : "la page Démarrage";
+    private static string Ou(LanceSeul l) => EstTache(l) ? "le Planificateur de tâches de Windows" : "l'onglet Démarrage de la page Programmes";
 
     [GeneratedRegex(@"(?<![\w-])[-/]e(nc|ncodedcommand|c)?\s+[""']?[A-Za-z0-9+/=]{20,}|DownloadString|DownloadFile|Invoke-Expression|\biex\b|FromBase64String|(mshta|regsvr32|rundll32)(\.exe)?""?\s.*(https?:|javascript:|vbscript:)", RegexOptions.IgnoreCase)]
     private static partial Regex Cachee();

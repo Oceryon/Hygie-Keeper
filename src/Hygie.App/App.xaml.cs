@@ -151,6 +151,7 @@ public partial class App : Application
         };
         base.OnStartup(e);
         Theme.Suivre(this);
+        TailleTexte.Suivre(Dispatcher);
         _instance.Ecouter(() => Dispatcher.BeginInvoke(() => Ouvrir()), () => Dispatcher.BeginInvoke(QuitterSurDemande));
         Ronde.Demarrer();
         // Un essai automatique ne demande rien à Internet.

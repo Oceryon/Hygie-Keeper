@@ -33,7 +33,7 @@
                 </TextBox>
             </DockPanel>
             <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{DynamicResource Texte}" />
-            <ProgressBar IsIndeterminate="True" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
+            <ProgressBar IsIndeterminate="True" AutomationProperties.Name="Analyse en cours" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
@@ -100,7 +100,7 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <TextBlock Grid.Column="1" Text="{Binding Nom}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" Margin="12,0" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" AutomationProperties.Name="Part du total" Margin="12,0" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                                 <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
                                 <Button Grid.Column="5" Content="&#xE838;" Style="{StaticResource BoutonIcone}" Margin="10,0,0,0" Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}"
@@ -125,7 +125,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding Nom}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
                                 <TextBlock Grid.Column="1" Text="{Binding Detail}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
-                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" Margin="12,0" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" AutomationProperties.Name="Part du total" Margin="12,0" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                                 <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
                             </Grid>
@@ -140,7 +140,7 @@
                         <Button Content="Cochés à la Corbeille" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Command="{Binding CorbeilleGrosCommande}" />
                         <Button Content="Montrer dans l'Explorateur" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="10,0,0,0" Command="{Binding MontrerCommande}" />
                     </StackPanel>
-                    <DataGrid app:Tri.Cle="gros-fichiers" ItemsSource="{Binding GrosFichiers}" SelectedItem="{Binding GrosSelectionne}" Style="{StaticResource Tableau}" IsReadOnly="False"
+                    <DataGrid app:Tri.Cle="gros-fichiers" AutomationProperties.Name="Gros fichiers" ItemsSource="{Binding GrosFichiers}" SelectedItem="{Binding GrosSelectionne}" Style="{StaticResource Tableau}" IsReadOnly="False"
                               app:Habillage.Invite="Les plus gros fichiers apparaissent après une analyse.">
                         <DataGrid.Columns>
                             <!-- La colonne à cases de WPF demande deux clics : un pour la ligne, un pour la case. -->

@@ -23,6 +23,16 @@
                         </Border>
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
+                            <DockPanel>
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Tailles}" SelectedItem="{Binding Taille}" DisplayMemberPath="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="Taille de l'affichage" />
+                                <StackPanel Margin="0,0,20,0">
+                                    <TextBlock Text="Taille de l'affichage" Style="{StaticResource TitreCarte}" />
+                                    <TextBlock Text="Celle du texte de Windows (Paramètres › Accessibilité), ou une à toi. Quand la fenêtre est trop petite pour tout montrer, le menu se réduit à ses icônes, puis la taille s'arrête à ce qui tient." TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Text="Zone de notification" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
                                 <CheckBox IsChecked="{Binding IconeZone}" Style="{StaticResource Interrupteur}" Content="Afficher l'icône d'Hygie en bas à droite, près de l'horloge" />
@@ -57,11 +67,11 @@
                                 <TextBlock Text="Raccourcis" Style="{StaticResource TitreCarte}" Margin="0,0,0,8" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="130" />
+                                        <ColumnDefinition Width="150" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock LineHeight="24" Foreground="{DynamicResource Texte}"><Run Text="Ctrl + K" /><LineBreak /><Run Text="Ctrl + F" /><LineBreak /><Run Text="F5" /><LineBreak /><Run Text="Alt + Gauche" /></TextBlock>
-                                    <TextBlock Grid.Column="1" LineHeight="24" Style="{StaticResource Discret}"><Run Text="Chercher une page, un réglage, une catégorie" /><LineBreak /><Run Text="Filtrer la liste affichée" /><LineBreak /><Run Text="Relire la page" /><LineBreak /><Run Text="Revenir à la page précédente" /></TextBlock>
+                                    <TextBlock LineHeight="24" Foreground="{DynamicResource Texte}"><Run Text="Ctrl + K" /><LineBreak /><Run Text="Ctrl + F" /><LineBreak /><Run Text="F5" /><LineBreak /><Run Text="Alt + Gauche" /><LineBreak /><Run Text="Ctrl + Tab" /><LineBreak /><Run Text="Ctrl + Plus, Moins" /><LineBreak /><Run Text="Ctrl + 0" /></TextBlock>
+                                    <TextBlock Grid.Column="1" LineHeight="24" Style="{StaticResource Discret}"><Run Text="Chercher une page, un réglage, une catégorie" /><LineBreak /><Run Text="Filtrer la liste affichée" /><LineBreak /><Run Text="Relire la page" /><LineBreak /><Run Text="Revenir à la page précédente" /><LineBreak /><Run Text="Passer à l'onglet suivant" /><LineBreak /><Run Text="Agrandir ou réduire l'affichage" /><LineBreak /><Run Text="Reprendre la taille de Windows" /></TextBlock>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -139,7 +149,7 @@
                                 <TextBlock Text="Suivi détaillé" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
                                 <CheckBox IsChecked="{Binding SuiviDetaille}" Style="{StaticResource Interrupteur}" Content="Noter tout ce que fait Hygie, pour comprendre un problème après coup" />
                                 <TextBlock TextWrapping="Wrap" Margin="52,8,0,12" Style="{StaticResource Discret}"
-                                           Text="Pages, clics, durées, mémoire et erreurs, y compris celles qu'Hygie passe sous silence. Des noms de fichiers peuvent y figurer, jamais depuis les pages Broyeur et Dossiers protégés. Gardé trente jours sur ce PC, envoyé nulle part." />
+                                           Text="Pages, clics, durées, mémoire et erreurs, y compris celles qu'Hygie passe sous silence. Des noms de fichiers peuvent y figurer, jamais depuis le Broyeur ni les Dossiers protégés. Gardé trente jours sur ce PC, envoyé nulle part." />
                                 <WrapPanel Margin="52,0,0,0">
                                     <Button Content="Lire le suivi en cours" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding OuvrirSuiviCommande}" />
                                     <Button Content="Ouvrir son dossier" Style="{StaticResource BoutonBase}" Command="{Binding OuvrirDossierSuiviCommande}" />

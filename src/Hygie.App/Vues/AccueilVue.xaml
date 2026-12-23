@@ -64,11 +64,11 @@
                                     ToolTip="Nettoyage, registre et mises à jour des logiciels à la suite, après t'avoir montré ce qui sera fait" />
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding TitreEtat}" Style="{StaticResource TitrePage}" Margin="0" />
+                            <TextBlock Text="{Binding TitreEtat}" Style="{StaticResource TitrePage}" Visibility="Visible" />
                             <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
                         </StackPanel>
                     </DockPanel>
-                    <ProgressBar Value="{Binding Progression, Mode=OneWay}" Margin="0,18,0,0" Visibility="{Binding Verifie, Converter={StaticResource SiVrai}}" />
+                    <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="Avancement de la vérification" Margin="0,18,0,0" Visibility="{Binding Verifie, Converter={StaticResource SiVrai}}" />
                     <ItemsControl ItemsSource="{Binding Points}" Margin="0,8,0,0" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -143,7 +143,7 @@
 
             <!-- Quatre chiffres, quatre portes -->
             <UniformGrid Rows="1" Margin="-6,12,-6,0">
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirEspaceCommande}">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirEspaceCommande}" AutomationProperties.Name="Disque : voir ce qui prend de la place">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEDA2;" Style="{StaticResource IconeTuile}" />
@@ -153,7 +153,7 @@
                         <TextBlock Text="{Binding LecteurSysteme.Nom}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirHistoriqueCommande}">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirHistoriqueCommande}" AutomationProperties.Name="Place libérée : voir l'historique">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xEA99;" Style="{StaticResource IconeTuile}" />
@@ -163,7 +163,7 @@
                         <TextBlock Text="en trente jours" Style="{StaticResource Petit}" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSuggestionsCommande}">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSuggestionsCommande}" AutomationProperties.Name="Voir les suggestions">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE82F;" Style="{StaticResource IconeTuile}" />
@@ -173,7 +173,7 @@
                         <TextBlock Text="{Binding GainSuggestions}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSupervisionCommande}">
+                <Button Style="{StaticResource Tuile}" Margin="6" Command="{Binding VoirSupervisionCommande}" AutomationProperties.Name="Voir les événements">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7B3;" Style="{StaticResource IconeTuile}" />
@@ -225,7 +225,7 @@
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Part}" Style="{StaticResource Discret}" />
                                     <TextBlock Text="{Binding Nom}" Style="{StaticResource TitreCarte}" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
-                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" Margin="0,9,0,8">
+                                <ProgressBar Value="{Binding PartUtilisee, Mode=OneWay}" AutomationProperties.Name="Place occupée" Margin="0,9,0,8">
                                     <ProgressBar.Style>
                                         <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
                                             <Style.Triggers>

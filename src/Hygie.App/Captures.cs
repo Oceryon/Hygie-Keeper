@@ -4,11 +4,12 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Hygie.App.VuesModeles;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.App;
 
 /// <summary>
-/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair|--contraste] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo]</c>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair|--contraste] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo] [--acces] [--zoom 150]</c>
 /// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
 /// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
 /// </summary>
@@ -45,6 +46,8 @@ internal static class Captures
         int t = Array.IndexOf(arguments, "--taille");
         var taille = t >= 0 ? arguments[t + 1].Split('x').Select(double.Parse).ToArray() : [1200, 1000];
         int d = Array.IndexOf(arguments, "--espace");
+        int z = Array.IndexOf(arguments, "--zoom");
+        TailleTexte.Imposee = z >= 0 && int.TryParse(arguments[z + 1], out var zoom) ? zoom : 100;
         FenetrePrincipale fenetre;
         try
         {
@@ -63,24 +66,61 @@ internal static class Captures
         fenetre.Show();
         var modele = (FenetrePrincipaleVM)fenetre.DataContext;
         int numero = 0;
+        foreach (var lieu in VerificationGenerale.Toutes().Select(v => v.Page).Concat(Hygie.Coeur.Supervision.CatalogueSupervision.Tous.Select(v => v.Page))
+            .Append(VeilleVersion.Page).Append(Ronde.Page).Append(Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page).Where(l => l.Length > 0 && !modele.Existe(l)).Distinct())
+        {
+            erreurs++;
+            rapport.WriteLine($"ERREUR lien : « {lieu} » ne mène nulle part");
+        }
         int f = Array.IndexOf(arguments, "--pages");
         var filtre = f >= 0 && f + 1 < arguments.Length ? arguments[f + 1].Split(',') : null;
-        foreach (var section in modele.Sections.Where(s => filtre is null || filtre.Contains(s.Titre)))
+        foreach (var section in modele.Sections)
         {
+            // Une partie se demande aussi par son propre nom : ses onglets seuls sont alors montrés.
+            var montres = (section is PageReunie reunie && filtre?.Contains(section.Titre) == false ? reunie.Volets.Select((v, rang) => (v, rang)).Where(v => filtre.Contains(v.v.Partie.Titre)).Select(v => v.rang)
+                : filtre?.Contains(section.Titre) == false ? [] : Enumerable.Range(0, Math.Max(1, section.Onglets.Count))).ToList();
+            if (montres.Count == 0)
+                continue;
             page = section.Titre;
-            modele.SectionCourante = section;
+            numero++;
+            Section? preparee = null;
+            foreach (int rang in montres)
+            {
+                section.Onglet = rang;
+                modele.SectionCourante = section;
+                if (modele.PartieCourante != preparee)
+                {
+                    preparee = modele.PartieCourante;
+                    await PreparerAsync(preparee);
+                }
+                await Task.Delay(attente);
+                Enregistrer(fenetre, Path.Combine(dossier, $"{numero:00} {page}{(rang == 0 ? "" : $" {rang + 1}")}.png"));
+                if (arguments.Contains("--acces"))
+                    foreach (var defaut in ControleAcces.Examiner(fenetre, fenetre.Contenu))
+                    {
+                        erreurs++;
+                        rapport.WriteLine($"ERREUR accès {page} {rang + 1} : {defaut}");
+                    }
+            }
+            rapport.WriteLine($"page {page}");
+        }
+        rapport.WriteLine($"{numero} pages, erreurs : {erreurs}");
+        application.Shutdown(erreurs == 0 ? 0 : 1);
+
+        async Task PreparerAsync(Section partie)
+        {
             // Analyse sans effet sur le poste : la page vide ne montrerait rien.
-            (section as RegistreVM)?.AnalyserCommande.Execute(null);
+            (partie as RegistreVM)?.AnalyserCommande.Execute(null);
             // L'examen lit tout le profil : on attend sa fin plutôt qu'une durée au hasard.
-            if (section is SuggestionsVM suggestions)
+            if (partie is SuggestionsVM suggestions)
             {
                 while (suggestions.EnCours)
                     await Task.Delay(500);
                 suggestions.Suggestions.FirstOrDefault(x => x.ADesElements)?.BasculerCommande.Execute(null);
             }
             if (arguments.Contains("--verifier"))
-                (section as AccueilVM)?.VerifierCommande.Execute(null);
-            if (d >= 0 && section is EspaceVM espace)
+                (partie as AccueilVM)?.VerifierCommande.Execute(null);
+            if (d >= 0 && partie is EspaceVM espace)
             {
                 espace.Racine = arguments[d + 1];
                 espace.AnalyserCommande.Execute(null);
@@ -93,45 +133,23 @@ internal static class Captures
                 }
             }
             if (arguments.Contains(Demonstration.Argument))
-                await Demonstration.RemplirAsync(section);
-            await Task.Delay(attente);
-            Enregistrer(fenetre, Path.Combine(dossier, $"{++numero:00} {page}.png"));
-            if (Descendant<TabControl>(fenetre) is { } onglets)
-                for (int o = 1; o < onglets.Items.Count; o++)
-                {
-                    onglets.SelectedIndex = o;
-                    await Task.Delay(attente);
-                    Enregistrer(fenetre, Path.Combine(dossier, $"{numero:00} {page} {o + 1}.png"));
-                }
-            rapport.WriteLine($"page {page}");
+                await Demonstration.RemplirAsync(partie);
         }
-        rapport.WriteLine($"{numero} pages, erreurs : {erreurs}");
-        application.Shutdown(erreurs == 0 ? 0 : 1);
     }
 
     private static void Enregistrer(Window fenetre, string fichier)
     {
         var contenu = (FrameworkElement)fenetre.Content;
-        var image = new RenderTargetBitmap((int)contenu.ActualWidth, (int)contenu.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        double facteur = contenu.LayoutTransform.Value.M11, largeur = contenu.ActualWidth * facteur, hauteur = contenu.ActualHeight * facteur;
+        var image = new RenderTargetBitmap((int)largeur, (int)hauteur, 96, 96, PixelFormats.Pbgra32);
         var fond = new DrawingVisual();
         using (var dessin = fond.RenderOpen())
-            dessin.DrawRectangle(fenetre.Background, null, new Rect(0, 0, contenu.ActualWidth, contenu.ActualHeight));
+            dessin.DrawRectangle(fenetre.Background, null, new Rect(0, 0, largeur, hauteur));
         image.Render(fond);
         image.Render(contenu);
         var encodeur = new PngBitmapEncoder();
         encodeur.Frames.Add(BitmapFrame.Create(image));
         using var flux = File.Create(fichier);
         encodeur.Save(flux);
-    }
-
-    private static T? Descendant<T>(DependencyObject racine) where T : DependencyObject
-    {
-        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(racine); i++)
-        {
-            var enfant = VisualTreeHelper.GetChild(racine, i);
-            if (enfant as T is { } trouve || (trouve = Descendant<T>(enfant)!) is not null)
-                return trouve;
-        }
-        return null;
     }
 }

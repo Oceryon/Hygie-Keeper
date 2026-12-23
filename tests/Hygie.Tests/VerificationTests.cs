@@ -74,6 +74,13 @@ public sealed class VerificationTests
             .Concat(Hygie.Coeur.Supervision.CatalogueSupervision.Tous.Select(v => v.Page).Where(p => p.Length > 0)).Distinct())
             foreach (var nom in page.Split(" › "))
                 Assert.Contains($"\"{nom}\"", sections);
+        // Les liens écrits en toutes lettres dans le code, comme « Mises à jour › Pilotes ».
+        var liens = Directory.GetFiles(Path.Combine(Racine(), "src"), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains(@"\obj\"))
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "(?:Aller\\(|Niveau\\.\\w+, |Page = |Page => )\"([^\"{]+)\"")).Select(m => m.Groups[1].Value)
+            .Where(l => l.Contains(" › ")).Distinct().ToList();
+        Assert.True(liens.Count > 5);
+        foreach (var nom in liens.SelectMany(l => l.Split(" › ")))
+            Assert.Contains($"\"{nom}\"", sections);
     }
 
     private static string Racine()

@@ -71,7 +71,7 @@
                         </ItemsControl>
                         <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,12">
                             <DockPanel>
-                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" DisplayMemberPath="Nom" MinWidth="220" VerticalAlignment="Center" />
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Modes}" AutomationProperties.Name="Mode d'alimentation" SelectedItem="{Binding Mode}" DisplayMemberPath="Nom" MinWidth="220" VerticalAlignment="Center" />
                                 <StackPanel Margin="0,0,16,0">
                                     <TextBlock Text="Mode d'alimentation" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"
@@ -206,7 +206,7 @@
                                 </ItemsControl>
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
                                     <TextBlock Text="Ajouter un programme ouvert :" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                    <ComboBox ItemsSource="{Binding ProgrammesOuverts}" SelectedItem="{Binding ProgrammeOuvert}" DisplayMemberPath="Nom" MinWidth="200" Margin="10,0" />
+                                    <ComboBox ItemsSource="{Binding ProgrammesOuverts}" AutomationProperties.Name="Programme ouvert à ajouter" SelectedItem="{Binding ProgrammeOuvert}" DisplayMemberPath="Nom" MinWidth="200" Margin="10,0" />
                                     <Button Content="Parcourir…" Style="{StaticResource BoutonBase}" Command="{Binding ParcourirCommande}" />
                                 </StackPanel>
                                 <CheckBox IsChecked="{Binding ArreterOneDrive}" Style="{StaticResource Interrupteur}" Margin="0,6,0,0" Content="Arrêter OneDrive" Visibility="{Binding AOneDrive, Converter={StaticResource SiVrai}}" />
@@ -234,7 +234,7 @@
                         <Border />
                     </DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
-                    <DataGrid app:Tri.Cle="imprimantes" ItemsSource="{Binding Liste}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune imprimante." RowHeight="NaN" MinRowHeight="34">
+                    <DataGrid app:Tri.Cle="imprimantes" AutomationProperties.Name="Imprimantes" ItemsSource="{Binding Liste}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucune imprimante." RowHeight="NaN" MinRowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Imprimante" Binding="{Binding Nom, Mode=OneWay}" Width="1.5*" MinWidth="160" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="Genre" Binding="{Binding Genre, Mode=OneWay}" Width="90" ElementStyle="{StaticResource CelluleTexte}" />
@@ -279,7 +279,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="Réveils des trente derniers jours" Style="{StaticResource TitreCarte}" Margin="2,12,0,6" />
-                        <DataGrid app:Tri.Cle="reveils" ItemsSource="{Binding Reveils}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun réveil noté par Windows." MaxHeight="360">
+                        <DataGrid app:Tri.Cle="reveils" AutomationProperties.Name="Réveils du PC" ItemsSource="{Binding Reveils}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun réveil noté par Windows." MaxHeight="360">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Le" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy HH:mm}" Width="140" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Ce qui l'a réveillé" Binding="{Binding Source, Mode=OneWay}" Width="*" ElementStyle="{StaticResource CelluleTexte}" />

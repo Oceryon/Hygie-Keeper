@@ -23,6 +23,7 @@ public sealed record CauseLenteurVM(CauseLenteur Cause)
     public string Conseil => Cause.Conseil;
     public bool EstAlerte => Cause.Niveau == Hygie.Coeur.Optimisation.Niveau.Alerte;
     public string Page => Cause.Page;
+    public string NomPage => FenetrePrincipaleVM.Courante?.Nommer(Page) ?? Page;
     public bool AUnePage => Page.Length > 0;
     public bool AUnChemin => Cause.Chemin is not null;
     public ICommand AllerCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller(Cause.Page));

@@ -42,7 +42,7 @@
             </StackPanel>
         </Border>
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding Origine}" Margin="2,10,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}" />
-        <DataGrid app:Tri.Cle="coupures" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" MinHeight="90" app:Habillage.Invite="Aucune coupure sur cette période.">
+        <DataGrid app:Tri.Cle="coupures" AutomationProperties.Name="Coupures" ItemsSource="{Binding Lignes}" Style="{StaticResource Tableau}" MinHeight="90" app:Habillage.Invite="Aucune coupure sur cette période.">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Début" Binding="{Binding Debut, StringFormat=dd/MM/yyyy HH:mm:ss}" SortMemberPath="Debut" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
                 <DataGridTextColumn Header="Durée" Binding="{Binding Duree}" SortMemberPath="Ticks" Width="90" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />

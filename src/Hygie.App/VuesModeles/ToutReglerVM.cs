@@ -186,6 +186,6 @@ public sealed class ToutReglerVM : ObservableObject
             return new("Logiciels", "À jour, d'après winget.", VerificationGenerale.PageLogiciels, null);
         var noms = string.Join(", ", choisis.Take(NomsMontres).Select(p => p.Nom)) + (choisis.Count > NomsMontres ? $" et {Mots.Nombre(choisis.Count - NomsMontres, "autre")}" : "");
         return new("Logiciels", $"{Mots.Nombre(choisis.Count, "mise à jour", "mises à jour")} par winget : {noms}. Ferme-les d'abord : leur installation peut les fermer sans prévenir.",
-            VerificationGenerale.PageLogiciels, () => FenetrePrincipaleVM.Courante!.Page<MisesAJourVM>().InstallerSansDemanderAsync(choisis.Select(p => p.Id).ToList()));
+            VerificationGenerale.PageLogiciels, () => FenetrePrincipaleVM.Courante!.Partie<MisesAJourVM>().InstallerSansDemanderAsync(choisis.Select(p => p.Id).ToList()));
     }
 }

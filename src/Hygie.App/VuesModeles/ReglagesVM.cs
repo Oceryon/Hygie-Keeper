@@ -21,6 +21,7 @@ public sealed class ReglagesVM : Section
     public override IEnumerable<(string, string, Action)> Contenu =>
     [
         ("Thème clair ou sombre", "apparence couleur nuit", () => Onglet = 0),
+        ("Taille de l'affichage", "texte grand gros zoom lire vue accessibilité police", () => Onglet = 0),
         ("Icône près de l'horloge", "zone de notification croix fenêtre", () => Onglet = 0),
         ("Démarrer avec Windows", "ouverture de session", () => Onglet = 0),
         ("Toujours ouvrir en administrateur", "droits UAC", () => Onglet = 0),
@@ -29,6 +30,9 @@ public sealed class ReglagesVM : Section
         ("Suivi détaillé", "journal problème", () => Onglet = 2),
         ("Désinstaller Hygie", "retirer supprimer application", () => Onglet = 2),
     ];
+
+    /// <summary>La taille change aussi au clavier, d'où qu'on soit.</summary>
+    public ReglagesVM() => TailleTexte.Change += () => Signaler(nameof(Taille));
 
     public string Version => $"{Produit.Nom} {Produit.Version}";
     public string Donnees => Produit.Donnees;
@@ -50,6 +54,19 @@ public sealed class ReglagesVM : Section
         Process.Start(Environment.ProcessPath!, Installation.ArgumentDesinstaller));
 
     public IReadOnlyList<ChoixVM> Themes { get; } = [new("Comme Windows", (int)ChoixTheme.Windows), new("Clair", (int)ChoixTheme.Clair), new("Sombre", (int)ChoixTheme.Sombre)];
+
+    public IReadOnlyList<ChoixVM> Tailles { get; } = [new("Comme Windows", 0), .. TailleTexte.Choix.Select(c => new ChoixVM($"{c} %", c))];
+
+    public ChoixVM Taille
+    {
+        // Écrite à la main dans le fichier, une autre valeur se montre par la plus proche.
+        get => Tailles.MinBy(t => Math.Abs(t.Valeur - Preferences.Lire().Taille))!;
+        set
+        {
+            if (value is not null && value.Valeur != Taille.Valeur)
+                TailleTexte.Choisir(value.Valeur);
+        }
+    }
 
     public ChoixVM Theme
     {
