@@ -130,11 +130,11 @@
                         </Grid.ColumnDefinitions>
                         <DataGrid app:Tri.Cle="retrouver" ItemsSource="{Binding Fichiers}" SelectedItem="{Binding Fichier}" Style="{StaticResource Tableau}" app:Habillage.Invite="Aucun fichier à montrer.">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Fichier" Binding="{Binding Nom, Mode=OneWay}" Width="1.3*" MinWidth="120" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Fichier" Binding="{Binding Nom, Mode=OneWay}" Width="1.3*" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" />
                                 <DataGridTextColumn Header="Dossier" Binding="{Binding Dossier, Mode=OneWay}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Sur le PC" Binding="{Binding SurLePc, Mode=OneWay}" Width="80" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Vu bouger" Binding="{Binding Dernier, Mode=OneWay, StringFormat=dd/MM/yyyy}" SortMemberPath="Dernier" Width="92" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="Versions" Binding="{Binding Versions, Mode=OneWay}" Width="78" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                                <DataGridTextColumn Header="Sur le PC" Binding="{Binding SurLePc, Mode=OneWay}" Width="80" MinWidth="76" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Vu bouger" Binding="{Binding Dernier, Mode=OneWay, StringFormat=dd/MM/yyyy}" SortMemberPath="Dernier" Width="92" MinWidth="92" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="Versions" Binding="{Binding Versions, Mode=OneWay}" Width="78" MinWidth="74" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                             </DataGrid.Columns>
                         </DataGrid>
                         <Border Grid.Column="2" Style="{StaticResource Cadre}" Padding="14,12">
@@ -143,11 +143,14 @@
                                     <TextBlock Text="{Binding Explication}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,0,0,10" />
                                     <WrapPanel>
                                         <Button Content="Rendre au PC" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE7A7;" Command="{Binding RendreCommande}" Margin="0,0,8,6" />
-                                        <Button Content="Rendre ailleurs…" Style="{StaticResource BoutonBase}" Command="{Binding RendreAilleursCommande}" Margin="0,0,8,6" />
-                                        <Button Content="Montrer" Style="{StaticResource BoutonBase}" Command="{Binding MontrerCommande}" Margin="0,0,0,6" ToolTip="Ouvre son dossier sur le disque de sauvegarde" />
+                                        <Button Content="Ailleurs…" Style="{StaticResource BoutonBase}" Command="{Binding RendreAilleursCommande}" Margin="0,0,0,6" ToolTip="Le rendre dans un dossier que tu choisis" />
                                     </WrapPanel>
                                 </StackPanel>
-                                <TextBlock DockPanel.Dock="Top" Text="{Binding Fichier.Nom, FallbackValue=Versions}" Style="{StaticResource TitreCarte}" TextTrimming="CharacterEllipsis" Margin="0,0,0,8" />
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="&#xE8B7;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="Montrer cette version sur le disque de sauvegarde"
+                                            AutomationProperties.Name="Montrer cette version sur le disque de sauvegarde" />
+                                    <TextBlock Text="{Binding Fichier.Nom, FallbackValue=Versions}" Style="{StaticResource TitreCarte}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0" />
+                                </DockPanel>
                                 <ListBox ItemsSource="{Binding Versions}" SelectedItem="{Binding Version}" Style="{StaticResource Liste}" AutomationProperties.Name="Versions de ce fichier">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>

@@ -44,6 +44,9 @@ Une fois par mois, Hygie relit une part des copies : un disque peut s'abîmer sa
 </td>
 <td width="58%"><img src="docs/images/vue-retrouver.webp" alt="Page Sauvegarde, onglet Retrouver : cinq fichiers et leurs versions"></td>
 </tr>
+</table>
+
+<table>
 <tr>
 <td width="58%"><img src="docs/images/vue-plantages.webp" alt="Page Supervision, onglet Plantages : services qui échouent et programmes qui plantent, avec la cause probable"></td>
 <td width="42%" valign="middle">
@@ -52,6 +55,9 @@ Près de cinquante veilleurs notent ce qui change. Quand un logiciel se met à p
 Elle montre aussi ce qui échoue en silence à chaque démarrage.
 </td>
 </tr>
+</table>
+
+<table>
 <tr>
 <td width="42%" valign="middle">
 <h3>Laisser les mises à jour se faire</h3>
@@ -60,6 +66,9 @@ Ce qui corrige une faille connue passe en tête.
 </td>
 <td width="58%"><img src="docs/images/vue-mises-a-jour.webp" alt="Page Mises à jour : quatre logiciels, dont deux corrigent des failles connues"></td>
 </tr>
+</table>
+
+<table>
 <tr>
 <td width="58%"><img src="docs/images/vue-disque.webp" alt="Page Espace disque : carte des dossiers selon leur taille"></td>
 <td width="42%" valign="middle">

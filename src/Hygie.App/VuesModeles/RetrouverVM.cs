@@ -108,7 +108,7 @@ public sealed class RetrouverVM : ObservableObject
     public string Explication => Fichier?.Fichier switch
     {
         null => "",
-        { Cible: null } => "Son dossier n'est plus dans la liste des dossiers copiés : choisis où le poser avec « Rendre ailleurs… ».",
+        { Cible: null } => "Son dossier n'est plus dans la liste des dossiers copiés : choisis où le poser avec « Ailleurs… ».",
         { SurLePc: true } f => $"Il est encore dans {Path.GetDirectoryName(f.Cible)} : la version choisie se posera à côté, sa date dans son nom. Rien n'est écrasé.",
         { } f => $"Il reviendra dans {Path.GetDirectoryName(f.Cible)}.",
     };
