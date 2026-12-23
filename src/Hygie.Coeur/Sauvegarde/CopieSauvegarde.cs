@@ -264,7 +264,8 @@ public static class CopieSauvegarde
             return new(0, 0, 0, 0, 0, plan.Ecartes, "aucun fichier n'a pu être lu.");
         using var tenus = new DossiersTenus();
         tenus.Tenir(racine);
-        long libre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(racine))!).AvailableFreeSpace;
+        // Un partage qui ne dit pas sa place reçoit quand même : plein, il refusera les fichiers un à un.
+        long libre = Volumes.Libre(racine) ?? long.MaxValue;
         if (plan.ACopier + Marge > libre)
             return new(0, 0, 0, 0, 0, plan.Ecartes, $"il faudrait {FormatTaille.Texte(plan.ACopier)}, et le disque n'a que {FormatTaille.Texte(libre)} de libres.");
         var versions = Path.Combine(racine, DossierVersions, maintenant.ToString(FormatPassage, CultureInfo.InvariantCulture));
@@ -397,15 +398,20 @@ public static class CopieSauvegarde
         if (!reglage.Active)
             return [new("Sauvegarde", "En pause.", Optimisation.Niveau.Information, Page)];
         if (reglage.Derniere is not { } d)
-            return [new("Sauvegarde", $"Pas encore faite : branche {reglage.Description}.", Optimisation.Niveau.Information, Page)];
+            return [new("Sauvegarde", $"Pas encore faite. {reglage.ARetablir}.", Optimisation.Niveau.Information, Page)];
         var age = maintenant - d;
         var quand = d.Date == maintenant.Date ? $"aujourd'hui à {d:HH:mm}" : $"le {d:dd/MM à HH:mm}";
-        return age > TimeSpan.FromDays(14) ? [new("Sauvegarde", $"Dernière {quand}, il y a {age.Days} jours. Branche {reglage.Description}.", Optimisation.Niveau.Alerte, Page)]
-            : age > TimeSpan.FromHours(reglage.Heures * 2 + 12) ? [new("Sauvegarde", $"Dernière {quand}. Branche {reglage.Description}.", Optimisation.Niveau.Information, Page)]
+        return age > TimeSpan.FromDays(14) ? [new("Sauvegarde", $"Dernière {quand}, il y a {age.Days} jours. {reglage.ARetablir}.", Optimisation.Niveau.Alerte, Page)]
+            : age > TimeSpan.FromHours(reglage.Heures * 2 + 12) ? [new("Sauvegarde", $"Dernière {quand}. {reglage.ARetablir}.", Optimisation.Niveau.Information, Page)]
             : reglage.ControleMauvais ? [new("Sauvegarde", $"Dernière {quand}, mais le contrôle a trouvé des copies douteuses : la page dit lesquelles.", Optimisation.Niveau.Alerte, Page)]
             : reglage.Incomplete ? [new("Sauvegarde", $"Dernière {quand}, incomplète : la page dit ce qui manque.", Optimisation.Niveau.Information, Page)]
+            : reglage.EssaiDu(maintenant) ? [new("Sauvegarde", $"Dernière {quand}. Aucun essai de restauration depuis un an : cinq minutes suffisent.", Optimisation.Niveau.Information, Page)]
             : [new("Sauvegarde", $"Dernière {quand}.", Optimisation.Niveau.Bon, Page)];
     }
+
+    /// <summary>Le second endroit n'alarme jamais : la première copie est là.</summary>
+    public static IReadOnlyList<PointVerifie> PointSecond(ReglageSauvegarde? reglage, DateTime maintenant) => Point(reglage, maintenant)
+        .Select(p => p with { Sujet = "Seconde sauvegarde", Niveau = p.Niveau == Optimisation.Niveau.Alerte ? Optimisation.Niveau.Information : p.Niveau }).ToList();
 
     public const string Page = "Sauvegarde";
 }

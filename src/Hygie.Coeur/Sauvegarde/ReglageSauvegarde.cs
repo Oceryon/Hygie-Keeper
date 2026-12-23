@@ -42,12 +42,29 @@ public sealed class ReglageSauvegarde
     /// <summary>Faux tant que la sauvegarde est en pause.</summary>
     public bool Active { get; set; } = true;
 
+    /// <summary>Dernier essai de restauration mené jusqu'au bout.</summary>
+    public DateTime? DernierEssai { get; set; }
+
+    /// <summary>Un dossier du réseau, et non un disque de ce PC.</summary>
+    public bool EstReseau => Volumes.EstReseau(Volume);
+
+    /// <summary>Pourquoi on ne peut pas y copier maintenant.</summary>
+    public string Absence => EstReseau ? $"{Description} ne répond pas."
+        : Volumes.EstVerrouille(Volume) ? $"{Description} est branché, mais verrouillé : ouvre-le dans l'Explorateur et donne son mot de passe."
+        : $"{Description} n'est pas branché.";
+
+    /// <summary>Ce qu'il faut faire pour que la copie reprenne.</summary>
+    public string ARetablir => EstReseau ? $"Vérifie que {Description} répond" : $"Branche {Description}";
+
     public bool EstChoisie => Volume.Length > 0 && Dossiers.Count > 0;
 
     public bool EstDue(DateTime maintenant) => Active && EstChoisie && (Derniere is not { } d || maintenant - d >= TimeSpan.FromHours(Heures));
 
     /// <summary>Un contrôle par mois suffit : relire use un disque dur et prend quelques minutes.</summary>
     public bool ControleDu(DateTime maintenant) => Derniere is not null && (DernierControle is not { } d || maintenant - d >= TimeSpan.FromDays(30));
+
+    /// <summary>Un an sans avoir rendu un seul fichier pour voir : le moment d'essayer, avant d'en avoir besoin.</summary>
+    public bool EssaiDu(DateTime maintenant) => Derniere is not null && (DernierEssai ?? Choisie) is { } d && maintenant - d >= TimeSpan.FromDays(365);
 
     /// <summary>Dossier de la sauvegarde sur ce lecteur : un par PC, pour qu'un même disque serve à plusieurs.</summary>
     public static string Racine(string lecteur) => Path.Combine(lecteur, "Hygie-Sauvegarde", Environment.MachineName);

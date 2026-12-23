@@ -182,7 +182,7 @@ public sealed class RetrouverSauvegardeTests : IDisposable
     [Fact]
     public void Sauvegarde_reglee_mais_jamais_faite_se_rappelle_aussi()
     {
-        var absent = new IssueSauvegarde(null, "le disque E: n'est pas branché.");
+        var absent = new IssueSauvegarde(null, "le disque E: n'est pas branché.", Absent: true);
         var r = new ReglageSauvegarde { Dossiers = [Pc], Volume = "v", Choisie = Lundi.AddDays(-3) };
         Assert.Null(PassageSauvegarde.Annonce(r, absent, Lundi));
         r.Choisie = Lundi.AddDays(-8);

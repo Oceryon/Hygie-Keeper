@@ -58,6 +58,24 @@ internal static class Demonstration
 
     public static List<string> DossiersPersonnels() => [@"C:\Users\moi\Documents", @"C:\Users\moi\Pictures", @"C:\Users\moi\Videos", @"C:\Users\moi\Desktop"];
 
+    public static Hygie.Coeur.Sauvegarde.SauvegardeTrouvee AncienPc() => new("PC-SALON", null, new()
+    {
+        Machine = "PC-SALON", Date = DateTime.Today.AddHours(8), Reglages = [.. CatalogueReglages.Tous.Select(r => r.Id)], Hygie = [],
+        Logiciels =
+        [
+            new("7-Zip", "7zip.7zip", "26.06", "winget"), new("Audacity", "Audacity.Audacity", "3.8", "winget"), new("Firefox", "Mozilla.Firefox.fr", "152.0", "winget"),
+            new("GIMP", "GIMP.GIMP.3", "3.2", "winget"), new("LibreOffice", "TheDocumentFoundation.LibreOffice", "26.8", "winget"), new("Notepad++", "Notepad++.Notepad++", "8.9", "winget"),
+            new("Spotify", "9NCBCSZSJRSB", "1.3", "msstore"), new("Thunderbird", "Mozilla.Thunderbird.fr", "152.0", "winget"), new("VLC", "VideoLAN.VLC", "3.0.23", "winget"),
+            new("Visual C++ 2015-2026 (x64)", "Microsoft.VCRedist.2015+.x64", "14.50", "winget"), new("Atelier Vidéo", "", "4.2", ""), new("Pilote de l'imprimante", "", "2.1", ""),
+        ],
+    });
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.LogicielCarnet> DejaInstalles() =>
+        [new("7-Zip", "7zip.7zip", "26.06", "winget"), new("Firefox", "Mozilla.Firefox.fr", "152.0", "winget")];
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.DossierARendre> DossiersDeLAncienPc() =>
+        [.. DossiersPersonnels().Select(d => new Hygie.Coeur.Sauvegarde.DossierARendre($@"E:\Hygie-Sauvegarde\PC-SALON\{Path.GetFileName(d)}", d))];
+
     public static Hygie.Coeur.Sauvegarde.TrouvailleSauvegarde Retrouves()
     {
         var jour = DateTime.Today;

@@ -53,7 +53,8 @@ public static class VerificationGenerale
         Simple("Failles connues", "Sécurité", _ => Failles(new BaseFailles(), Preferences.Lire())),
         Simple("Lancements", "Sécurité › À reconnaître", _ => ARecognaitre.Examiner() is var vu ? [Lancements(vu.Inconnus, Preferences.Lire(), vu.NonLus)] : []),
         Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()), LanceursDisparus.Lister(avecDemarrage: false).Count)]),
-        Simple("Sauvegarde", Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page, _ => Hygie.Coeur.Sauvegarde.CopieSauvegarde.Point(Preferences.Lire().Sauvegarde, DateTime.Now)),
+        Simple("Sauvegarde", Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page, _ => Preferences.Lire() is var p
+            ? [.. Hygie.Coeur.Sauvegarde.CopieSauvegarde.Point(p.Sauvegarde, DateTime.Now), .. Hygie.Coeur.Sauvegarde.CopieSauvegarde.PointSecond(p.SecondeSauvegarde, DateTime.Now)] : []),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
     ];
 

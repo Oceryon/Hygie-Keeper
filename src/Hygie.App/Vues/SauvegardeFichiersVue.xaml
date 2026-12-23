@@ -3,6 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Hygie.App"
              x:Name="Racine">
+    <UserControl.Resources>
+        <app:NomDeFichier x:Key="NomDeFichier" />
+        <DataTemplate x:Key="CaseARemettre">
+            <CheckBox IsChecked="{Binding EstCoche}" IsEnabled="{Binding Possible}" Margin="0,3" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Nom}" AutomationProperties.HelpText="{Binding Detail}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Nom, Mode=OneWay}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                </StackPanel>
+            </CheckBox>
+        </DataTemplate>
+    </UserControl.Resources>
     <DockPanel Margin="32,26,32,20">
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Sauvegarde" Style="{StaticResource TitrePage}" />
@@ -32,6 +43,8 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+                    <TextBlock Text="{Binding EtatSecond}" Style="{StaticResource Discret}" Margin="0,4,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding EtatSecond, Converter={StaticResource SiTexte}}" />
                     <StackPanel Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" Margin="0,12,0,0">
                         <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="Avancement de la sauvegarde" />
                         <TextBlock Text="{Binding Avancement}" Style="{StaticResource Petit}" Margin="0,5,0,0" />
@@ -58,8 +71,10 @@
             <!-- Où -->
             <TextBlock Text="Où copier" Style="{StaticResource TitreSection}" />
             <DockPanel Margin="0,0,0,6">
-                <Button DockPanel.Dock="Right" Content="Actualiser" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" Margin="10,0,0,0"
+                <Button DockPanel.Dock="Right" Content="Actualiser" Style="{StaticResource BoutonBase}" Command="{Binding ActualiserCommande}" Margin="8,0,0,0"
                         ToolTip="Relire les disques branchés" />
+                <Button DockPanel.Dock="Right" Content="Réseau…" Style="{StaticResource BoutonBase}" Command="{Binding ReseauCommande}" Margin="10,0,0,0"
+                        ToolTip="Choisir un dossier partagé d'un autre PC ou d'un disque réseau" AutomationProperties.Name="Choisir un dossier du réseau" />
                 <ComboBox ItemsSource="{Binding Lecteurs}" SelectedItem="{Binding Lecteur}" DisplayMemberPath="Texte" MaxWidth="620" HorizontalAlignment="Left" MinWidth="380"
                           AutomationProperties.Name="Disque de sauvegarde" />
             </DockPanel>
@@ -67,6 +82,16 @@
                        Visibility="{Binding Conseil, Converter={StaticResource SiTexte}}" />
             <TextBlock Text="{Binding Avertissement}" TextWrapping="Wrap" Style="{StaticResource Discret}" Margin="0,0,0,4"
                        Visibility="{Binding Avertissement, Converter={StaticResource SiTexte}}" />
+            <DockPanel Visibility="{Binding Chiffrement, Converter={StaticResource SiTexte}}" Margin="0,0,0,4">
+                <Button DockPanel.Dock="Right" Content="Chiffrer avec Windows…" Style="{StaticResource BoutonPetit}" Command="{Binding ChiffrerCommande}" Margin="10,0,0,0" VerticalAlignment="Top"
+                        Visibility="{Binding AChiffrer, Converter={StaticResource SiVrai}}" ToolTip="Ouvre la page BitLocker de Windows : c'est là que tu choisis le mot de passe du disque" />
+                <TextBlock Text="{Binding Chiffrement}" TextWrapping="Wrap" Style="{StaticResource Discret}" />
+            </DockPanel>
+            <DockPanel Margin="0,8,0,6">
+                <TextBlock Text="Et aussi vers" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Texte}" />
+                <ComboBox ItemsSource="{Binding Seconds}" SelectedItem="{Binding Second}" DisplayMemberPath="Texte" MaxWidth="520" HorizontalAlignment="Left" MinWidth="290"
+                          AutomationProperties.Name="Second endroit" ToolTip="Une copie de plus, ailleurs : un vol, un incendie ou un rançongiciel emporte souvent le PC et le disque branché dessus" />
+            </DockPanel>
             <TextBlock Text="{Binding Refus}" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" Margin="0,0,0,4"
                        Visibility="{Binding Refus, Converter={StaticResource SiTexte}}" />
 
@@ -163,6 +188,95 @@
                                 </ListBox>
                             </DockPanel>
                         </Border>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Essayer">
+                <ScrollViewer DataContext="{Binding Essai}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,6"
+                                   Text="Une sauvegarde vaut ce qu'elle sait rendre. Hygie prend cinq fichiers au hasard sur le disque de sauvegarde, les pose dans un dossier à part, et c'est toi qui les ouvres. Rien d'autre n'est touché." />
+                        <TextBlock Text="{Binding Quand}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,0,0,14" />
+                        <Button Content="Commencer l'essai" Style="{StaticResource BoutonPrincipal}" Command="{Binding CommencerCommande}" HorizontalAlignment="Left" Margin="0,0,0,14" />
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,14" Visibility="{Binding ARendu, Converter={StaticResource SiVrai}}">
+                            <StackPanel>
+                                <TextBlock Text="Ces fichiers viennent de la sauvegarde" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{Binding Rendu.Dossier}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                                <ItemsControl ItemsSource="{Binding Rendu.Fichiers}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Converter={StaticResource NomDeFichier}}" Margin="0,2" Foreground="{DynamicResource Texte}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="Ouvre-les un par un : la photo s'affiche, le document se lit ?" Style="{StaticResource Corps}" TextWrapping="Wrap" Margin="0,10,0,10" />
+                                <WrapPanel>
+                                    <Button Content="Ouvrir le dossier" Style="{StaticResource BoutonPrincipal}" Command="{Binding OuvrirCommande}" Margin="0,0,10,6" />
+                                    <Button Content="Tout s'ouvre" Style="{StaticResource BoutonBase}" Command="{Binding ToutVaBienCommande}" Margin="0,0,10,6" ToolTip="Note la date de l'essai et met ces copies à la Corbeille" />
+                                    <Button Content="L'un d'eux ne s'ouvre pas" Style="{StaticResource BoutonBase}" Command="{Binding ProblemeCommande}" Margin="0,0,0,6" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="PC neuf">
+                <DockPanel DataContext="{Binding PcNeuf}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Enregistrer le carnet de ce PC…" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding EcrireCommande}"
+                                ToolTip="Un seul fichier, à ouvrir ici sur l'autre PC. La sauvegarde en garde déjà un, tenu à jour chaque jour" />
+                        <Button DockPanel.Dock="Right" Content="Ouvrir un carnet…" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OuvrirCommande}" />
+                        <Button DockPanel.Dock="Right" Content="Chercher" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ChercherCommande}" ToolTip="Relire les disques branchés" />
+                        <ComboBox ItemsSource="{Binding Sauvegardes}" SelectedItem="{Binding Choisie}" AutomationProperties.Name="Sauvegarde à reprendre" app:Habillage.Invite="Aucune sauvegarde trouvée" />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" TextWrapping="Wrap" Margin="2,0,0,8" FontWeight="SemiBold" Foreground="{DynamicResource Texte}"
+                               Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+                    <DockPanel DockPanel.Dock="Top" Margin="2,0,0,8" Visibility="{Binding Avancement, Converter={StaticResource SiTexte}}">
+                        <Button DockPanel.Dock="Right" Content="Arrêter" Style="{StaticResource BoutonPetit}" Margin="10,0,0,0" Command="{Binding ArreterCommande}" ToolTip="Finit ce qui est commencé, et s'arrête là" />
+                        <TextBlock Text="{Binding Avancement}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                    </DockPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Cadre}" Padding="14,12">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="Logiciels" Style="{StaticResource TitreCarte}" />
+                                <Button DockPanel.Dock="Bottom" Content="Installer ceux qui sont cochés" Style="{StaticResource BoutonPrincipal}" Command="{Binding InstallerCommande}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                                <TextBlock DockPanel.Dock="Bottom" Text="{Binding SansWinget}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,8,0,0" MaxHeight="90"
+                                           TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Visibility="{Binding SansWinget, Converter={StaticResource SiTexte}}" />
+                                <ListBox ItemsSource="{Binding Logiciels}" Style="{StaticResource Liste}" ItemContainerStyle="{StaticResource LigneNue}" ItemTemplate="{StaticResource CaseARemettre}"
+                                         app:Habillage.Invite="Aucun logiciel noté." AutomationProperties.Name="Logiciels à remettre" />
+                            </DockPanel>
+                        </Border>
+                        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Style="{StaticResource Cadre}" Padding="14,12" Margin="0,0,0,12" Visibility="{Binding ADesDossiers, Converter={StaticResource SiVrai}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Fichiers" Style="{StaticResource TitreCarte}" />
+                                        <ItemsControl ItemsSource="{Binding Dossiers}" ItemTemplate="{StaticResource CaseARemettre}" Focusable="False" />
+                                        <Button Content="Rendre les fichiers…" Style="{StaticResource BoutonPrincipal}" Command="{Binding RendreCommande}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                                ToolTip="Dans leur dernière version. Un fichier déjà là n'est jamais remplacé" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Cadre}" Padding="14,12" Margin="0,0,0,12" Visibility="{Binding ADesReglages, Converter={StaticResource SiVrai}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Réglages de Windows" Style="{StaticResource TitreCarte}" />
+                                        <ItemsControl ItemsSource="{Binding Reglages}" ItemTemplate="{StaticResource CaseARemettre}" Focusable="False" />
+                                        <Button Content="Remettre ces réglages" Style="{StaticResource BoutonBase}" Command="{Binding ReglerCommande}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Cadre}" Padding="14,12" Visibility="{Binding AHygie, Converter={StaticResource SiVrai}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Réglages d'Hygie" Style="{StaticResource TitreCarte}" />
+                                        <TextBlock Text="Thème, cases du nettoyage, logiciels suivis ou laissés, veilleurs, dossiers exclus." Style="{StaticResource Discret}" TextWrapping="Wrap" />
+                                        <Button Content="Les reprendre ici…" Style="{StaticResource BoutonBase}" Command="{Binding ReprendreHygieCommande}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
                 </DockPanel>
             </TabItem>

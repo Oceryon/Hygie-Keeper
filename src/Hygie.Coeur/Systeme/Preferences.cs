@@ -111,6 +111,17 @@ public sealed class Preferences
     /// <summary>Nulle tant que la page Sauvegarde n'a rien choisi.</summary>
     public Sauvegarde.ReglageSauvegarde? Sauvegarde { get; set; }
 
+    /// <summary>Le second endroit où vont les mêmes dossiers ; nul si un seul suffit.</summary>
+    public Sauvegarde.ReglageSauvegarde? SecondeSauvegarde { get; set; }
+
+    /// <summary>Les sauvegardes réglées, la première d'abord.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IEnumerable<Sauvegarde.ReglageSauvegarde> Sauvegardes => new[] { Sauvegarde, SecondeSauvegarde }.OfType<Sauvegarde.ReglageSauvegarde>();
+
+    internal static System.Text.Json.Nodes.JsonObject EnJson(Preferences p) => JsonSerializer.SerializeToNode(p, Options)!.AsObject();
+
+    internal static Preferences DepuisJson(System.Text.Json.Nodes.JsonObject json) => json.Deserialize<Preferences>(Options) ?? new();
+
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
     // Une seule lecture ou écriture à la fois : la fenêtre, la supervision et un passage planifié (autre

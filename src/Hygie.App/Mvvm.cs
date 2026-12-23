@@ -103,6 +103,13 @@ public sealed class VisibiliteBooleenne : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>Le nom seul d'un chemin complet.</summary>
+public sealed class NomDeFichier : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => System.IO.Path.GetFileName(value as string ?? "");
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Texte vide ou nul → Collapsed.</summary>
 public sealed class VisibiliteTexte : IValueConverter
 {
