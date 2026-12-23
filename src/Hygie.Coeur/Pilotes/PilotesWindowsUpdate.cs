@@ -1,5 +1,6 @@
 using System.Management;
 using System.Runtime.InteropServices;
+using Hygie.Coeur.Systeme;
 using Microsoft.CSharp.RuntimeBinder;
 
 namespace Hygie.Coeur.Pilotes;
@@ -77,7 +78,7 @@ public static class PilotesWindowsUpdate
                 redemarrer |= (bool)bilan.RebootRequired;
                 resultats.Add(new ResultatPilote(id, titre, code == Reussi, code == Reussi ? "installé" : $"installation échouée (code {code}, 0x{(int)bilan.HResult:X8})"));
             }
-            catch (COMException e)
+            catch (Exception e) when (ErreurWindows.Est(e))
             {
                 resultats.Add(new ResultatPilote(id, titre, false, $"{e.Message.Trim()} (0x{e.HResult:X8})"));
             }
@@ -99,13 +100,13 @@ public static class PilotesWindowsUpdate
     private static string Texte(Func<object?> lire)
     {
         try { return lire() as string ?? ""; }
-        catch (Exception e) when (e is COMException or RuntimeBinderException) { return ""; }
+        catch (Exception e) when (ErreurWindows.Est(e)) { return ""; }
     }
 
     private static DateTime? Date(Func<object?> lire)
     {
         try { return lire() is DateTime d ? d : null; }
-        catch (Exception e) when (e is COMException or RuntimeBinderException) { return null; }
+        catch (Exception e) when (ErreurWindows.Est(e)) { return null; }
     }
 }
 

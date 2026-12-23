@@ -93,8 +93,7 @@ public static class Examen
         var trouvees = await Task.WhenAll(examens.Select(x => Task.Run(() =>
         {
             try { return Suivi.Mesurer("examen", x.Sujet, () => x.Examiner().ToList(), l => $"{l.Count} suggestion(s)", 15); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException or ManagementException
-                or COMException or InvalidOperationException or System.ComponentModel.Win32Exception or EventLogException)
+            catch (Exception e) when (ErreurWindows.Est(e) || e is EventLogException or System.Xml.XmlException)
             {
                 lock (notes)
                     notes.Add($"{x.Sujet} : non examiné. {e.Message.Trim()}");
@@ -121,7 +120,7 @@ public static class Examen
                     reglees.Add(id);
             }
             // Dans le doute, la suggestion reste.
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException or COMException or InvalidOperationException) { }
+            catch (Exception e) when (ErreurWindows.Est(e)) { }
         }
         Revoir("redemarrage", () => Redemarrage(TimeSpan.FromMilliseconds(Environment.TickCount64), RedemarrageAttendu()));
         Revoir("automatisme", () => Automatisme(NettoyagePlanifie.Lire() is not null, AssistantDeStockageActif(Registry.CurrentUser)));
@@ -315,7 +314,7 @@ public static class Examen
             // CreateShortcut lit un raccourci existant ; rien n'est écrit sans Save.
             string? cible = null;
             try { cible = (string?)shell.CreateShortcut(f.FullName).TargetPath; }
-            catch (COMException) { }
+            catch (Exception e) when (ErreurWindows.Est(e)) { }
             if (!string.IsNullOrWhiteSpace(cible))
                 liste.Add((f, cible));
         }

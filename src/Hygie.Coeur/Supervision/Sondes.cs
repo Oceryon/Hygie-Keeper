@@ -226,6 +226,9 @@ public sealed class SondeJournal(Contexte contexte, string journal, string filtr
 
     private DateTime? _depuis;
 
+    /// <summary>Numéro du dernier événement passé en revue, retenu ou non ; nul tant que cette session n'a rien lu.</summary>
+    private long? _numero;
+
     public override IEnumerable<Vu> Observer(DateTime maintenant)
     {
         _depuis ??= contexte.Charger<Repere>()?.Utc;
@@ -235,18 +238,32 @@ public sealed class SondeJournal(Contexte contexte, string journal, string filtr
             contexte.Garder(new Repere(_depuis.Value));
             return [];
         }
-        var requete = $"*[System[({filtre}) and TimeCreated[@SystemTime > '{depuis.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'", CultureInfo.InvariantCulture)}']]]";
+        // Pour chercher par date, Windows relit le journal entier : jusqu'à dix secondes, chaque minute, pour un journal de
+        // sécurité bien rempli. Une fois un premier passage fait, on repart du numéro où il s'est arrêté.
+        var fin = DernierNumero();
+        if (_numero is not null && fin == _numero)
+            return [];
+        // Un journal effacé recommence plus bas : la date reprend alors la main.
+        long? reprise = fin >= _numero ? _numero : null;
+        using var lecteur = reprise is { } numero
+            ? new EventLogReader(new EventLogQuery(journal, PathType.LogName, $"*[System[{filtre}]]"), Apres(numero))
+            : new EventLogReader(new EventLogQuery(journal, PathType.LogName,
+                $"*[System[({filtre}) and TimeCreated[@SystemTime > '{depuis.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'", CultureInfo.InvariantCulture)}']]]"));
         var vus = new List<Vu>();
         var dernier = depuis;
-        using var lecteur = new EventLogReader(new EventLogQuery(journal, PathType.LogName, requete));
-        for (int i = 0; i < Maximum && lecteur.ReadEvent() is { } e; i++)
+        long? lu = null;
+        int lus = 0;
+        for (; lus < Maximum && lecteur.ReadEvent() is { } e; lus++)
             using (e)
             {
+                lu = e.RecordId ?? lu;
                 if (e.TimeCreated?.ToUniversalTime() is { } quand && quand > dernier)
                     dernier = quand;
                 if (decrire(e) is { } vu)
                     vus.Add(vu with { Date = e.TimeCreated });
             }
+        // Arrivé au maximum, la suite attend le prochain passage ; sinon, tout a été passé en revue jusqu'à la fin.
+        _numero = lus == Maximum || lu > fin ? lu : fin;
         if (dernier != depuis)
         {
             _depuis = dernier;
@@ -254,6 +271,18 @@ public sealed class SondeJournal(Contexte contexte, string journal, string filtr
         }
         return vus;
     }
+
+    /// <summary>Le numéro le plus récent du journal ; nul s'il est vide.</summary>
+    private long? DernierNumero()
+    {
+        using var lecteur = new EventLogReader(new EventLogQuery(journal, PathType.LogName, "*") { ReverseDirection = true });
+        using var e = lecteur.ReadEvent();
+        return e?.RecordId;
+    }
+
+    /// <summary>Écrit à la main : celui d'un événement lu à rebours fait repartir en arrière.</summary>
+    private EventBookmark Apres(long numero) =>
+        new($"<BookmarkList><Bookmark Channel='{journal}' RecordId='{numero.ToString(CultureInfo.InvariantCulture)}' IsCurrent='true'/></BookmarkList>");
 
     /// <summary>Filtre XPath : des fournisseurs et leurs numéros d'événement.</summary>
     internal static string Filtre(params (string Fournisseur, int[] Numeros)[] sources) => string.Join(" or ", sources.Select(s =>

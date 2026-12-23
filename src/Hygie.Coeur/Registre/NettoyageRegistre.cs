@@ -259,20 +259,34 @@ public sealed class NettoyageRegistre(SourcesRegistre sources)
     private bool TypeExiste(string type)
     {
         foreach (var racine in new[] { sources.Utilisateur, sources.Machine })
-            using (var cle = racine.OpenSubKey($@"{Classes}\{type}"))
+            try
+            {
+                using var cle = racine.OpenSubKey($@"{Classes}\{type}");
                 if (cle is not null)
                     return true;
+            }
+            // Une clé fermée à ce compte est là quand même.
+            catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return true; }
         return false;
     }
 
     /// <summary>Exécutables des commandes shell\verbe\command. Une commande illisible rend un nom vide, jamais « absent ».</summary>
     private static IEnumerable<string> Commandes(RegistryKey application)
     {
-        using var shell = application.OpenSubKey("shell");
+        using var shell = Ouvrir(application, "shell");
         foreach (var verbe in shell?.GetSubKeyNames() ?? [])
-            using (var commande = shell!.OpenSubKey(verbe + @"\command"))
-                if (commande is not null)
-                    yield return commande.GetValue("") is string texte ? Guillemets(LigneCommande.Executable(texte) ?? "") : "";
+            if (Commande(shell!, verbe) is { } commande)
+                yield return commande;
+    }
+
+    private static string? Commande(RegistryKey shell, string verbe)
+    {
+        try
+        {
+            using var commande = shell.OpenSubKey(verbe + @"\command");
+            return commande is null ? null : commande.GetValue("") is string texte ? Guillemets(LigneCommande.Executable(texte) ?? "") : "";
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return ""; }
     }
 
     private static string Guillemets(string chemin) => Environment.ExpandEnvironmentVariables(chemin).Trim().Trim('"');

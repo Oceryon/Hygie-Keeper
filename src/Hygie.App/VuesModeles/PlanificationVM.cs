@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using Hygie.Coeur.Nettoyage;
@@ -97,7 +96,7 @@ public sealed class PlanificationVM : ObservableObject
             NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure,
                 eleve: OuvertureAdministrateur.Accordee);
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
+        catch (Exception e) when (ErreurWindows.Est(e)) { Refus(e); }
         LirePlanification();
     }
 
@@ -120,7 +119,7 @@ public sealed class PlanificationVM : ObservableObject
             if (code != 0)
                 EtatPlanification = $"Le passage a échoué (code {code}) : détail dans {App.FichierErreurs}. " + EtatPlanification;
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             EtatPlanification = $"Lancement impossible : {e.Message}";
         }
@@ -130,7 +129,7 @@ public sealed class PlanificationVM : ObservableObject
     private void Deplanifier()
     {
         try { NettoyagePlanifie.Supprimer(); }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
+        catch (Exception e) when (ErreurWindows.Est(e)) { Refus(e); }
         LirePlanification();
     }
 

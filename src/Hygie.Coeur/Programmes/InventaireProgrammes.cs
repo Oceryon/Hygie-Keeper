@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using Hygie.Coeur.Demarrage;
 
@@ -12,7 +13,7 @@ public enum PorteeInstallation
     Machine32,
 }
 
-public sealed record ProgrammeInstalle(
+public sealed partial record ProgrammeInstalle(
     string Nom,
     string? Editeur,
     string? Version,
@@ -29,13 +30,25 @@ public sealed record ProgrammeInstalle(
     /// <summary>Rang de l'icône dans ce fichier ; négatif, c'est son numéro de ressource.</summary>
     public int RangIcone { get; init; }
 
+    /// <summary>
+    /// Application web installée par Edge ou Chrome dans un profil effacé depuis, souvent celui, jetable, d'un outil qui
+    /// pilote le navigateur sans fenêtre : le navigateur est là, mais n'a plus rien à désinstaller.
+    /// </summary>
+    public bool ProfilDisparu => Profil().Match(CommandeDesinstallation) is { Success: true } m
+        && Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(Environment.ExpandEnvironmentVariables(m.Groups["dossier"].Value).TrimEnd('\\'));
+
+    [GeneratedRegex("""
+        "--user-data-dir=(?<dossier>[^"]+)"|--user-data-dir="(?<dossier>[^"]+)"|--user-data-dir=(?<dossier>[^"\s]+)
+        """, RegexOptions.IgnoreCase)]
+    private static partial Regex Profil();
+
     /// <summary>Faux quand l'entrée survit à un programme disparu (désinstallateur introuvable).</summary>
     public bool DesinstallateurPresent
     {
         get
         {
             var exe = LigneCommande.Resoudre(LigneCommande.Executable(CommandeDesinstallation));
-            return exe is null || !Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(exe);
+            return (exe is null || !Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(exe)) && !ProfilDisparu;
         }
     }
 }
@@ -76,7 +89,8 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
     public IReadOnlyList<ProgrammeInstalle> Lister() =>
         ListerTout()
             .GroupBy(p => (p.Nom.ToLowerInvariant(), p.Version))
-            .Select(g => g.First())
+            // Une entrée morte ne cache pas celle, vivante, de même nom.
+            .Select(g => g.FirstOrDefault(p => p.DesinstallateurPresent) ?? g.First())
             .OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
@@ -91,13 +105,23 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
                 continue;
             foreach (var id in cles.GetSubKeyNames())
             {
-                using var cle = cles.OpenSubKey(id);
+                using var cle = Hygie.Coeur.Securite.PointsFaibles.Ouvrir(cles, id);
                 var programme = cle is null ? null : Lire(cle, $@"{chemin}\{id}", portee);
                 if (programme is not null)
                     programmes.Add(programme);
             }
         }
         return programmes;
+    }
+
+    /// <summary>« C:/Outil » et « C:\PROGRA~1\Outil » désignent un dossier que Windows nomme autrement : comparés tels quels, ils n'en contiendraient aucun fichier.</summary>
+    internal static string? Emplacement(string? brut)
+    {
+        var dossier = brut?.Trim().Trim('"');
+        if (!string.IsNullOrEmpty(dossier) && Path.IsPathFullyQualified(dossier))
+            try { dossier = Path.GetFullPath(dossier); }
+            catch (Exception e) when (e is ArgumentException or IOException or NotSupportedException) { }
+        return dossier?.TrimEnd('\\');
     }
 
     internal static ProgrammeInstalle? Lire(RegistryKey cle, string chemin, PorteeInstallation portee)
@@ -114,7 +138,7 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
         DateTime? date = DateTime.TryParseExact(cle.GetValue("InstallDate") as string, "yyyyMMdd",
             CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
         long? taille = cle.GetValue("EstimatedSize") is int ko && ko > 0 ? ko * 1024L : null;
-        var dossier = (cle.GetValue("InstallLocation") as string)?.Trim().Trim('"').TrimEnd('\\');
+        var dossier = Emplacement(cle.GetValue("InstallLocation") as string);
 
         // « C:\Outil\outil.exe,-101 » ; un nom de dossier peut aussi contenir une virgule.
         var icone = (cle.GetValue("DisplayIcon") as string)?.Trim() ?? "";
@@ -163,7 +187,8 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
         int premier;
         if (Systeme.Privileges.EstAdministrateur() && !AuxDroitsDHygie(programme.Portee, executable))
         {
-            Systeme.Suivi.Noter("désinstallation", $"{programme.Nom} : lancée avec des droits ordinaires, {executable} peut être remplacé par n'importe quel programme");
+            Systeme.Suivi.Noter("désinstallation", $"{programme.Nom} : lancée avec des droits ordinaires, "
+                + (programme.Portee == PorteeInstallation.Utilisateur ? "sa commande est inscrite dans ton compte, où tout programme peut la changer" : $"{executable} peut être remplacé par n'importe quel programme"));
             premier = await Task.Run(() => Systeme.Lancement.OrdinaireSuivi(executable, arguments), jeton)
                 ?? throw new InvalidOperationException("Le désinstallateur n'a pas démarré : la question de Windows a été refusée, ou est restée sans réponse.");
         }

@@ -80,7 +80,7 @@ public static partial class FichePc
         }
         foreach (var ecran in Requete("SELECT CurrentHorizontalResolution, CurrentVerticalResolution, CurrentRefreshRate FROM Win32_VideoController")
             .Where(v => v["CurrentHorizontalResolution"] is not null)
-            .Select(v => $"{v["CurrentHorizontalResolution"]} × {v["CurrentVerticalResolution"]} à {v["CurrentRefreshRate"]} Hz"))
+            .Select(v => $"{v["CurrentHorizontalResolution"]} × {v["CurrentVerticalResolution"]} à {v["CurrentRefreshRate"]} Hz").Distinct())
             yield return new("Affichage", ecran);
     }
 

@@ -12,8 +12,9 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.App.VuesModeles;
 
 /// <summary>Tout ce que la page montre, lu d'un coup.</summary>
+/// <param name="NonLus">Ce que Windows n'a pas laissé lire : la page ne peut pas dire qu'il n'y a rien.</param>
 internal sealed record ExamenSecurite(EtatBase? Base, BilanFailles? Failles, IReadOnlyList<LogicielAbandonne> Abandonnes, IReadOnlyList<PointSecurite> Protections,
-    IReadOnlyList<PointFaible> Faibles, IReadOnlyList<Vu> Attaques, string Antivirus, IReadOnlyDictionary<string, bool>? Defender);
+    IReadOnlyList<PointFaible> Faibles, IReadOnlyList<Vu> Attaques, string Antivirus, IReadOnlyDictionary<string, bool>? Defender, IReadOnlyList<string>? NonLus = null);
 
 public sealed class FailleVM(Faille faille)
 {
@@ -218,6 +219,12 @@ public sealed class SecuriteVM : Section
     private string _etat = "", _erreur = "";
     private bool _ignoresOuverts, _chercheInconnus;
     private IReadOnlyList<Inconnu>? _inconnus;
+    private IReadOnlyList<string> _nonReconnus = [];
+
+    private const string LesFailles = "les failles des logiciels", LesProtections = "les protections", LesFaibles = "les points faibles", LesAttaques = "les attaques bloquées";
+
+    /// <summary>Vrai si cette partie a été lue : rien trouvé y veut alors dire quelque chose.</summary>
+    private bool Lu(string partie) => _examen is { } e && e.NonLus?.Contains(partie) != true;
 
     public override string Titre => "Sécurité";
     public override string Icone => "";
@@ -252,7 +259,7 @@ public sealed class SecuriteVM : Section
     public bool ADesAbandonnes => Abandonnes.Count > 0;
     public bool BasePresente => _examen?.Base is not null;
     public bool SansBase => _examen is not null && _examen.Base is null;
-    public bool RienDeConnu => BasePresente && Touches.Count == 0;
+    public bool RienDeConnu => BasePresente && Lu(LesFailles) && Touches.Count == 0;
     public string TexteBouton => BasePresente ? "Rafraîchir la base" : "Chercher les failles";
     public string Reconnus { get; private set; } = "";
     public string Ignores { get; private set; } = "";
@@ -274,14 +281,14 @@ public sealed class SecuriteVM : Section
     public bool ADefender => Defender.Count > 0;
     public string SansDefender { get; private set; } = "";
     public IReadOnlyList<PointSecuriteVM> Faibles { get; private set; } = [];
-    public bool SansFaible => _examen is not null && Faibles.Count == 0;
+    public bool SansFaible => Lu(LesFaibles) && Faibles.Count == 0;
     public IReadOnlyList<PointSecuriteVM> Inconnus { get; private set; } = [];
-    public bool SansInconnu => _inconnus is not null && Inconnus.Count == 0;
+    public bool SansInconnu => _inconnus is not null && _nonReconnus.Count == 0 && Inconnus.Count == 0;
     /// <summary>Les alertes se répondent une par une.</summary>
     public bool PlusieursInconnus => Inconnus.Count(i => !i.EstAlerte) > 1;
     public bool ChercheInconnus { get => _chercheInconnus; private set => Changer(ref _chercheInconnus, value); }
     public IReadOnlyList<AttaqueVM> Attaques { get; private set; } = [];
-    public bool SansAttaque => _examen is not null && Attaques.Count == 0;
+    public bool SansAttaque => Lu(LesAttaques) && Attaques.Count == 0;
     public bool ADesEcarts { get; private set; }
 
     public bool Occupe { get => _occupe; private set => Changer(ref _occupe, value); }
@@ -353,17 +360,20 @@ public sealed class SecuriteVM : Section
         {
             _examen = await Task.Run(Lire);
             _examine = DateTime.Now;
+            DireNonLu();
             Montrer();
             _ = ReconnaitreAsync();
             if (Touches.Any(t => !t.Logiciel.EstWindows))
                 _ = ChercherPaquetsAsync();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.Security.SecurityException)
+        catch (Exception e) when (ErreurWindows.Est(e) || e is InvalidDataException)
         {
             Erreur = $"Examen incomplet : {e.Message.Trim()}";
         }
         finally { _charge = Occupe = false; }
     }
+
+    private void DireNonLu() => Erreur = Lectures.Dire([.. _examen?.NonLus ?? [], .. _nonReconnus]) is { Length: > 0 } manque ? $"Examen incomplet. {manque}" : "";
 
     /// <summary>Lire des centaines de signatures prend quelques secondes : le reste de la page n'attend pas.</summary>
     private async Task ReconnaitreAsync()
@@ -373,7 +383,8 @@ public sealed class SecuriteVM : Section
         ChercheInconnus = true;
         try
         {
-            _inconnus = await Task.Run(ARecognaitre.Chercher);
+            (_inconnus, _nonReconnus) = await Task.Run(ARecognaitre.Examiner);
+            DireNonLu();
             Montrer();
         }
         finally { ChercheInconnus = false; }
@@ -384,15 +395,20 @@ public sealed class SecuriteVM : Section
     private static ExamenSecurite Lire()
     {
         var maintenant = DateTime.Now;
+        var lectures = new Lectures("sécurité");
         var source = new BaseFailles();
-        var etat = source.Etat();
+        var etat = lectures.Essayer("la base de failles", source.Etat, null);
         IReadOnlyDictionary<string, bool>? defender = null;
         if (ProtectionsWindows.DefenderVeille())
             try { defender = ReglagesDefender.Lire(); }
             catch (InvalidOperationException e) { Suivi.NoterErreur("Defender", e); }
-        var protections = ProtectionsWindows.Examiner(maintenant);
-        return new(etat, etat is null ? null : ExamenFailles.Examiner(source), FinsDeSuivi.Chercher(maintenant), protections,
-            PointsFaibles.Chercher(), AttaquesBloquees.Lire(maintenant.AddDays(-JoursAttaques)), protections.First(p => p.Nom == "Antivirus").Detail, defender);
+        // Une partie illisible ne vide plus toute la page : les autres se montrent, et ce qui manque se dit.
+        var failles = etat is null ? null : lectures.Essayer<BilanFailles?>(LesFailles, () => ExamenFailles.Examiner(source), null);
+        var abandonnes = lectures.Essayer("les logiciels sans correctifs", () => FinsDeSuivi.Chercher(maintenant), []);
+        var protections = lectures.Essayer(LesProtections, () => ProtectionsWindows.Examiner(maintenant), []);
+        var faibles = lectures.Essayer(LesFaibles, PointsFaibles.Chercher, []);
+        var attaques = lectures.Essayer(LesAttaques, () => AttaquesBloquees.Lire(maintenant.AddDays(-JoursAttaques)), []);
+        return new(etat, failles, abandonnes, protections, faibles, attaques, protections.FirstOrDefault(p => p.Nom == "Antivirus")?.Detail ?? "", defender, lectures.Manquees);
     }
 
     private async Task ChercherPaquetsAsync()
@@ -435,7 +451,7 @@ public sealed class SecuriteVM : Section
         Protections = e.Protections.OrderBy(p => p.Niveau == Niveau.Alerte ? 0 : p.Niveau == Niveau.Information ? 1 : 2)
             .Where(p => p.Niveau == Niveau.Bon || !EcartsSecurite.Contient(preferences, EcartsSecurite.Protection, p.Nom)).Select(Protection).ToList();
         int manques = Protections.Count(p => p.EstAlerte);
-        ResumeProtections = manques == 0 ? "Rien d'important ne manque." : $"{Mots.Nombre(manques, "protection manque", "protections manquent")}.";
+        ResumeProtections = !Lu(LesProtections) ? "Windows n'a pas laissé lire les protections." : manques == 0 ? "Rien d'important ne manque." : $"{Mots.Nombre(manques, "protection manque", "protections manquent")}.";
         Defender = e.Defender is not { } reglages ? [] : ReglagesDefender.Tous.Select(r => new ReglageDefenderVM(r, reglages.GetValueOrDefault(r.Id), EstAdmin)).ToList();
         SansDefender = Defender.Count > 0 ? "" : $"{e.Antivirus} Les réglages de Microsoft Defender n'auraient aucun effet : ceux de ton antivirus sont dans sa propre fenêtre.";
         Faibles = e.Faibles.Where(p => !EcartsSecurite.Contient(preferences, EcartsSecurite.Faible, p.Titre)).Select(Faible).ToList();
@@ -483,7 +499,8 @@ public sealed class SecuriteVM : Section
 
     private static Task RelancerAsync()
     {
-        Elevation.Relancer();
+        // Appelée par le bouton d'une ligne : une commande est ouverte, la sienne.
+        Elevation.Relancer(1);
         return Task.CompletedTask;
     }
 

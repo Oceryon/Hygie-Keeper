@@ -147,8 +147,12 @@ public static partial class InstallationCatalogue
         : bilan.Reussie && apres == avant ? new(false, false, $"Windows a pris la version {voulue}, mais la {apres} est encore en service. Redémarre Windows, puis relance la recherche.")
         : bilan;
 
+    /// <summary>Sans un octet pendant ce temps, le serveur ne répond plus : le délai du client ne couvre que le début de la réponse.</summary>
+    private static readonly TimeSpan Silence = TimeSpan.FromMinutes(1);
+
     private static async Task<bool> TelechargerAsync(HttpClient client, FichierCatalogue fichier, string chemin, long plafond, CancellationToken jeton)
     {
+        using var patience = CancellationTokenSource.CreateLinkedTokenSource(jeton);
         using (var reponse = await client.GetAsync(fichier.Adresse, HttpCompletionOption.ResponseHeadersRead, jeton))
         {
             reponse.EnsureSuccessStatusCode();
@@ -157,11 +161,18 @@ public static partial class InstallationCatalogue
             await using var source = await reponse.Content.ReadAsStreamAsync(jeton);
             await using var cible = new FileStream(chemin, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             var tampon = new byte[81920];
-            for (int lus; (lus = await source.ReadAsync(tampon, jeton)) > 0;)
+            for (int lus; (lus = await RecevoirAsync()) > 0;)
             {
                 await cible.WriteAsync(tampon.AsMemory(0, lus), jeton);
                 if (cible.Length > plafond)
                     return false;
+            }
+
+            async ValueTask<int> RecevoirAsync()
+            {
+                patience.CancelAfter(Silence);
+                try { return await source.ReadAsync(tampon, patience.Token); }
+                catch (OperationCanceledException) when (!jeton.IsCancellationRequested) { throw new TimeoutException("le serveur de Microsoft ne répond plus."); }
             }
         }
         await using var lu = new FileStream(chemin, FileMode.Open, FileAccess.Read, FileShare.Read);

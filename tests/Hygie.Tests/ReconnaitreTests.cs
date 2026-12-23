@@ -227,6 +227,18 @@ public sealed class ReconnaitreTests : IDisposable
         Assert.Equal(Niveau.Bon, VerificationGenerale.Lancements([un, calme], p).Niveau);
     }
 
+    [Fact]
+    public void Ce_qui_n_a_pas_ete_lu_ne_passe_pas_pour_normal()
+    {
+        var point = VerificationGenerale.Lancements([], new Preferences(), ["les services"]);
+        Assert.Equal(Niveau.Information, point.Niveau);
+        Assert.Contains("les services", point.Detail);
+        // Une alerte trouvée ailleurs passe devant.
+        Assert.Equal(Niveau.Alerte, VerificationGenerale.Lancements([new("a", "Un", "", "", Niveau.Alerte)], new Preferences(), ["les services"]).Niveau);
+        var quatre = Enumerable.Range(1, 4).Select(i => new Inconnu($"{i}", $"N{i}", "", "", Niveau.Alerte));
+        Assert.Equal("N1 ; N2 ; N3…", VerificationGenerale.Lancements(quatre, new Preferences()).Detail);
+    }
+
     // --- Ce que les mises à jour corrigent, les nouvelles protections ---
 
     [Fact]

@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using Hygie.Coeur.Programmes;
@@ -92,7 +91,7 @@ public sealed class MisesAJourPlanifieesVM : ObservableObject
     private static void Deplanifier()
     {
         try { NettoyagePlanifie.Supprimer(NettoyagePlanifie.NomMisesAJour); }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
+        catch (Exception e) when (ErreurWindows.Est(e)) { Refus(e); }
     }
 
     private static void Refus(Exception e) =>
@@ -107,7 +106,7 @@ public sealed class MisesAJourPlanifieesVM : ObservableObject
                 // Plusieurs gros installateurs à la suite dépassent l'heure ; en couper un abîmerait le logiciel.
                 limite: "PT6H", eleve: OuvertureAdministrateur.Accordee);
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException) { Refus(e); }
+        catch (Exception e) when (ErreurWindows.Est(e)) { Refus(e); }
         Lire();
     }
 }

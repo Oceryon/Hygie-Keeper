@@ -32,6 +32,7 @@ public sealed class WindowsUpdateVM : ObservableObject
 {
     private string _resume = "Lecture de l'historique de Windows Update…";
     private string _reparation = "";
+    private bool _aReinstaller;
     private string _attente = "Clique « Chercher ce qui attend » : Windows Update peut mettre une minute à répondre.";
     private bool _occupe;
     private readonly Fraicheur _lecture = new();
@@ -43,6 +44,7 @@ public sealed class WindowsUpdateVM : ObservableObject
     public ICommand ActualiserCommande { get; }
     public ICommand ChercherAttenteCommande { get; }
     public ICommand OuvrirReglagesCommande { get; } = new Commande(() => Lancement.Ouvrir("ms-settings:windowsupdate"));
+    public ICommand RecuperationCommande { get; } = new Commande(() => Lancement.Ouvrir("ms-settings:recovery"));
     public ICommand ReparerCommande { get; }
 
     public string Resume
@@ -56,6 +58,13 @@ public sealed class WindowsUpdateVM : ObservableObject
     {
         get => _reparation;
         private set => Changer(ref _reparation, value);
+    }
+
+    /// <summary>La réparation a trouvé des fichiers de Windows perdus : le bouton qui mène à la réinstallation sur place se montre.</summary>
+    public bool AReinstaller
+    {
+        get => _aReinstaller;
+        private set => Changer(ref _aReinstaller, value);
     }
 
     public string Attente
@@ -90,10 +99,15 @@ public sealed class WindowsUpdateVM : ObservableObject
         _occupe = true;
         try
         {
-            var (historique, redemarrage) = await Task.Run(() => (WindowsUpdate.Historique(), WindowsUpdate.RedemarrageAttendu(Registry.LocalMachine)));
+            var (historique, redemarrage, travaille) = await Task.Run(() => (WindowsUpdate.Historique(), WindowsUpdate.RedemarrageAttendu(Registry.LocalMachine), OutilsWindows.DismTravaille()));
             Montrer(historique, redemarrage);
+            // Lancée avant une fermeture d'Hygie, une réparation continue sans elle : le dire évite d'en relancer une.
+            if (travaille && Reparation.Length == 0)
+                Reparation = OutilsWindows.DejaEnCours;
+            else if (!travaille && Reparation == OutilsWindows.DejaEnCours)
+                Reparation = "";
         }
-        catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Resume = $"Windows Update n'a pas répondu : {e.Message.Trim()}";
         }
@@ -107,7 +121,7 @@ public sealed class WindowsUpdateVM : ObservableObject
     public void Montrer(IReadOnlyList<MiseAJourWindows> historique, bool redemarrage)
     {
         Echecs.Clear();
-        foreach (var e in WindowsUpdate.Echecs(historique))
+        foreach (var e in WindowsUpdate.Echecs(historique, Demonstration.Active ? null : WindowsUpdate.VersionDuPc(Registry.LocalMachine)))
             Echecs.Add(e);
         Historique.Clear();
         foreach (var m in historique.OrderByDescending(m => m.Date).Take(60))
@@ -127,7 +141,7 @@ public sealed class WindowsUpdateVM : ObservableObject
         {
             MontrerAttente(await Task.Run(WindowsUpdate.EnAttente));
         }
-        catch (Exception e) when (e is COMException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Attente = $"Windows Update n'a pas répondu : {e.Message.Trim()}";
         }
@@ -151,11 +165,19 @@ public sealed class WindowsUpdateVM : ObservableObject
     {
         bool admin = Privileges.EstAdministrateur();
         if (MessageBox.Show("Réparer les fichiers de Windows ?\n\nDISM remet d'aplomb les composants de Windows depuis Windows Update, puis le vérificateur de fichiers système répare ce qui en dépend. "
-                + "Compte de dix minutes à une demi-heure" + (admin ? "." : " ; la fenêtre attend une touche à la fin, pour lire le résultat. Windows demande les droits d'administrateur."),
+                + "Compte d'une demi-heure à plus de deux heures : Hygie attend la fin, et dit les deux résultats" + (admin ? "." : " ; la fenêtre attend une touche à la fin, pour lire le résultat. Windows demande les droits d'administrateur."),
                 "Windows Update", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK)
             return;
         if (admin)
-            await TravailLong.ExecuterAsync("Réparation des fichiers de Windows ; tu peux changer de page.", "Réparation interrompue", m => Reparation = m, OutilsWindows.ReparerWindowsAsync);
+        {
+            AReinstaller = false;
+            await TravailLong.ExecuterAsync("Réparation des fichiers de Windows ; tu peux changer de page.", "Réparation interrompue", m => Reparation = m, async avance =>
+            {
+                var bilan = await OutilsWindows.ReparerWindowsAsync(avance);
+                AReinstaller = bilan.AReinstaller;
+                return bilan.Texte;
+            });
+        }
         else if (!OutilsWindows.ReparationDeWindows())
             Reparation = "Élévation refusée : rien n'a été lancé.";
     }
@@ -402,18 +424,20 @@ public sealed class ReseauVM : ObservableObject
 
     private async Task LireAsync()
     {
-        try
-        {
-            var (ouvertures, reseaux) = await Task.Run(() => (Hygie.Coeur.Reseau.Partages.Lire(), WiFi.Lire()));
-            Montrer(ouvertures, reseaux);
-        }
-        catch (Exception e) when (e is System.Management.ManagementException or COMException or UnauthorizedAccessException)
-        {
-            ResumePartages = $"Windows n'a pas répondu : {e.Message.Trim()}";
-        }
+        // L'un peut échouer sans l'autre : chaque moitié de la page dit la sienne.
+        try { Montrer(await Task.Run(Hygie.Coeur.Reseau.Partages.Lire)); }
+        catch (Exception e) when (ErreurWindows.Est(e)) { ResumePartages = $"Windows n'a pas répondu : {e.Message.Trim()}"; }
+        try { Montrer(await Task.Run(WiFi.Lire)); }
+        catch (Exception e) when (ErreurWindows.Est(e)) { ResumeWiFi = $"Windows n'a pas répondu : {e.Message.Trim()}"; }
     }
 
     public void Montrer(OuverturesReseau ouvertures, IReadOnlyList<WiFiEnregistre> reseaux)
+    {
+        Montrer(ouvertures);
+        Montrer(reseaux);
+    }
+
+    private void Montrer(OuverturesReseau ouvertures)
     {
         Partages.Clear();
         foreach (var p in ouvertures.Partages)
@@ -423,6 +447,11 @@ public sealed class ReseauVM : ObservableObject
                 : $"{Mots.Nombre(ouvertures.Partages.Count, "partage")} : les autres appareils du réseau peuvent y accéder, selon les droits donnés. Ne plus partager ne touche pas aux fichiers.")
             + (ouvertures.Administratifs > 0 ? $" Les {Mots.Nombre(ouvertures.Administratifs, "partage administratif", "partages administratifs")} (C$, ADMIN$…) sont créés par Windows et réservés aux administrateurs : ils restent." : "")
             + (Assistance ? " L'Assistance à distance est autorisée : quelqu'un que tu invites peut prendre la main sur ce PC. Si tu ne t'en sers pas, ferme-la." : " L'Assistance à distance est fermée.");
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void Montrer(IReadOnlyList<WiFiEnregistre> reseaux)
+    {
         Reseaux.Clear();
         foreach (var w in reseaux)
             Reseaux.Add(new WiFiVM(w, OublierAsync, ALaDemandeAsync));
@@ -579,7 +608,7 @@ public sealed class ImprimantesVM : ObservableObject
         {
             Montrer(await Task.Run(Imprimantes.Lire));
         }
-        catch (Exception e) when (e is System.Management.ManagementException or COMException or UnauthorizedAccessException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             Resume = $"Windows n'a pas répondu : {e.Message.Trim()}";
         }
@@ -618,8 +647,13 @@ public sealed class ImprimantesVM : ObservableObject
                 Resume = erreur;
                 return;
             }
-            Montrer(await Task.Run(Imprimantes.Lire));
-            Resume = $"Impression débloquée : {Mots.Nombre(effaces, "document effacé", "documents effacés")} de la file. " + Resume;
+            var bilan = $"Impression débloquée : {Mots.Nombre(effaces, "document effacé", "documents effacés")} de la file.";
+            try
+            {
+                Montrer(await Task.Run(Imprimantes.Lire));
+                Resume = $"{bilan} {Resume}";
+            }
+            catch (Exception e) when (ErreurWindows.Est(e)) { Resume = $"{bilan} La liste n'a pas pu être relue : {e.Message.Trim()}"; }
         }
         finally
         {

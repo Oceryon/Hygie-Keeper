@@ -73,6 +73,7 @@ public static class Installation
             return;
         NettoyagePlanifie.Rattacher(NettoyagePlanifie.NomParDefaut, executable);
         NettoyagePlanifie.Rattacher(NettoyagePlanifie.NomMisesAJour, executable);
+        NettoyagePlanifie.Rattacher(Hygie.Coeur.Sauvegarde.PassageSauvegarde.Tache, executable);
     }
 
     /// <summary>Vrai si Hygie se lance avec Windows et n'a pas été désactivé dans le Gestionnaire des tâches.</summary>
@@ -125,6 +126,7 @@ public static class Installation
             {
                 NettoyagePlanifie.Supprimer();
                 NettoyagePlanifie.Supprimer(NettoyagePlanifie.NomMisesAJour);
+                NettoyagePlanifie.Supprimer(Hygie.Coeur.Sauvegarde.PassageSauvegarde.Tache);
                 OuvertureAdministrateur.Retirer(Environment.ProcessPath!);
             };
         retirerTaches?.Invoke();

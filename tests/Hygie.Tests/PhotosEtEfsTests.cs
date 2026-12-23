@@ -202,6 +202,31 @@ public sealed class ChiffrementEfsTests : IDisposable
         Assert.ThrowsAny<CryptographicException>(() => X509CertificateLoader.LoadPkcs12FromFile(fichier, "autre"));
     }
 
+    /// <summary>Une copie de la clé rangée dans le dossier qu'elle ouvre ne servirait à rien.</summary>
+    [Fact]
+    public void La_copie_de_la_cle_ne_va_pas_dans_le_dossier_a_chiffrer()
+    {
+        using var certificat = Certificat();
+        var d = Dossier();
+        var dedans = Path.Combine(d, "sous", "cle.pfx");
+        Assert.Throws<InvalidOperationException>(() => ChiffrementEfs.Exporter(certificat, dedans, "motdepasse", d));
+        Assert.False(File.Exists(dedans));
+        Assert.False(ChiffrementEfs.EstExporte(certificat));
+        ChiffrementEfs.Exporter(certificat, Path.Combine(_bac, "cle.pfx"), "motdepasse", d);
+        Assert.True(ChiffrementEfs.EstExporte(certificat));
+    }
+
+    [Fact]
+    public void Une_copie_de_cle_deja_dans_le_dossier_reste_lisible()
+    {
+        var d = Dossier();
+        var copie = Path.Combine(d, ChiffrementEfs.PrefixeCle + "PC.pfx");
+        File.WriteAllText(copie, "clé");
+        Factice().Chiffrer(d);
+        Assert.DoesNotContain(copie, _chiffres);
+        Assert.Contains(Path.Combine(d, "a.txt"), _chiffres);
+    }
+
     [Fact]
     public void Le_volume_du_systeme_gere_le_chiffrement() => Assert.True(ChiffrementEfs.Disponible(_bac));
 

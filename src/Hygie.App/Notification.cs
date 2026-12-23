@@ -20,7 +20,7 @@ public static class Notification
     /// <param name="page">Page à ouvrir si on clique la notification, tant que l'application tourne.</param>
     public static bool Afficher(string titre, string texte, string? page = null)
     {
-        Hygie.Coeur.Systeme.Suivi.Noter("notification", $"{titre} : {texte}");
+        Hygie.Coeur.Systeme.Suivi.Noter("notification", texte.Length == 0 ? titre : $"{titre} : {texte}");
         // Un essai automatique ne dérange pas la personne devant l'écran.
         if (Hygie.Coeur.Systeme.Produit.DonneesDEssai)
             return true;

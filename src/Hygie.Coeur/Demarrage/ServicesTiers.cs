@@ -42,7 +42,8 @@ public static class ServicesTiers
 
         foreach (var nom in cles.GetSubKeyNames())
         {
-            using var cle = cles.OpenSubKey(nom);
+            // Un antivirus ferme parfois la clé de son service : ce service-là manque, pas la liste.
+            using var cle = Hygie.Coeur.Securite.PointsFaibles.Ouvrir(cles, nom);
             if (cle is null)
                 continue;
             // 0x10 : processus propre ; 0x20 : processus partagé. Les pilotes (0x1, 0x2) sont exclus.

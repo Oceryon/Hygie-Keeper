@@ -82,7 +82,7 @@ public sealed class ClicDroitVM : ObservableObject
         int casses = Entrees.Count(e => e.Casse), masquees = Entrees.Count(e => e.Entree.Masquee);
         Resume = Entrees.Count == 0 ? "Aucun programme n'ajoute d'entrée au clic droit ; celles de Windows ne sont pas montrées."
             : $"{Mots.Nombre(Entrees.Count, "entrée ajoutée", "entrées ajoutées")} par des programmes"
-              + (casses > 0 ? $", dont {casses} au fichier disparu : elles ralentissent l'ouverture du menu, masque-les." : ".")
+              + (casses == 0 ? "." : $", dont {casses} au fichier disparu : {(casses == 1 ? "elle ralentit l'ouverture du menu, masque-la" : "elles ralentissent l'ouverture du menu, masque-les")}.")
               + (masquees > 0 ? $" {Mots.Nombre(masquees, "masquée", "masquées")} par toi." : "")
               + " Masquer ne désinstalle rien et se défait d'un clic ; l'Explorateur en tient compte à sa prochaine ouverture. Sous Windows 11, la plupart ne se voient qu'après « Afficher plus d'options ».";
     }

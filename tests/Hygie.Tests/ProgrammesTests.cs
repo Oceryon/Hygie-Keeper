@@ -5,6 +5,17 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.Tests;
 
 [Collection("Sauvegardes")]
+public sealed class EmplacementTests
+{
+    [Theory]
+    [InlineData("C:/Outils/Truc/", @"C:\Outils\Truc")]
+    [InlineData(@" ""C:\Outils\Truc\"" ", @"C:\Outils\Truc")]
+    [InlineData(@"C:\Outils\..\Truc", @"C:\Truc")]
+    [InlineData("", "")]
+    [InlineData(null, null)]
+    public void Un_dossier_ecrit_autrement_reste_le_meme(string? brut, string? attendu) => Assert.Equal(attendu, InventaireProgrammes.Emplacement(brut));
+}
+
 public sealed class ProgrammesTests : IDisposable
 {
     private readonly string _cheminCle = @"Software\Hygie.Tests\" + Guid.NewGuid().ToString("N");

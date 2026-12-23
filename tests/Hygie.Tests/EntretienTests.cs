@@ -7,6 +7,24 @@ using Microsoft.Win32;
 namespace Hygie.Tests;
 
 /// <summary>Les volets de la 1.29 : Windows Update, plantages, ce que le PC ouvre au réseau, Wi-Fi, imprimantes, batterie.</summary>
+public sealed class FileDImpressionTests : IDisposable
+{
+    private readonly string _bac = Directory.CreateTempSubdirectory("Hygie.Tests.").FullName;
+
+    public void Dispose() => Directory.Delete(_bac, recursive: true);
+
+    [Fact]
+    public void Un_document_compte_une_fois_et_un_fichier_tenu_n_arrete_pas_les_autres()
+    {
+        foreach (var nom in new[] { "00002.SPL", "00002.SHD", "00003.SPL", "00003.SHD", "00004.SPL" })
+            File.WriteAllText(Path.Combine(_bac, nom), "x");
+        using (File.Open(Path.Combine(_bac, "00003.SPL"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Assert.Equal(2, Imprimantes.Vider(_bac));
+        Assert.Equal("00003.SPL", Path.GetFileName(Assert.Single(Directory.GetFiles(_bac))));
+        Assert.Equal(0, Imprimantes.Vider(Path.Combine(_bac, "absent")));
+    }
+}
+
 public sealed class EntretienTests : IDisposable
 {
     private readonly string _chemin = $@"Software\Hygie.Tests\Entretien-{Guid.NewGuid():N}";

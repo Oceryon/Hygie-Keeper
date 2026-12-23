@@ -235,6 +235,11 @@ public partial class App : Application
             _ = AllegerAsync();
             return;
         }
+        if (!AccepterDeFermer())
+        {
+            e.Cancel = true;
+            return;
+        }
         // Pas d'arrêt pendant la fermeture elle-même : WPF refuse de refermer une fenêtre qui se ferme.
         _quitte = true;
         Dispatcher.BeginInvoke(() => Shutdown());
@@ -264,6 +269,18 @@ public partial class App : Application
         Quitter();
     }
 
+    /// <summary>Un nettoyage, une copie ou une installation en route s'arrêterait net : l'utilisateur en décide.</summary>
+    /// <param name="commandes">Celles qui sont ouvertes sans travailler, à ne pas compter.</param>
+    internal static bool AccepterDeFermer(int commandes = 0)
+    {
+        if (Produit.DonneesDEssai || !RetenueArret.EnCours && CommandeAsynchrone.Ouvertes <= commandes)
+            return true;
+        bool oui = MessageBox.Show("Hygie travaille encore. Fermer maintenant arrête ce travail là où il en est.\n\nFermer quand même ?",
+            Produit.Nom, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+        Suivi.Noter("session", $"fermeture pendant un travail : {(oui ? "acceptée" : "refusée")}");
+        return oui;
+    }
+
     public void Quitter()
     {
         if (_quitte)
@@ -277,7 +294,11 @@ public partial class App : Application
     {
         bool voulue = Preferences.Lire().IconeZone;
         if (voulue && _zone is null)
-            _zone = new ZoneNotification(Ouvrir, Quitter);
+            _zone = new ZoneNotification(Ouvrir, () =>
+            {
+                if (AccepterDeFermer())
+                    Quitter();
+            });
         else if (!voulue)
         {
             _zone?.Dispose();
@@ -331,9 +352,9 @@ public partial class App : Application
             try { Hygie.Coeur.Suggestions.RelevesEspace.Relever(DateTime.Now, CancellationToken.None); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Journaliser(ex); }
             Suivi.NoterDuree("relevé", "taille des dossiers", depart, 60);
-            var laisses = bilan.Ignores == 0 ? "" : $", {bilan.Ignores} laissés (en cours d'utilisation)";
+            var laisses = bilan.Ignores == 0 ? "" : $", {Mots.Nombre(bilan.Ignores, "laissé")} (en cours d'utilisation)";
             Notification.Afficher("Nettoyage terminé",
-                $"{FormatTaille.Texte(bilan.Octets)} libérés, {bilan.Elements} éléments supprimés{laisses}.");
+                $"{FormatTaille.Texte(bilan.Octets)} libérés, {Mots.Nombre(bilan.Elements, "élément supprimé")}{laisses}.");
             return 0;
         }
         catch (Exception ex)
@@ -356,7 +377,7 @@ public partial class App : Application
             if (Hygie.Coeur.Sauvegarde.PassageSauvegarde.Annonce(reglage, issue, maintenant) is { } texte)
             {
                 Notification.Afficher(issue.Bilan is null ? "Sauvegarde en retard" : "Sauvegarde", texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
-                if (issue.Bilan is null)
+                if (issue.Bilan is null or { Arret: not null })
                     Preferences.Modifier(p => { if (p.Sauvegarde is { } s) s.DernierRappel = maintenant; });
             }
             return issue.Bilan is { Arret: null } || issue.Bilan is null ? 0 : 1;

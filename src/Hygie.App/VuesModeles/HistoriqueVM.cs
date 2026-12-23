@@ -124,7 +124,8 @@ public sealed class HistoriqueVM : Section
 
     private async Task ChargerAsync()
     {
-        var (passages, historique) = await Task.Run(() => (LectureJournaux.Lister(), Historique.Lire()));
+        var lectures = new Lectures("historique");
+        var (passages, historique) = await Task.Run(() => (lectures.Essayer("les journaux des nettoyages", () => LectureJournaux.Lister(), []), lectures.Essayer("les totaux", Historique.Lire, [])));
         var francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
         Barres = BarreVM.Depuis(Historique.ParMois(historique, 12, DateTime.Now), d => d.ToString("MMM", francais).TrimEnd('.'), d => d.ToString("MMMM yyyy", francais));
         Total = FormatTaille.Texte(historique.Sum(h => h.Octets));
@@ -140,8 +141,8 @@ public sealed class HistoriqueVM : Section
         Lignes.Clear();
         foreach (var p in passages)
             Passages.Add(new PassageJournalVM(p));
-        Resume = passages.Count == 0
-            ? "Aucun passage enregistré. Chaque nettoyage laisse ici la liste de ce qu'il a supprimé."
+        Resume = lectures.Manquees.Count > 0 ? Lectures.Dire(lectures.Manquees)
+            : passages.Count == 0 ? "Aucun passage enregistré. Chaque nettoyage laisse ici la liste de ce qu'il a supprimé."
             : $"{Mots.Nombre(passages.Count, "passage")}. Choisis-en un pour voir son détail, ou cherche un fichier dans tous.";
         ChargerSauvegardes();
     }
@@ -155,8 +156,13 @@ public sealed class HistoriqueVM : Section
 
     private async Task DetaillerAsync(PassageJournalVM passage)
     {
-        var lignes = await Task.Run(() => LectureJournaux.Lire(passage.Journal));
-        if (Passage == passage)
+        var lectures = new Lectures("historique");
+        var lignes = await Task.Run(() => lectures.Essayer("ce journal", () => LectureJournaux.Lire(passage.Journal), []));
+        if (Passage != passage)
+            return;
+        if (lectures.Manquees.Count > 0)
+            Afficher([], Lectures.Dire(lectures.Manquees));
+        else
             Afficher(lignes, lignes.Count < 5000 ? $"{Mots.Nombre(lignes.Count, "ligne")}." : "5 000 premières lignes ; « Ouvrir le journal » donne la suite.");
     }
 
@@ -200,8 +206,7 @@ public sealed class HistoriqueVM : Section
                 ? $"Restauré : {s.Contenu}"
                 : "Élévation refusée : rien n'a été restauré.";
         }
-        catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException
-                                      or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             MessageSauvegardes = $"Restauration impossible : {e.Message}";
         }

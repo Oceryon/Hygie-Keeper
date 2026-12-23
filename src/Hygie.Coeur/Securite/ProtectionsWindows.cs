@@ -84,8 +84,18 @@ public static class ProtectionsWindows
     /// <summary>Vrai si Microsoft Defender est bien l'antivirus de ce PC : ses réglages ne servent à rien à côté d'un autre.</summary>
     public static bool DefenderVeille()
     {
-        try { return LireAntivirus().Where(a => a.Veille).ToList() is { Count: > 0 } actifs && actifs.All(a => a.EstDefender); }
+        try { return DefenderVeille(LireAntivirus(), ReglagesDefender.EstActif); }
         catch (Exception e) when (e is ManagementException or COMException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>
+    /// Dans les minutes qui suivent l'allumage, un autre antivirus est inscrit sans veiller encore, et Windows donne Defender
+    /// pour actif alors qu'il se retire. Un antivirus désinstallé laisse la même trace, pour toujours : Defender tranche.
+    /// </summary>
+    internal static bool DefenderVeille(IReadOnlyList<Antivirus> tous, Func<bool> actif)
+    {
+        var actifs = tous.Where(a => a.Veille).ToList();
+        return actifs.Count > 0 && actifs.All(a => a.EstDefender) && (tous.All(a => a.EstDefender) || actif());
     }
 
     private const string Falsifications = "Antivirus inviolable";

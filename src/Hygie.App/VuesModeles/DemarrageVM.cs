@@ -2,8 +2,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Security;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -69,7 +67,7 @@ public sealed class ElementDemarrageVM : ObservableObject
             });
             _element = element with { EstActif = actif };
         }
-        catch (Exception e) when (e is UnauthorizedAccessException or SecurityException or COMException or IOException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             MessageBox.Show($"Impossible de {(actif ? "réactiver" : "désactiver")} « {element.Nom} ».\n\n{e.Message}",
                 "Démarrage", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -103,7 +101,7 @@ public sealed class ElementDemarrageVM : ObservableObject
             });
             _parent.Retirer(this);
         }
-        catch (Exception e) when (e is UnauthorizedAccessException or SecurityException or COMException or IOException or InvalidOperationException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             MessageBox.Show($"Suppression impossible.\n\n{e.Message}", "Démarrage", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -135,7 +133,7 @@ public sealed class LanceurDisparuVM(LanceurDisparu lanceur, DemarrageVM parent)
             await Task.Run(() => LanceursDisparus.Supprimer(lanceur));
             parent.Retirer(lanceur);
         }
-        catch (Exception e) when (e is UnauthorizedAccessException or SecurityException or COMException or IOException or InvalidOperationException or Win32Exception)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             MessageBox.Show($"Suppression impossible.\n\n{e.Message}", "Démarrage", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
@@ -149,6 +147,7 @@ public sealed class DemarrageVM : Section
     private string _resume = "";
     private string _duree = "";
     private string _filtre = "";
+    private string _nonLu = "";
     private IReadOnlyList<Ralentissement> _ralentissements = [];
 
     /// <summary>Durée mesurée par Windows, en administrateur seulement.</summary>
@@ -187,7 +186,7 @@ public sealed class DemarrageVM : Section
                 + $"{bilan.Moyenne!.Value.TotalSeconds:N0} s en moyenne sur {bilan.Durees.Count}."
                 + (lents.Count == 0 ? " Aucun programme signalé comme lent par Windows." : $" Plus lents que d'habitude, selon Windows : {string.Join(", ", lents)}.");
         }
-        catch (Exception e) when (e is UnauthorizedAccessException or System.Diagnostics.Eventing.Reader.EventLogException or System.Xml.XmlException)
+        catch (Exception e) when (ErreurWindows.Est(e) || e is System.Diagnostics.Eventing.Reader.EventLogException or System.Xml.XmlException)
         {
             Duree = $"Journal de performance illisible : {e.Message}";
         }
@@ -248,12 +247,11 @@ public sealed class DemarrageVM : Section
         VueServices.Filter = o => o is ServiceVM s && RechercheTexte.Contient($"{s.NomAffiche} {s.Details}", _filtre);
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Chargement);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
-        _ = ChargerAsync();
     }
 
     private readonly Fraicheur _lecture = new();
 
-    /// <summary>Un programme a pu s'inscrire au démarrage depuis la dernière visite.</summary>
+    /// <summary>Lue à la première visite, pas à l'ouverture d'Hygie ; puis un programme a pu s'inscrire au démarrage depuis la dernière.</summary>
     public override void Activer()
     {
         if (!Chargement && _lecture.EstPerimee)
@@ -268,15 +266,22 @@ public sealed class DemarrageVM : Section
         try
         {
             await MesurerAsync();
+            // Une tâche abîmée ou un service fermé ne doit pas vider la page.
+            var lectures = new Lectures("démarrage");
+            var illisibles = new List<string>();
             var gestionnaire = Gestionnaire;
             var elements = await Task.Run(() =>
-                gestionnaire.Lister().Concat(TachesPlanifiees.Lister())
+                lectures.Essayer("les programmes du démarrage", gestionnaire.Lister, [])
+                    .Concat(lectures.Essayer("les tâches planifiées", () => TachesPlanifiees.Lister(illisibles), []))
                     .OrderBy(e => e.Nom, StringComparer.CurrentCultureIgnoreCase)
                     .ToList());
             Elements.Clear();
             foreach (var e in elements)
                 Elements.Add(new ElementDemarrageVM(e, this));
-            var (services, disparus) = await Task.Run(() => (ServicesTiers.Lister(), LanceursDisparus.Lister(avecDemarrage: false)));
+            var (services, disparus) = await Task.Run(() => (lectures.Essayer("les services", () => ServicesTiers.Lister(), []),
+                lectures.Essayer("les programmes disparus", () => LanceursDisparus.Lister(avecDemarrage: false), [])));
+            _nonLu = (illisibles.Count == 0 ? "" : $" {Mots.Nombre(illisibles.Count, "tâche planifiée que Windows n'arrive pas à relire, et qui manque", "tâches planifiées que Windows n'arrive pas à relire, et qui manquent")} ici : {string.Join(", ", illisibles.Take(5))}{(illisibles.Count > 5 ? "…" : ".")}")
+                + (Lectures.Dire(lectures.Manquees) is { Length: > 0 } manque ? $" {manque}" : "");
             Services.Clear();
             // Un service sans programme n'a pas de réglage à offrir : il est dit plus haut.
             foreach (var s in services.Where(s => !disparus.Any(d => d.Genre == GenreLanceur.Service && d.Cle == s.Nom)))
@@ -311,6 +316,7 @@ public sealed class DemarrageVM : Section
         int introuvables = Elements.Count(e => e.CibleIntrouvable) + _disparus.Count;
         Resume = $"{Mots.Nombre(Elements.Count, "programme")} au démarrage, dont {Mots.Nombre(actifs, "actif")}."
             + (introuvables > 0 ? $" {Mots.Nombre(introuvables, "reste vise", "restes visent")} un programme qui n'existe plus." : "")
-            + (Services.Count > 0 ? $" {Mots.Nombre(Services.Count, "service")} tiers." : "");
+            + (Services.Count > 0 ? $" {Mots.Nombre(Services.Count, "service")} tiers." : "")
+            + _nonLu;
     }
 }

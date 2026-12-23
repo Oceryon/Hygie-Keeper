@@ -11,19 +11,23 @@ public enum NatureCopie { Nouveau, Modifie, Disparu }
 public sealed record OperationCopie(NatureCopie Nature, string? Source, string Relatif, long Taille);
 
 /// <summary>Ce qu'un passage fera. <paramref name="Ecartes"/> : les dossiers laissés tels quels, avec la raison.</summary>
-public sealed record PlanSauvegarde(string Racine, IReadOnlyList<OperationCopie> Operations, IReadOnlyList<string> Ecartes, int Fichiers)
+/// <param name="Dehors">Ce que la copie ne contiendra pas, en une phrase ; vide si elle contient tout.</param>
+public sealed record PlanSauvegarde(string Racine, IReadOnlyList<OperationCopie> Operations, IReadOnlyList<string> Ecartes, int Fichiers, string Dehors = "")
 {
+    /// <summary>Aucun dossier n'a pu être lu : rien copier n'est alors pas une sauvegarde.</summary>
+    public bool RienDeLu => Ecartes.Count > 0 && Fichiers == 0 && Operations.Count == 0;
+
     public long ACopier => Operations.Where(o => o.Nature != NatureCopie.Disparu).Sum(o => o.Taille);
 }
 
 public sealed record AvanceSauvegarde(int Faites, int Total, long Octets, long OctetsTotal);
 
-public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, int Laisses, long Octets, IReadOnlyList<string> Ecartes, string? Arret = null)
+public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, int Laisses, long Octets, IReadOnlyList<string> Ecartes, string? Arret = null, string Dehors = "")
 {
     public bool Complet => Arret is null && Laisses == 0 && Ecartes.Count == 0;
 
-    public string Texte => Arret is not null ? $"Arrêtée : {Arret}"
-        : (Nouveaux + Modifies + Archives == 0 ? "Rien de changé depuis la dernière fois."
+    public string Texte => Arret is not null ? $"Arrêtée : {Arret}" + PasTouche
+        : (Nouveaux + Modifies + Archives == 0 ? (Laisses == 0 ? "Rien de changé depuis la dernière fois." : "Rien n'a pu être copié.")
             : string.Join(", ", new[]
             {
                 Nouveaux == 0 ? null : Mots.Nombre(Nouveaux, "fichier ajouté", "fichiers ajoutés"),
@@ -31,7 +35,10 @@ public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, i
                 Archives == 0 ? null : Mots.Nombre(Archives, "effacé du PC mis de côté", "effacés du PC mis de côté"),
             }.OfType<string>()) + $" ({FormatTaille.Texte(Octets)} copiés).")
         + (Laisses == 0 ? "" : $" {Mots.Nombre(Laisses, "fichier ouvert ou refusé", "fichiers ouverts ou refusés")}, repris la prochaine fois.")
-        + (Ecartes.Count == 0 ? "" : $" Pas touché : {string.Join(" ; ", Ecartes)}.");
+        + PasTouche
+        + (Dehors.Length == 0 ? "" : $" {Dehors}");
+
+    private string PasTouche => Ecartes.Count == 0 ? "" : $" Pas touché : {string.Join(" ; ", Ecartes)}.";
 }
 
 /// <summary>
@@ -75,61 +82,171 @@ public static class CopieSauvegarde
             throw new InvalidOperationException(refus);
         var operations = new List<OperationCopie>();
         var ecartes = new List<string>();
-        int fichiers = 0;
+        int fichiers = 0, enLigne = 0, liens = 0, illisibles = 0;
         foreach (var (source, nom) in Noms(dossiers))
         {
             var cible = Path.Combine(racine, nom);
-            var copie = Lister(cible, jeton, sauvegarde: true);
-            var ici = Directory.Exists(source) ? Lister(source, jeton, sauvegarde: false) : null;
+            var copie = ListerCopie(cible, jeton);
             // Un dossier renommé, ou un disque débranché, ne veut pas dire que tout a été effacé.
-            if (ici is null || ici.Count == 0 && copie.Count > 0)
+            if (!Directory.Exists(source))
             {
-                ecartes.Add(ici is null ? $"{source} est introuvable" : $"{source} est vide alors que sa copie ne l'est pas");
+                ecartes.Add($"{source} est introuvable");
                 continue;
             }
+            var lu = Inventaire.Lire(source, jeton);
+            if (lu.Refus is not null || lu.Fichiers.Count == 0 && lu.EnLigne == 0 && copie.Count > 0)
+            {
+                ecartes.Add(lu.Refus ?? $"{source} est vide alors que sa copie ne l'est pas");
+                continue;
+            }
+            var ici = lu.Fichiers;
             fichiers += ici.Count;
+            enLigne += lu.EnLigne;
+            liens += lu.Liens;
+            illisibles += lu.Illisibles;
             foreach (var (relatif, f) in ici)
                 if (!copie.TryGetValue(relatif, out var c))
                     operations.Add(new(NatureCopie.Nouveau, f.FullName, Path.Combine(nom, relatif), f.Length));
                 else if (c.Length != f.Length || (c.LastWriteTimeUtc - f.LastWriteTimeUtc).Duration() > Ecart)
                     operations.Add(new(NatureCopie.Modifie, f.FullName, Path.Combine(nom, relatif), f.Length));
             foreach (var (relatif, c) in copie)
-                if (!ici.ContainsKey(relatif))
+                if (!ici.ContainsKey(relatif) && !lu.Garde(relatif))
                     operations.Add(new(NatureCopie.Disparu, null, Path.Combine(nom, relatif), c.Length));
         }
-        return new(racine, operations, ecartes, fichiers);
+        var dehors = new[]
+        {
+            enLigne == 0 ? null : Mots.Nombre(enLigne, "fichier gardé en ligne", "fichiers gardés en ligne"),
+            liens == 0 ? null : Mots.Nombre(liens, "lien vers un autre dossier", "liens vers d'autres dossiers"),
+            illisibles == 0 ? null : Mots.Nombre(illisibles, "sous-dossier que Windows ne laisse pas lire", "sous-dossiers que Windows ne laisse pas lire"),
+        }.OfType<string>().ToList();
+        return new(racine, operations, ecartes, fichiers, dehors.Count == 0 ? "" : $"Pas dans la copie : {string.Join(", ", dehors)}.");
     }
 
-    /// <summary>Les fichiers d'un dossier, par chemin relatif. Ni les fichiers en nuage (OneDrive), ni ceux que Windows cache pour lui.</summary>
-    private static Dictionary<string, FileInfo> Lister(string dossier, CancellationToken jeton, bool sauvegarde)
+    /// <summary>
+    /// Ce qu'un dossier du PC contient, et ce qu'on n'en sait pas. Un fichier que la sauvegarde connaît et qu'on ne voit
+    /// plus n'est effacé que si l'on a bien regardé là où il était : sinon, libérer la place d'un fichier OneDrive, ou
+    /// perdre l'accès à un sous-dossier, ferait partir sa seule copie dans les anciennes versions, puis à la poubelle.
+    /// </summary>
+    private sealed class Inventaire
+    {
+        private static readonly EnumerationOptions Tout = new() { AttributesToSkip = 0, IgnoreInaccessible = false };
+
+        private readonly HashSet<string> _presents = new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<string> _fermes = [];
+
+        /// <summary>À copier, par chemin relatif.</summary>
+        public Dictionary<string, FileInfo> Fichiers { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public int EnLigne { get; private set; }
+        public int Liens { get; private set; }
+        public int Illisibles { get; private set; }
+
+        /// <summary>Pourquoi le dossier entier est laissé ; nul s'il a été lu.</summary>
+        public string? Refus { get; private set; }
+
+        /// <summary>Vrai si le PC a encore ce fichier sans qu'il soit à copier, ou s'il était dans un dossier qu'on n'a pas pu ouvrir.</summary>
+        public bool Garde(string relatif) => _presents.Contains(relatif) || _fermes.Any(f => relatif.StartsWith(f, StringComparison.OrdinalIgnoreCase));
+
+        public static Inventaire Lire(string dossier, CancellationToken jeton)
+        {
+            var lu = new Inventaire();
+            var racine = new DirectoryInfo(Path.GetFullPath(dossier));
+            if (MeneAilleurs(racine))
+            {
+                lu.Refus = $"{dossier} est un lien : choisis le dossier où il mène";
+                return lu;
+            }
+            var prefixe = Chemins.Prefixe(racine.FullName);
+            var aVisiter = new Stack<DirectoryInfo>([racine]);
+            while (aVisiter.TryPop(out var visite))
+            {
+                jeton.ThrowIfCancellationRequested();
+                FileSystemInfo[] contenu;
+                try { contenu = visite.GetFileSystemInfos("*", Tout); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    if (visite == racine)
+                    {
+                        lu.Refus = $"Windows ne laisse pas lire {dossier}";
+                        return lu;
+                    }
+                    lu.Illisibles++;
+                    lu._fermes.Add(Chemins.Prefixe(visite.FullName[prefixe.Length..]));
+                    continue;
+                }
+                foreach (var element in contenu)
+                    if (lu.Ranger(element, element.FullName[prefixe.Length..]) is { } sousDossier)
+                        aVisiter.Push(sousDossier);
+            }
+            return lu;
+        }
+
+        /// <summary>Rend le sous-dossier s'il est à ouvrir.</summary>
+        private DirectoryInfo? Ranger(FileSystemInfo element, string relatif)
+        {
+            bool reserve = EstReserve(element.Attributes), lien = MeneAilleurs(element);
+            if (lien && !reserve)
+                Liens++;
+            if (element is DirectoryInfo dossier)
+            {
+                if (!lien && !reserve)
+                    return dossier;
+                _fermes.Add(Chemins.Prefixe(relatif));
+            }
+            else if (element is FileInfo fichier)
+            {
+                bool enLigne = EstEnLigne(fichier);
+                if (enLigne)
+                    EnLigne++;
+                if (enLigne || lien || EstDeTravail(fichier) || fichier.Name.EndsWith(Partiel, StringComparison.OrdinalIgnoreCase))
+                    _presents.Add(relatif);
+                else
+                    Fichiers[relatif] = fichier;
+            }
+            return null;
+        }
+    }
+
+    /// <summary>Les fichiers déjà copiés, par chemin relatif.</summary>
+    private static Dictionary<string, FileInfo> ListerCopie(string dossier, CancellationToken jeton)
     {
         var fichiers = new Dictionary<string, FileInfo>(StringComparer.OrdinalIgnoreCase);
         if (!Directory.Exists(dossier))
             return fichiers;
         var prefixe = Chemins.Prefixe(Path.GetFullPath(dossier));
-        foreach (var f in ExplorateurFichiers.Fichiers(new DirectoryInfo(dossier), "*", true, jeton, d => (d.Attributes & FileAttributes.System) != 0))
-        {
+        foreach (var f in ExplorateurFichiers.Fichiers(new DirectoryInfo(dossier), "*", true, jeton))
+            // Laissé par un passage coupé net : jamais une vraie copie.
             if (f.Name.EndsWith(Partiel, StringComparison.OrdinalIgnoreCase))
-            {
-                // Laissé par un passage coupé net : jamais une vraie copie.
-                if (sauvegarde)
-                    ExplorateurFichiers.SupprimerFichier(f.FullName);
-                continue;
-            }
-            if (!sauvegarde && EstAEcarter(f))
-                continue;
-            fichiers[f.FullName[prefixe.Length..]] = f;
-        }
+                ExplorateurFichiers.SupprimerFichier(f.FullName);
+            else
+                fichiers[f.FullName[prefixe.Length..]] = f;
         return fichiers;
     }
 
-    /// <summary>Fichier gardé en ligne (OneDrive et semblables) : le lire le téléchargerait.</summary>
-    private const FileAttributes EnNuage = (FileAttributes)0x400000;
+    /// <summary>
+    /// Jonction ou lien symbolique. OneDrive et la compression de Windows posent aussi une étiquette sur leurs fichiers,
+    /// mais ceux-là sont bien ici : seul un vrai lien a une cible. Une cible illisible vaut un lien.
+    /// </summary>
+    private static bool MeneAilleurs(FileSystemInfo element)
+    {
+        if ((element.Attributes & FileAttributes.ReparsePoint) == 0)
+            return false;
+        try { return element.LinkTarget is not null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
+    }
+
+    /// <summary>Caché et système à la fois : la Corbeille, les points de restauration. « Système » seul n'est que la marque d'un dossier à l'icône changée.</summary>
+    private static bool EstReserve(FileAttributes attributs) => (attributs & (FileAttributes.Hidden | FileAttributes.System)) == (FileAttributes.Hidden | FileAttributes.System);
+
+    /// <summary>Gardé en ligne (OneDrive et semblables) : le lire le téléchargerait.</summary>
+    private static bool EstEnLigne(FileInfo f)
+    {
+        const FileAttributes RappelALOuverture = (FileAttributes)0x40000, RappelALaLecture = (FileAttributes)0x400000;
+        return (f.Attributes & (FileAttributes.Offline | RappelALOuverture | RappelALaLecture)) != 0;
+    }
 
     /// <summary>Les fichiers de travail de Windows et d'Office, qui ne valent rien hors de leur dossier.</summary>
-    internal static bool EstAEcarter(FileInfo f) =>
-        (f.Attributes & (FileAttributes.Offline | EnNuage)) != 0 ||
-        (f.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == (FileAttributes.Hidden | FileAttributes.System)
+    private static bool EstDeTravail(FileInfo f) => EstReserve(f.Attributes)
         || f.Name.StartsWith("~$", StringComparison.Ordinal) || f.Extension.Equals(".tmp", StringComparison.OrdinalIgnoreCase)
         || f.Name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase) || f.Name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase);
 
@@ -142,6 +259,8 @@ public static class CopieSauvegarde
     public static BilanSauvegarde Executer(PlanSauvegarde plan, DateTime maintenant, int joursVersions, IProgress<AvanceSauvegarde>? avance, CancellationToken jeton)
     {
         var racine = plan.Racine;
+        if (plan.RienDeLu)
+            return new(0, 0, 0, 0, 0, plan.Ecartes, "aucun fichier n'a pu être lu.");
         Directory.CreateDirectory(racine);
         long libre = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(racine))!).AvailableFreeSpace;
         if (plan.ACopier + Marge > libre)
@@ -158,7 +277,7 @@ public static class CopieSauvegarde
             bool reussi = o.Nature switch
             {
                 NatureCopie.Disparu => Archiver(cible, versions, o.Relatif),
-                NatureCopie.Modifie => Archiver(cible, versions, o.Relatif) && Copier(o.Source!, cible),
+                NatureCopie.Modifie => Copier(o.Source!, cible, () => Archiver(cible, versions, o.Relatif)),
                 _ => Copier(o.Source!, cible),
             };
             faites++;
@@ -177,22 +296,31 @@ public static class CopieSauvegarde
             }
             avance?.Report(new(faites, plan.Operations.Count, octets, total));
         }
+        // Débranché pendant les dernières copies : rien ne dit alors ce qui a vraiment été écrit.
+        if (laisses > 0 && !Directory.Exists(racine))
+            return Bilan("le disque de sauvegarde n'est plus là.");
         int purgees = Purger(Path.Combine(racine, DossierVersions), maintenant, joursVersions);
         Suivi.Noter("sauvegarde", $"{nouveaux} nouveaux, {modifies} modifiés, {archives} mis de côté, {laisses} laissés, {octets} octets ; {purgees} anciennes versions retirées");
         EcrireLisezMoi(racine, maintenant, joursVersions);
         return Bilan(null);
 
-        BilanSauvegarde Bilan(string? arret) => new(nouveaux, modifies, archives, laisses, octets, plan.Ecartes, arret);
+        BilanSauvegarde Bilan(string? arret) => new(nouveaux, modifies, archives, laisses, octets, plan.Ecartes, arret, plan.Dehors);
     }
 
     /// <summary>Copie sous un nom provisoire, puis remplace d'un coup : une copie coupée au milieu ne passe jamais pour la bonne.</summary>
-    private static bool Copier(string source, string cible)
+    /// <param name="ranger">Met de côté la version d'avant, une fois la nouvelle entière : un fichier ouvert, qu'on ne peut pas lire, garde ainsi sa copie.</param>
+    private static bool Copier(string source, string cible, Func<bool>? ranger = null)
     {
         var provisoire = cible + Partiel;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(cible)!);
             File.Copy(source, provisoire, overwrite: true);
+            if (ranger?.Invoke() == false)
+            {
+                ExplorateurFichiers.SupprimerFichier(provisoire);
+                return false;
+            }
             File.Move(provisoire, cible, overwrite: true);
             return true;
         }
@@ -228,6 +356,10 @@ public static class CopieSauvegarde
             if (DateTime.TryParseExact(Path.GetFileName(d), "yyyy-MM-dd HH'h'mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && maintenant - date > TimeSpan.FromDays(jours))
                 try
                 {
+                    // Un fichier en lecture seule sur le PC l'est aussi dans sa copie, et Windows refuse alors de l'effacer.
+                    foreach (var f in new DirectoryInfo(d).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
+                        if (f.IsReadOnly)
+                            f.IsReadOnly = false;
                     Directory.Delete(d, recursive: true);
                     retires++;
                 }
@@ -260,6 +392,7 @@ public static class CopieSauvegarde
         var quand = d.Date == maintenant.Date ? $"aujourd'hui à {d:HH:mm}" : $"le {d:dd/MM à HH:mm}";
         return age > TimeSpan.FromDays(14) ? [new("Sauvegarde", $"Dernière {quand}, il y a {age.Days} jours. Branche {reglage.Description}.", Optimisation.Niveau.Alerte, Page)]
             : age > TimeSpan.FromHours(reglage.Heures * 2 + 12) ? [new("Sauvegarde", $"Dernière {quand}. Branche {reglage.Description}.", Optimisation.Niveau.Information, Page)]
+            : reglage.Incomplete ? [new("Sauvegarde", $"Dernière {quand}, incomplète : la page dit ce qui manque.", Optimisation.Niveau.Information, Page)]
             : [new("Sauvegarde", $"Dernière {quand}.", Optimisation.Niveau.Bon, Page)];
     }
 

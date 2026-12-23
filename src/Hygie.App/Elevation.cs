@@ -10,8 +10,13 @@ namespace Hygie.App;
 public static class Elevation
 {
     /// <summary>Relance l'application en administrateur sur la même page, puis ferme l'instance actuelle. Windows demande l'accord, sauf ouverture en administrateur déjà activée.</summary>
-    public static void Relancer()
+    public static void Relancer() => Relancer(0);
+
+    /// <param name="commandes">Celles qui sont ouvertes sans rien faire d'autre qu'appeler ceci.</param>
+    public static void Relancer(int commandes)
     {
+        if (!App.AccepterDeFermer(commandes))
+            return;
         var page = (Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM)?.SectionCourante.Titre ?? "";
         string[] arguments = [OuvertureAdministrateur.ArgumentApres, $"{Environment.ProcessId}", OuvertureAdministrateur.ArgumentPage, page];
         if (OuvertureAdministrateur.Ouvrir(Environment.ProcessPath!, arguments) || Demander($"{arguments[0]} {arguments[1]} {arguments[2]} \"{page}\"") is not null)

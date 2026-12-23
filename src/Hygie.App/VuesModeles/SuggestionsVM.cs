@@ -255,7 +255,14 @@ public sealed class SuggestionsVM : Section
             return;
         }
         var examen = _examen!;
-        var actualise = await Task.Run(() => Examen.Actualiser(examen));
+        ResultatExamen actualise;
+        try { actualise = await Task.Run(() => Examen.Actualiser(examen)); }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            // Les suggestions du dernier examen restent bonnes à lire.
+            Suivi.NoterErreur("suggestions", e);
+            actualise = examen;
+        }
         // Un nouvel examen a pu finir entre-temps : il est plus juste.
         if (ReferenceEquals(_examen, examen))
             _examen = actualise;
@@ -268,6 +275,12 @@ public sealed class SuggestionsVM : Section
         Erreur = "";
         Resume = "Examen de tes dossiers et de tes programmes… Rien n'est modifié.";
         try { _examen = await Examen.ExecuterAsync(CancellationToken.None); }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("suggestions", e);
+            Resume = "";
+            Erreur = $"L'examen s'est arrêté : {e.Message.Trim()}" + (_examen is null ? "" : " Les suggestions affichées sont celles d'avant.");
+        }
         finally { EnCours = false; }
         Montrer();
     }

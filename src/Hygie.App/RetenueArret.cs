@@ -14,9 +14,13 @@ internal sealed class RetenueArret : IDisposable
     private const int DemandeDeFin = 0x0011;      // WM_QUERYENDSESSION
     private const long Imperatif = 0x40000000;    // ENDSESSION_CRITICAL
 
-    private readonly HwndSource _source;
+    private static int _posees;
 
-    public static bool EnCours { get; private set; }
+    private readonly HwndSource _source;
+    private bool _levee;
+
+    /// <summary>Deux travaux peuvent se croiser : la fin du premier ne libère pas le second.</summary>
+    public static bool EnCours => _posees > 0;
 
     /// <summary>Rend nul s'il n'y a pas de fenêtre : Windows n'aurait rien à montrer.</summary>
     public static RetenueArret? Poser(string raison) => Application.Current.MainWindow is { } fenetre
@@ -25,7 +29,7 @@ internal sealed class RetenueArret : IDisposable
     private RetenueArret(HwndSource source, string raison)
     {
         _source = source;
-        EnCours = true;
+        _posees++;
         source.AddHook(Repondre);
         ShutdownBlockReasonCreate(source.Handle, raison);
     }
@@ -41,11 +45,15 @@ internal sealed class RetenueArret : IDisposable
 
     public void Dispose()
     {
-        EnCours = false;
+        if (_levee)
+            return;
+        _levee = true;
+        _posees--;
         if (_source.IsDisposed)
             return;
-        ShutdownBlockReasonDestroy(_source.Handle);
         _source.RemoveHook(Repondre);
+        if (!EnCours)
+            ShutdownBlockReasonDestroy(_source.Handle);
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]

@@ -9,7 +9,16 @@ public sealed class SauvegardeTests : IDisposable
     private readonly string _bac = Directory.CreateTempSubdirectory("hygie-sauvegarde-").FullName;
     private static readonly DateTime Lundi = new(2026, 12, 21, 10, 0, 0);
 
-    public void Dispose() => Directory.Delete(_bac, recursive: true);
+    public void Dispose()
+    {
+        // Sans droits d'administrateur, .NET ne sait pas défaire une jonction au milieu d'un arbre.
+        var lien = Path.Combine(Pc, "lien");
+        if (Directory.Exists(lien))
+            Directory.Delete(lien);
+        foreach (var f in new DirectoryInfo(_bac).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
+            f.Attributes = FileAttributes.Normal;
+        Directory.Delete(_bac, recursive: true);
+    }
 
     private string Pc => Path.Combine(_bac, "pc", "Images");
     private string Disque => Path.Combine(_bac, "disque");
@@ -157,6 +166,126 @@ public sealed class SauvegardeTests : IDisposable
         Assert.Equal([@"Images\rapport.docx"], plan.Operations.Select(o => o.Relatif));
     }
 
+    // --- Ce qu'on ne voit pas n'est pas effacé pour autant ---
+
+    [Fact]
+    public void Fichier_ouvert_garde_sa_copie()
+    {
+        var a = Ecrire(@"pc\Images\a.txt", "version 1", Lundi.AddDays(-2));
+        Passer(Lundi.AddDays(-1));
+        File.WriteAllText(a, "version 2, plus longue");
+        using (File.Open(a, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var bilan = Passer(Lundi);
+            Assert.Equal((0, 1), (bilan.Modifies, bilan.Laisses));
+            Assert.Contains("Rien n'a pu être copié", bilan.Texte);
+        }
+        Assert.Equal("version 1", File.ReadAllText(Copie("a.txt")));
+        Assert.False(Directory.Exists(Path.Combine(Disque, CopieSauvegarde.DossierVersions)));
+        Assert.Equal(1, Passer(Lundi.AddHours(1)).Modifies);
+    }
+
+    [Fact]
+    public void Fichier_passe_en_ligne_garde_sa_copie()
+    {
+        // « Libérer de l'espace » dans OneDrive : le fichier est toujours là, mais plus sur ce disque.
+        var a = Ecrire(@"pc\Images\a.txt", "unique");
+        Passer(Lundi.AddDays(-1));
+        File.SetAttributes(a, FileAttributes.Offline);
+
+        var bilan = Passer(Lundi);
+
+        Assert.Equal(0, bilan.Archives);
+        Assert.Contains("1 fichier gardé en ligne", bilan.Texte);
+        Assert.True(bilan.Complet);
+        Assert.Equal("unique", File.ReadAllText(Copie("a.txt")));
+    }
+
+    [Fact]
+    public void Sous_dossier_ferme_garde_sa_copie_et_se_dit()
+    {
+        Ecrire(@"pc\Images\a.txt", "a");
+        var ferme = Path.GetDirectoryName(Ecrire(@"pc\Images\fermé\b.txt", "b"))!;
+        Ecrire(@"pc\Images\fermé aussi\c.txt", "c");
+        Passer(Lundi.AddDays(-1));
+        Directory.Delete(Path.Combine(Pc, "fermé aussi"), recursive: true);
+        var dossier = new DirectoryInfo(ferme);
+        var moi = System.Security.Principal.WindowsIdentity.GetCurrent().User!;
+        var refus = new System.Security.AccessControl.FileSystemAccessRule(moi, System.Security.AccessControl.FileSystemRights.ListDirectory, System.Security.AccessControl.AccessControlType.Deny);
+        var droits = dossier.GetAccessControl();
+        droits.AddAccessRule(refus);
+        dossier.SetAccessControl(droits);
+        try
+        {
+            var bilan = Passer(Lundi);
+            // Celui qu'on a vraiment effacé part ; celui qu'on ne voit plus reste.
+            Assert.Equal(1, bilan.Archives);
+            Assert.Contains("1 sous-dossier que Windows ne laisse pas lire", bilan.Texte);
+            Assert.True(File.Exists(Copie(@"fermé\b.txt")));
+        }
+        finally
+        {
+            droits.RemoveAccessRule(refus);
+            dossier.SetAccessControl(droits);
+        }
+    }
+
+    [Fact]
+    public void Un_lien_n_est_pas_suivi_et_se_dit()
+    {
+        Ecrire(@"pc\Images\a.txt", "a");
+        Ecrire(@"ailleurs\b.txt", "b");
+        Jonction(Path.Combine(Pc, "lien"), Path.Combine(_bac, "ailleurs"));
+
+        var plan = CopieSauvegarde.Preparer([Pc], Disque, CancellationToken.None);
+
+        Assert.Equal([@"Images\a.txt"], plan.Operations.Select(o => o.Relatif));
+        Assert.Contains("1 lien", plan.Dehors);
+        // Choisi tel quel, il ne copierait rien : mieux vaut le dire.
+        Assert.Contains("est un lien", CopieSauvegarde.Preparer([Path.Combine(Pc, "lien")], Disque, CancellationToken.None).Ecartes[0]);
+    }
+
+    private static void Jonction(string lien, string cible)
+    {
+        using var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{lien}\" \"{cible}\"") { CreateNoWindow = true, RedirectStandardOutput = true })!;
+        mklink.WaitForExit();
+        Assert.Equal(0, mklink.ExitCode);
+    }
+
+    [Fact]
+    public void Dossier_a_l_icone_changee_est_copie()
+    {
+        // L'Explorateur marque « système » un dossier dont on a changé l'icône.
+        Ecrire(@"pc\Images\Vacances\mer.jpg", "m");
+        File.SetAttributes(Path.Combine(Pc, "Vacances"), FileAttributes.Directory | FileAttributes.System);
+
+        Assert.Equal([@"Images\Vacances\mer.jpg"], CopieSauvegarde.Preparer([Pc], Disque, CancellationToken.None).Operations.Select(o => o.Relatif));
+    }
+
+    [Fact]
+    public void Rien_de_lu_n_est_pas_une_sauvegarde()
+    {
+        Ecrire(@"pc\Images\a.txt", "a");
+        Passer(Lundi.AddDays(-1));
+        Directory.Delete(Pc, recursive: true);
+
+        var bilan = Passer(Lundi);
+
+        Assert.NotNull(bilan.Arret);
+        Assert.Contains("introuvable", bilan.Texte);
+        Assert.True(File.Exists(Copie("a.txt")));
+    }
+
+    [Fact]
+    public void Ancienne_version_en_lecture_seule_part_aussi()
+    {
+        var vieux = Ecrire(@"disque\Anciennes versions\2026-10-01 09h00\Images\vieux.txt", "v");
+        File.SetAttributes(vieux, FileAttributes.ReadOnly);
+
+        Assert.Equal(1, CopieSauvegarde.Purger(Path.Combine(Disque, CopieSauvegarde.DossierVersions), Lundi, 30));
+        Assert.False(File.Exists(vieux));
+    }
+
     [Fact]
     public void Anciennes_versions_partent_apres_le_delai_et_elles_seules()
     {
@@ -222,6 +351,8 @@ public sealed class SauvegardeTests : IDisposable
         Assert.Equal(Niveau.Information, CopieSauvegarde.Point(r, Lundi).Single().Niveau);
         r.Derniere = Lundi.AddHours(-3);
         Assert.Equal(Niveau.Bon, CopieSauvegarde.Point(r, Lundi).Single().Niveau);
+        r.Incomplete = true;
+        Assert.Equal(Niveau.Information, CopieSauvegarde.Point(r, Lundi).Single().Niveau);
         r.Derniere = Lundi.AddDays(-3);
         Assert.Contains("Branche le disque E:", CopieSauvegarde.Point(r, Lundi).Single().Detail);
         r.Derniere = Lundi.AddDays(-20);
@@ -235,6 +366,11 @@ public sealed class SauvegardeTests : IDisposable
         var tranquille = new IssueSauvegarde(new(3, 1, 0, 0, 100, []), null);
         Assert.Null(PassageSauvegarde.Annonce(r, tranquille, Lundi));
         Assert.NotNull(PassageSauvegarde.Annonce(r, new(new(3, 1, 0, 2, 100, []), null), Lundi));
+        var arretee = new IssueSauvegarde(new(0, 0, 0, 0, 0, [], "le disque de sauvegarde n'est plus là."), null);
+        Assert.NotNull(PassageSauvegarde.Annonce(r, arretee, Lundi));
+        r.DernierRappel = Lundi.AddHours(-1);
+        Assert.Null(PassageSauvegarde.Annonce(r, arretee, Lundi));
+        r.DernierRappel = null;
 
         var absent = new IssueSauvegarde(null, "le disque E: n'est pas branché.");
         Assert.Null(PassageSauvegarde.Annonce(r, absent, Lundi));

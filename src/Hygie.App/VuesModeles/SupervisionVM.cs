@@ -381,7 +381,7 @@ public sealed class SupervisionVM : Section
             v.Rafraichir();
         int actifs = Veilleurs.Count(v => v.Actif && v.Disponible), pannes = Veilleurs.Count(v => v.EnPanne);
         Etat = !Active ? "Supervision en pause : rien n'est regardé, rien n'est noté."
-            : $"{actifs} veilleurs sur {Veilleurs.Count}" + (pannes == 0 ? "." : $", dont {pannes} sans réponse sur ce PC.");
+            : $"{Mots.Nombre(actifs, "veilleur")} sur {Veilleurs.Count}" + (pannes == 0 ? "." : $", dont {pannes} sans réponse sur ce PC.");
     }
 
     private static ListCollectionView ParJour(List<EvenementVM> evenements)

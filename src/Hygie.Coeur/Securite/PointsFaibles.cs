@@ -138,21 +138,17 @@ public static class PointsFaibles
         var vues = new List<PointFaible>();
         TachesPlanifiees.Parcourir(tache =>
         {
-            try
+            dynamic definition = tache.Definition;
+            string compte = definition.Principal.UserId ?? "";
+            bool systeme = compte.Equals("S-1-5-18", StringComparison.Ordinal) || compte.Split('\\')[^1].ToUpperInvariant() is "SYSTEM" or "SYSTÈME";
+            if (!(bool)tache.Enabled || !systeme && (int)definition.Principal.RunLevel != 1)
+                return;
+            foreach (dynamic action in definition.Actions)
             {
-                dynamic definition = tache.Definition;
-                string compte = definition.Principal.UserId ?? "";
-                bool systeme = compte.Equals("S-1-5-18", StringComparison.Ordinal) || compte.Split('\\')[^1].ToUpperInvariant() is "SYSTEM" or "SYSTÈME";
-                if (!(bool)tache.Enabled || !systeme && (int)definition.Principal.RunLevel != 1)
-                    return;
-                foreach (dynamic action in definition.Actions)
-                {
-                    if ((int)action.Type != 0)
-                        continue;
-                    vues.AddRange(DeTache((string)tache.Name, Environment.ExpandEnvironmentVariables(((string)action.Path).Trim('"')), (string?)action.Arguments ?? ""));
-                }
+                if ((int)action.Type != 0)
+                    continue;
+                vues.AddRange(DeTache((string)tache.Name, Environment.ExpandEnvironmentVariables(((string?)action.Path ?? "").Trim('"')), (string?)action.Arguments ?? ""));
             }
-            catch (Exception e) when (e is COMException or UnauthorizedAccessException or RuntimeBinderException or ArgumentException) { }
         });
         return vues;
     }

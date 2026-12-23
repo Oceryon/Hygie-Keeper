@@ -168,15 +168,21 @@ public sealed class InternetVM : Section
         else
             (_distribution, _antenne) = await Task.Run(() =>
             {
-                var d = Coeur.Reseau.Distribution.Lire();
-                if (!AntenneStarlink.EstConnue)
-                    return (d, (EtatAntenne?)null);
-                using var a = new AntenneStarlink();
-                return (d, a.Lire());
+                var lectures = new Lectures("internet");
+                return (lectures.Essayer<EtatDistribution?>("le partage des mises à jour", () => Coeur.Reseau.Distribution.Lire(), null),
+                    lectures.Essayer<EtatAntenne?>("l'antenne", LireAntenne, null));
             });
         foreach (var nom in new[] { nameof(Distribution), nameof(PeutLimiter), nameof(AAntenne), nameof(Antenne), nameof(ConseilAntenne) })
             Signaler(nom);
         CommandManager.InvalidateRequerySuggested();
+    }
+
+    private static EtatAntenne? LireAntenne()
+    {
+        if (!AntenneStarlink.EstConnue)
+            return null;
+        using var antenne = new AntenneStarlink();
+        return antenne.Lire();
     }
 
     private async Task ChargerConsommationAsync()
@@ -187,7 +193,7 @@ public sealed class InternetVM : Section
             lignes = Demonstration.Active ? Demonstration.Consommations(_periode.Valeur)
                 : await ConsommationReseau.LireAsync(TimeSpan.FromDays(_periode.Valeur), CancellationToken.None);
         }
-        catch (Exception e) when (e is System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        catch (Exception e) when (ErreurWindows.Est(e))
         {
             lignes = [];
         }

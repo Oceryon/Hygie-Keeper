@@ -35,7 +35,7 @@ public static class ApplicationsStore
                 applications.Add(new ApplicationStore(nom, paquet.PublisherDisplayName ?? "", $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}",
                     paquet.InstalledDate.LocalDateTime, paquet.Id.FullName, Dossier(paquet)));
             }
-            catch (Exception e) when (e is IOException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+            catch (Exception e) when (Systeme.ErreurWindows.Est(e))
             {
                 // Paquet abîmé ou en cours de mise à jour : il reste visible dans les Paramètres de Windows.
             }
@@ -46,7 +46,7 @@ public static class ApplicationsStore
     private static string? Dossier(Package paquet)
     {
         try { return paquet.InstalledPath; }
-        catch (Exception e) when (e is IOException or System.Runtime.InteropServices.COMException) { return null; }
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e)) { return null; }
     }
 
     /// <summary>Place occupée par les fichiers du paquet, hors données de l'application ; nulle si illisible.</summary>
@@ -69,7 +69,7 @@ public static class ApplicationsStore
             var resultat = await new PackageManager().RemovePackageAsync(application.NomComplet);
             return string.IsNullOrEmpty(resultat.ErrorText) ? null : resultat.ErrorText;
         }
-        catch (Exception e) when (e is System.Runtime.InteropServices.COMException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e))
         {
             return e.Message;
         }

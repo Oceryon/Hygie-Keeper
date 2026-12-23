@@ -101,7 +101,7 @@ public sealed class ProtectionVM : Section
                     "Dossiers protégés", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
                 _ = AgirAsync(d, x => _gestionnaire.Retirer(x.Dossier), false);
         }, () => !Occupe);
-        FermerCommande = new Commande(() => { _gestionnaire.Fermer(); Relire(); }, () => EstOuvert);
+        FermerCommande = new Commande(Desactiver, () => EstOuvert);
     }
 
     public override void Activer()
@@ -115,6 +115,8 @@ public sealed class ProtectionVM : Section
     public override void Desactiver()
     {
         _gestionnaire.Fermer();
+        // Le dernier message nomme souvent un dossier protégé.
+        Message = "";
         Relire();
     }
 
@@ -206,7 +208,7 @@ public sealed class ProtectionVM : Section
         using var certificat = await Task.Run(ChiffrementEfs.CertificatEnService);
         if (ChiffrementEfs.EstExporte(certificat))
             return true;
-        if (new FenetreCertificat(certificat) { Owner = Application.Current.MainWindow }.ShowDialog() == true)
+        if (new FenetreCertificat(certificat, dossier) { Owner = Application.Current.MainWindow }.ShowDialog() == true)
             return true;
         Message = "Sans sauvegarde de la clé, rien n'a été chiffré.";
         return false;

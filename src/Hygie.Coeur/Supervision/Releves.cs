@@ -302,11 +302,14 @@ internal static partial class Releves
         var source = new Hygie.Coeur.Securite.BaseFailles();
         if (source.Etat() is null)
             return [];
-        var liste = Hygie.Coeur.Securite.ExamenFailles.Examiner(source).Touches.ToDictionary(t => t.Nom,
-            t => $"{string.Join(' ', t.Failles.Where(f => f.Exploitee).Select(f => f.Id).Order(StringComparer.Ordinal))}{Separateur}{(t.Pire >= 7 ? "grave" : "")}");
+        var liste = ParLogiciel(Hygie.Coeur.Securite.ExamenFailles.Examiner(source).Touches);
         liste[BasePresente] = "prise";
         return liste;
     }
+
+    /// <summary>Deux copies d'un même logiciel, l'une par compte ou de deux versions, portent le même nom : une seule ligne, et le pire des deux.</summary>
+    internal static Dictionary<string, string> ParLogiciel(IEnumerable<Hygie.Coeur.Securite.LogicielTouche> touches) => touches.GroupBy(t => t.Nom).ToDictionary(g => g.Key,
+        g => $"{string.Join(' ', g.SelectMany(t => t.Failles).Where(f => f.Exploitee).Select(f => f.Id).Distinct().Order(StringComparer.Ordinal))}{Separateur}{(g.Any(t => t.Pire >= 7) ? "grave" : "")}");
 
     /// <summary>Autorités auxquelles ce PC fait confiance : une de plus peut lire les connexions chiffrées.</summary>
     public static Dictionary<string, string> Racines()
@@ -349,8 +352,9 @@ internal static partial class Releves
         // Le groupe change de nom avec la langue de Windows, pas d'identifiant.
         var groupe = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null).Translate(typeof(NTAccount)).Value.Split('\\')[^1];
         var membres = new List<string>();
-        if (NetLocalGroupGetMembers(null, groupe, 3, out var tampon, -1, out int lus, out _, IntPtr.Zero) != 0)
-            return membres;
+        // Une liste vide annoncerait le départ de tous les administrateurs, puis leur arrivée au relevé suivant.
+        if (NetLocalGroupGetMembers(null, groupe, 3, out var tampon, -1, out int lus, out _, IntPtr.Zero) is not 0 and var code)
+            throw new System.ComponentModel.Win32Exception(code);
         try
         {
             for (int i = 0; i < lus; i++)
@@ -436,10 +440,15 @@ internal static partial class Releves
 
     // --- Matériel ---
 
-    public static Dictionary<string, string> Sante() => SanteDisques.Lire().GroupBy(d => d.Nom).ToDictionary(g => g.Key, g => g.First().Sante);
+    public static Dictionary<string, string> Sante() => ParModele(SanteDisques.Lire());
 
-    public static Dictionary<string, double> Temperatures() => SanteDisques.Lire().Where(d => d.Temperature is not null).GroupBy(d => d.Nom)
-        .ToDictionary(g => g.Key, g => (double)g.Max(d => d.Temperature!.Value));
+    /// <summary>Deux disques du même modèle portent le même nom : celui qui va mal ne doit pas se cacher derrière l'autre.</summary>
+    internal static Dictionary<string, string> ParModele(IEnumerable<SanteDisque> disques) =>
+        disques.GroupBy(d => d.Nom).ToDictionary(g => g.Key, g => (g.FirstOrDefault(d => d.Alerte) ?? g.First()).Sante);
+
+    /// <summary>De deux disques du même modèle, le plus chaud.</summary>
+    public static Dictionary<string, TemperatureDisque> Temperatures() => SanteDisques.Lire().Where(d => d.Temperature is not null).GroupBy(d => d.Nom)
+        .ToDictionary(g => g.Key, g => g.MaxBy(d => d.Temperature) is var chaud ? new TemperatureDisque(chaud!.Temperature!.Value, chaud.Limite) : null!);
 
     /// <summary>Appareils branchés en ce moment : USB, Bluetooth, écrans. Un appareil à plusieurs fonctions ne compte qu'une fois.</summary>
     public static Dictionary<string, string> Appareils()

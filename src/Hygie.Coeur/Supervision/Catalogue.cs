@@ -202,9 +202,9 @@ public static partial class CatalogueSupervision
             Horaire, Releves.Sante, c => c.Nature == NatureChangement.Disparu ? new(Gravite.Information, $"Disque absent : {c.Cle}")
                 : c.Apres is "Avertissement" or "Défaillant" ? new(Gravite.Alerte, $"Santé de {c.Cle} : {c.Apres}", "Sauvegarde ce qui compte avant toute autre chose.")
                 : new(Gravite.Information, $"Disque {c.Cle} : {c.Apres}")) with { NotifieDOrigine = true },
-        new("temperature", Pannes, "Température des disques", "Un disque dépasse cette température.", Courant,
-            c => new SondeDepassement(c, TimeSpan.Zero, Releves.Temperatures, (disque, t) => new(Gravite.Attention, $"{disque} : {t:N0} °C")))
-            { NotifieDOrigine = true, NecessiteAdmin = true, SeuilDOrigine = 65, Seuils = [50, 55, 60, 65, 70], Unite = "°C" },
+        new("temperature", Pannes, "Température des disques", "Un disque dépasse cette température, ou approche de la limite qu'il annonce. Certains ne la donnent qu'à Hygie administrateur.", Courant,
+            c => new SondeTemperature(c, Releves.Temperatures))
+            { NotifieDOrigine = true, SeuilDOrigine = 65, Seuils = [50, 55, 60, 65, 70], Unite = "°C" },
         new("appareils", Pannes, "Appareils branchés", "USB et écrans branchés, Bluetooth associé. Un appareil jamais vu se distingue des habitués.", Rapide,
             c => new SondeAppareils(c, Releves.Appareils)),
         new("internet", Pannes, "Coupures d'Internet", "Chaque coupure, sa durée, la connexion qui prend le relais, et sa cause quand l'équipement sait la dire. Une alerte à partir de ce nombre en une heure, puis un bilan. C'est l'avis de Windows : Hygie n'envoie rien pour le savoir.", Rapide, c =>
