@@ -100,6 +100,10 @@ Test-Partie 'Sauvegarde sur un second disque' {
         Start-ScheduledTask -TaskName $nom
         (Wait-Que { (Get-ScheduledTaskInfo -TaskName $nom).LastRunTime -ne $avant -and (Get-ScheduledTask -TaskName $nom).State -ne 'Running' } 90) -and (Get-ScheduledTaskInfo -TaskName $nom).LastTaskResult -eq 0
     }
+    # Sur une machine neuve, winget commence par aller chercher son catalogue : plus long que ce qu'une sauvegarde l'attend.
+    $reveil = Start-Job { winget list --disable-interactivity --accept-source-agreements | Out-Null; $LASTEXITCODE }
+    $winget = [bool](Wait-Job $reveil -Timeout 180) -and (Receive-Job $reveil) -eq 0
+    Remove-Job $reveil -Force
     Write-Verdict 'La tâche planifiée passe' (Invoke-Tache)
     $racine = [Hygie.Coeur.Sauvegarde.ReglageSauvegarde]::Racine($volume.Racine)
     $copie = Get-ChildItem $racine -Recurse -Filter 'carnet.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -107,7 +111,10 @@ Test-Partie 'Sauvegarde sur un second disque' {
 
     $carnet = Join-Path $racine 'Carnet du PC.json'
     $relu = if (Test-Path $carnet) { Get-Content -Raw -Encoding UTF8 $carnet | ConvertFrom-Json }
-    Write-Verdict "Le carnet du PC est avec elle ($(@($relu.Logiciels).Count) logiciels)" ($relu.Machine -eq $env:COMPUTERNAME -and @($relu.Logiciels).Count -gt 0 -and @($relu.Dossiers).Count -gt 0)
+    Write-Verdict 'Le carnet du PC est avec elle' ($relu.Machine -eq $env:COMPUTERNAME -and @($relu.Dossiers).Count -gt 0)
+    # winget muet ce jour-là, le carnet se passe de la liste : c'est voulu, et cela ne dit rien d'Hygie.
+    if ($winget) { Write-Verdict "Il nomme les logiciels installés ($($relu.Logiciels.Count))" ($relu.Logiciels.Count -gt 0) }
+    else { Write-Host 'SAUTÉ   winget ne répond pas ici : le carnet est écrit sans les logiciels' }
 
     [IO.File]::WriteAllText($fichier, 'seconde version, plus longue')
     [Hygie.Coeur.Systeme.Preferences]::Modifier([Action[Hygie.Coeur.Systeme.Preferences]] { param($p) $p.Sauvegarde.Derniere = (Get-Date).AddDays(-2) }) | Out-Null
