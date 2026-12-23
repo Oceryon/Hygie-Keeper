@@ -333,13 +333,34 @@ internal static class Demonstration
         var maintenant = DateTime.Now;
         var liste = new List<Hygie.Coeur.Entretien.Plantage>();
         for (int i = 0; i < 6; i++)
-            liste.Add(new(maintenant.AddDays(-i * 4).AddHours(-2), Hygie.Coeur.Entretien.NaturePlantage.Plantage, "JeuExemple.exe", "amdxx64.dll", @"C:\Jeux\JeuExemple.exe"));
+            liste.Add(new(maintenant.AddDays(-i * 3).AddHours(-2), Hygie.Coeur.Entretien.NaturePlantage.Plantage, "JeuExemple.exe", "amdxx64.dll", @"C:\Jeux\JeuExemple.exe"));
         liste.Add(new(maintenant.AddDays(-2), Hygie.Coeur.Entretien.NaturePlantage.Plantage, "Editeur.exe", "KERNELBASE.dll", @"C:\Programmes\Editeur.exe", "System.IO.IOException"));
         liste.Add(new(maintenant.AddDays(-9), Hygie.Coeur.Entretien.NaturePlantage.Plantage, "Editeur.exe", "KERNELBASE.dll", @"C:\Programmes\Editeur.exe", "System.IO.IOException"));
         liste.Add(new(maintenant.AddDays(-5), Hygie.Coeur.Entretien.NaturePlantage.NeRepondPlus, "Lecteur.exe"));
         liste.Add(new(maintenant.AddDays(-11), Hygie.Coeur.Entretien.NaturePlantage.EcranBleu, "Windows", "0x9F"));
         liste.Add(new(maintenant.AddDays(-20), Hygie.Coeur.Entretien.NaturePlantage.CoupureBrutale, "Windows"));
         return liste;
+    }
+
+    /// <summary>Le journal d'avant ces plantages.</summary>
+    public static IReadOnlyList<Evenement> JournalPlantages()
+    {
+        var debut = DateTime.Now.AddDays(-15).AddHours(-2);
+        return
+        [
+            new(debut.AddHours(-20), "versions", Gravite.Information, "Pilote graphique : nouvelle version", "32.0.14 → 32.0.15"),
+            new(debut.AddDays(-20), "marche", Gravite.Information, "PC allumé"),
+        ];
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Entretien.ServiceEnEchec> Services()
+    {
+        var jour = DateTime.Today;
+        return
+        [
+            new("Éclairage du clavier", "EclairageClavier", 24, 24, jour.AddDays(-19), jour, 7009, null, false, false),
+            new("Gestionnaire des cartes téléchargées", "MapsBroker", 41, 46, jour.AddDays(-40), jour, 7023, 50, true, false),
+        ];
     }
 
     public static (Hygie.Coeur.Reseau.OuverturesReseau, IReadOnlyList<Hygie.Coeur.Reseau.WiFiEnregistre>) Reseau()

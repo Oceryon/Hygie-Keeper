@@ -17,7 +17,7 @@ public sealed record Plantage(DateTime Date, NaturePlantage Nature, string Progr
 
 /// <summary>Les plantages d'un même programme, ou ceux de Windows, réunis.</summary>
 public sealed record GroupePlantages(string Programme, NaturePlantage Nature, int Nombre, DateTime Dernier, string? Module, string? Chemin, string Conseil,
-    string? Erreur = null)
+    string? Erreur = null, DateTime Premier = default)
 {
     /// <summary>Ce qui dit le mieux où il s'est arrêté : l'erreur .NET, sinon le fichier, sinon le code d'arrêt.</summary>
     public string Ou => Erreur ?? Module ?? "";
@@ -112,7 +112,7 @@ public static partial class Plantages
                 var module = g.Where(p => p.Module is not null).GroupBy(p => p.Module!, StringComparer.OrdinalIgnoreCase).MaxBy(m => m.Count())?.Key;
                 var erreur = g.Where(p => p.Erreur is not null).GroupBy(p => p.Erreur!, StringComparer.Ordinal).MaxBy(m => m.Count())?.Key;
                 return new GroupePlantages(dernier.Programme, nature, g.Count(), dernier.Date, module, g.Select(p => p.Chemin).FirstOrDefault(c => c is not null),
-                    Conseil(nature, dernier.Programme, module, g.Count()), erreur);
+                    Conseil(nature, dernier.Programme, module, g.Count()), erreur, g.Min(p => p.Date));
             })
             .OrderByDescending(g => g.Nombre).ThenByDescending(g => g.Dernier)
             .ToList();

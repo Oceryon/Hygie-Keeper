@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Microsoft.Win32;
 using Hygie.Coeur.Entretien;
 using Hygie.Coeur.Reseau;
+using Hygie.Coeur.Supervision;
 using Hygie.Coeur.Systeme;
 
 namespace Hygie.App.VuesModeles;
@@ -185,8 +186,10 @@ public sealed class WindowsUpdateVM : ObservableObject
 
 // --- Plantages ---
 
-public sealed class GroupePlantagesVM(GroupePlantages g)
+public sealed class GroupePlantagesVM(GroupePlantages g, string avant = "")
 {
+    /// <summary>Ce qui a changé sur le PC juste avant le premier ; vide si l'on n'en sait rien.</summary>
+    public string Avant => avant;
     public string Programme => g.Programme;
     public string Nature => g.Nature switch
     {
@@ -249,6 +252,11 @@ public sealed class PlantagesVM : ObservableObject
     private readonly Fraicheur _lecture = new();
 
     public ObservableCollection<GroupePlantagesVM> Groupes { get; } = [];
+
+    /// <summary>Les services et pilotes qui échouent à presque chaque démarrage.</summary>
+    public ObservableCollection<ServiceEnEchec> Services { get; } = [];
+    public bool ADesServices => Services.Count > 0;
+    public ICommand VoirDemarrageCommande { get; } = new Commande(() => FenetrePrincipaleVM.Courante?.Aller<DemarrageVM>());
     public ICommand ActualiserCommande { get; }
     public ICommand FiabiliteCommande { get; } = new Commande(() => Lancement.Ordinaire(OutilsWindows.Chemin("perfmon.exe"), "/rel"));
 
@@ -265,7 +273,7 @@ public sealed class PlantagesVM : ObservableObject
         if (_occupe || !_lecture.Reprendre())
             return;
         if (Demonstration.Active)
-            Montrer(Demonstration.Plantages());
+            Montrer(Demonstration.Plantages(), Demonstration.JournalPlantages(), Demonstration.Services());
         else
             _ = LireAsync();
     }
@@ -275,7 +283,16 @@ public sealed class PlantagesVM : ObservableObject
         _occupe = true;
         try
         {
-            Montrer(await Task.Run(() => Plantages.Lire(DateTime.Now.AddDays(-Jours))));
+            var (plantages, journal, services) = await Task.Run(() =>
+            {
+                var depuis = DateTime.Now.AddDays(-Jours);
+                IReadOnlyList<Evenement> lignes = [];
+                try { lignes = Ronde.Journal.Lire(depuis.AddDays(-7)); }
+                // Sans lui, les plantages se lisent quand même.
+                catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Suivi.NoterErreur("plantages", e); }
+                return (Plantages.Lire(depuis), lignes, ServicesEnEchec.Lire(DateTime.Now.AddDays(-90)));
+            });
+            Montrer(plantages, journal, services);
         }
         catch (Exception e) when (e is System.Diagnostics.Eventing.Reader.EventLogException or UnauthorizedAccessException)
         {
@@ -288,12 +305,17 @@ public sealed class PlantagesVM : ObservableObject
         }
     }
 
-    public void Montrer(IReadOnlyList<Plantage> plantages)
+    public void Montrer(IReadOnlyList<Plantage> plantages, IReadOnlyList<Evenement> journal, IReadOnlyList<ServiceEnEchec> services)
     {
+        Services.Clear();
+        foreach (var s in services)
+            Services.Add(s);
+        Signaler(nameof(ADesServices));
+        var depuis = DateTime.Now.AddDays(-Jours);
         var groupes = Plantages.Regrouper(plantages);
         Groupes.Clear();
         foreach (var g in groupes)
-            Groupes.Add(new GroupePlantagesVM(g));
+            Groupes.Add(new GroupePlantagesVM(g, AvantPlantages.Dire(g, depuis, journal)));
         int programmes = groupes.Where(g => !g.EstWindows).Sum(g => g.Nombre), windows = groupes.Where(g => g.EstWindows).Sum(g => g.Nombre);
         Resume = plantages.Count == 0 ? $"Aucun plantage en {Jours} jours."
             : $"En {Jours} jours : " + string.Join(", ", new[]
