@@ -8,8 +8,9 @@ namespace Hygie.Coeur.Supervision;
 
 /// <param name="Cpu">Temps de processeur consommé depuis le lancement.</param>
 /// <param name="Ecrit">Octets écrits depuis le lancement, sur disque ou ailleurs.</param>
+/// <param name="Lu">Octets lus depuis le lancement.</param>
 /// <param name="Parent">Celui qui l'a lancé, peut-être disparu depuis.</param>
-public sealed record ProcessusVu(int Id, string Nom, TimeSpan Cpu, long MemoirePrivee, long MemoireTravail, long Ecrit, long Creation, int Parent = 0);
+public sealed record ProcessusVu(int Id, string Nom, TimeSpan Cpu, long MemoirePrivee, long MemoireTravail, long Ecrit, long Creation, int Parent = 0, long Lu = 0);
 
 /// <summary>
 /// Tous les processus en un seul appel, protégés compris, sans ouvrir chacun d'eux : c'est ainsi que lit le
@@ -57,7 +58,7 @@ public static class TableProcessus
                 if (nom.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                     nom = nom[..^4];
                 liste.Add(new ProcessusVu(id, nom, new TimeSpan(Marshal.ReadInt64(p, 40) + Marshal.ReadInt64(p, 48)),
-                    Marshal.ReadInt64(p, 200), Marshal.ReadInt64(p, 144), Marshal.ReadInt64(p, 240), Marshal.ReadInt64(p, 32), (int)Marshal.ReadInt64(p, 88)));
+                    Marshal.ReadInt64(p, 200), Marshal.ReadInt64(p, 144), Marshal.ReadInt64(p, 240), Marshal.ReadInt64(p, 32), (int)Marshal.ReadInt64(p, 88), Marshal.ReadInt64(p, 232)));
             }
             int suivant = Marshal.ReadInt32(p);
             if (suivant == 0)
@@ -124,59 +125,101 @@ public sealed class MesuresCommunes : IDisposable
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr fenetre, out int processus);
 }
 
-/// <summary>Compteur « GPU Engine » de Windows, celui du Gestionnaire des tâches.</summary>
-public sealed partial class ChargeGraphique : IDisposable
+/// <summary>Des compteurs de performance de Windows, relevés ensemble ; le premier relevé ne sert que de départ.</summary>
+public class CompteursWindows : IDisposable
 {
-    private const uint EnDouble = 0x200, ResteALire = 0x800007D2;
-    private const int PasElement = 24;
-    private readonly IntPtr _requete, _compteur;
+    public const string PagesRelues = @"\Memory\Pages Input/sec", Vitesse = @"\Processor Information(_Total)\% Processor Performance",
+        Differes = @"\Processor(_Total)\% DPC Time", Interruptions = @"\Processor(_Total)\% Interrupt Time",
+        Repos = @"\PhysicalDisk(*)\% Idle Time", Attente = @"\PhysicalDisk(*)\Avg. Disk sec/Transfer";
 
-    public ChargeGraphique()
+    private const uint EnDouble = 0x200, SansPlafond = 0x8000, ResteALire = 0x800007D2;
+    private const int PasElement = 24;
+    private readonly IntPtr _requete;
+    private readonly Dictionary<string, IntPtr> _compteurs = [];
+
+    public CompteursWindows() : this(PagesRelues, Vitesse, Differes, Interruptions, Repos, Attente) { }
+
+    /// <summary>Un compteur que ce PC n'a pas se lit comme vide.</summary>
+    protected CompteursWindows(params string[] chemins)
     {
-        if (PdhOpenQuery(null, IntPtr.Zero, out _requete) != 0
-            || PdhAddEnglishCounter(_requete, @"\GPU Engine(*)\Utilization Percentage", IntPtr.Zero, out _compteur) != 0)
-            throw new InvalidOperationException("Windows ne mesure pas la carte graphique de ce PC.");
-        _ = PdhCollectQueryData(_requete);
+        if (PdhOpenQuery(null, IntPtr.Zero, out _requete) != 0)
+            return;
+        foreach (var chemin in chemins)
+            if (PdhAddEnglishCounter(_requete, chemin, IntPtr.Zero, out var compteur) == 0)
+                _compteurs[chemin] = compteur;
+        Relever();
     }
 
-    public IReadOnlyDictionary<int, double> Lire()
+    protected bool Existe(string chemin) => _compteurs.ContainsKey(chemin);
+
+    public void Relever() => _ = PdhCollectQueryData(_requete);
+
+    public double? Total(string chemin) => Lire(chemin) is [var unique, ..] ? unique.Valeur : null;
+
+    /// <summary>Une valeur par disque ou par carte, sans le total que Windows ajoute.</summary>
+    public IReadOnlyDictionary<string, double> ParNom(string chemin) =>
+        Lire(chemin).Where(v => v.Nom != "_Total").DistinctBy(v => v.Nom).ToDictionary(v => v.Nom, v => v.Valeur);
+
+    protected IReadOnlyList<(string Nom, double Valeur)> Lire(string chemin)
     {
-        var parts = new Dictionary<int, double>();
-        _ = PdhCollectQueryData(_requete);
+        var valeurs = new List<(string, double)>();
         int taille = 0;
-        if (PdhGetFormattedCounterArray(_compteur, EnDouble, ref taille, out _, IntPtr.Zero) != ResteALire)
-            return parts;
+        if (!_compteurs.TryGetValue(chemin, out var compteur) || PdhGetFormattedCounterArray(compteur, EnDouble | SansPlafond, ref taille, out _, IntPtr.Zero) != ResteALire)
+            return valeurs;
         var tampon = Marshal.AllocHGlobal(taille);
         try
         {
-            if (PdhGetFormattedCounterArray(_compteur, EnDouble, ref taille, out int nombre, tampon) != 0)
-                return parts;
+            if (PdhGetFormattedCounterArray(compteur, EnDouble | SansPlafond, ref taille, out int nombre, tampon) != 0)
+                return valeurs;
             for (int i = 0; i < nombre; i++)
             {
                 var element = tampon + i * PasElement;
-                double part = BitConverter.Int64BitsToDouble(Marshal.ReadInt64(element, 16));
-                if (Marshal.ReadInt32(element, 8) is not (0 or 1) || part <= 0
-                    || Identifiant().Match(Marshal.PtrToStringUni(Marshal.ReadIntPtr(element)) ?? "") is not { Success: true } m)
-                    continue;
-                int id = int.Parse(m.Groups[1].ValueSpan);
-                // Un programme occupe plusieurs moteurs (3D, vidéo, copie) : le plus chargé donne la mesure.
-                parts[id] = Math.Max(parts.GetValueOrDefault(id), part);
+                // Au-delà de 0 et 1, le compteur n'a pas encore deux relevés à comparer.
+                if (Marshal.ReadInt32(element, 8) is 0 or 1)
+                    valeurs.Add((Marshal.PtrToStringUni(Marshal.ReadIntPtr(element)) ?? "", BitConverter.Int64BitsToDouble(Marshal.ReadInt64(element, 16))));
             }
-            return parts;
+            return valeurs;
         }
         finally { Marshal.FreeHGlobal(tampon); }
     }
 
-    public void Dispose() => _ = PdhCloseQuery(_requete);
-
-    [GeneratedRegex(@"^pid_(\d+)_")]
-    private static partial Regex Identifiant();
+    public void Dispose()
+    {
+        _ = PdhCloseQuery(_requete);
+        GC.SuppressFinalize(this);
+    }
 
     [DllImport("pdh.dll", CharSet = CharSet.Unicode, EntryPoint = "PdhOpenQueryW")] private static extern uint PdhOpenQuery(string? source, IntPtr donnee, out IntPtr requete);
     [DllImport("pdh.dll", CharSet = CharSet.Unicode, EntryPoint = "PdhAddEnglishCounterW")] private static extern uint PdhAddEnglishCounter(IntPtr requete, string chemin, IntPtr donnee, out IntPtr compteur);
     [DllImport("pdh.dll")] private static extern uint PdhCollectQueryData(IntPtr requete);
     [DllImport("pdh.dll", CharSet = CharSet.Unicode, EntryPoint = "PdhGetFormattedCounterArrayW")] private static extern uint PdhGetFormattedCounterArray(IntPtr compteur, uint format, ref int taille, out int nombre, IntPtr tampon);
     [DllImport("pdh.dll")] private static extern uint PdhCloseQuery(IntPtr requete);
+}
+
+/// <summary>Compteur « GPU Engine » de Windows, celui du Gestionnaire des tâches.</summary>
+public sealed partial class ChargeGraphique : CompteursWindows
+{
+    private const string Chemin = @"\GPU Engine(*)\Utilization Percentage";
+
+    public ChargeGraphique() : base(Chemin)
+    {
+        if (!Existe(Chemin))
+            throw new InvalidOperationException("Windows ne mesure pas la carte graphique de ce PC.");
+    }
+
+    public IReadOnlyDictionary<int, double> Lire()
+    {
+        Relever();
+        var parts = new Dictionary<int, double>();
+        foreach (var (nom, part) in Lire(Chemin))
+            // Un programme occupe plusieurs moteurs (3D, vidéo, copie) : le plus chargé donne la mesure.
+            if (part > 0 && Identifiant().Match(nom) is { Success: true } m)
+                parts[int.Parse(m.Groups[1].ValueSpan)] = Math.Max(parts.GetValueOrDefault(int.Parse(m.Groups[1].ValueSpan)), part);
+        return parts;
+    }
+
+    [GeneratedRegex(@"^pid_(\d+)_")]
+    private static partial Regex Identifiant();
 }
 
 public sealed record Connexion(int Processus, bool Ecoute, IPEndPoint Locale, IPEndPoint Distante);

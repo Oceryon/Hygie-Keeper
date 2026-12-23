@@ -58,6 +58,13 @@ internal static class Demonstration
 
     public static List<string> DossiersPersonnels() => [@"C:\Users\moi\Documents", @"C:\Users\moi\Pictures", @"C:\Users\moi\Videos", @"C:\Users\moi\Desktop"];
 
+    public static ObservationLenteur PcLent() => new()
+    {
+        Cpu = 91, Coeurs = 8, Memoire = 16 * Go, MemoireLibre = 34, Vitesse = 98, Pilotes = 1.2,
+        Programmes = [new("MsMpEng", "Antivirus Microsoft Defender", 58, 74 * Mo, 412 * Mo, 0, null), new("firefox", "Firefox", 14, 1 * Mo, 2 * Go, 6, null)],
+        Disques = [new("0 C:", 93, 38), new("1 D:", 2, 4)],
+    };
+
     public static Hygie.Coeur.Sauvegarde.SauvegardeTrouvee AncienPc() => new("PC-SALON", null, new()
     {
         Machine = "PC-SALON", Date = DateTime.Today.AddHours(8), Reglages = [.. CatalogueReglages.Tous.Select(r => r.Id)], Hygie = [],
@@ -221,6 +228,9 @@ internal static class Demonstration
             case SecuriteVM securite:
                 securite.Montrer(Securite(), Paquets, Inconnus());
                 securite.Touches[0].EstOuvert = true;
+                break;
+            case SupervisionVM supervision:
+                supervision.EnDirect.Lenteur.Montrer(PcLent());
                 break;
             case EspaceVM espace:
                 espace.Racine = @"D:\";
