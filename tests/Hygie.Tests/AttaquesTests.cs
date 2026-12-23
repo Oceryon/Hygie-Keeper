@@ -282,6 +282,21 @@ public sealed class AttaquesTests : IDisposable
         Assert.Equal(Environment.GetFolderPath(Environment.SpecialFolder.Windows), corrections["windir"]);
     }
 
+    /// <summary>L'installateur en administrateur lance Hygie sans passer par le lanceur : à lui de retirer ces variables, avant tout le reste.</summary>
+    [Fact]
+    public void L_installateur_retire_les_variables_piegees_avant_de_lancer_quoi_que_ce_soit()
+    {
+        var dossier = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(dossier, "Hygie.slnx")))
+            dossier = Path.GetDirectoryName(dossier)!;
+        var source = File.ReadAllText(Path.Combine(dossier, "src", "Hygie.Installateur", "Programme.cs"));
+        var entree = source[source.IndexOf("static int Main(", StringComparison.Ordinal)..];
+        var retrait = entree.IndexOf("in VariablesPiegees.Corriger(", StringComparison.Ordinal);
+        Assert.True(retrait > 0);
+        Assert.True(retrait < entree.IndexOf("Etapes.", StringComparison.Ordinal));
+        Assert.True(retrait < entree.IndexOf("new Fenetre(", StringComparison.Ordinal));
+    }
+
     /// <summary>Un outil lancé par son seul nom se cherche d'abord dans le registre de l'utilisateur.</summary>
     [Fact]
     public void Aucun_programme_ne_se_lance_en_administrateur_par_son_seul_nom()

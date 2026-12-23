@@ -8,7 +8,7 @@ namespace Hygie.Coeur.Systeme;
 /// <summary>
 /// Les variables de l'utilisateur suivent Hygie administrateur, et passent à tout ce qu'elle lance. Celles qui
 /// désignent du code à charger s'en vont ; celles qui disent où est Windows reprennent leur vraie valeur.
-/// Compilé aussi dans le lanceur.
+/// Compilé aussi dans le lanceur et dans l'installateur.
 /// </summary>
 internal static class VariablesPiegees
 {
