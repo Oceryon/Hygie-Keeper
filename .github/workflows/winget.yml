@@ -39,12 +39,21 @@ jobs:
       - name: Installer, puis désinstaller
         shell: pwsh
         run: |
+          function Invoke-Winget([string[]]$arguments, [int]$secondes = 180) {
+            Write-Host "winget $arguments"
+            $p = Start-Process winget -ArgumentList ($arguments + '--disable-interactivity', '--accept-source-agreements') -PassThru -NoNewWindow
+            $null = $p.Handle
+            if (-not $p.WaitForExit($secondes * 1000)) {
+              Write-Host "Bloqué. Fenêtres ouvertes :"
+              Get-Process | Where-Object { $_.MainWindowTitle -or $_.Name -match 'smartscreen|hygie|consent' } | Format-Table Id, Name, MainWindowTitle, StartTime | Out-String | Write-Host
+              $p.Kill($true)
+              throw "winget $($arguments[0]) ne finit pas"
+            }
+            if ($p.ExitCode -ne 0) { throw "winget $($arguments[0]) : code $($p.ExitCode)" }
+          }
           winget settings --enable LocalManifestFiles
-          winget install --manifest $env:FICHE --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) { throw "winget install : code $LASTEXITCODE" }
-          winget list --name 'Hygie Keeper' --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) { throw "winget ne retrouve pas ce qu'il vient d'installer." }
-          winget uninstall --name 'Hygie Keeper' --silent --accept-source-agreements --disable-interactivity
-          if ($LASTEXITCODE -ne 0) { throw "winget uninstall : code $LASTEXITCODE" }
+          Invoke-Winget install, --manifest, $env:FICHE, --silent, --accept-package-agreements
+          Invoke-Winget list, --name, '"Hygie Keeper"'
+          Invoke-Winget uninstall, --name, '"Hygie Keeper"', --silent
           Start-Sleep 10
           if (Test-Path "$env:ProgramFiles\Hygie\Hygie.exe") { throw 'Hygie est encore là.' }
