@@ -4,17 +4,18 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ## Se repérer
 
-- **Chercher** : Ctrl + K, puis quelques lettres. La recherche trouve les pages, les onglets, les réglages et les catégories, sans se soucier des accents ni de l'ordre des mots. Flèches et Entrée suffisent.
+- **Chercher** : Ctrl + K, puis quelques lettres. La recherche trouve les pages, les onglets, les réglages et les catégories, sans se soucier des accents ni de l'ordre des mots. Flèches et Entrée suffisent. Les noms d'avant la version 1.36 (Suggestions, Démarrage, Broyeur…) y mènent toujours.
 - **Filtrer** la liste affichée : Ctrl + F.
 - **Relire** la page : F5.
-- **Revenir** à la page précédente : Alt + Gauche.
-- Le nombre à côté de Mises à jour dit combien de logiciels ont une version plus récente, Hygie comprise ; celui de Suggestions, ce qui attend une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
+- **Revenir** à la page précédente : Alt + Gauche. **Passer** à l'onglet suivant : Ctrl + Tab.
+- **Agrandir** ou réduire l'affichage : Ctrl + Plus, Ctrl + Moins ; Ctrl + 0 reprend la taille du texte de Windows. Quand la place manque, le menu se réduit à ses icônes : survole-les pour lire leur nom.
+- Le nombre à côté de Mises à jour dit combien de logiciels ont une version plus récente, Hygie comprise ; celui de l'Accueil, les suggestions qui attendent une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
 - Les droits d'Hygie s'affichent sous son nom. Avec des droits ordinaires, ce qui touche tout le PC est grisé, et « Relancer en administrateur » le débloque.
 
 ## Par où commencer
 
 1. **Accueil**, « Tout vérifier » : disques, mémoire, pilote graphique, mises à jour, protections, failles connues, nettoyage possible, démarrage, registre. Le bouton de chaque ligne mène à la page où agir.
-2. **Suggestions** : réponds à chacune. « Dans un mois » la repousse, « Ne plus proposer » la fait taire, « Annuler » défait ta dernière réponse.
+2. **Accueil**, onglet Suggestions : réponds à chacune. « Dans un mois » la repousse, « Ne plus proposer » la fait taire, « Annuler » défait ta dernière réponse.
 3. **Réglages**, onglet Nettoyage : choisis un jour et une heure, Hygie s'occupe du reste chaque semaine.
 
 ## Les pages
@@ -25,7 +26,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 « Tout vérifier » passe en revue disques, matériel, mises à jour des logiciels, de Windows et d'Hygie elle-même, nettoyage, démarrage et registre, sans rien modifier. Après une première fois, Hygie refait le tour toute seule chaque jour ; l'état du PC reste affiché d'une ouverture à l'autre, avec sa date ; les mises à jour qui attendent s'y montrent même sans rien vérifier. En dessous : occupation du disque, place libérée, suggestions, événements, puis les lecteurs (un clic ouvre leur carte) et les outils de Windows pour le point de restauration, les anciennes mises à jour et le magasin de composants.
 
-### Suggestions
+#### Suggestions
 
 ![Suggestions](images/suggestions.png)
 
@@ -37,7 +38,7 @@ Cinq au plus, la plus utile en haut. Hygie propose, elle ne coche rien à ta pla
 
 Vider le cache d'un navigateur par habitude ne rend pas le PC plus rapide : il se remplit de nouveau dès les premières visites.
 
-### Registre
+#### Registre
 
 Les entrées qui pointent vers un fichier vérifiablement absent. C'est du rangement : Windows ne sera pas plus rapide après. Une sauvegarde est prise avant chaque retrait et se restaure depuis l'Historique.
 
@@ -59,12 +60,6 @@ Choisis un lecteur ou un dossier, puis « Analyser ». Huit onglets :
 
 Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
 
-### Démarrage
-
-Décocher désactive sans supprimer, comme le Gestionnaire des tâches ; recocher suffit pour revenir en arrière. Pour un service, « Manuel » est le réglage sûr : il se lance quand un programme en a besoin. En administrateur, la page donne aussi la durée du dernier démarrage et les programmes que Windows a notés comme lents.
-
-« Restes de programmes désinstallés » montre les services, pilotes et tâches que Windows garde alors que leur programme n'est plus là. « Supprimer » en prend d'abord une copie, rangée dans le dossier des sauvegardes : un double-clic sur le fichier .reg remet un service au redémarrage suivant, et le Planificateur de tâches importe le fichier .xml.
-
 ### Programmes
 
 ![Programmes](images/programmes.png)
@@ -80,6 +75,12 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, et quelles pages elles peuvent lire. « Toutes les pages » comprend ce que tu tapes ; c'est normal pour un bloqueur de publicités, moins pour un jeu. Le retrait se fait dans le navigateur, seul à pouvoir les enlever proprement : « Gérer dans le navigateur » l'ouvre et copie l'adresse de la bonne page.
 
 L'onglet **Clic droit** montre ce que les programmes ajoutent au menu du clic droit de l'Explorateur. Une entrée dont le fichier a disparu ralentit l'ouverture du menu : masque-la. « Masquer » ne désinstalle rien et ne demande aucun droit ; l'Explorateur en tient compte à sa prochaine ouverture, et « Remettre » la rétablit. Sous Windows 11, la plupart ne se voient qu'après « Afficher plus d'options ».
+
+#### Démarrage
+
+Décocher désactive sans supprimer, comme le Gestionnaire des tâches ; recocher suffit pour revenir en arrière. Pour un service, « Manuel » est le réglage sûr : il se lance quand un programme en a besoin. En administrateur, l'onglet donne aussi la durée du dernier démarrage et les programmes que Windows a notés comme lents.
+
+« Restes de programmes désinstallés » montre les services, pilotes et tâches que Windows garde alors que leur programme n'est plus là. « Supprimer » en prend d'abord une copie, rangée dans le dossier des sauvegardes : un double-clic sur le fichier .reg remet un service au redémarrage suivant, et le Planificateur de tâches importe le fichier .xml.
 
 ### Mises à jour
 
@@ -139,7 +140,7 @@ Près de cinquante veilleurs notent ce qui se passe et ce qui change : programme
 - **Événements** : le journal, par jour, avec filtres. L'engrenage d'une ligne mène au réglage du veilleur.
 - **Semaine** : le bilan, du lundi au dimanche. Ce qui mérite un regard, ce qui a changé, ce qu'Hygie a fait ; les flèches remontent dans le temps.
 - **Connexion** : les coupures d'Internet sur une semaine, un mois ou un an, avec leur durée et leur cause quand elle est connue.
-- **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques.
+- **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques. « Pourquoi c'est lent, là ? » se clique pendant que le PC rame : Hygie l'observe trente secondes, puis nomme ce qui le ralentit et dit quoi faire. Un programme, un disque débordé ou fatigué, la mémoire pleine, un pilote, la chaleur, l'économie d'énergie. Quand rien ne ressort, elle le dit aussi. Elle ne ferme rien.
 - **Veilleurs** : chacun s'active, se règle et notifie ou non ; un thème entier se coupe d'un geste.
 - **Plantages** : trente jours de plantages, par programme, avec ce qui les explique le plus souvent et un bouton pour la suite (les pilotes, le test de la mémoire, le dossier du programme) ; les coupures brutales et les écrans bleus de Windows, avec ce que désigne leur code. Quand un logiciel se met à planter, la page rappelle ce qui a été installé ou mis à jour dans les trois jours d'avant : une piste, pas une preuve. En tête, les services et pilotes qui échouent à presque chaque démarrage ; ceux de Windows sont souvent sans gravité, et c'est dit.
 
@@ -157,7 +158,7 @@ Le premier passage prend ses repères en silence. Les premiers jours, elle appre
 
 L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de passages, et Hygie en reprend les coupures. « Copier le relevé » en fait une liste datée à la seconde, à joindre à une réclamation ; le nom du réseau n'y figure pas. Un câble débranché ou un PC éteint ne comptent pas comme une panne.
 
-### Internet
+#### Internet : débit et consommation
 
 ![Page Internet](images/internet.png)
 
@@ -175,22 +176,50 @@ Pas d'« accélérateur » : les réglages de TCP, de Nagle ou de la « bande pa
 Tes dossiers personnels copiés sur un autre disque, puis tenus à jour tout seuls. Choisis le disque, garde ou retire les dossiers proposés (Bureau, Documents, Images, Vidéos, Musique, Téléchargements), le rythme, puis « Commencer la sauvegarde ». La première copie se fait aussitôt, avec son avancement ; les suivantes ne copient que ce qui a changé.
 
 - **Un seul sens.** Rien n'est jamais effacé ni modifié sur le PC. Sur le disque, un fichier modifié ou effacé sur le PC n'est pas perdu : sa version d'avant va dans « Anciennes versions », rangée par date, pendant la durée choisie.
+- **Second endroit.** Une copie de plus, ailleurs : un vol, un incendie ou un rançongiciel emporte souvent le PC et le disque branché dessus. Un autre disque, ou un dossier partagé du réseau.
 - **Disque externe.** Il est reconnu même s'il change de lettre. Branche-le de temps en temps : la copie reprend dans l'heure. Au-delà d'une semaine sans lui, Hygie le rappelle.
+- **Chiffrement.** La page dit si le disque est protégé par BitLocker. S'il ne l'est pas, qui l'emporte lit tes fichiers : un bouton ouvre la page de Windows où choisir un mot de passe. Verrouillé, il se signale au lieu de passer pour absent.
 - **Même disque.** Un lecteur qui partage le disque de tes fichiers protège d'une fausse manœuvre, pas d'une panne : la page le dit.
 - **Récupérer un fichier.** Onglet « Retrouver » : tape une partie de son nom, choisis la version, « Rendre au PC ». Il revient dans son dossier ; si un fichier du même nom y est encore, l'ancienne version se pose à côté avec sa date dans son nom. « Ailleurs… » choisit un autre dossier. Sans recherche, la page montre d'abord ce qui n'est plus sur le PC.
 - **Sans Hygie.** « Ouvrir la sauvegarde » : ce sont des fichiers ordinaires, à copier à la main depuis n'importe quel PC.
 - **Contrôle.** Une fois par mois, après une copie, Hygie relit une part des fichiers au hasard et les compare aux originaux qui n'ont pas changé. Une copie illisible ou différente se dit, avec son nom.
+- **Essayer.** Une fois par an, l'Accueil propose un essai : cinq fichiers pris au hasard, rendus dans un dossier à part, que tu ouvres toi-même. Un disque peut rendre les bons octets d'une photo abîmée depuis longtemps ; toi seul le vois.
 - **Arrêter.** « Mettre en pause » suspend la copie ; « Ne plus sauvegarder » retire la tâche planifiée, et laisse les copies déjà faites sur le disque.
 
-### Confidentialité
+#### PC neuf
+
+![Reprendre un PC depuis sa sauvegarde](images/pc-neuf.png)
+
+Une fois par jour, la sauvegarde note dans un carnet les logiciels installés, les réglages de Windows en place et ceux d'Hygie. Ni mot de passe, ni clé de licence. Sur un PC neuf, ou après une réinstallation de Windows :
+
+1. Installe Hygie, branche le disque de sauvegarde, ouvre Sauvegarde, onglet « PC neuf ».
+2. Coche les logiciels à remettre : winget les télécharge chez leur éditeur. Ceux qu'il ne connaît pas sont nommés, à reprendre toi-même.
+3. Remets les réglages de Windows, puis ceux d'Hygie, si tu les veux.
+4. Rends les fichiers, dans leur dernière version. Un fichier déjà là n'est jamais remplacé ; si tu arrêtes, recommencer reprend la suite.
+
+La sauvegarde elle-même reste à régler sur le nouveau PC. « Enregistrer le carnet de ce PC… » en fait un fichier à emporter, sans sauvegarde.
+
+### Vie privée
+
+![Qui se sert de la caméra et du micro](images/vie-privee.png)
+
+#### Qui regarde, qui écoute
+
+Windows note quel programme se sert de la caméra, du micro ou de ta position, et quand : Hygie lit ce registre, sans rien ouvrir ni écouter. En haut, ce qui s'en sert en ce moment ; en dessous, chaque appareil avec ses derniers usages. « Régler dans Windows » ouvre la bonne page des Paramètres. Les programmes de bureau n'y ont qu'un interrupteur pour tous ; les applications du Microsoft Store ont chacune le leur.
+
+Plus bas, les extensions de navigateur qui lisent toutes les pages que tu ouvres, mots de passe tapés compris. Un bloqueur de publicités ou un coffre à mots de passe en a besoin ; une barre d'achats, non.
+
+Un logiciel espion qui aurait déjà pris le PC peut se cacher de ce registre : une liste vide ne prouve pas son absence.
+
+#### Traces
 
 Documents récents, listes de raccourcis, historiques et cookies. Les cookies sont décochés, parce qu'ils te déconnectent des sites. Les mots de passe enregistrés ne sont jamais proposés.
 
-### Broyeur
+#### Broyeur
 
 Écrase puis supprime : aucune récupération. Sur un SSD, l'écrasement n'est pas garanti, et la page le dit ; la vraie protection y est le chiffrement du disque (BitLocker).
 
-### Dossiers protégés
+#### Dossiers protégés
 
 Masque un dossier et le verrouille par mot de passe. C'est une règle d'autorisation de Windows : elle arrête les curieux, pas un administrateur. « Chiffrer » ajoute le chiffrement de Windows, avec une sauvegarde de la clé obligatoire. Détails et limites : [étude du chiffrement](etude-chiffrement.md).
 
@@ -204,7 +233,7 @@ Tout ce qu'Hygie a supprimé, fichier par fichier, avec une recherche ; le bilan
 
 ### Réglages
 
-Thème, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
+Thème, taille de l'affichage, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
 
 ## Questions fréquentes
 
@@ -213,6 +242,8 @@ Thème, icône près de l'horloge, démarrage avec Windows, ouverture en adminis
 **Le nettoyage planifié a-t-il tourné ?** Réglages, onglet Nettoyage, et le bas de l'Accueil. Il se rattrape au démarrage suivant si le PC était éteint, et ne se lance jamais sur batterie.
 
 **Ma sauvegarde a-t-elle tourné ?** Page Sauvegarde, ou « Tout vérifier » sur l'Accueil. Le bilan du dernier passage y est, avec ce qui a été laissé (fichier ouvert, dossier introuvable).
+
+**Où est passée la page Suggestions, Registre, Démarrage, Internet, Confidentialité ?** Dans une page voisine, sous un onglet, depuis la version 1.36 : Accueil, Nettoyage, Programmes, Supervision, Vie privée. Ctrl + K les trouve par leur ancien nom.
 
 **Protéger un dossier du nettoyage ?** Réglages, onglet Nettoyage, « Exclusions ».
 

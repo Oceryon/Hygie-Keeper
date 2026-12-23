@@ -29,7 +29,7 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 </table>
 
 <p align="center">
-  <img src="docs/images/tour.webp" alt="Tour animé des pages Accueil, Espace disque, Programmes, Sécurité, Supervision et Sauvegarde" width="820">
+  <img src="docs/images/tour.webp" alt="Tour animé des pages Accueil, Espace disque, Programmes, Sécurité, Supervision, Vie privée et Sauvegarde" width="820">
   <br><sub>Les images montrent un PC inventé.</sub>
 </p>
 
@@ -40,7 +40,7 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 <td width="42%" valign="middle">
 <h3>Retrouver le fichier d'hier</h3>
 Tes dossiers copiés sur un autre disque, tenus à jour tout seuls. Un fichier effacé ou abîmé se cherche par son nom, et chacune de ses versions peut revenir. La version actuelle n'est jamais écrasée.<br><br>
-Une fois par mois, Hygie relit une part des copies : un disque peut s'abîmer sans que personne le voie.
+Et le jour où le PC meurt : sur le suivant, Hygie remet les logiciels que tu coches, tes réglages et tes fichiers.
 </td>
 <td width="58%"><img src="docs/images/vue-retrouver.webp" alt="Page Sauvegarde, onglet Retrouver : cinq fichiers et leurs versions"></td>
 </tr>
@@ -60,22 +60,33 @@ Elle montre aussi ce qui échoue en silence à chaque démarrage.
 <table>
 <tr>
 <td width="42%" valign="middle">
-<h3>Laisser les mises à jour se faire</h3>
-Tous tes logiciels, ou ceux que tu choisis, à l'heure que tu veux. Hygie peut attendre que tu ne touches plus au PC et épargner ce qui est ouvert.<br><br>
-Ce qui corrige une faille connue passe en tête.
+<h3>Savoir pourquoi c'est lent, et qui regarde</h3>
+Un bouton pendant que le PC rame : trente secondes plus tard, Hygie nomme le programme, le disque ou la chaleur en cause.<br><br>
+Une page dit qui se sert de la caméra, du micro et de ta position, en ce moment et avant.
 </td>
-<td width="58%"><img src="docs/images/vue-mises-a-jour.webp" alt="Page Mises à jour : quatre logiciels, dont deux corrigent des failles connues"></td>
+<td width="58%"><img src="docs/images/vue-lenteur.webp" alt="Page Supervision, onglet En direct : l'antivirus occupe le processeur et le disque, et finira seul"></td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="58%"><img src="docs/images/vue-disque.webp" alt="Page Espace disque : carte des dossiers selon leur taille"></td>
+<td width="58%"><img src="docs/images/vue-mises-a-jour.webp" alt="Page Mises à jour : quatre logiciels, dont deux corrigent des failles connues"></td>
+<td width="42%" valign="middle">
+<h3>Laisser les mises à jour se faire</h3>
+Tous tes logiciels, ou ceux que tu choisis, à l'heure que tu veux. Hygie peut attendre que tu ne touches plus au PC et épargner ce qui est ouvert.<br><br>
+Ce qui corrige une faille connue passe en tête.
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
 <td width="42%" valign="middle">
 <h3>Voir où va la place</h3>
 Une carte du disque, les gros fichiers, les doublons, les photos presque identiques, et ce qui a grossi depuis la dernière fois.<br><br>
 Ce que tu retires part à la Corbeille.
 </td>
+<td width="58%"><img src="docs/images/vue-disque.webp" alt="Page Espace disque : carte des dossiers selon leur taille"></td>
 </tr>
 </table>
 
@@ -85,23 +96,18 @@ Ce que tu retires part à la Corbeille.
 
 | Page | À quoi elle sert |
 |---|---|
-| Accueil | « Tout vérifier » en un clic, sans rien modifier ; disques, suggestions, événements, place libérée |
-| Suggestions | Ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
-| Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement |
-| Registre | Entrées qui pointent vers un programme disparu, avec sauvegarde |
+| Accueil | « Tout vérifier » en un clic, sans rien modifier ; et les suggestions, ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
+| Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement ; entrées de registre qui pointent vers un programme disparu |
 | Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi |
-| Démarrage | Programmes, tâches et services lancés avec Windows |
-| Programmes | Dernière ouverture, taille, suggestion de désinstallation et sa raison, plusieurs à la suite, retrait des restes, programmes sans désinstallateur, extensions de navigateur |
+| Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, menu du clic droit |
 | Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils |
+| Supervision | Près de cinquante veilleurs, bilan de la semaine, « Pourquoi c'est lent, là ? », coupures d'Internet, test de débit, consommation par programme, plantages |
+| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, anciennes versions, essai de restauration, reprise sur un PC neuf |
 | Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, programmes lancés sans signature, attaques bloquées |
-| Supervision | Près de cinquante veilleurs, bilan de la semaine, historique des coupures d'Internet, plantages |
-| Internet | Test de débit, consommation par programme, partage des mises à jour de Windows |
-| Sauvegarde | Copie des dossiers personnels sur un autre disque, anciennes versions, restauration, contrôle des copies |
-| Confidentialité | Traces d'utilisation de Windows et des navigateurs, jamais les mots de passe |
-| Broyeur | Destruction de fichiers, limite des SSD dite à l'écran |
-| Dossiers protégés | Masquage, verrou par mot de passe, chiffrement de Windows en option |
+| Vie privée | Qui se sert de la caméra, du micro et de ta position ; traces d'utilisation, jamais les mots de passe ; destruction de fichiers ; dossiers masqués et verrouillés |
 | Historique | Chaque fichier supprimé, et les sauvegardes à restaurer en un clic |
+| Réglages | Thème, taille de l'affichage, nettoyage de chaque semaine, exclusions |
 
 Le détail, page par page : [guide d'utilisation](docs/guide.md).
 
@@ -151,7 +157,7 @@ Elle se désinstalle depuis « Applications installées » de Windows.
 <br>
 
 ```powershell
-.\Installer-Hygie-Keeper-1.35.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
+.\Installer-Hygie-Keeper-1.36.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
 ```
 
 Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. Depuis une console sans droits d'administrateur, Windows demande quand même son accord.

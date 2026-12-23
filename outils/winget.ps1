@@ -2,7 +2,7 @@
 # Écrit la fiche qui décrit Hygie Keeper à winget, le gestionnaire de paquets de Windows, pour une version déjà publiée.
 # L'empreinte est celle du fichier que GitHub sert, pas celle d'une construction d'ici : c'est lui que winget prendra.
 # Rien n'est proposé à Microsoft : le dossier rendu se joint à une demande de fusion sur github.com/microsoft/winget-pkgs.
-# Usage : pwsh -NoProfile -File outils\winget.ps1 [-Version 1.35.0] [-Sortie dossier]
+# Usage : pwsh -NoProfile -File outils\winget.ps1 [-Version 1.36.0] [-Sortie dossier]
 param([string]$Version, [string]$Sortie)
 $ErrorActionPreference = 'Stop'
 $depot = Split-Path $PSScriptRoot

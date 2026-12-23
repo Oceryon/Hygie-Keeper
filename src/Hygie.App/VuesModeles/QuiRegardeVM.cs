@@ -15,7 +15,7 @@ public sealed class AccesVM(AccesCapteur acces, string signature, DateTime maint
     public string Detail { get; } = string.Join(" ", new[]
     {
         acces.DuBureau ? $"{acces.Cle}." : "Application du Microsoft Store.",
-        acces.Disparu ? "N'est plus sur ce PC." : signature,
+        acces.Disparu ? "Ce fichier n'est plus là : programme mis à jour ou retiré." : signature,
         acces.Permis ? "" : "N'en a plus le droit.",
     }.Where(t => t.Length > 0));
 

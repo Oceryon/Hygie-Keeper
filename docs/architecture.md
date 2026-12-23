@@ -9,13 +9,13 @@
 | `src/Hygie.Lanceur` | Petit programme natif qui ouvre Hygie en administrateur, sans variables piégées |
 | `src/Hygie.Installateur` | L'installateur à télécharger |
 | `tests/Hygie.Tests` | Essais xUnit du cœur, et contrôles des fichiers de vues |
-| `outils` | Installation, essais par clics et sur un Windows jetable, fiche winget, publication, lecture du suivi, dessin de l'icône et de la page GitHub |
+| `outils` | Installation, essais par clics et sur un Windows jetable, fiche winget, publication, lecture du suivi, relevé des textes à traduire, dessin de l'icône et de la page GitHub |
 | `.github` | Essais automatiques et formulaires de tickets |
 | `docs` | Guide, cette page, étude du chiffrement, images |
 
 ## Le cœur
 
-Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`, `Securite`. `Systeme` réunit ce que tous partagent :
+Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`, `Securite`, `Sauvegarde`. `Systeme` réunit ce que tous partagent :
 
 - `Produit` : nom, version, dossier des données (déplaçable par `HYGIE_DONNEES`).
 - `Preferences` : un fichier JSON. `Preferences.Modifier` relit, change et réécrit sous verrou, entre fils et entre processus. Ne jamais écrire le fichier autrement.
@@ -24,6 +24,7 @@ Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programm
 - `CheminReel` et `DossierDonnees` : où mène vraiment un fichier ouvert, et l'écriture dans les dossiers d'Hygie. Tout ce qui écrit ou supprime passe par là.
 - `Suivi` : journal détaillé, sans nom de fichier pour le Broyeur et les Dossiers protégés.
 - `Mots` et `FormatTaille` : nombres accordés et tailles lisibles.
+- `Langue` : les textes dans une autre langue. Le français sert de clé ; ce qui n'est pas traduit s'affiche en français.
 
 ### Catégorie de nettoyage
 
@@ -54,6 +55,14 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 `BaseFailles` télécharge les fichiers annuels du NIST et la liste de la CISA, les lit élément par élément (un an pèse des centaines de mégaoctets une fois déplié) et garde moins d'un mégaoctet : une faille par ligne, avec ses plages de versions. `Cibles` relie un programme installé à son nom dans la base ; une ligne de sa table suffit pour un logiciel que le rapprochement automatique manque. `ExamenFailles` compare. `ProtectionsWindows`, `ReglagesDefender`, `PointsFaibles` et `AttaquesBloquees` lisent l'état de Windows. `ARecognaitre` réunit ce qui agit tout seul sans que Windows sache l'attribuer, et `Signatures` dit qui a signé un fichier, sans réseau ; chaque `Inconnu` a une clé, à laquelle répond « Je connais ». Les réglages réversibles sont dans `Optimisation/Reglages.cs`, groupe « Sécurité ».
 
+### Sauvegarde
+
+`CopieSauvegarde` copie dans un seul sens et met de côté les versions d'avant ; `PassageSauvegarde` la lance depuis le Planificateur, vers un ou deux endroits. `Volumes` reconnaît un disque à son identifiant, pas à sa lettre, et un dossier du réseau à son chemin complet. `CarnetPc` écrit « Carnet du PC.json » à la racine de la sauvegarde ; à la relecture, il est traité comme un fichier que n'importe qui a pu modifier. `RepriseFichiers` rend tout sans rien remplacer, `EssaiRestauration` cinq fichiers pour voir.
+
+### Lenteur et capteurs
+
+`Surveillance/Lenteur.cs` prend trente secondes de mesures (`ObservationLenteur`), puis en tire des causes : la seconde moitié est une fonction pure, donc essayée sans PC lent. `Securite/QuiRegarde.cs` lit le registre des accès que Windows tient pour ses propres Paramètres.
+
 ### Suggestion, réglage, vérification
 
 - `Suggestions/Examen.cs` : une méthode par constat, qui rend des `Suggestion`.
@@ -62,11 +71,15 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 ## L'application
 
-`FenetrePrincipaleVM` liste les pages ; chacune dérive de `Section`, qui porte titre, icône, onglets, commande de relecture et ce que la recherche peut y trouver. `App.xaml` associe chaque modèle à sa vue par un `DataTemplate`.
+`FenetrePrincipaleVM` liste les pages ; chacune dérive de `Section`, qui porte titre, icône, onglets, commande de relecture et ce que la recherche peut y trouver. `App.xaml` associe chaque modèle à sa vue par un `DataTemplate`. `Sections.cs` dresse la liste du menu.
+
+Une `PageReunie` rassemble plusieurs sections sous une rangée d'onglets : « Vie privée » réunit quatre pages qui s'ignorent. Un lien nomme une page, un onglet ou les deux (« Programmes › Démarrage ») ; un essai vérifie que chaque lien écrit dans le code mène quelque part.
 
 - `Mvvm.cs` : le socle (`ObservableObject`, `Commande`, `CommandeAsynchrone`, convertisseurs).
 - `Theme.cs` : toutes les couleurs, en clair et en sombre. Une vue n'écrit jamais une couleur : un essai le vérifie.
 - `Styles.xaml` : boutons, cartes, onglets, tableaux. Une vue emploie ces styles au lieu de régler ses propres marges.
+- `TailleTexte.cs` : l'affichage agrandi, dans la limite de ce qui tient dans la fenêtre.
+- `ControleAcces.cs` : ce qu'un lecteur d'écran et la touche Tab trouvent sur chaque page.
 - `Dessins/` : carte du disque et courbes.
 - `Ronde.cs` : le superviseur vivant, les notifications et le nombre d'événements à voir.
 

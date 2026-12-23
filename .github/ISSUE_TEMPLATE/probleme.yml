@@ -14,9 +14,17 @@ body:
     attributes:
       label: Version d'Hygie
       description: En bas du menu de gauche.
-      placeholder: 1.35.0
+      placeholder: 1.36.0
     validations:
       required: true
+  - type: dropdown
+    id: droits
+    attributes:
+      label: Droits affichés sous le nom d'Hygie
+      options:
+        - Administrateur
+        - Droits ordinaires
+        - Je ne sais pas
   - type: textarea
     id: journal
     attributes:

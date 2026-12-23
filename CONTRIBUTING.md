@@ -32,7 +32,7 @@ Toutes les pages en PNG, avec un rapport des erreurs de liaison :
 .\src\Hygie.App\bin\Release\net10.0-windows10.0.19041.0\Hygie.exe --captures "$env:TEMP\captures" --sombre
 ```
 
-Options : `--clair`, `--pages "Accueil,Programmes"`, `--taille 900x560`, `--verifier`, et `--demo` pour un PC inventé. Les images de la documentation viennent toujours de `--demo`, et seulement des pages qu'il remplit (Accueil, Suggestions, Espace disque, Programmes, Mises à jour, Sécurité, Supervision, Internet, Sauvegarde, Historique) : les autres montrent le vrai PC. `--contraste` montre les couleurs d'un contraste élevé. `outils/page/dessiner.py` refait la bannière et le tour animé de la page d'accueil du dépôt.
+Options : `--clair`, `--pages "Accueil,Programmes"`, `--taille 900x560`, `--verifier`, et `--demo` pour un PC inventé. Les images de la documentation viennent toujours de `--demo`, et seulement des pages qu'il remplit (Accueil, Espace disque, Programmes, Mises à jour, Supervision, Sauvegarde, Sécurité, Vie privée, Historique) : les autres montrent le vrai PC. `--pages` accepte aussi le nom d'un onglet (« Démarrage »). `--contraste` montre les couleurs d'un contraste élevé, `--zoom 200` les grandes tailles, `--langue-essai` met entre crochets ce qui est prêt à être traduit. `--acces` parcourt chaque page comme un lecteur d'écran et comme la touche Tab, et écrit les manques dans le rapport. `outils/page/dessiner.py` refait la bannière et le tour animé de la page d'accueil du dépôt.
 
 De vrais clics, dans une fenêtre hors de l'écran et avec des données d'essai (trois minutes et demie) :
 
@@ -60,6 +60,7 @@ pwsh -NoProfile -File outils\lire-suivi.ps1
 - L'interface tutoie, dit ce qu'elle fait et ce qu'elle ne sait pas. Pas de superlatif, pas de chiffre inquiétant.
 - Un nombre affiché s'accorde : `Mots.Nombre(n, "fichier")`.
 - Une couleur vient de `Theme.cs`, une apparence de `Styles.xaml`.
+- Un texte de page s'écrit `{app:T '…'}` ; dans le code, `Langue.T` ou `Langue.Phrase`.
 - Un bouton réduit à une icône porte un nom pour les lecteurs d'écran et une infobulle.
 - Un commentaire dit pourquoi, pas quoi.
 - Ce qui supprime respecte les [règles de suppression](SECURITY.md#règles-de-suppression), avec un essai qui échouerait sans elles.

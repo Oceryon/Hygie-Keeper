@@ -105,6 +105,10 @@ Test-Partie 'Sauvegarde sur un second disque' {
     $copie = Get-ChildItem $racine -Recurse -Filter 'carnet.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
     Write-Verdict 'La copie est sur le second disque, identique' ($copie -and [IO.File]::ReadAllText($copie.FullName) -eq 'première version')
 
+    $carnet = Join-Path $racine 'Carnet du PC.json'
+    $relu = if (Test-Path $carnet) { Get-Content -Raw -Encoding UTF8 $carnet | ConvertFrom-Json }
+    Write-Verdict "Le carnet du PC est avec elle ($(@($relu.Logiciels).Count) logiciels)" ($relu.Machine -eq $env:COMPUTERNAME -and @($relu.Logiciels).Count -gt 0 -and @($relu.Dossiers).Count -gt 0)
+
     [IO.File]::WriteAllText($fichier, 'seconde version, plus longue')
     [Hygie.Coeur.Systeme.Preferences]::Modifier([Action[Hygie.Coeur.Systeme.Preferences]] { param($p) $p.Sauvegarde.Derniere = (Get-Date).AddDays(-2) }) | Out-Null
     Write-Verdict 'Le passage suivant aussi' (Invoke-Tache)

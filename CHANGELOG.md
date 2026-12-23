@@ -1,6 +1,33 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.35 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.36 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.36.0 (24/12/2026)
+
+La sauvegarde sait remonter un PC entier, Hygie dit pourquoi c'est lent et qui se sert de ta caméra, et le menu passe de dix-huit pages à douze.
+
+### Ajouté
+
+- Sauvegarde, onglet « PC neuf » : la sauvegarde tient un carnet du PC (logiciels, réglages de Windows, réglages d'Hygie). Sur un PC neuf ou réinstallé, Hygie le relit, réinstalle les logiciels que tu coches et rend les fichiers. Un fichier déjà là n'est jamais remplacé, et recommencer reprend où l'on s'était arrêté.
+- Sauvegarde, onglet « Essayer » : une fois par an, Hygie propose de rendre cinq fichiers pris au hasard, à ouvrir toi-même.
+- Sauvegarde : un second endroit, et les dossiers partagés du réseau. La page dit si le disque est chiffré par BitLocker, et comment le faire.
+- Supervision, onglet « En direct » : « Pourquoi c'est lent, là ? » observe le PC trente secondes et nomme ce qui le ralentit : un programme, un disque, la mémoire, un pilote, la chaleur. Rien n'est fermé.
+- Vie privée, onglet « Qui regarde, qui écoute » : quels programmes se servent de la caméra, du micro et de ta position, en ce moment et avant ; et les extensions de navigateur qui lisent toutes tes pages.
+- Taille de l'affichage : Hygie suit la taille du texte de Windows, ou celle que tu choisis dans les Réglages. Ctrl + Plus, Ctrl + Moins, Ctrl + 0.
+
+### Changé
+
+- Douze pages au lieu de dix-huit, les mêmes fonctions. Suggestions rejoint l'Accueil ; Registre, le Nettoyage ; Démarrage, les Programmes ; Internet, la Supervision ; Confidentialité, Broyeur et Dossiers protégés forment « Vie privée ». Les anciens noms se trouvent toujours avec Ctrl + K.
+- Dans une fenêtre étroite, le menu se réduit à ses icônes.
+
+### Corrigé
+
+- Lecteur d'écran et clavier : des listes, des tableaux et des boutons se lisaient par leur nom de code ou pas du tout, et la touche Tab s'arrêtait sur des cadres vides. Chaque page a été parcourue des deux façons.
+
+### Pour qui lit le code
+
+- Les textes des pages passent par `{app:T '…'}` : ils sont prêts à être traduits. Les phrases construites dans le code restent à faire (`outils/textes.ps1` les compte).
+- `--acces` parcourt chaque page comme un lecteur d'écran et comme la touche Tab, et dit ce qui manque.
 
 ## 1.35.0 (23/12/2026)
 
