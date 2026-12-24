@@ -51,6 +51,12 @@ public sealed class CessionTests
     public void Seules_les_licences_a_rendre_sont_nommees() => Assert.Equal(["Adobe", "Autodesk"],
         Cession.Licences(["Adobe Photoshop 2026", "Adobe Lightroom", "Adobe Acrobat Reader", "AutoCAD LT 2025", "Lecteur Adobe", "7-Zip"]));
 
+    [Theory]
+    [InlineData("Adobe Acrobat Reader")]
+    [InlineData("Adobe Acrobat (64-bit)")]
+    [InlineData("Adobe Refresh Manager")]
+    public void Un_logiciel_gratuit_n_a_pas_de_licence_a_rendre(string nom) => Assert.Empty(Cession.Licences([nom]));
+
     [Fact]
     public void Ce_PC_se_lit() => Assert.NotEmpty(Cession.Etapes(Cession.Lire(CancellationToken.None), DateTime.Now));
 }

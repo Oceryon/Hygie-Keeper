@@ -17,8 +17,21 @@ public sealed class SymptomeVM(Symptome symptome, string nom, string icone, stri
 
     /// <summary>D'autres mots par lesquels la recherche y mène.</summary>
     public string Mots => mots;
-    public bool Choisi { get => _choisi; set => Changer(ref _choisi, value); }
-    public ICommand RegarderCommande { get; } = new CommandeAsynchrone(() => page.RegarderAsync(symptome), () => !page.Occupe);
+
+    /// <summary>Choisir, c'est regarder : un lecteur d'écran sélectionne la tuile sans jamais cliquer dessus.</summary>
+    public bool Choisi
+    {
+        get => _choisi;
+        set
+        {
+            if (value && !_choisi)
+                _ = page.RegarderAsync(symptome);
+            // Refusé pendant qu'Hygie regarde déjà : la tuile reprend l'état de la page.
+            Signaler(nameof(Choisi));
+        }
+    }
+
+    internal void Marquer(bool choisi) => Changer(ref _choisi, choisi, nameof(Choisi));
 
     public override string ToString() => nom;
 }
@@ -87,7 +100,7 @@ public sealed class DepannageVM : Section
             return;
         _dernier = symptome;
         foreach (var s in Symptomes)
-            s.Choisi = s.Symptome == symptome;
+            s.Marquer(s.Symptome == symptome);
         Occupe = true;
         Message = dit.Length > 0 ? dit : "Hygie regarde…";
         try

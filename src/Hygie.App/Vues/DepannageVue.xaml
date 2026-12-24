@@ -15,7 +15,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <RadioButton GroupName="symptomes" IsChecked="{Binding Choisi, Mode=OneWay}" Command="{Binding RegarderCommande}" Margin="0,0,8,8" Cursor="Hand" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay}">
+                            <RadioButton GroupName="symptomes" IsChecked="{Binding Choisi}" Margin="0,0,8,8" Cursor="Hand" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay}">
                                 <RadioButton.Template>
                                     <ControlTemplate TargetType="RadioButton">
                                         <Border x:Name="Fond" Style="{StaticResource Cadre}" Padding="16,12" MinWidth="150">
