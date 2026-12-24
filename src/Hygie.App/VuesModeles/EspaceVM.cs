@@ -94,7 +94,7 @@ public sealed class GroupeVM(string entete, IEnumerable<FichierVM> fichiers)
 
 public sealed class EspaceVM : Section
 {
-    private const int OngletDoublons = 4, OngletEvolution = 7;
+    private const int OngletDoublons = 4, OngletEvolution = 7, OngletRanger = 8;
 
     private string _racine = Path.GetPathRoot(Environment.SystemDirectory)!;
     private string _resume = "Choisis un lecteur ou un dossier, puis lance l'analyse.";
@@ -107,9 +107,13 @@ public sealed class EspaceVM : Section
     public override string Titre => "Espace disque";
     public override string Icone => "";
     public override ICommand Rafraichir => AnalyserCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Carte", "Dossiers", "Types", "Gros fichiers", "Doublons", "Photos proches", "Dossiers vides", "Ce qui a grossi"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Carte", "Dossiers", "Types", "Gros fichiers", "Doublons", "Photos proches", "Dossiers vides", "Ce qui a grossi", "Ranger"];
 
     public EvolutionVM Evolution { get; }
+    public RangerVM Ranger { get; } = new();
+
+    public override IEnumerable<(string, string, Action)> Contenu =>
+        [("Ranger Téléchargements et le Bureau", "trier fichiers classer ordre désordre images documents vidéos par genre année", () => Onglet = OngletRanger)];
 
     public override int Onglet
     {
@@ -119,6 +123,8 @@ public sealed class EspaceVM : Section
             base.Onglet = value;
             if (value == OngletEvolution)
                 Evolution.Charger();
+            else if (value == OngletRanger)
+                Ranger.Ouvrir();
         }
     }
 

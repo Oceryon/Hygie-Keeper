@@ -490,6 +490,19 @@ internal static class Demonstration
         ]);
     }
 
+    public static IReadOnlyList<ARanger> ARanger()
+    {
+        var jour = DateTime.Today.AddDays(-20);
+        return
+        [
+            new(@"C:\Exemple\musique-libre.zip", "Archives", 190L << 20, jour), new(@"C:\Exemple\photos-mariage.zip", "Archives", 1400L << 20, jour.AddDays(-60)),
+            new(@"C:\Exemple\billet-train.pdf", "Documents", 210_000, jour), new(@"C:\Exemple\facture-2026-10.pdf", "Documents", 88_000, jour.AddDays(-30)), new(@"C:\Exemple\recette-tarte.docx", "Documents", 34_000, jour.AddDays(-90)),
+            new(@"C:\Exemple\plage.jpg", "Images", 4L << 20, jour), new(@"C:\Exemple\plan-maison.png", "Images", 2L << 20, jour.AddDays(-9)),
+            new(@"C:\Exemple\navigateur-libre-setup.exe", Rangement.Programmes, 96L << 20, jour),
+            new(@"C:\Exemple\spectacle.mp4", "Vidéos", 780L << 20, jour.AddDays(-15)),
+        ];
+    }
+
     public static IReadOnlyList<Hygie.Coeur.Sauvegarde.ResumePc> Famille()
     {
         var maintenant = DateTime.Now;

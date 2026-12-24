@@ -266,6 +266,10 @@
             <TabItem Header="{app:T 'Ce qui a grossi'}">
                 <vues:EvolutionVue DataContext="{Binding Evolution}" />
             </TabItem>
+
+            <TabItem Header="{app:T 'Ranger'}">
+                <vues:RangerVue DataContext="{Binding Ranger}" />
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>
