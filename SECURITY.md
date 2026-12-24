@@ -63,6 +63,14 @@ Un veilleur interroge l'antenne Starlink de la maison, si elle existe, à l'adre
 
 Pendant une coupure d'Internet, et une fois de temps en temps quand tout va bien, Hygie demande à la box de la maison si elle répond (un simple « ping » à son adresse locale). La question ne va pas plus loin que la box. Couper le veilleur des coupures l'arrête.
 
+« Ça ne marche pas », seulement quand tu choisis « Pas d'Internet », demande à la box si elle répond et au DNS de ta connexion l'adresse de `www.msftconnecttest.com`, le site que Windows interroge déjà lui-même pour savoir s'il est en ligne. Aucune page n'est chargée. Pour le micro et la caméra, Hygie lit les réglages de Windows : elle n'ouvre aucun des deux.
+
+La clé de récupération d'un disque n'est ni affichée, ni gardée, ni notée dans un journal. Hygie la demande à Windows quand tu cliques « Écrire la clé », l'écrit où tu dis, et n'en retient que l'identifiant et la date. Ce fichier ouvre le disque : c'est à toi de le ranger loin du PC.
+
+`telephone.txt` retient la taille, la date et le nom des photos déjà copiées, pour ne pas les reprendre. Il reste sur ce PC.
+
+Faire revenir un fichier resté en ligne le demande à ton propre service (OneDrive ou autre), par Windows. Hygie ne parle pas à ce service et n'a pas accès à ton compte.
+
 « Famille » n'existe que si tu choisis un dossier partagé. Ce PC y dépose son nom, sa place libre, l'âge de sa sauvegarde et le nom des points à voir ; ni fichier, ni logiciel, ni compte. Qui peut ouvrir ce dossier peut le lire. Et comme n'importe qui peut y écrire, ce qui en vient n'est que montré : Hygie ne reprend que les sujets qu'elle connaît, juge elle-même ce qui est grave, et n'agit jamais d'après un autre PC.
 
 La supervision ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom de fichier, ni dans le journal ni dans le suivi.
@@ -98,4 +106,6 @@ Cette signature ne remplace pas celle que Windows attend. Au premier télécharg
 - « Points faibles » vérifie les droits sur les programmes, pas ce qu'ils contiennent : un fichier déjà remplacé le reste.
 - La supervision n'est pas un antivirus : elle signale, elle ne bloque rien, et elle ne voit que pendant qu'Hygie tourne.
 - Le verrou des Dossiers protégés est une autorisation de Windows : un administrateur la lève. [Étude du chiffrement](docs/etude-chiffrement.md).
+- « Vraie taille » d'une clé : si elle ment, l'essai peut écraser ce qu'elle contient déjà. Hygie le dit avant de commencer, et refuse le disque de Windows.
+- Une clé de récupération qui se trouve « à l'abri » l'était au jour où tu l'as rangée : Hygie ne peut pas savoir si tu as perdu la feuille ou le support.
 - Le Broyeur ne garantit rien sur un SSD ; la vraie protection y est BitLocker.

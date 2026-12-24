@@ -15,7 +15,7 @@
 
 ## Le cœur
 
-Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`, `Securite`, `Sauvegarde`. `Systeme` réunit ce que tous partagent :
+Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`, `Securite`, `Sauvegarde`, `Telephone`, `Depannage`, `Entretien`. `Systeme` réunit ce que tous partagent :
 
 - `Produit` : nom, version, dossier des données (déplaçable par `HYGIE_DONNEES`).
 - `Preferences` : un fichier JSON. `Preferences.Modifier` relit, change et réécrit sous verrou, entre fils et entre processus. Ne jamais écrire le fichier autrement.
@@ -77,6 +77,15 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Espace/Rangement.cs` : le carnet s'écrit une première fois avant tout déplacement, pour qu'un disque plein se découvre là, puis au fil du rangement. En défaisant, il n'est pas cru : rien ne sort des dossiers qu'Hygie range.
 - `Surveillance/LieuPanne.cs` : la box n'est mise en cause que si elle a déjà répondu un jour où tout allait bien.
 
+### Dépannage, disques, téléphone, clé de secours
+
+- `Depannage/` : `Constats` demande à Windows, `Jugement` en tire un `Verdict` sans rien demander d'autre, donc essayé sans panne. L'ordre des contrôles compte : le premier en défaut est nommé. Un service ne se relance que s'il est dans la liste écrite dans le code.
+- `Entretien/EpreuveDisque.cs` : chaque bloc écrit dépend de sa place, pour qu'une clé qui réécrit sur elle-même se trahisse. La lecture se passe de la mémoire de Windows, qui rendrait ce qu'on vient d'écrire. Le dossier d'essai part même si l'on arrête.
+- `Telephone/` : un téléphone n'a pas de lettre, il ne se lit que par l'Explorateur, sur un fil à lui (`FilExplorateur`). `IElement` permet d'essayer sans téléphone. `telephone.txt` retient ce qui est passé, par taille, date et nom.
+- `Sauvegarde/CleDeSecours.cs` : la clé ne vit que le temps d'aller de Windows au fichier choisi. Seul son identifiant se garde, jamais elle.
+- `Sauvegarde/EnLigne.cs` : un fichier resté en ligne se reconnaît à ses attributs, sans l'ouvrir : l'ouvrir le ferait revenir.
+- `Entretien/Cession.cs` : une fonction pure, de l'état du PC vers les étapes.
+
 ### Français et anglais
 
 Hygie pense, garde et journalise en français, et traduit au moment d'afficher. Le code écrit une phrase française finie, `$"{Mots.Nombre(n, "fichier")} dans {dossier}"` ; `Langue.T` retrouve dans `Langues/en.json` le modèle « {0} dans {1} », et traduit ce qui remplit les trous. Aucun code n'a donc à connaître la langue, et aucune clé, aucun lien, aucun fichier n'en dépend.
@@ -114,4 +123,4 @@ La fenêtre est dessinée par le processeur (`RenderMode.SoftwareOnly`, dans `Ap
 
 ## Données
 
-Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `releves.json`, `securite`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.
+Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `telephone.txt`, `releves.json`, `securite`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.

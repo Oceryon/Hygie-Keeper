@@ -129,6 +129,15 @@ public sealed class Preferences
     /// <summary>Nul tant que ce PC ne dépose pas de résumé pour les autres PC de la maison.</summary>
     public Sauvegarde.ReglageFamille? Famille { get; set; }
 
+    /// <summary>Clés de récupération mises à l'abri, par volume : leur identifiant et la date, jamais la clé.</summary>
+    public Dictionary<string, Sauvegarde.CleNotee> ClesDeSecours { get; set; } = [];
+
+    /// <summary>Où vont les photos du téléphone ; vide, le dossier d'origine sous Images.</summary>
+    public string DossierTelephone { get; set; } = "";
+
+    /// <summary>« Céder ce PC » : les étapes que l'utilisateur dit faites.</summary>
+    public List<string> CessionFaite { get; set; } = [];
+
     /// <summary>Les sauvegardes réglées, la première d'abord.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public IEnumerable<Sauvegarde.ReglageSauvegarde> Sauvegardes => new[] { Sauvegarde, SecondeSauvegarde }.OfType<Sauvegarde.ReglageSauvegarde>();
@@ -152,6 +161,9 @@ public sealed class Preferences
                 textes.RemoveAll(t => t is null);
         foreach (var s in lues.Sauvegardes)
             (s.Dossiers, s.Volume, s.Reussies) = ([.. (s.Dossiers ?? []).Where(d => d is not null)], s.Volume ?? "", s.Reussies ?? []);
+        foreach (var (volume, cle) in lues.ClesDeSecours.ToList())
+            if (cle?.Identifiant is null)
+                lues.ClesDeSecours.Remove(volume);
         if (lues.Famille is { } f)
             (f.Dossier, f.Nom) = (f.Dossier ?? "", f.Nom ?? "");
         return lues;

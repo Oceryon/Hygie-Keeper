@@ -58,6 +58,33 @@ internal static class Demonstration
 
     public static List<string> DossiersPersonnels() => [@"C:\Users\moi\Documents", @"C:\Users\moi\Pictures", @"C:\Users\moi\Videos", @"C:\Users\moi\Desktop"];
 
+    public static (IReadOnlyList<Hygie.Coeur.Sauvegarde.DisqueChiffre>, Hygie.Coeur.Sauvegarde.CleNotee) Cles()
+    {
+        const string Portable = "7C10B2E4-3F6A-4D18-9E55-0A1B2C3D4E5F";
+        return ([new("C:", "c", Hygie.Coeur.Sauvegarde.EtatChiffrement.Protege, ["4F2A91C7-0D3B-4E6F-8A11-22B3C4D5E6F7"], true),
+            new("E:", "e", Hygie.Coeur.Sauvegarde.EtatChiffrement.Protege, [Portable], false)], new() { Identifiant = Portable, Date = DateTime.Today.AddDays(-40) });
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.FichierEnLigne> EnLigne()
+    {
+        IEnumerable<Hygie.Coeur.Sauvegarde.FichierEnLigne> Serie(string groupe, string nom, int nombre, double taille) =>
+            Enumerable.Range(1, nombre).Select(i => new Hygie.Coeur.Sauvegarde.FichierEnLigne($@"C:\Users\moi\{nom} {i:000}", (long)(taille * Mo * (0.7 + i % 7 / 10.0)), groupe));
+        return [.. Serie("Images › Été", "plage", 412, 6.1), .. Serie("Documents › Impôts", "avis", 38, 0.4), .. Serie("Vidéos", "anniversaire", 6, 480), .. Serie("Documents", "lettre", 17, 0.1)];
+    }
+
+    public static Hygie.Coeur.Telephone.Appareil Telephone { get; } = new("Téléphone de Claire", "");
+
+    public static IReadOnlyList<(string Mois, IReadOnlyList<Hygie.Coeur.Telephone.PhotoAPrendre> Photos)> PhotosDuTelephone() =>
+        [.. new[] { (0, 64), (1, 118), (2, 37) }.Select(m => (DateTime.Today.AddMonths(-m.Item1).ToString("yyyy-MM"),
+            (IReadOnlyList<Hygie.Coeur.Telephone.PhotoAPrendre>)Enumerable.Range(1, m.Item2).Select(i => Hygie.Coeur.Telephone.PhotoAPrendre.Exemple($"IMG_{i:0000}.HEIC", (long)(3.4 * Mo), DateTime.Today.AddMonths(-m.Item1))).ToList()))];
+
+    /// <summary>Une panne ordinaire par problème.</summary>
+    public static Hygie.Coeur.Depannage.Verdict Depannage(Hygie.Coeur.Depannage.Symptome symptome) => Hygie.Coeur.Depannage.Exemples.De(symptome);
+
+    public static (string, bool) Epreuve() => Hygie.Coeur.Entretien.EpreuveDisque.Phrase(new Hygie.Coeur.Entretien.Capacite(1310 * Go, 1310 * Go, false, new(128e6, 141e6)));
+
+    public static Hygie.Coeur.Entretien.EtatCession Cession() => new(DateTime.Today.AddDays(-3).AddHours(8.8), false, 473, ["Adobe", "Antidote"], false, ["D:"]);
+
     public static ObservationLenteur PcLent() => new()
     {
         Cpu = 91, Coeurs = 8, Memoire = 16 * Go, MemoireLibre = 34, Vitesse = 98, Pilotes = 1.2,
@@ -229,6 +256,9 @@ internal static class Demonstration
             case SecuriteVM securite:
                 securite.Montrer(Securite(), Paquets, Inconnus());
                 securite.Touches[0].EstOuvert = true;
+                break;
+            case DepannageVM depannage:
+                await depannage.RegarderAsync(Hygie.Coeur.Depannage.Symptome.Son);
                 break;
             case SupervisionVM supervision:
                 supervision.EnDirect.Lenteur.Montrer(PcLent());

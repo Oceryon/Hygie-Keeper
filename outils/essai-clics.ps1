@@ -103,6 +103,28 @@ try {
     else { 'SAUTÉ   « Planifier » : pas proposé sur ce PC' }
     Stop-Essai
 
+    # --- Ça ne marche pas : chaque tuile regarde ce PC ; aucun geste n'est fait ---
+    $f = Start-Page 'Ça ne marche pas' 120
+    $choisir = [System.Windows.Automation.SelectionItemPattern]::Pattern
+    foreach ($tuile in @('Pas de son', "On ne m'entend pas", 'Caméra noire', "Pas d'Internet", 'Bluetooth', "L'imprimante", 'Clé ou disque USB')) {
+        $t = (Find-Element $f $tuile ([System.Windows.Automation.ControlType]::RadioButton)).GetCurrentPattern($choisir)
+        $t.Select(); Start-Sleep -Milliseconds 300
+        $fini = Wait-Condition { $script:lus = @(Get-Textes $f); $t.Current.IsSelected -and -not ($lus -match '^Hygie regarde…') -and [bool]($lus -match "^À voir d'abord|^Hygie n'a rien trouvé") } 30
+        Write-Verdict "$tuile : $(@($lus -match "^À voir d'abord|^Hygie n'a rien trouvé")[0])" ($fini -and -not ($lus -match "n'a pas répondu :"))
+    }
+    Stop-Essai
+
+    # --- Céder ce PC : une étape cochée le reste ---
+    foreach ($tour in 1, 2) {
+        $f = Start-Page 'Céder ce PC' 60
+        $c = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::CheckBox)
+        $null = Wait-Condition { $f.FindAll('Descendants', $c).Count -gt 5 }
+        $case = @($f.FindAll('Descendants', $c) | Where-Object { $_.Current.Name -like "*Ce qui n'est pas dans tes dossiers" })[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+        if ($tour -eq 1) { $case.Toggle(); Start-Sleep 1; Write-Verdict 'Céder ce PC : la coche est gardée' ((Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).CessionFaite -contains 'autres') }
+        else { Write-Verdict 'Céder ce PC : toujours cochée au lancement suivant' ($case.Current.ToggleState -eq 'On') }
+        Stop-Essai
+    }
+
     # --- Cases du Nettoyage ---
     $f = Start-Page 'Nettoyage' 60
     Start-Sleep 3

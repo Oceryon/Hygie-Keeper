@@ -32,8 +32,9 @@ BANNIERE = {
 GUIDE = {
     "suggestions": "Accueil 2", "espace-disque": "Espace disque", "ranger": "Espace disque 9", "programmes": "Programmes", "avant-apres": "Programmes 2",
     "securite": "Sécurité", "reconnaitre": "Sécurité 5", "supervision": "Supervision", "semaine": "Supervision 2", "mois": "Supervision 3",
-    "connexion": "Supervision 5", "internet": "Supervision 6", "veilleurs": "Supervision 7", "sauvegarde": "Sauvegarde", "pc-neuf": "Sauvegarde 4",
-    "famille": "Sauvegarde 5", "vie-privee": "Vie privée", "historique": "Historique 2",
+    "connexion": "Supervision 5", "internet": "Supervision 6", "veilleurs": "Supervision 7", "sauvegarde": "Sauvegarde", "pc-neuf": "Sauvegarde 7",
+    "famille": "Sauvegarde 8", "telephone": "Sauvegarde 5", "cle-du-disque": "Sauvegarde 6", "vie-privee": "Vie privée", "ceder": "Vie privée 5",
+    "historique": "Historique 2", "depannage": "Ça ne marche pas", "disques": "Optimisation 7",
 }
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
@@ -82,7 +83,7 @@ def banniere(captures):
 
 def tour(captures):
     """Une page toutes les deux secondes et demie, avec un fondu court."""
-    noms = ["Accueil", "Espace disque", "Programmes", "Sécurité", "Supervision 4", "Vie privée", "Sauvegarde 4"]
+    noms = ["Accueil", "Espace disque", "Programmes", "Sécurité", "Supervision 4", "Ça ne marche pas", "Vie privée", "Sauvegarde 7"]
     pages = [arrondi(capture(captures, n).resize((1000, 812), Image.LANCZOS), 12) for n in noms]
     images, durees = [], []
     for i, page in enumerate(pages):
@@ -95,7 +96,7 @@ def tour(captures):
 
 
 def vues(captures):
-    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 8", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 4", "vue-lenteur", 0.98), ("Sauvegarde 5", "vue-famille", 0.8)):
+    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 8", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 4", "vue-lenteur", 0.98), ("Sauvegarde 8", "vue-famille", 0.8), ("Ça ne marche pas", "vue-depannage", 0.72)):
         arrondi(sans_menu(capture(captures, nom), bas)).save(IMAGES / f"{fichier}.webp", quality=90, method=6)
 
 

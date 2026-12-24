@@ -17,6 +17,9 @@ public sealed record Lecteur(string Racine, string Nom, string Volume, long Libr
     /// <summary>Pour dire lequel brancher : « le disque E: Sauvegarde ».</summary>
     public string Description => EstReseau ? $"le dossier {Racine}" : $"le disque {Lettre} {Nom}".TrimEnd();
 
+    /// <summary>Ce qu'une liste déroulante en montre.</summary>
+    public string Texte => ToString();
+
     public override string ToString() => EstReseau ? $"{Racine} (réseau)" : $"{Lettre} {Nom}".TrimEnd() + $", {FormatTaille.Texte(Libre)} libres sur {FormatTaille.Texte(Total)}" + (Externe ? " (disque externe)" : "");
 }
 

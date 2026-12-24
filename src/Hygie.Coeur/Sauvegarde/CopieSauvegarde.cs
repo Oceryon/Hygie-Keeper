@@ -95,14 +95,14 @@ public static class CopieSauvegarde
                 continue;
             }
             var lu = Inventaire.Lire(source, jeton);
-            if (lu.Refus is not null || lu.Fichiers.Count == 0 && lu.EnLigne == 0 && copie.Count > 0)
+            if (lu.Refus is not null || lu.Fichiers.Count == 0 && lu.EnLigne.Count == 0 && copie.Count > 0)
             {
                 ecartes.Add(lu.Refus ?? $"{source} est vide alors que sa copie ne l'est pas");
                 continue;
             }
             var ici = lu.Fichiers;
             fichiers += ici.Count;
-            enLigne += lu.EnLigne;
+            enLigne += lu.EnLigne.Count;
             liens += lu.Liens;
             illisibles += lu.Illisibles;
             foreach (var (relatif, f) in ici)
@@ -138,7 +138,9 @@ public static class CopieSauvegarde
         /// <summary>À copier, par chemin relatif.</summary>
         public Dictionary<string, FileInfo> Fichiers { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-        public int EnLigne { get; private set; }
+        /// <summary>Gardés en ligne : ici, il n'y a que leur nom.</summary>
+        public List<FileInfo> EnLigne { get; } = [];
+
         public int Liens { get; private set; }
         public int Illisibles { get; private set; }
 
@@ -198,7 +200,7 @@ public static class CopieSauvegarde
             {
                 bool enLigne = EstEnLigne(fichier);
                 if (enLigne)
-                    EnLigne++;
+                    EnLigne.Add(fichier);
                 if (enLigne || lien || EstDeTravail(fichier) || fichier.Name.EndsWith(Partiel, StringComparison.OrdinalIgnoreCase))
                     _presents.Add(relatif);
                 else
@@ -207,6 +209,10 @@ public static class CopieSauvegarde
             return null;
         }
     }
+
+    /// <summary>Les fichiers de ces dossiers que la copie laisse, parce que leur contenu n'est pas sur le PC.</summary>
+    internal static IEnumerable<FileInfo> GardesEnLigne(IEnumerable<string> dossiers, CancellationToken jeton) =>
+        dossiers.Where(Directory.Exists).SelectMany(d => Inventaire.Lire(d, jeton).EnLigne);
 
     /// <summary>Les fichiers déjà copiés, par chemin relatif.</summary>
     private static Dictionary<string, FileInfo> ListerCopie(string dossier, CancellationToken jeton)

@@ -34,6 +34,14 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 Cinq au plus, la plus utile en haut. Hygie propose, elle ne coche rien à ta place : les vieux téléchargements se choisissent un par un et partent à la Corbeille. Un programme dont Windows ne connaît pas la dernière ouverture n'est jamais dit inutilisé.
 
+### Ça ne marche pas
+
+![Pas de son : la cause et le geste](images/depannage.png)
+
+Pas de son, un micro que personne n'entend, une caméra noire, plus d'Internet, le Bluetooth, l'imprimante, une clé USB que le PC ignore. Choisis ce qui ne marche pas : Hygie regarde dans l'ordre ce qui peut l'empêcher, et nomme la première cause trouvée. Le bouton à côté la corrige (remettre le son, relancer un service, allumer le Bluetooth) ou ouvre la bonne page de Windows. Regarder ne change rien ; corriger attend ton clic.
+
+En bas, « Ce que Hygie ne voit pas » : le bouton muet du casque, le cache de la caméra, un câble qui ne fait que charger. Quand Windows n'a rien d'anormal, c'est souvent là.
+
 ### Nettoyage
 
 « Analyser » pèse chaque catégorie, « Nettoyer » demande confirmation. Les cases cochées d'avance ne portent que sur ce qui se recrée tout seul ; tes choix sont retenus. Un fichier ouvert est laissé en place et compté.
@@ -124,6 +132,18 @@ Une version que son installateur refuse est retentée une fois par semaine. « R
 - **Imprimantes** : les files d'attente de chaque imprimante. Un document qui reste « en attente » sans jamais partir bloque souvent toute la file : « Débloquer l'impression » arrête le service d'impression, efface tout ce qui attend et le relance (droits d'administrateur nécessaires). Une imprimante qui n'existe plus se retire.
 - **Veille** : pour un PC qui se rallume tout seul. Les appareils autorisés à le réveiller, et les réveils du dernier mois avec ce qui les a causés. « Ne plus réveiller » retire ce droit à une souris ou une carte réseau (droits d'administrateur nécessaires) ; un minuteur se coupe dans les options d'alimentation.
 
+#### Disques et clés
+
+![Vitesse, vraie taille et relecture](images/disques.png)
+
+Trois essais, sur la clé ou le disque choisi :
+
+- **Sa vitesse** : un gigaoctet écrit puis relu, et le temps qu'il faudrait pour y copier 10 Go de photos.
+- **Sa vraie taille** : certaines clés vendues à bas prix annoncent dix fois ce qu'elles ont. Elles acceptent tout, puis perdent les fichiers. Hygie remplit la place libre, la relit et l'efface. À faire sur une clé neuve et vide : si elle ment, l'essai peut écraser ce qu'elle contient. Compte une à plusieurs heures. Le disque de Windows n'y a pas droit.
+- **Ce qu'il contient** : chaque fichier lu jusqu'au bout, sans rien changer, pour savoir ce qu'un vieux disque rend encore.
+
+#### Batterie
+
 Sur un portable, le Diagnostic montre aussi l'usure de la batterie : la part de sa capacité d'origine qu'elle garde, et ses cycles de charge. « Rapport complet » ouvre celui de Windows.
 
 ### Sécurité
@@ -204,6 +224,29 @@ Tes dossiers personnels copiés sur un autre disque, puis tenus à jour tout seu
 - **Essayer.** Une fois par an, l'Accueil propose un essai : cinq fichiers pris au hasard, rendus dans un dossier à part, que tu ouvres toi-même. Un disque peut rendre les bons octets d'une photo abîmée depuis longtemps ; toi seul le vois.
 - **Arrêter.** « Mettre en pause » suspend la copie ; « Ne plus sauvegarder » retire la tâche planifiée, et laisse les copies déjà faites sur le disque.
 
+#### En ligne
+
+OneDrive et ses semblables ne laissent parfois sur le PC que le nom d'un fichier, avec un petit nuage. La sauvegarde ne peut pas le copier : si le compte est perdu ou vidé par erreur, il n'en reste rien. L'onglet les montre par dossier. Coche ceux qui comptent, « Faire revenir », et la sauvegarde suivante les prend ; tu peux ensuite les libérer de nouveau. Hygie refuse si le disque n'a pas la place.
+
+#### Téléphone
+
+![Les nouvelles photos, mois par mois](images/telephone.png)
+
+Branche ton téléphone, déverrouille-le et accepte ce qu'il demande : « Autoriser » sur un iPhone, « Transfert de fichiers » sur un Android. « Chercher les nouvelles photos », puis « Copier ». Elles se rangent dans Images › Téléphone, un dossier par mois ; « Changer… » en choisit un autre. La carte d'un appareil photo marche aussi.
+
+Rien n'est retiré du téléphone. Une photo que tu jettes ensuite sur le PC ne revient pas : Hygie se souvient de ce qui est passé. Une copie arrivée incomplète est écartée et se refait la fois d'après.
+
+#### Clé du disque
+
+![La clé de secours est-elle à l'abri ?](images/cle-du-disque.png)
+
+Windows chiffre souvent le disque d'un PC récent (BitLocker). C'est une bonne chose, jusqu'au jour où il demande une clé de 48 chiffres, après un changement de carte mère ou de BIOS. L'onglet dit quels disques sont chiffrés, et si leur clé est à l'abri.
+
+- **L'écrire** sur une clé USB, un autre disque ou un dossier du réseau. Hygie refuse le disque que cette clé doit ouvrir : le jour venu, elle serait enfermée dedans. Ensuite, range ce support loin du PC.
+- **Vérifier une copie** que tu as déjà, sur papier ou dans ton compte Microsoft : tape les huit premiers caractères de son identifiant.
+
+Hygie ne montre jamais la clé et n'en garde rien. Windows ne la donne qu'à un administrateur.
+
 #### PC neuf
 
 ![Reprendre un PC depuis sa sauvegarde](images/pc-neuf.png)
@@ -251,6 +294,12 @@ Masque un dossier et le verrouille par mot de passe. C'est une règle d'autorisa
 
 Le mot de passe n'est pas retrouvable : note-le. En dernier recours, la page donne la commande qui lève le verrou d'un dossier.
 
+#### Céder ce PC
+
+![Dix étapes, dans l'ordre](images/ceder.png)
+
+Avant de donner, vendre ou jeter un PC : d'abord ce qui se perdrait (fichiers, fichiers en ligne, sauvegardes de jeux, codes de connexion, licences qui se comptent par ordinateur), puis l'effacement, et enfin ton compte Microsoft. Les coches restent d'une fois à l'autre. Hygie n'efface rien : elle ouvre la page de Windows, et dit quelle option choisir pour que rien ne se retrouve ensuite avec un logiciel ordinaire.
+
 ### Historique
 
 ![Bilan de la place libérée](images/historique.png)
@@ -272,6 +321,8 @@ Thème, langue (français ou anglais), taille de l'affichage, icône près de l'
 **Ma sauvegarde a-t-elle tourné ?** Page Sauvegarde, ou « Tout vérifier » sur l'Accueil. Le bilan du dernier passage y est, avec ce qui a été laissé (fichier ouvert, dossier introuvable).
 
 **Où est passée la page Suggestions, Registre, Démarrage, Internet, Confidentialité ?** Dans une page voisine, sous un onglet, depuis la version 1.36 : Accueil, Nettoyage, Programmes, Supervision, Vie privée. Ctrl + K les trouve par leur ancien nom.
+
+**Un vieux téléphone ou une clé ne donne rien.** « Ça ne marche pas », « Clé ou disque USB » : la cause la plus fréquente est un câble qui ne fait que charger.
 
 **Protéger un dossier du nettoyage ?** Réglages, onglet Nettoyage, « Exclusions ».
 

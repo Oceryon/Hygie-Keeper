@@ -81,6 +81,24 @@
         <Setter Property="FontSize" Value="12.5" />
     </Style>
 
+    <!-- Bon, à savoir ou à voir : l'icône devant un constat, dont le contexte porte EstBon et EstAlerte. -->
+    <Style x:Key="IconeNiveau" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Icones}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="Text" Value="&#xE946;" />
+        <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding EstBon}" Value="True">
+                <Setter Property="Text" Value="&#xE73E;" />
+                <Setter Property="Foreground" Value="{DynamicResource Reussite}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                <Setter Property="Text" Value="&#xE7BA;" />
+                <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Cartes -->
     <Style x:Key="Cadre" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Carte}" />

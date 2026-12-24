@@ -1,0 +1,26 @@
+<UserControl x:Class="Hygie.App.Vues.TravailVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <StackPanel>
+        <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,2,0,8" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <DockPanel Margin="0,0,0,10" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}">
+            <Button DockPanel.Dock="Right" Content="{app:T 'Arrêter'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE71A;" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding ArreterCommande}" />
+            <StackPanel VerticalAlignment="Center">
+                <ProgressBar Value="{Binding Part, Mode=OneWay}" IsIndeterminate="{Binding SansMesure, Mode=OneWay}" AutomationProperties.Name="{app:T 'Avancement'}" />
+                <TextBlock Text="{app:Lu Avancement}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,4,0,0" Visibility="{Binding Avancement, Converter={StaticResource SiTexte}}" />
+            </StackPanel>
+        </DockPanel>
+    </StackPanel>
+</UserControl>

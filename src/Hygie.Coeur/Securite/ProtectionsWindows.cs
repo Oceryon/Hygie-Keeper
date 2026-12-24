@@ -219,7 +219,7 @@ public static class ProtectionsWindows
     {
         var lecteur = Path.GetPathRoot(Environment.SystemDirectory)!;
         return Sauvegarde.Volumes.EstChiffre(lecteur) == true
-            ? new("Chiffrement du disque", Niveau.Bon, $"{lecteur[..2]} est chiffré. Garde sa clé de récupération ailleurs que sur ce PC.")
+            ? new("Chiffrement du disque", Niveau.Bon, $"{lecteur[..2]} est chiffré. Sauvegarde, « Clé du disque », dit si sa clé de récupération est à l'abri.")
             : new("Chiffrement du disque", Niveau.Information, $"{lecteur[..2]} n'est pas chiffré : qui emporte le PC ou son disque lit tout. Utile d'abord sur un portable ; la clé de récupération se garde ailleurs.",
                 "ms-settings:deviceencryption", "Voir dans Windows");
     }
