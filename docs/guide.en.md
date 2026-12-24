@@ -20,7 +20,7 @@ A few names stay in French whatever the language: the folders Hygie creates on y
 
 ![Four large buttons instead of the menu](images/en/simple.png)
 
-For a parent, a child, or busy days. Settings, Application tab, "Simple display": the menu gives way to four buttons. "Is everything all right?" looks at the state of the PC, "Something isn't working" and "I may have been scammed" open the page on the same subject, "Find a file" leads to the backup, or to the Recycle Bin if there is none. "Back to the start" stays at the top of every page; "Show everything" brings the menu back. Nothing is forbidden, only put away.
+For a parent, a child, or busy days. Settings, Application tab, "Simple display": the menu gives way to four buttons. "Is everything all right?" looks at the state of the PC, "Something isn't working" and "I may have been scammed" open the page on the same subject, "Find a file" looks everywhere it may still be. When a relative has suggested steps through the family folder, they are shown there first. "Back to the start" stays at the top of every page; "Show everything" brings the menu back. Nothing is forbidden, only put away.
 
 ## Where to start
 
@@ -49,6 +49,14 @@ Five at most, the most useful on top. Hygie offers, it checks nothing for you: o
 No sound, a microphone nobody hears, a black camera, no Internet, Bluetooth, the printer, a USB stick the PC ignores. Choose what isn't working: Hygie looks in order at what may prevent it, and names the first cause it finds. The button next to it fixes it (turning the sound back on, restarting a service, turning on Bluetooth) or opens the right Windows page. Looking changes nothing; fixing waits for your click.
 
 At the bottom, "What Hygie can't see": the mute button of the headset, the camera cover, a cable that only charges. When Windows has nothing unusual, that is often where it is.
+
+#### A lost file
+
+![One file searched for everywhere at once](images/en/fichier-perdu.png)
+
+Deleted, moved, or never saved: type a word of its name. Hygie searches your folders, the Recycle Bin, your backups, Windows File History and what Word, Excel or your text editor keep on their side, all at once; as administrator, also the earlier versions of the disk that Windows takes from time to time. With nothing typed, it shows what was recently thrown away or set aside.
+
+"Give back" copies the file to its place, or next to it if another one is there. "Elsewhere…" chooses a folder. The copy that was found stays where it is. For a file that lived in OneDrive, also look in its online recycle bin: it keeps for thirty days what was deleted from another device.
 
 #### A scam
 
@@ -83,6 +91,17 @@ Emptying a browser's cache out of habit does not make the PC faster: it fills up
 Entries that point to a file that can be verified as missing. This is tidying: Windows will not be faster afterwards. A backup is taken before each removal and is restored from History.
 
 The "Missing PATH folders" family removes, from the list of folders where your account looks for commands, those that no longer exist, often left by an old version of a program that winget updated. Only that folder goes, the rest of the PATH stays written as it was; the machine's own is never touched. The folders that .NET and npm declare before creating them are left alone.
+
+#### Development
+
+![Neglected projects and what can be rebuilt](images/en/developpement.png)
+
+For those who write code. "Look for my projects" finds the ones you have not touched for three months (adjustable) and what your tools rebuild by themselves: npm modules, build outputs, Python environments. A folder is only offered if the file that lets it be rebuilt sits next to it, if git does not track it and if it holds no database. Everything goes to the Recycle Bin.
+
+Under each project, what exists only on this PC: changed files, commits not pushed, no remote repository. Read it before throwing away a whole old project.
+
+- **Worktrees**: those copies of a repository that tools such as Claude Code create and forget. Hygie copies the git command that removes them; git refuses it if unsaved work remains there.
+- **Linux and Docker disks**: they grow and never shrink by themselves. "Shrink" gives Windows back the space already freed inside (administrator rights needed).
 
 ### Disk space
 
@@ -154,6 +173,14 @@ A version refused by its installer is tried again once a week. "Remove missing o
 **Old drivers**: the versions that an update has replaced and that Windows keeps all the same. Removing them changes nothing to the drivers in use; you will no longer be able to go back to those versions from Device Manager.
 
 **Windows Update**: the Windows updates that still fail, with what their error means, then the history. An update that succeeded later, was replaced by a newer one or is already contained in your Windows no longer counts. "Look for what is pending" asks Windows Update what it has in store (it may take a minute). When an update keeps failing, "Repair Windows files" runs DISM, then the system file checker: allow from ten minutes to half an hour, sometimes more than two hours. You can change page, but leave Hygie open to read the result. As administrator, progress and conclusion are written on the page; otherwise, the tool opens its own window.
+
+**Windows version**: yours, and until when Microsoft fixes it. Windows Update installs the next one; Hygie prepares and compares.
+
+![What the new version changed](images/en/version-windows.png)
+
+- **Before**: the steps in order. Space, a copy of your files, the disk key, devices already faulty, what Windows itself says about this PC.
+- **After**: settings that went back, with a button to restore them, protections that were turned off, devices that stopped working, what appeared. Hygie compares with the state it notes every week while it runs; "Record the PC's state" does it right away.
+- **Going back**: Windows allows it for ten days. The deadline is written, and the button opens the page that does it. Emptying "Windows.old" puts an end to it.
 
 **Hygie Keeper**: Hygie itself. It looks for a new version every day and tells you once. "Install version…" downloads it, checks that it really comes from its author, then Hygie closes and opens again. If it is in the middle of something, it asks you to wait. You also get there from the version number, at the bottom left, and from the icon near the clock.
 
@@ -301,7 +328,19 @@ The backup itself remains to be set up on the new PC. "Save this PC's notebook�
 
 To keep an eye on the PCs at home without going to see them one by one. Each drops a small summary into a folder you already share: on another PC, a storage box or the router. Its free space, the age of its backup, and the points to look at, nothing else: "What this PC drops, word for word" shows the exact text. Hygie can tell you, once a week at most, when another PC is no longer backed up or is short of space.
 
-Nothing goes over the Internet and no PC controls another. "Stop taking part" takes back this PC's summary and leaves those of the others.
+If one of you lives elsewhere, an online shared folder (OneDrive or another) will do: that service then carries the summaries.
+
+**Helping each other from afar.** Whoever has a problem picks it from a list, then "Ask". The other PCs see it. Whoever helps ticks up to six steps (restart, plug in the backup disk, run the updates, call them…); they appear as large buttons for the other person, who does them and ticks what is done. Hygie takes control of no PC, and no step asks for a password, a payment or a program to install: if someone asks for one, it is not your family. A request goes away after two weeks.
+
+Hygie sends nothing itself and no PC controls another. "Stop taking part" takes back this PC's summary and leaves those of the others.
+
+#### Papers
+
+![Invoices, warranties and licenses](images/en/papiers.png)
+
+The invoice you look for on the day something breaks. "Add a purchase" asks for a name, a date and the length of the warranty; "Add this PC" fills in its model and serial number. "Add a paper…" copies the invoice or the photo of the label next to it. Hygie warns you forty-five days before the end: there is still time to have it repaired.
+
+They are ordinary folders, in Documents, "Papiers du PC": they open without Hygie and go with your backup. Nothing leaves this PC.
 
 ### Privacy
 
@@ -343,7 +382,7 @@ Everything Hygie has deleted, file by file, with a search; the summary by month;
 
 ### Settings
 
-Theme, language (French or English), display size, simple display, icon near the clock, start with Windows, opening as administrator, scheduled cleanup, exclusions, detailed log, uninstalling.
+Theme, language (French, English or Spanish), display size, simple display, icon near the clock, start with Windows, opening as administrator, scheduled cleanup, exclusions, detailed log, uninstalling.
 
 ## Frequently asked questions
 
@@ -351,7 +390,7 @@ Theme, language (French or English), display size, simple display, icon near the
 
 **Virus alerts pop up at the bottom of the screen.** If they bear the name of a site, they come from it, not from your antivirus. Programs, Notifications tab: take that right away from it.
 
-**A file has disappeared, is it Hygie?** History, Runs tab: look for a piece of its name. If it is not there, Hygie neither deleted it while cleaning nor sent it to the Recycle Bin. The Shredder, on the other hand, leaves no trace on purpose.
+**A file has disappeared.** "Something isn't working", "A lost file" tab, looks for it everywhere. Is it Hygie? History, Runs tab: look for a piece of its name. If it is not there, Hygie neither deleted it while cleaning nor sent it to the Recycle Bin. The Shredder, on the other hand, leaves no trace on purpose.
 
 **Did the scheduled cleanup run?** Settings, Cleanup tab, and the bottom of Home. It catches up at the next startup if the PC was off, and never starts on battery.
 

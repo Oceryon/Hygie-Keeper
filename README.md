@@ -20,7 +20,7 @@
   <a href="CHANGELOG.md">Nouveautés</a>
 </p>
 
-Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, sauvegarde des fichiers, surveillance du système. En français et en anglais.
+Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, sauvegarde des fichiers, surveillance du système. En français, en anglais et en espagnol.
 
 <table>
 <tr>
@@ -41,7 +41,7 @@ Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre o
 <tr>
 <td width="42%" valign="middle">
 <h3>Retrouver le fichier d'hier</h3>
-Tes dossiers copiés sur un autre disque, tenus à jour tout seuls. Un fichier effacé ou abîmé se cherche par son nom, et chacune de ses versions peut revenir. La version actuelle n'est jamais écrasée.<br><br>
+Tes dossiers copiés sur un autre disque, tenus à jour tout seuls. Un fichier effacé ou abîmé se cherche par son nom, et chacune de ses versions peut revenir. La version actuelle n'est jamais écrasée. Sans sauvegarde, Hygie cherche aussi dans la Corbeille et dans ce que Windows et Word ont gardé.<br><br>
 Et le jour où le PC meurt : sur le suivant, Hygie remet les logiciels que tu coches, tes réglages et tes fichiers.
 </td>
 <td width="58%"><img src="docs/images/vue-retrouver.webp" alt="Page Sauvegarde, onglet Retrouver : cinq fichiers et leurs versions"></td>
@@ -98,7 +98,7 @@ Ce que tu retires part à la Corbeille.
 <td width="42%" valign="middle">
 <h3>Veiller sur les PC de la famille</h3>
 Chaque PC de la maison dépose un résumé dans un dossier que vous partagez déjà. Tu vois lequel n'est plus sauvegardé ou manque de place, sans aller les ouvrir un par un.<br><br>
-Rien ne passe par Internet.
+Quand un proche appelle à l'aide, propose-lui des gestes : il les trouve en gros boutons, et personne ne prend la main sur son PC.
 </td>
 </tr>
 </table>
@@ -132,14 +132,14 @@ Et pour un parent ou un enfant, l'affichage simple : quatre gros boutons à la p
 | Page | À quoi elle sert |
 |---|---|
 | Accueil | « Tout vérifier » en un clic, sans rien modifier ; et les suggestions, ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
-| Ça ne marche pas | Son, micro, caméra, Internet, Bluetooth, imprimante, clé USB : la cause trouvée dans Windows, et le geste qui la corrige ; quoi faire après une arnaque ; essai du matériel d'un PC d'occasion ; un texte à donner à qui t'aide |
-| Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement ; entrées de registre qui pointent vers un programme disparu |
+| Ça ne marche pas | Son, micro, caméra, Internet, Bluetooth, imprimante, clé USB : la cause trouvée dans Windows, et le geste qui la corrige ; un fichier perdu, cherché partout à la fois ; quoi faire après une arnaque ; essai du matériel d'un PC d'occasion ; un texte à donner à qui t'aide |
+| Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement ; entrées de registre qui pointent vers un programme disparu ; ce qui se refait tout seul dans les projets de code délaissés |
 | Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi ; Téléchargements et Bureau rangés par genre, avec retour en arrière |
 | Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qu'une installation a ajouté sans le dire ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, sites autorisés à envoyer des notifications, menu du clic droit |
-| Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués |
+| Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués ; avant et après un changement de version de Windows |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils ; vitesse, vraie taille et relecture d'une clé ou d'un disque |
 | Supervision | Près de cinquante veilleurs, bilan de la semaine, rapport du mois, « Pourquoi c'est lent, là ? », coupures d'Internet et endroit de la panne, test de débit, consommation par programme, plantages |
-| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, parties de jeux et courriels rangés ailleurs, anciennes versions, essai de restauration, fichiers restés en ligne, photos du téléphone, clé de secours du disque, reprise sur un PC neuf, état des PC de la famille |
+| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, parties de jeux et courriels rangés ailleurs, anciennes versions, essai de restauration, fichiers restés en ligne, photos du téléphone, clé de secours du disque, reprise sur un PC neuf, état des PC de la famille, aide à un proche, factures et garanties |
 | Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, programmes lancés sans signature, attaques bloquées |
 | Vie privée | Qui se sert de la caméra, du micro et de ta position ; traces d'utilisation, jamais les mots de passe ; destruction de fichiers ; dossiers masqués et verrouillés ; se séparer d'un PC sans rien y laisser |
 | Historique | Chaque fichier supprimé, et les sauvegardes à restaurer en un clic |
@@ -193,7 +193,7 @@ Elle se désinstalle depuis « Applications installées » de Windows.
 <br>
 
 ```powershell
-.\Installer-Hygie-Keeper-1.38.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
+.\Installer-Hygie-Keeper-1.41.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
 ```
 
 Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. Depuis une console sans droits d'administrateur, Windows demande quand même son accord.

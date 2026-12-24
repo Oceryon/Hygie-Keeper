@@ -1,0 +1,40 @@
+<UserControl x:Class="Hygie.App.Vues.AideRecueVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <!-- Les gestes proposés par la famille, puis de quoi demander de l'aide. Gros, pour l'affichage simple. -->
+    <StackPanel Visibility="{Binding Participe, Converter={StaticResource SiVrai}}">
+        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,10" Visibility="{Binding AGestes, Converter={StaticResource SiVrai}}">
+            <StackPanel>
+                <TextBlock Text="{app:Lu De}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+                <ItemsControl ItemsSource="{Binding Gestes}" Focusable="False" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,10,0,0">
+                                <CheckBox DockPanel.Dock="Right" Content="{app:T 'C\'est fait'}" IsChecked="{Binding Fait}" FontSize="15" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.HelpText="{app:Lu Titre, Mode=OneWay}" />
+                                <Button DockPanel.Dock="Right" Content="{app:T 'Y aller'}" Style="{StaticResource BoutonPrincipal}" FontSize="16" MinWidth="110" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding OuvrirCommande}" Visibility="{Binding AOuvrir, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{app:Lu Titre, Mode=OneWay}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{app:Lu Titre, Mode=OneWay}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" FontSize="15" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{app:T 'Aucun de ces gestes ne demande un mot de passe, un paiement ou un logiciel à installer. Si quelqu\'un t\'en réclame un en disant venir de ta famille, raccroche.'}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource CadrePlein}">
+            <StackPanel>
+                <TextBlock Text="{app:T 'Demander de l\'aide à la famille'}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                <WrapPanel Margin="0,8,0,0" Visibility="{Binding PeutAppeler, Converter={StaticResource SiVrai}}">
+                    <ComboBox ItemsSource="{Binding Sujets}" SelectedItem="{Binding Sujet}" FontSize="16" MinWidth="280" Margin="0,0,10,0" AutomationProperties.Name="{app:T 'Ce qui ne va pas'}" />
+                    <Button Content="{app:T 'Demander'}" Style="{StaticResource BoutonPrincipal}" FontSize="16" Command="{Binding AppelerCommande}" />
+                </WrapPanel>
+                <TextBlock Text="{app:Lu Appel}" FontSize="15" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Texte}" Visibility="{Binding Appel, Converter={StaticResource SiTexte}}" />
+                <Button Content="{app:T 'C\'est réglé'}" Style="{StaticResource BoutonBase}" FontSize="16" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding RegleCommande}" Visibility="{Binding AAppele, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Retire ta demande et les gestes proposés'}" />
+                <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Alerte}" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

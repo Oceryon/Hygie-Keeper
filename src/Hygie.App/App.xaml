@@ -15,6 +15,8 @@
             <DataTemplate DataType="{x:Type vm:ExamenVM}"><vues:ExamenVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:AideVM}"><vues:AideVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SimpleVM}"><vues:SimpleVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DeveloppementVM}"><vues:DeveloppementVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:FichierPerduVM}"><vues:FichierPerduVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:CessionVM}"><vues:CessionVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:QuiRegardeVM}"><vues:QuiRegardeVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:NettoyageVM}"><vues:NettoyageVue /></DataTemplate>

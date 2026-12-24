@@ -47,25 +47,25 @@ namespace Hygie.Installateur
             titre.Children.Add(new Image { Source = Grande(icone), Width = 52, Height = 52, Margin = new Thickness(0, 0, 16, 0) });
             var noms = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             noms.Children.Add(new TextBlock { Text = "Hygie Keeper", FontSize = 24, FontWeight = FontWeights.SemiBold, Foreground = Texte });
-            noms.Children.Add(new TextBlock { Text = _avant is null || _avant == Etapes.Version ? "Version " + Etapes.Version : "Version " + _avant + Dit.T(" vers ", " to ") + Etapes.Version, Foreground = Discret });
+            noms.Children.Add(new TextBlock { Text = _avant is null || _avant == Etapes.Version ? "Version " + Etapes.Version : "Version " + _avant + Dit.T(" vers ", " to ", " a ") + Etapes.Version, Foreground = Discret });
             titre.Children.Add(noms);
 
             _administrateur.Content = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                Text = Dit.T("Ouvrir Hygie en administrateur sans que Windows le demande à chaque fois. Certains nettoyages en ont besoin ; se change dans ses Réglages.", "Open Hygie as administrator without Windows asking each time. Some cleanups need it; it can be changed in its Settings."),
+                Text = Dit.T("Ouvrir Hygie en administrateur sans que Windows le demande à chaque fois. Certains nettoyages en ont besoin ; se change dans ses Réglages.", "Open Hygie as administrator without Windows asking each time. Some cleanups need it; it can be changed in its Settings.", "Abrir Hygie como administrador sin que Windows lo pregunte cada vez. Algunas limpiezas lo necesitan; se cambia en sus Ajustes."),
             };
-            AutomationProperties.SetName(_administrateur, Dit.T("Ouvrir Hygie en administrateur sans que Windows le demande à chaque fois", "Open Hygie as administrator without Windows asking each time"));
+            AutomationProperties.SetName(_administrateur, Dit.T("Ouvrir Hygie en administrateur sans que Windows le demande à chaque fois", "Open Hygie as administrator without Windows asking each time", "Abrir Hygie como administrador sin que Windows lo pregunte cada vez"));
             // À la première installation seulement : ensuite, le choix fait dans les Réglages est gardé.
             _administrateur.Visibility = _avant is null ? Visibility.Visible : Visibility.Collapsed;
 
-            _installer = Bouton(_avant is null ? Dit.T("Installer", "Install") : _avant < Etapes.Version ? Dit.T("Mettre à jour", "Update") : Dit.T("Réinstaller", "Reinstall"), Accent);
+            _installer = Bouton(_avant is null ? Dit.T("Installer", "Install", "Instalar") : _avant < Etapes.Version ? Dit.T("Mettre à jour", "Update", "Actualizar") : Dit.T("Réinstaller", "Reinstall", "Reinstalar"), Accent);
             _installer.IsDefault = true;
             _installer.Click += async (_, __) => await ExecuterAsync();
-            _fermer = Bouton(Dit.T("Annuler", "Cancel"), Survol);
+            _fermer = Bouton(Dit.T("Annuler", "Cancel", "Cancelar"), Survol);
             _fermer.IsCancel = true;
             _fermer.Click += (_, __) => Close();
-            _dotnet = Bouton(Dit.T("Page de Microsoft", "Microsoft page"), Survol);
+            _dotnet = Bouton(Dit.T("Page de Microsoft", "Microsoft page", "Página de Microsoft"), Survol);
             _dotnet.Visibility = Visibility.Collapsed;
             _dotnet.Click += (_, __) => Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), Etapes.PageDotNet) { UseShellExecute = false })?.Dispose();
             var boutons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 26, 0, 0) };
@@ -74,7 +74,7 @@ namespace Hygie.Installateur
             boutons.Children.Add(_installer);
 
             AutomationProperties.SetLiveSetting(_etat, AutomationLiveSetting.Polite);
-            AutomationProperties.SetName(_avance, Dit.T("Avancement", "Progress"));
+            AutomationProperties.SetName(_avance, Dit.T("Avancement", "Progress", "Avance"));
             var page = new StackPanel { Margin = new Thickness(30, 28, 30, 26) };
             page.Children.Add(titre);
             page.Children.Add(new Border { Height = 24 });
@@ -98,13 +98,13 @@ namespace Hygie.Installateur
 
         private string Annonce()
         {
-            var dotnet = Etapes.DotNetPresent() ? "" : Dit.T("\n\nIl manque .NET 10, le moteur gratuit de Microsoft dont Hygie a besoin : il sera installé d'abord.", "\n\n.NET 10, the free Microsoft engine Hygie needs, is missing: it will be installed first.");
-            var accord = Etapes.EstAdministrateur() ? "" : Dit.T(" Windows te demandera ton accord pour écrire dans ", " Windows will ask for your approval to write to ") + Etapes.Cible + ".";
+            var dotnet = Etapes.DotNetPresent() ? "" : Dit.T("\n\nIl manque .NET 10, le moteur gratuit de Microsoft dont Hygie a besoin : il sera installé d'abord.", "\n\n.NET 10, the free Microsoft engine Hygie needs, is missing: it will be installed first.", "\n\nFalta .NET 10, el motor gratuito de Microsoft que Hygie necesita: se instalará primero.");
+            var accord = Etapes.EstAdministrateur() ? "" : Dit.T(" Windows te demandera ton accord pour écrire dans ", " Windows will ask for your approval to write to ", " Windows te pedirá permiso para escribir en ") + Etapes.Cible + ".";
             if (_avant is null)
-                return Dit.T("Hygie nettoie, range et surveille ce PC. Gratuite et libre, elle n'envoie rien de ce qu'elle y voit.", "Hygie cleans, tidies and watches over this PC. Free and open source, it sends nothing of what it sees there.") + accord + dotnet;
+                return Dit.T("Hygie nettoie, range et surveille ce PC. Gratuite et libre, elle n'envoie rien de ce qu'elle y voit.", "Hygie cleans, tidies and watches over this PC. Free and open source, it sends nothing of what it sees there.", "Hygie limpia, ordena y vigila este PC. Gratuita y libre, no envía nada de lo que ve en él.") + accord + dotnet;
             if (_avant > Etapes.Version)
-                return Dit.T("Une version plus récente est déjà installée. Continuer te ferait revenir en arrière.", "A newer version is already installed. Continuing would take you back to an older one.") + dotnet;
-            return Dit.T("Hygie se ferme, change de version et se rouvre. Tes réglages et ton historique sont gardés.", "Hygie closes, changes version and reopens. Your settings and history are kept.") + accord + dotnet;
+                return Dit.T("Une version plus récente est déjà installée. Continuer te ferait revenir en arrière.", "A newer version is already installed. Continuing would take you back to an older one.", "Ya hay instalada una versión más reciente. Continuar te haría volver atrás.") + dotnet;
+            return Dit.T("Hygie se ferme, change de version et se rouvre. Tes réglages et ton historique sont gardés.", "Hygie closes, changes version and reopens. Your settings and history are kept.", "Hygie se cierra, cambia de versión y se vuelve a abrir. Tus ajustes y tu historial se conservan.") + accord + dotnet;
         }
 
         private async Task ExecuterAsync()
@@ -120,25 +120,25 @@ namespace Hygie.Installateur
             {
                 if (!Etapes.DotNetPresent())
                 {
-                    _etat.Text = Dit.T("Installation de .NET 10 par Microsoft. Windows peut demander ton accord…", "Microsoft is installing .NET 10. Windows may ask for your approval…");
+                    _etat.Text = Dit.T("Installation de .NET 10 par Microsoft. Windows peut demander ton accord…", "Microsoft is installing .NET 10. Windows may ask for your approval…", "Microsoft está instalando .NET 10. Windows puede pedirte permiso…");
                     await Task.Run(() => Etapes.PoserDotNet());
                 }
-                _etat.Text = Dit.T("Fermeture d'Hygie…", "Closing Hygie…");
+                _etat.Text = Dit.T("Fermeture d'Hygie…", "Closing Hygie…", "Cerrando Hygie…");
                 _fermee |= await Task.Run(() => Etapes.Fermer());
-                _etat.Text = Etapes.EstAdministrateur() ? Dit.T("Copie de la nouvelle version…", "Copying the new version…")
-                    : Dit.T("Windows te demande ton accord. Rien à l'écran ? Regarde si un bouclier clignote dans la barre des tâches.", "Windows is asking for your approval. Nothing on screen? See whether a shield is flashing in the taskbar.");
+                _etat.Text = Etapes.EstAdministrateur() ? Dit.T("Copie de la nouvelle version…", "Copying the new version…", "Copiando la nueva versión…")
+                    : Dit.T("Windows te demande ton accord. Rien à l'écran ? Regarde si un bouclier clignote dans la barre des tâches.", "Windows is asking for your approval. Nothing on screen? See whether a shield is flashing in the taskbar.", "Windows te pide permiso. ¿No ves nada en la pantalla? Mira si parpadea un escudo en la barra de tareas.");
                 droits = await Task.Run(() => Etapes.Copier(administrateur));
-                _etat.Text = Dit.T("Derniers réglages…", "Finishing up…");
+                _etat.Text = Dit.T("Derniers réglages…", "Finishing up…", "Últimos ajustes…");
                 await Task.Run(() => Etapes.Declarer());
             }
             catch (Obstacle e) { obstacle = e.Message; }
-            catch (Exception e) { obstacle = Dit.T("L'installation s'est arrêtée : ", "The installation stopped: ") + e.Message; }
+            catch (Exception e) { obstacle = Dit.T("L'installation s'est arrêtée : ", "The installation stopped: ", "La instalación se ha detenido: ") + e.Message; }
             _occupee = false;
             if (obstacle is null)
             {
                 Reussie = true;
                 if (!droits)
-                    MessageBox.Show(this, Dit.T("Hygie est installée, mais s'ouvrira avec des droits ordinaires. Tu peux changer cela dans ses Réglages.", "Hygie is installed, but will open with ordinary rights. You can change this in its Settings."), Title, MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(this, Dit.T("Hygie est installée, mais s'ouvrira avec des droits ordinaires. Tu peux changer cela dans ses Réglages.", "Hygie is installed, but will open with ordinary rights. You can change this in its Settings.", "Hygie está instalada, pero se abrirá con permisos normales. Puedes cambiarlo en sus Ajustes."), Title, MessageBoxButton.OK, MessageBoxImage.Information);
                 Etapes.Ouvrir(_arguments);
                 Close();
                 return;
@@ -147,8 +147,8 @@ namespace Hygie.Installateur
             _etat.Foreground = Alerte;
             _avance.Visibility = Visibility.Collapsed;
             _dotnet.Visibility = Etapes.DotNetPresent() ? Visibility.Collapsed : Visibility.Visible;
-            _installer.Content = Dit.T("Réessayer", "Try again");
-            _fermer.Content = Dit.T("Fermer", "Close");
+            _installer.Content = Dit.T("Réessayer", "Try again", "Reintentar");
+            _fermer.Content = Dit.T("Fermer", "Close", "Cerrar");
             _installer.IsEnabled = _fermer.IsEnabled = _administrateur.IsEnabled = true;
             Activate();
         }

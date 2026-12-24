@@ -52,6 +52,8 @@ internal static class Captures
         // Chaque texte prêt à être traduit s'affiche entre crochets.
         Langue.Essai = arguments.Contains("--langue-essai");
         Langue.Manquants = new();
+        // Une image publique ne dit pas à qui est ce PC ; « --entreprise » montre un PC géré.
+        Entreprise.NomImpose = arguments.Contains("--entreprise") ? "exemple.fr" : arguments.Contains(Demonstration.Argument) ? "" : null;
         FenetrePrincipale fenetre;
         try
         {
@@ -74,6 +76,7 @@ internal static class Captures
             .Append(VeilleVersion.Page).Append(Ronde.Page).Append(Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page).Append(Hygie.Coeur.Securite.Arnaque.Page).Append(Hygie.Coeur.Depannage.DossierAide.Page)
             .Concat(Enumerable.Range(1, 31).SelectMany(c => Hygie.Coeur.Securite.Arnaque.Gestes((Hygie.Coeur.Securite.CasArnaque)c, ["X"])).Concat(Hygie.Coeur.Entretien.Cession.Etapes(Demonstration.Cession(), DateTime.Now))
                 .Select(g => g.Lien).Where(l => l.Contains(" › ", StringComparison.Ordinal)))
+            .Concat(Hygie.Coeur.Sauvegarde.AideFamille.Gestes.Select(g => g.Lieu)).Concat(["Mises à jour › Pilotes", "Sécurité › Protections", "Programmes › Programmes", Hygie.Coeur.Entretien.VersionWindows.Page])
             .Concat(Demonstration.Arnaque().Traces.Select(t => t.Lien).Where(l => l.Contains(" › ", StringComparison.Ordinal))).Where(l => l.Length > 0 && !modele.Existe(l)).Distinct())
         {
             erreurs++;

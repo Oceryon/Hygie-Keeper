@@ -82,12 +82,13 @@ public static class RetrouverSauvegarde
     }
 
     /// <summary>Rend cette version au PC et dit où elle a été posée. N'écrase rien.</summary>
+    /// <param name="fige">La copie est dans un instantané de Windows, que rien ne peut changer.</param>
     /// <exception cref="IOException">Disque plein, disque de sauvegarde débranché, dossier qui mène ailleurs.</exception>
-    public static string Rendre(VersionSauvee version, string cible)
+    public static string Rendre(VersionSauvee version, string cible, bool fige = false)
     {
         var dossier = Path.GetDirectoryName(Path.GetFullPath(cible)) ?? throw new IOException($"{cible} n'est pas un fichier.");
         using var tenu = DossierTenu.Creer(dossier);
-        using var lue = DossierTenu.Lire(version.Chemin);
+        using var lue = fige ? null : DossierTenu.Lire(version.Chemin);
         // Sous un nom provisoire d'abord : une copie coupée au milieu ne doit pas passer pour le fichier retrouvé.
         var provisoire = Path.Combine(dossier, $".{Guid.NewGuid():N}{DossierTenu.Partiel}");
         try

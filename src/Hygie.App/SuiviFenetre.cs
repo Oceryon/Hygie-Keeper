@@ -34,6 +34,7 @@ internal static class SuiviFenetre
 
         // Ce minuteur bat dans le fil de la fenêtre : s'il prend du retard, c'est qu'elle ne répondait plus.
         // Rangée dans la zone, personne ne l'attend : il ralentit pour ne pas réveiller le processeur.
+        var lenteurs = new LenteursFenetre();
         long dernier = Stopwatch.GetTimestamp(), etat = dernier;
         var minuteur = new DispatcherTimer(DispatcherPriority.Input, application.Dispatcher) { Interval = Battement };
         minuteur.Tick += (_, _) =>
@@ -42,9 +43,12 @@ internal static class SuiviFenetre
             dernier = Stopwatch.GetTimestamp();
             var retard = ecart - minuteur.Interval;
             minuteur.Interval = Suivi.Actif && application.MainWindow?.IsVisible == true ? Battement : BattementCache;
+            if (Suivi.Actif)
+                lenteurs.Brancher(application.Dispatcher);
             if (retard > Gel)
                 Suivi.Noter("gel", $"fenêtre sans réponse pendant {retard.TotalSeconds:0.0} s, après « {Action} »"
-                    + (ecart.TotalMinutes > 2 ? " (ou PC en veille)" : ""), Suivi.Lent);
+                    + $", {lenteurs.Expliquer(retard)}" + (ecart.TotalMinutes > 2 ? " (ou PC en veille)" : ""), Suivi.Lent);
+            lenteurs.Repartir();
             if (Stopwatch.GetElapsedTime(etat) < EntreDeuxEtats)
                 return;
             etat = dernier;

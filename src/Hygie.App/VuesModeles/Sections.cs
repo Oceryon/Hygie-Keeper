@@ -363,9 +363,10 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Sections =
         [
             new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
-            new PageReunie(depannage.Titre, depannage.Icone, new Volet("Un problème", depannage, 0, "panne dépannage"), new Volet("Une arnaque", new ArnaqueVM(), 0, "piraté escroquerie virus faux technicien avoir hameçonnage"),
+            new PageReunie(depannage.Titre, depannage.Icone, new Volet("Un problème", depannage, 0, "panne dépannage"), new Volet("Un fichier perdu", new FichierPerduVM(), 0, "effacé supprimé récupérer disparu corbeille"), new Volet("Une arnaque", new ArnaqueVM(), 0, "piraté escroquerie virus faux technicien avoir hameçonnage"),
                 new Volet("Essayer le matériel", new ExamenVM(), 0, "occasion acheter pixels clavier haut-parleurs"), new Volet("Demander de l'aide", new AideVM(), 0, "forum dépanneur résumé")) { Entete = depannage.Titre },
-            Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM())),
+            Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM()),
+                new Volet("Développement", new DeveloppementVM(), 0, "programmation projets code node_modules git docker linux wsl")),
             new EspaceVM { Groupe = "Ménage" },
             Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), DeSoi(programmes, "Avant / après"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
                 DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), new Volet("Notifications", programmes, programmes.Onglets.ToList().IndexOf("Notifications"), "sites alertes navigateur fausses pub autoriser"), DeSoi(programmes, "Clic droit")),

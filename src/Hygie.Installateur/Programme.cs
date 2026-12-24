@@ -48,7 +48,7 @@ namespace Hygie.Installateur
             }
             catch (Exception e)
             {
-                MessageBox.Show(e.Message, Dit.T("Installation d'Hygie Keeper", "Hygie Keeper installation"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(e.Message, Dit.T("Installation d'Hygie Keeper", "Hygie Keeper installation", "Instalación de Hygie Keeper"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return 1;
             }
             bool miseAJour = arguments.Length > 0 && arguments[0] == ArgumentMiseAJour;

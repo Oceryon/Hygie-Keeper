@@ -24,6 +24,7 @@ public static class FinsDeSuivi
         (@"^Windows 11 23H2", new(2025, 11, 11), "Windows Update propose la version suivante."),
         (@"^Windows 11 24H2", new(2026, 10, 13), "Windows Update propose la version suivante."),
         (@"^Windows 11 25H2", new(2027, 10, 12), "Windows Update propose la version suivante."),
+        (@"^Windows 11 26H2", new(2028, 10, 10), "Windows Update propose la version suivante."),
         (@"^Microsoft (Office|Word|Excel|PowerPoint|Outlook|Access|Project|Visio)\b.* 2010\b", new(2020, 10, 13), Office),
         (@"^Microsoft (Office|Word|Excel|PowerPoint|Outlook|Access|Project|Visio)\b.* 2013\b", new(2023, 4, 11), Office),
         (@"^Microsoft (Office|Word|Excel|PowerPoint|Outlook|Access|Project|Visio)\b.* (2016|2019)\b", new(2025, 10, 14), Office),
@@ -43,6 +44,9 @@ public static class FinsDeSuivi
         (@"^QuickTime", new(2016, 4, 14), Retirer),
         (@"^Skype( |$)", new(2025, 5, 5), Retirer),
     }.Select(c => (new Regex(c.Item1, RegexOptions.CultureInvariant), c.Item2, c.Item3)).ToArray();
+
+    /// <summary>La date annoncée pour ce nom ; nulle si Hygie ne la connaît pas.</summary>
+    public static DateTime? Fin(string nom) => Connues.FirstOrDefault(c => c.Nom.IsMatch(nom + " ")) is { Nom: not null } c ? c.Fin : null;
 
     internal static IReadOnlyList<LogicielAbandonne> Chercher(IEnumerable<string> noms, DateTime maintenant) =>
         noms.Select(n => n.Replace('\u00a0', ' ')).Distinct().Select(n => (Nom: n, Trouvee: Connues.FirstOrDefault(c => c.Nom.IsMatch(n))))

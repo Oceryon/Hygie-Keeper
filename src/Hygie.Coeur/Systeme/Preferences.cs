@@ -138,6 +138,12 @@ public sealed class Preferences
     /// <summary>Où vont les photos du téléphone ; vide, le dossier d'origine sous Images.</summary>
     public string DossierTelephone { get; set; } = "";
 
+    /// <summary>Garanties dont Hygie a déjà annoncé la fin prochaine.</summary>
+    public List<string> GarantiesRappelees { get; set; } = [];
+
+    /// <summary>La version de Windows dont Hygie a déjà annoncé l'arrivée.</summary>
+    public string WindowsAnnonce { get; set; } = "";
+
     /// <summary>« Céder ce PC » : les étapes que l'utilisateur dit faites.</summary>
     public List<string> CessionFaite { get; set; } = [];
 

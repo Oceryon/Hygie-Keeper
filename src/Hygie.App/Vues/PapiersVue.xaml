@@ -1,0 +1,78 @@
+<UserControl x:Class="Hygie.App.Vues.PapiersVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,4"
+                       Text="{app:T 'La facture que l\'on cherche le jour de la panne : réunis ici factures, garanties et licences, appareil par appareil. Hygie te prévient avant la fin d\'une garantie. Rien ne quitte ce PC.'}" />
+            <TextBlock Text="{app:Lu Ou, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,0,0,10" />
+            <WrapPanel>
+                <Button Content="{app:T 'Ajouter un achat'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE710;" Margin="0,0,8,8" Command="{Binding NouveauCommande}" />
+                <Button Content="{app:T 'Ajouter ce PC'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding CePcCommande}" ToolTip="{app:T 'Remplit son modèle et son numéro de série, que le vendeur demande toujours'}" />
+            </WrapPanel>
+            <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            <ItemsControl ItemsSource="{Binding Objets}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,10" MinWidth="620">
+                            <StackPanel>
+                                <StackPanel Visibility="{Binding Modifie, Converter={StaticResource SiFaux}}">
+                                    <DockPanel>
+                                        <WrapPanel DockPanel.Dock="Right" Margin="16,0,0,0">
+                                            <Button Content="{app:T 'Ajouter un papier…'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding AjouterCommande}" AutomationProperties.HelpText="{Binding Nom}" />
+                                            <Button Content="{app:T 'Ouvrir le dossier'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding DossierCommande}" AutomationProperties.HelpText="{Binding Nom}" />
+                                            <ToggleButton Content="{app:T 'Modifier'}" Style="{StaticResource BoutonBascule}" IsChecked="{Binding Modifie}" AutomationProperties.HelpText="{Binding Nom}" />
+                                        </WrapPanel>
+                                        <TextBlock Text="{app:Lu Nom, Propre=True}" Style="{StaticResource TitreCarte}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0" />
+                                    </DockPanel>
+                                    <TextBlock Text="{app:Lu Etat, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding EstAlerte, Mode=OneWay}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Visibility="{Binding Detail, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                    <ItemsControl ItemsSource="{Binding Papiers}" Focusable="False" Margin="0,6,0,0">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{app:Lu Nom, Mode=OneWay, Propre=True}" Style="{StaticResource BoutonPetit}" app:Habillage.Icone="&#xE8A5;" Margin="0,0,8,6" Command="{Binding OuvrirCommande}" ToolTip="{app:T 'Ouvrir ce papier'}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding Modifie, Converter={StaticResource SiVrai}}">
+                                    <TextBox Text="{Binding Nom, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" app:Habillage.Invite="{app:T 'Appareil ou logiciel, par exemple « Écran du bureau »'}" AutomationProperties.Name="{app:T 'Nom de l\'appareil ou du logiciel'}" />
+                                    <UniformGrid Columns="2" Margin="0,8,-8,0">
+                                        <TextBox Text="{Binding Achat, UpdateSourceTrigger=PropertyChanged}" MaxLength="12" Margin="0,0,8,8" app:Habillage.Invite="{app:T 'Acheté le (24/12/2025)'}" AutomationProperties.Name="{app:T 'Date d\'achat'}" />
+                                        <ComboBox ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" Margin="0,0,8,8" AutomationProperties.Name="{app:T 'Durée de la garantie'}" ToolTip="{app:T 'Durée de la garantie. Dans l\'Union européenne, un appareil neuf est garanti deux ans par la loi'}" />
+                                        <TextBox Text="{Binding Marchand, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,0,8,0" app:Habillage.Invite="{app:T 'Vendeur'}" AutomationProperties.Name="{app:T 'Vendeur'}" />
+                                        <TextBox Text="{Binding Serie, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" Margin="0,0,8,0" app:Habillage.Invite="{app:T 'Numéro de série'}" AutomationProperties.Name="{app:T 'Numéro de série'}" />
+                                    </UniformGrid>
+                                    <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Alerte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <Button Content="{app:T 'Enregistrer'}" Style="{StaticResource BoutonPrincipal}" Margin="0,0,8,0" Command="{Binding EnregistrerCommande}" />
+                                        <Button Content="{app:T 'Annuler'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding AnnulerCommande}" />
+                                        <Button Content="{app:T 'Retirer…'}" Style="{StaticResource BoutonBase}" Command="{Binding RetirerCommande}" Visibility="{Binding EstEnregistre, Mode=OneWay, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Envoie à la Corbeille sa fiche et la copie de ses papiers, après confirmation'}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -15,7 +15,7 @@
 
 ## Le cœur
 
-Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`, `Securite`, `Sauvegarde`, `Telephone`, `Depannage`, `Entretien`. `Systeme` réunit ce que tous partagent :
+Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programmes`, `Pilotes`, `Optimisation`, `Suggestions`, `Supervision`, `Surveillance`, `Confidentialite`, `Protection`, `Securite`, `Sauvegarde`, `Telephone`, `Depannage`, `Developpement`, `Entretien`. `Systeme` réunit ce que tous partagent :
 
 - `Produit` : nom, version, dossier des données (déplaçable par `HYGIE_DONNEES`).
 - `Preferences` : un fichier JSON. `Preferences.Modifier` relit, change et réécrit sous verrou, entre fils et entre processus. Ne jamais écrire le fichier autrement.
@@ -24,7 +24,7 @@ Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programm
 - `CheminReel` et `DossierDonnees` : où mène vraiment un fichier ouvert, et l'écriture dans les dossiers d'Hygie. Tout ce qui écrit ou supprime passe par là.
 - `Suivi` : journal détaillé, sans nom de fichier pour le Broyeur et les Dossiers protégés.
 - `Mots` et `FormatTaille` : nombres accordés et tailles lisibles.
-- `Langue` et `Traducteur` : l'anglais, voir plus bas.
+- `Langue`, `Traducteur` et `Parler` : les autres langues, voir plus bas.
 
 ### Catégorie de nettoyage
 
@@ -95,15 +95,25 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Depannage/DossierAide.cs` : `Nettoyer` passe après la traduction, sur le texte que l'utilisateur verra.
 - `SimpleVM` ne remplace aucune page : il se pose devant l'Accueil, qui continue de vérifier et de se tenir à jour.
 
-### Français et anglais
+### Développement, fichier perdu, version de Windows, aide et papiers
+
+- `Developpement/Projets.cs` : un dossier ne se propose qu'avec, à côté, le fichier qui le refait. `EtatGit` écarte un dépôt dont la configuration nomme des commandes, et ne tourne jamais en administrateur.
+- `Sauvegarde/FichierPerdu.cs` : tous les lieux, une seule recherche. L'endroit d'origine se lit dans des fichiers que n'importe quel programme peut écrire : `Destination` n'ouvre ni Windows ni les programmes.
+- `Entretien/VersionWindows.cs` : l'état d'avant est dans `avant-windows.json`. Les services et tâches que Windows s'ajoute n'y sont pas, ils noieraient le reste.
+- `Sauvegarde/AideFamille.cs` : le dossier `Aide` du dossier partagé ne porte que des noms de gestes. Les phrases et les liens sont dans le code.
+- `Sauvegarde/PapiersPc.cs` : `fiche.json` à côté des papiers, un dossier par objet. Seuls des documents y entrent, jamais ce qui s'exécute.
+- `Systeme/Entreprise.cs` : un PC géré, et les réglages qu'une stratégie tient. Toujours faux sur un PC personnel, où une stratégie vient d'un outil et peut se défaire.
+
+### Les langues
 
 Hygie pense, garde et journalise en français, et traduit au moment d'afficher. Le code écrit une phrase française finie, `$"{Mots.Nombre(n, "fichier")} dans {dossier}"` ; `Langue.T` retrouve dans `Langues/en.json` le modèle « {0} dans {1} », et traduit ce qui remplit les trous. Aucun code n'a donc à connaître la langue, et aucune clé, aucun lien, aucun fichier n'en dépend.
 
 - `Traducteur` cherche dans l'ordre : la phrase exacte, une valeur (date, taille, nombre), un modèle à trous, plusieurs phrases à la suite, une énumération. Plusieurs lectures sont souvent possibles ; il garde celle qui laisse le moins de français. Une phrase dont il ne connaît que deux mots reste entière en français.
 - `{app:T '…'}` pour un texte de page, `{app:Lu Propriete}` pour une valeur affichée ; avec `Propre=True`, le nom d'un dossier ou d'un programme garde sa langue. `app:Choix.Par` fait de même pour une liste déroulante.
 - `Langue.T` ne s'appelle qu'aux portes de l'affichage : dialogue, notification, presse-papiers, dessin.
-- `outils/textes.ps1` relève tout ce que le code peut écrire et dit ce que l'anglais ne connaît pas. `Hygie.exe --captures … --langue en` écrit `manquants.txt`, ce qui est apparu à l'écran sans être traduit, en tout ou en partie.
-- L'installateur a ses propres phrases, les deux langues côte à côte (`Dit.cs`).
+- `outils/textes.ps1` relève tout ce que le code peut écrire et dit ce que l'anglais ou l'espagnol ne connaissent pas. `Hygie.exe --captures … --langue en` écrit `manquants.txt`, ce qui est apparu à l'écran sans être traduit, en tout ou en partie.
+- Une langue de plus : un fichier dans `Langues`, une ligne dans `Langue.Offertes`, ses nombres, ses dates et ses mots de liaison dans `Parler.cs`, les noms de la démonstration.
+- L'installateur a ses propres phrases, les langues côte à côte (`Dit.cs`).
 
 ## L'application
 
@@ -132,4 +142,4 @@ La fenêtre est dessinée par le processeur (`RenderMode.SoftwareOnly`, dans `Ap
 
 ## Données
 
-Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `telephone.txt`, `releves.json`, `securite`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.
+Tout est dans `%LocalAppData%\Hygie` : `preferences.json`, `exclusions.txt`, `journaux`, `sauvegardes`, `supervision`, `connexion.jsonl`, `telephone.txt`, `avant-windows.json`, `releves.json`, `securite`, `suivi`, `erreurs.log`. Un fichier abîmé est mis de côté et n'empêche pas l'application de s'ouvrir.

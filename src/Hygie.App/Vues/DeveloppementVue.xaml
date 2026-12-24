@@ -1,0 +1,95 @@
+<UserControl x:Class="Hygie.App.Vues.DeveloppementVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <UserControl.Resources>
+        <Style x:Key="EtatGit" TargetType="TextBlock" BasedOn="{StaticResource Petit}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left" DataContext="{Binding Projets}">
+            <TextBlock Text="{app:T 'Développement'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="{app:T 'Pour qui programme : les modules téléchargés et les sorties de compilation des projets délaissés, que tes outils refont tout seuls. Tes sources ne sont jamais proposées, et rien ne part sans toi.'}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Chercher mes projets'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,8,8" Command="{Binding ChercherCommande}" />
+                <Button Content="{app:T 'Envoyer à la Corbeille ce qui est coché'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE74D;" Margin="0,0,16,8" Command="{Binding EnvoyerCommande}" />
+                <TextBlock Text="{app:T 'Délaissés depuis'}" VerticalAlignment="Center" Margin="2,0,10,8" Foreground="{DynamicResource Texte}" />
+                <ComboBox ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" app:Choix.Par="Nom" MinWidth="120" Margin="0,0,0,8" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Délaissés depuis'}" />
+            </WrapPanel>
+            <vues:TravailVue />
+            <ItemsControl ItemsSource="{Binding Projets}" Focusable="False" IsEnabled="{Binding Libre}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8" Padding="14,10">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{app:T 'Montrer'}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding MontrerCommande, Mode=OneWay}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                <CheckBox IsChecked="{Binding EstCoche}" IsEnabled="{Binding Cochable, Mode=OneWay}" AutomationProperties.Name="{app:Lu ., Mode=OneWay}" VerticalContentAlignment="Top">
+                                    <StackPanel Margin="4,0,0,0">
+                                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}"><Run Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{app:Lu Resume, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Text="{Binding Dossier, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" />
+                                        <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                        <TextBlock Text="{app:Lu Etat, Mode=OneWay}" Style="{StaticResource EtatGit}" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Visibility="{Binding AArbres, Converter={StaticResource SiVrai}}">
+                <TextBlock Text="{app:T 'Arbres de travail'}" Style="{StaticResource TitreSection}" Margin="0,14,0,4" />
+                <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,0,0,8"
+                           Text="{app:T 'Des copies de travail d\'un dépôt (git worktree), souvent posées par un outil. Hygie ne les retire pas : elle copie la commande de git, qui refuse s\'il y reste du travail non enregistré et garde la branche. Les fichiers que git ignore, eux, partiraient.'}" />
+                <ItemsControl ItemsSource="{Binding Arbres}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8" Padding="14,10">
+                                <DockPanel>
+                                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                                        <Button Content="{app:T 'Copier la commande'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding CopierCommande, Mode=OneWay}" Visibility="{Binding ACommande, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                        <Button Content="{app:T 'Montrer'}" Style="{StaticResource BoutonBase}" Command="{Binding MontrerCommande, Mode=OneWay}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                    </WrapPanel>
+                                    <StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}"><Run Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{app:Lu Resume, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Text="{Binding Dossier, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" />
+                                        <TextBlock Text="{app:Lu Etat, Mode=OneWay}" Style="{StaticResource EtatGit}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <StackPanel Visibility="{Binding ADisques, Converter={StaticResource SiVrai}}">
+                <TextBlock Text="{app:T 'Disques de Linux et de Docker'}" Style="{StaticResource TitreSection}" Margin="0,14,0,4" />
+                <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,0,0,8"
+                           Text="{app:T 'Ils grossissent quand on y écrit et ne rapetissent pas quand on y efface. Efface d\'abord dedans ce qui ne sert plus, arrête Linux avec « wsl --shutdown », puis resserre.'}" />
+                <ItemsControl ItemsSource="{Binding Disques}" Focusable="False" IsEnabled="{Binding Libre}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8" Padding="14,10">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{app:T 'Resserrer'}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding ResserrerCommande, Mode=OneWay}" Visibility="{Binding AResserrer, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                    <StackPanel>
+                                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}"><Run Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{app:Lu Taille, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Text="{Binding Fichier, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" />
+                                        <TextBlock Text="{app:Lu Etat, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

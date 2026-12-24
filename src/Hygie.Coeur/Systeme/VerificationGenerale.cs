@@ -55,7 +55,7 @@ public static class VerificationGenerale
         Simple("Démarrage", "Démarrage", _ => [Orphelins(new GestionnaireDemarrage(SourcesDemarrage.Systeme()).Lister().Concat(TachesPlanifiees.Lister()), LanceursDisparus.Lister(avecDemarrage: false).Count)]),
         Simple("Sauvegarde", Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page, _ => Preferences.Lire() is var p
             ? [.. Hygie.Coeur.Sauvegarde.CopieSauvegarde.Point(p.Sauvegarde, DateTime.Now), .. Hygie.Coeur.Sauvegarde.CopieSauvegarde.PointSecond(p.SecondeSauvegarde, DateTime.Now)] : []),
-        Simple("Clé du disque", Hygie.Coeur.Sauvegarde.CleDeSecours.Page, _ => Hygie.Coeur.Sauvegarde.CleDeSecours.Points(Hygie.Coeur.Sauvegarde.CleDeSecours.Lire(), Preferences.Lire())),
+        Simple("Clé du disque", Hygie.Coeur.Sauvegarde.CleDeSecours.Page, _ => Entreprise.Gere ? [] : Hygie.Coeur.Sauvegarde.CleDeSecours.Points(Hygie.Coeur.Sauvegarde.CleDeSecours.Lire(), Preferences.Lire())),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
     ];
 

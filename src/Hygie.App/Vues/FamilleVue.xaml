@@ -1,11 +1,12 @@
 <UserControl x:Class="Hygie.App.Vues.FamilleVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:app="clr-namespace:Hygie.App">
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
             <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
-                       Text="{app:T 'Chaque PC de la maison dépose un résumé dans un dossier que vous partagez déjà : sur un autre PC, un boîtier de stockage ou la box. Tu vois d\'ici lequel n\'est plus sauvegardé ou manque de place. Rien ne passe par Internet, et aucun PC n\'en commande un autre.'}" />
+                       Text="{app:T 'Chaque PC de la famille dépose un résumé dans un dossier que vous partagez déjà : sur un autre PC, un boîtier de stockage ou la box ; un dossier partagé en ligne si l\'un de vous habite ailleurs. Tu vois d\'ici lequel n\'est plus sauvegardé ou manque de place. Hygie n\'envoie rien elle-même, et aucun PC n\'en commande un autre.'}" />
             <WrapPanel>
                 <Button Content="{app:T 'Choisir le dossier partagé…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8B7;" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" Visibility="{Binding Participe, Converter={StaticResource SiFaux}}" />
                 <Button Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,8" Command="{Binding ActualiserCommande}" Visibility="{Binding Participe, Converter={StaticResource SiVrai}}" />
@@ -15,6 +16,7 @@
                         Visibility="{Binding Participe, Converter={StaticResource SiVrai}}" />
             </WrapPanel>
             <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            <vues:AideRecueVue DataContext="{Binding Recue}" Margin="0,0,0,10" />
             <ItemsControl ItemsSource="{Binding Pcs}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -57,6 +59,28 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <TextBlock Text="{app:Lu Place, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource Petit}" />
+                                    <StackPanel DataContext="{Binding Aide, Mode=OneWay}" Visibility="{Binding DataContext.SAide, RelativeSource={RelativeSource AncestorType=ContentPresenter}, Mode=OneWay, Converter={StaticResource SiVrai}}" Margin="0,6,0,0">
+                                        <TextBlock Text="{app:Lu Appel, Mode=OneWay}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource Alerte}" Visibility="{Binding Appel, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                        <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+                                        <Expander Header="{app:T 'L\'aider à distance'}" IsExpanded="{Binding Ouvert}" Margin="0,6,0,0">
+                                            <StackPanel Margin="0,4,0,0">
+                                                <TextBlock Text="{app:T 'Choisis jusqu\'à six gestes. Il les verra en gros boutons, et c\'est lui qui les fait : Hygie ne prend pas la main sur son PC.'}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                                                <ItemsControl ItemsSource="{Binding Gestes}" Focusable="False" Margin="0,4,0,0">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <UniformGrid Columns="2" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox IsChecked="{Binding Choisi}" Content="{app:Lu Titre, Mode=OneWay}" ToolTip="{app:Lu Detail, Mode=OneWay}" Margin="0,5,12,0" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <Button Content="{app:T 'Lui proposer ces gestes'}" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding EnvoyerCommande}" />
+                                            </StackPanel>
+                                        </Expander>
+                                    </StackPanel>
                                 </StackPanel>
                             </DockPanel>
                         </Border>

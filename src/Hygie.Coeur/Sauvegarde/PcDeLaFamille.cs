@@ -19,6 +19,17 @@ public sealed class ReglageFamille
     public DateTime? DernierDepot { get; set; }
     public DateTime? DernierAvis { get; set; }
 
+    /// <summary>Ce qui ne va pas, dit à la famille : un des sujets d'<see cref="AideFamille"/> ; vide, rien.</summary>
+    public string Appel { get; set; } = "";
+    public DateTime? AppelLe { get; set; }
+
+    /// <summary>La réponse en cours, reconnue à sa date, et les gestes que l'on dit faits.</summary>
+    public DateTime? AideDu { get; set; }
+    public List<string> GestesFaits { get; set; } = [];
+
+    /// <summary>Appels et réponses déjà annoncés : chacun ne l'est qu'une fois.</summary>
+    public List<string> AidesAnnoncees { get; set; } = [];
+
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Participe => Dossier.Length > 0;
 }
@@ -30,6 +41,14 @@ public sealed class ReglageFamille
 /// <param name="Points">Sujets en alerte du dernier « Tout vérifier », sans leur détail.</param>
 public sealed record ResumePc(string Machine, string Nom, DateTime Date, IReadOnlyList<DisquePlein> Disques, bool SauvegardeReglee, DateTime? Sauvegarde, IReadOnlyList<string> Points)
 {
+    /// <summary>Ce PC demande de l'aide : l'un des sujets d'<see cref="AideFamille"/>, ou vide.</summary>
+    public string Appel { get; init; } = "";
+    public DateTime? AppelLe { get; init; }
+
+    /// <summary>La réponse qu'il suit, et les gestes qu'il dit faits.</summary>
+    public DateTime? AideDu { get; init; }
+    public IReadOnlyList<string> GestesFaits { get; init; } = [];
+
     [System.Text.Json.Serialization.JsonIgnore]
     public string Affiche => Nom.Length > 0 ? Nom : Machine;
 
@@ -47,7 +66,7 @@ public sealed record AvisFamille(string Texte, Niveau Niveau);
 public static class PcDeLaFamille
 {
     public const string Page = "Sauvegarde › Famille";
-    private const string SousDossier = "Hygie-Famille";
+    internal const string SousDossier = "Hygie-Famille";
     private const long TailleMaximale = 64 << 10;
     private const int PcMaximum = 50, DisquesMaximum = 26;
 
@@ -57,7 +76,7 @@ public static class PcDeLaFamille
     private static readonly TimeSpan EntreDeuxAvis = TimeSpan.FromDays(7);
     private const int PartLibre = 10;
 
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    internal static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>Les seuls sujets repris d'un autre PC : un texte libre venu du dossier ne s'affiche pas comme une alerte d'Hygie.</summary>
     internal static readonly string[] Sujets = ["Santé des disques", "Protections", "Failles connues", "Lancements", "Windows Update", "Matériel"];
@@ -103,15 +122,17 @@ public static class PcDeLaFamille
             .OrderByDescending(r => r.EstCePc).ThenBy(r => r.Affiche, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    private static ResumePc? LireUn(string fichier)
+    private static ResumePc? LireUn(string fichier) => LireFichier<ResumePc>(fichier) is { } r ? Propre(r, Path.GetFileNameWithoutExtension(fichier)) : null;
+
+    internal static T? LireFichier<T>(string fichier) where T : class
     {
         try
         {
             var infos = new FileInfo(fichier);
-            // Un lien laissé là mènerait la lecture sur ce PC-ci.
-            if (infos.Length > TailleMaximale || infos.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            // Un lien laissé là mènerait la lecture sur ce PC-ci. Un fichier que OneDrive garde en ligne n'en est pas un.
+            if (!infos.Exists || infos.Length > TailleMaximale || CopieSauvegarde.EstUnLien(infos))
                 return null;
-            return JsonSerializer.Deserialize<ResumePc>(File.ReadAllText(fichier), Options) is { } r ? Propre(r, Path.GetFileNameWithoutExtension(fichier)) : null;
+            return JsonSerializer.Deserialize<T>(File.ReadAllText(fichier), Options);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException) { return null; }
     }
@@ -119,9 +140,12 @@ public static class PcDeLaFamille
     /// <summary>C'est le nom du fichier qui dit de quel PC il s'agit : deux résumés ne peuvent pas se faire passer l'un pour l'autre.</summary>
     internal static ResumePc Propre(ResumePc r, string machine) => new(Court(machine), Court(r.Nom), r.Date,
         [.. (r.Disques ?? []).Where(d => d is { Total: > 0, Libre: >= 0 } && d.Libre <= d.Total && d.Nom is [>= 'A' and <= 'Z', ':']).Take(DisquesMaximum)],
-        r.SauvegardeReglee, r.Sauvegarde, [.. (r.Points ?? []).Where(p => Sujets.Contains(p)).Distinct()]);
+        r.SauvegardeReglee, r.Sauvegarde, [.. (r.Points ?? []).Where(p => Sujets.Contains(p)).Distinct()])
+    {
+        Appel = AideFamille.Dire(r.Appel ?? "").Length > 0 ? r.Appel! : "", AppelLe = r.AppelLe, AideDu = r.AideDu, GestesFaits = AideFamille.Connus(r.GestesFaits),
+    };
 
-    private static string Court(string? texte) => string.Concat((texte ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format).Take(40)).Trim();
+    internal static string Court(string? texte) => string.Concat((texte ?? "").Where(c => !char.IsControl(c) && char.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.Format).Take(40)).Trim();
 
     /// <summary>Ce qu'il faut savoir de ce PC, le plus grave d'abord ; une seule ligne rassurante si tout va bien.</summary>
     public static IReadOnlyList<AvisFamille> Juger(ResumePc r, DateTime maintenant)

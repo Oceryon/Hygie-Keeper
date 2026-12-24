@@ -63,8 +63,8 @@ public sealed class MisesAJourVM : Section
 
     public override string Titre => "Mises à jour";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Pilotes.ChercherCommande, 2 => VersionHygie.ChercherCommande, 3 => AnciensPilotes.ChercherCommande, _ => WindowsUpdate.ActualiserCommande };
-    public override IReadOnlyList<string> Onglets { get; } = ["Logiciels", "Pilotes", "Hygie Keeper", "Anciens pilotes", "Windows Update"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Pilotes.ChercherCommande, 2 => VersionHygie.ChercherCommande, 3 => AnciensPilotes.ChercherCommande, 5 => VersionWindows.ActualiserCommande, _ => WindowsUpdate.ActualiserCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Logiciels", "Pilotes", "Hygie Keeper", "Anciens pilotes", "Windows Update", "Version de Windows"];
 
     public ObservableCollection<MiseAJourVM> Paquets { get; } = [];
 
@@ -73,6 +73,7 @@ public sealed class MisesAJourVM : Section
     public VersionHygieVM VersionHygie { get; } = new();
     public AnciensPilotesVM AnciensPilotes { get; } = new();
     public WindowsUpdateVM WindowsUpdate { get; } = new();
+    public VersionWindowsVM VersionWindows { get; } = new();
 
     /// <summary>Le Store met à jour lui-même ses applications empaquetées : on ouvre sa page plutôt que de la refaire.</summary>
     public ICommand OuvrirStoreCommande { get; } = new Commande(() =>
@@ -195,6 +196,7 @@ public sealed class MisesAJourVM : Section
         Pilotes.ChargerSiPerime();
         AnciensPilotes.ChargerSiPerime();
         WindowsUpdate.ChargerSiPerime();
+        VersionWindows.ChargerSiPerime();
     }
 
     private IReadOnlyList<string>? _demandes;

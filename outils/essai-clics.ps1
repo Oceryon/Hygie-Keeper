@@ -174,9 +174,32 @@ try {
     Invoke-Bouton (Find-Element $f 'Ça ne marche pas')
     Invoke-Bouton (Find-Element $f 'Revenir au début')
     Invoke-Bouton (Find-Element $f 'Retrouver un fichier')
-    Write-Verdict 'Affichage simple : sans sauvegarde, la Corbeille est proposée' ($null -ne (Find-Element $f 'Ouvrir la Corbeille' -secondes 10))
+    Write-Verdict 'Affichage simple : « Retrouver un fichier » ouvre la recherche' ($null -ne (Find-Element $f 'Nom du fichier perdu' ([System.Windows.Automation.ControlType]::Edit) 10))
+    Invoke-Bouton (Find-Element $f 'Revenir au début')
     Invoke-Bouton (Find-Element $f 'Tout afficher')
     Write-Verdict 'Affichage simple : « Tout afficher » rend le menu' ((Wait-Condition { Test-Menu } 10) -and -not (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).AffichageSimple)
+    Stop-Essai
+
+    # --- Un fichier perdu : trouvé dans le dossier temporaire, et laissé où il est ---
+    $perdu = Join-Path ([IO.Path]::GetTempPath()) "zorglub-$([Guid]::NewGuid().ToString('N')).txt"
+    [IO.File]::WriteAllText($perdu, 'essai')
+    try {
+        $f = Start-Page 'Un fichier perdu' 90
+        (Find-Element $f 'Nom du fichier perdu' ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue([IO.Path]::GetFileNameWithoutExtension($perdu))
+        # « Chercher » est aussi le nom de la recherche du menu, qui n'est pas un bouton.
+        Invoke-Bouton (Find-Element $f 'Chercher')
+        Write-Verdict 'Fichier perdu : trouvé par son nom, et laissé où il est' ((Wait-Condition { (Get-Textes $f) -contains [IO.Path]::GetFileName($perdu) } 60) -and (Test-Path $perdu))
+        Stop-Essai
+    }
+    finally { Remove-Item -LiteralPath $perdu -ErrorAction SilentlyContinue }
+
+    # --- Papiers : la fiche s'ouvre et s'annule ; l'enregistrer écrirait dans les vrais Documents ---
+    $f = Start-Page 'Sauvegarde' 90
+    Select-Onglet 'Papiers'
+    Invoke-Bouton (Find-Element $f 'Ajouter un achat')
+    $null = Find-Element $f 'Date d''achat' ([System.Windows.Automation.ControlType]::Edit) 10
+    Invoke-Bouton (Find-Element $f 'Annuler')
+    Write-Verdict 'Papiers : une fiche ouverte puis annulée disparaît' (Wait-Condition { try { $null = Find-Element $f 'Date d''achat' ([System.Windows.Automation.ControlType]::Edit) 1; $false } catch { $true } } 10)
     Stop-Essai
 
     # --- Céder ce PC : une étape cochée le reste ---

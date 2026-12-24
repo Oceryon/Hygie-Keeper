@@ -157,7 +157,7 @@ public static class CopieSauvegarde
         {
             var lu = new Inventaire();
             var racine = new DirectoryInfo(Path.GetFullPath(dossier));
-            if (MeneAilleurs(racine))
+            if (EstUnLien(racine))
             {
                 lu.Refus = $"{dossier} est un lien : choisis le dossier où il mène";
                 return lu;
@@ -190,7 +190,7 @@ public static class CopieSauvegarde
         /// <summary>Rend le sous-dossier s'il est à ouvrir.</summary>
         private DirectoryInfo? Ranger(FileSystemInfo element, string relatif)
         {
-            bool reserve = EstReserve(element.Attributes), lien = MeneAilleurs(element);
+            bool reserve = EstReserve(element.Attributes), lien = EstUnLien(element);
             if (lien && !reserve)
                 Liens++;
             if (element is DirectoryInfo dossier)
@@ -237,7 +237,7 @@ public static class CopieSauvegarde
     /// Jonction ou lien symbolique. OneDrive et la compression de Windows posent aussi une étiquette sur leurs fichiers,
     /// mais ceux-là sont bien ici : seul un vrai lien a une cible. Une cible illisible vaut un lien.
     /// </summary>
-    private static bool MeneAilleurs(FileSystemInfo element)
+    internal static bool EstUnLien(FileSystemInfo element)
     {
         if ((element.Attributes & FileAttributes.ReparsePoint) == 0)
             return false;

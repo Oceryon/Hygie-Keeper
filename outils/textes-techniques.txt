@@ -1,6 +1,7 @@
  (Microsoft Store)
  and @SystemTime < '{0}'
  per second
+ por segundo
 # Chemins qu'Hygie ne supprime jamais (un par ligne)
 # Nettoyage du {0}
 # bilan : {0} octets, {1} éléments, {2} laissés
@@ -35,6 +36,7 @@ Add
 Adobe
 Adobe PDF
 Affinity
+Aide
 Ammyy
 Ammyy Admin
 Anki
@@ -75,6 +77,7 @@ Cookies
 Cookies-journal
 Cubase
 Cuphead
+Cursor
 Dark Souls III
 Data
 Default string
@@ -83,6 +86,7 @@ Dell
 Destination
 Directory
 Discord
+Docker
 Drive
 Dropbox
 EA app
@@ -93,6 +97,7 @@ Enabled
 English
 Environment
 Epic
+Excel
 FL Studio
 Factorio
 Fax
@@ -118,6 +123,7 @@ Hygie.Langues.{0}.json
 Icone
 Image
 Intel
+Invalid
 Iperius Remote
 IsInstalled=0 and IsHidden=0 and Type='Driver'
 IsInstalled=0 and IsHidden=0 and Type='Software'
@@ -140,6 +146,7 @@ Microsoft-Windows-Windows Defender/Operational
 Minecraft (Java)
 Minecraft (Windows)
 Mise à jour, par winget, des logiciels choisis dans Hygie.
+Model
 Mozilla
 NVIDIA Corporation
 Name
@@ -150,6 +157,7 @@ Network Action Predictor
 Network Action Predictor-journal
 Nombre inachevé.
 Not Applicable
+Not Specified
 Opera
 Opera GX
 Oracle
@@ -196,7 +204,10 @@ Steam
 Sun
 Supremo
 System
+System Manufacturer
+System Product
 System Product Name
+System Serial
 System manufacturer
 Tailscale
 Tcpip
@@ -210,6 +221,7 @@ Ubisoft
 Ubisoft Connect
 Undertale
 Unity
+Unknown
 Update
 Userinit
 VMware Workstation
@@ -226,6 +238,7 @@ Windows Registry Editor Version 5.00\r\n
 Windows Registry Editor Version 5.00\r\n\r\n
 Windows {0} {1}
 Wintun
+Word
 Xen
 Zoho Assist
 Zotero
@@ -285,22 +298,28 @@ antenne
 antivirus
 anysphere:cursor
 appareils
+appel {0} {1}
+appeler
 appid
 arm
 arnaque
 arrêt de Tab sans rien à y faire : {0}
 artifex:ghostscript
 attendu
+attributesfile
 auto
 automatisme
+autre
 autres
 banque
 beta
 bit
 bits
 blockcontentexecutionfrominternet
+brancher
 brave
 bthserv
+budget
 bureau
 cache
 calibre-ebook:calibre
@@ -311,6 +330,7 @@ carte mère {0}
 chrome
 chromeremotedesktophost
 chute
+cle
 cloudap
 cmd
 code {0}
@@ -344,6 +364,7 @@ demand
 demarrage
 demarrage-{0}
 desinstaller
+dessin de la page
 dev
 digest
 discord
@@ -388,15 +409,18 @@ fichier plein : la suite de la journée n'est pas notée
 fichiers
 filezilla-project:filezilla
 filezilla-project:filezilla_client
+filter
 fin
 firefox
 foxit:pdf_editor
 foxit:pdf_reader
 freedesktop:poppler
+fsmonitor
 fuite
 full
 getgreenshot:greenshot
 getscreen
+git -C "{0}" worktree remove "{1}"
 git-scm:git
 git:git
 gitforwindows:git
@@ -414,6 +438,9 @@ icône pour tout nom : {0} U+{1}
 ignoré\t{0}\t{1}
 imagemagick:imagemagick
 import "{0}"
+imprimante
+include
+includeif
 info
 inkscape:inkscape
 innotek
@@ -446,10 +473,13 @@ list {0}
 livessp
 location
 logiciels
+ls-files -- ":(literal){0}"
 maison
 manifest
 marche
+materiel
 memoire
+message
 micro
 microphone
 microsoft
@@ -472,6 +502,7 @@ mozilla:thunderbird
 msedge
 mshta
 muicache
+mémoire triée pendant {0} ms
 name
 negoexts
 nen
@@ -487,6 +518,7 @@ nouveau chemin
 npm
 nuget
 nvidia:gpu_display_driver
+obstacle
 obstruction
 octet
 octets
@@ -501,29 +533,37 @@ origins
 outil
 ouverte
 ouverture
+panne
+partialclone
 passager {0}
 path
 pdf-xchange:pdf-xchange_editor
 peripheriques
 photo_{0}
+pilotes
 pip
+pipfile
 place
 plantages
 powerpoint
 powershell
 preuves
 preview
+priorité {0}
 prise
 processeur
 proches
 profile
 programme:{0}:{1}
 programmes
+projets
+promisor
 protection
 protections
 proxy {0}
 pua
 public
+pushurl
 putty:putty
 pwsh
 python
@@ -545,20 +585,24 @@ reglages
 regles
 reinstaller
 relevé
+remote
 repondre
 reseau
 restauration
 restes-{0}
+rev-list --count HEAD --branches --not --remotes
 rfusclient
 rien
 rompue {0}
 runas
 rutserv
+réponse {0}
 réseau
 sans nom : {0} {1}
 sans signature {0}
 sante
 sauvegarde
+sauvegarder
 sauvegardes
 schannel
 script proxy {0}
@@ -570,13 +614,16 @@ sessions
 settings
 setup
 shell
-shell:RecycleBinFolder
 sites
+son
 source
 spotify
+sshcommand
 stable
 start Spooler
 start {0}
+stash
+status --porcelain=v2 --branch --show-stash --ignore-submodules=all --untracked-files=normal
 steam
 steamwebhelper
 stockage
@@ -615,6 +662,7 @@ utilisateur
 uvnc:ultravnc
 valvesoftware:steam
 valvesoftware:steam_client
+verifier
 verrouillage
 version
 versions
@@ -641,6 +689,7 @@ winvnc
 wlan set profileparameter name="{0}" connectionmode=manual
 wmi {0} {1}
 word
+worktreeconfig
 wscript
 yyyy-MM-dd HH'h'mm
 yyyy-MM-dd'T'HH:mm:ss
@@ -652,6 +701,9 @@ zoom:workplace
 zoom:workplace_desktop
 zoom:zoom
 {0} : échec, {1}
+{0} bibliothèque chargée
+{0} bibliothèques chargées
+{0} de{1}
 {0} supprimés, {1} octets libérés, {2} laissés{3}
 {0} « {1} » dans {2}
 {0} éléments, {1} octets
@@ -666,4 +718,9 @@ zoom:zoom
 {0}/chipsets/am4/{1}.html
 {0}/chipsets/am5/{1}.html
 {0}/graphics/radeon-rx/radeon-rx-{1}000-series/amd-radeon-rx-{2}.html
+{0}Windows Search
+{0}\Windows Defender Exploit Guard\ASR
+{0}\Windows Defender Exploit Guard\Network Protection
 échec\tcorbeille\tHRESULT 0x{0}
+étape : la réponse à un clic ou à une touche, ou Windows lui-même
+étape : {0} ({1} s)

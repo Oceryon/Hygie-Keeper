@@ -110,6 +110,9 @@ public sealed class AccueilVM : Section
     public ToutReglerVM ToutRegler { get; }
 
     public string TitreEtat { get => _titreEtat; private set => Changer(ref _titreEtat, value); }
+    /// <summary>Vide sur un PC personnel.</summary>
+    public string MentionEntreprise => Entreprise.Gere ? $"Ce PC est géré par {Entreprise.Nom}. Hygie marque ce que ton entreprise a réglé, et ne te conseille pas ce qui n'est pas de ton ressort." : "";
+
     public string Verdict { get => _verdict; private set => Changer(ref _verdict, value); }
 
     /// <summary>Vérification en cours.</summary>
