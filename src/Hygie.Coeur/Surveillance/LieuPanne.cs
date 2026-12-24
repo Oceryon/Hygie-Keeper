@@ -90,6 +90,9 @@ public sealed class VigieBox
     internal static bool EstDeLaMaison(IPAddress a) => a.AddressFamily == AddressFamily.InterNetworkV6 ? a.IsIPv6LinkLocal || a.IsIPv6UniqueLocal
         : a.GetAddressBytes() is [10, ..] or [172, >= 16 and <= 31, ..] or [192, 168, ..] or [100, >= 64 and <= 127, ..] or [169, 254, ..];
 
+    /// <summary>La box répond-elle ? Nul si l'adresse n'est pas celle d'une box : la question resterait sans être posée.</summary>
+    internal static bool? Interroger(IPAddress box) => EstDeLaMaison(box) ? Repond(box) : null;
+
     private static bool Repond(IPAddress box)
     {
         using var question = new Ping();

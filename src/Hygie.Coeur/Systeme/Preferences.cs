@@ -132,6 +132,9 @@ public sealed class Preferences
     /// <summary>Clés de récupération mises à l'abri, par volume : leur identifiant et la date, jamais la clé.</summary>
     public Dictionary<string, Sauvegarde.CleNotee> ClesDeSecours { get; set; } = [];
 
+    /// <summary>« Céder ce PC » : les étapes que l'utilisateur dit faites.</summary>
+    public List<string> CessionFaite { get; set; } = [];
+
     /// <summary>Les sauvegardes réglées, la première d'abord.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public IEnumerable<Sauvegarde.ReglageSauvegarde> Sauvegardes => new[] { Sauvegarde, SecondeSauvegarde }.OfType<Sauvegarde.ReglageSauvegarde>();
