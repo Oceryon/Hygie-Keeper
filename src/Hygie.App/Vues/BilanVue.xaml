@@ -1,11 +1,11 @@
-<UserControl x:Class="Hygie.App.Vues.SemaineVue"
+<UserControl x:Class="Hygie.App.Vues.BilanVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Hygie.App">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-            <Button DockPanel.Dock="Left" Content="&#xE76B;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding PrecedenteCommande}" ToolTip="{app:T 'Semaine d\'avant'}" AutomationProperties.Name="{app:T 'Semaine d\'avant'}" />
-            <Button DockPanel.Dock="Right" Content="&#xE76C;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding SuivanteCommande}" ToolTip="{app:T 'Semaine d\'après'}" AutomationProperties.Name="{app:T 'Semaine d\'après'}" />
+            <Button DockPanel.Dock="Left" Content="&#xE76B;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding PrecedenteCommande}" ToolTip="{Binding Avant}" AutomationProperties.Name="{Binding Avant}" />
+            <Button DockPanel.Dock="Right" Content="&#xE76C;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding SuivanteCommande}" ToolTip="{Binding Apres}" AutomationProperties.Name="{Binding Apres}" />
             <TextBlock Text="{Binding Nom}" Style="{StaticResource TitreSection}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" AutomationProperties.LiveSetting="Polite" />
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,2,0,6" Foreground="{DynamicResource TexteDiscret}"

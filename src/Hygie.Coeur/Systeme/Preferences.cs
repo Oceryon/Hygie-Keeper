@@ -111,6 +111,12 @@ public sealed class Preferences
     /// <summary>Dernier moment où les événements ont été regardés : les suivants sont nouveaux.</summary>
     public DateTime? EvenementsVus { get; set; }
 
+    /// <summary>Dire, dans les premiers jours du mois, que le rapport du mois passé est prêt.</summary>
+    public bool AnnoncerRapport { get; set; } = true;
+
+    /// <summary>Premier jour du dernier mois annoncé.</summary>
+    public DateTime? RapportAnnonce { get; set; }
+
     /// <summary>Nulle tant que la page Sauvegarde n'a rien choisi.</summary>
     public Sauvegarde.ReglageSauvegarde? Sauvegarde { get; set; }
 
@@ -139,7 +145,7 @@ public sealed class Preferences
             else if (liste.GetValue(lues) is List<string> textes)
                 textes.RemoveAll(t => t is null);
         foreach (var s in lues.Sauvegardes)
-            (s.Dossiers, s.Volume) = ([.. (s.Dossiers ?? []).Where(d => d is not null)], s.Volume ?? "");
+            (s.Dossiers, s.Volume, s.Reussies) = ([.. (s.Dossiers ?? []).Where(d => d is not null)], s.Volume ?? "", s.Reussies ?? []);
         return lues;
     }
 

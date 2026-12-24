@@ -134,7 +134,7 @@ internal static class Demonstration
         Preferences.Modifier(p =>
         {
             p.EvenementsVus = maintenant.Date.AddDays(-2);
-            p.Sauvegarde = new() { Dossiers = DossiersPersonnels(), Volume = VolumeExterne, Description = "le disque E: Sauvegarde", Heures = 24, JoursVersions = 30,
+            p.Sauvegarde = new() { Dossiers = DossiersPersonnels(), Volume = VolumeExterne, Description = "le disque E: Sauvegarde", Heures = 24, JoursVersions = 30, Reussies = [.. Enumerable.Range(0, 60).Where(j => j is not (>= 8 and < 19)).Select(j => maintenant.Date.AddDays(-j)).Reverse()],
                 Derniere = maintenant.Date.AddHours(8).AddMinutes(47), DernierBilan = $"{maintenant:dd/MM} à 08:47 : 37 fichiers ajoutés, 4 modifiés (812 Mo copiés).",
                 DernierControle = maintenant.Date.AddDays(-6), BilanControle = $"{maintenant.AddDays(-6):dd/MM} à 08:51 : 214 copies relues au hasard (512 Mo), dont 209 comparées à l'original : tout est bon." };
         });
@@ -472,7 +472,10 @@ internal static class Demonstration
         ([new(DateTime.Today.AddDays(-7).AddHours(12), Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Avant * Go)))], Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Apres * Go)));
 
     /// <summary>Au lundi et à maintenant, pour que le bilan de la semaine ait de quoi comparer.</summary>
-    public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = BilanSemaine.Lundi(DateTime.Today).AddDays(-1) }, new(DateTime.Now, Pesee().Tailles)];
+    public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = RapportMois.ParDefaut(DateTime.Today).AddHours(12), Libres = new() { ["C:"] = 214 * Go, ["D:"] = 128 * Go } },
+        Pesee().Avant[0] with { Date = BilanSemaine.Lundi(DateTime.Today).AddDays(-1) }, new(DateTime.Now, Pesee().Tailles)];
+
+    public static IReadOnlyList<DisquePlein> Disques => [new("C:", 186 * Go, 476 * Go), new("D:", 76 * Go, 931 * Go)];
 
     public static IReadOnlyList<ExtensionNavigateur> Extensions()
     {

@@ -94,7 +94,10 @@ public static class PassageSauvegarde
         s.Choisie ??= maintenant;
         // Un passage arrêté en route n'est pas une sauvegarde : l'Accueil continue de la réclamer.
         if (bilan.Arret is null)
+        {
             (s.Derniere, s.Incomplete) = (maintenant, !bilan.Complet);
+            s.NoterReussite(maintenant);
+        }
         s.DernierBilan = $"{maintenant:dd/MM à HH:mm} : {bilan.Texte}";
     });
 

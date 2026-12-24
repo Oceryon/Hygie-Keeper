@@ -20,6 +20,15 @@ public sealed class ReglageSauvegarde
 
     public DateTime? Derniere { get; set; }
 
+    /// <summary>Les jours où une sauvegarde est allée au bout, sur les trois derniers mois : le rapport du mois les compte.</summary>
+    public List<DateTime> Reussies { get; set; } = [];
+
+    internal void NoterReussite(DateTime maintenant)
+    {
+        Reussies.RemoveAll(d => d < maintenant.Date.AddDays(-100) || d >= maintenant.Date);
+        Reussies.Add(maintenant.Date);
+    }
+
     public string DernierBilan { get; set; } = "";
 
     /// <summary>Le dernier passage a laissé des fichiers ou des dossiers de côté.</summary>

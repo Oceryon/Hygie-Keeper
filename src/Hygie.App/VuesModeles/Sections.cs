@@ -309,7 +309,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
                 DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), DeSoi(programmes, "Clic droit")),
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
-            Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
+            Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "Mois"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
                 new Volet("Internet", new InternetVM(), 0, "débit test vitesse consommation données"), DeSoi(supervision, "Veilleurs"), DeSoi(supervision, "Plantages")),
             new SauvegardeFichiersVM { Groupe = "Le PC" },
             new SecuriteVM { Groupe = "Protection" },

@@ -104,7 +104,11 @@
             </TabItem>
 
             <TabItem Header="{app:T 'Semaine'}">
-                <vues:SemaineVue DataContext="{Binding Semaine}" />
+                <vues:BilanVue DataContext="{Binding Semaine}" />
+            </TabItem>
+
+            <TabItem Header="{app:T 'Mois'}">
+                <vues:MoisVue DataContext="{Binding Mois}" />
             </TabItem>
 
             <TabItem Header="{app:T 'Connexion'}">

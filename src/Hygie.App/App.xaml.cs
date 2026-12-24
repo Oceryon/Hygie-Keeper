@@ -160,6 +160,7 @@ public partial class App : Application
             VeilleVersion.Demarrer();
             VeilleLogiciels.Demarrer();
             VeilleFailles.Demarrer();
+            AnnonceRapport.Demarrer();
         }
         AppliquerZone();
 
