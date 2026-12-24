@@ -333,11 +333,14 @@ public partial class App : Application
                 Shutdown(0);
                 return;
             }
+            var avant = await Task.Run(() => Hygie.Coeur.Supervision.AvantApres.Observer(DateTime.Now, automatique: true).Etat);
             var bilan = await Task.Run(() => MisesAJourPlanifiees.ExecuterAsync(ChoixSuivi.Lire(p), ouvert: p.LaisserOuverts ? ProgrammesOuverts.Est : null, echecs: p.EchecsPlanifies));
             Preferences.Modifier(x => x.EchecsPlanifies = p.EchecsPlanifies);
+            if (bilan.Faites.Count > 0)
+                VuesModeles.AvantApresVM.Garder(avant);
             // Un passage quotidien qui n'a rien fait n'a rien à dire.
             if (bilan.Faites.Count + bilan.Echouees.Count > 0 || NettoyagePlanifie.Lire(NettoyagePlanifie.NomMisesAJour) is not { Quotidien: true })
-                Notification.Afficher("Mises à jour planifiées", bilan.Texte);
+                Notification.Afficher("Mises à jour planifiées", bilan.Texte + (bilan.Faites.Count > 0 ? await VuesModeles.AvantApresVM.DireAjoutsAsync() : ""));
         }
         catch (Exception ex)
         {

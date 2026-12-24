@@ -111,9 +111,13 @@ public sealed class ProgrammesVM : Section
 
     public override string Titre => "Programmes";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Store.ActualiserCommande, 2 => Extensions.ActualiserCommande, _ => ClicDroit.ActualiserCommande };
-    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Microsoft Store", "Extensions", "Clic droit"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => AvantApres.ComparerCommande, 2 => Store.ActualiserCommande, 3 => Extensions.ActualiserCommande, _ => ClicDroit.ActualiserCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Avant / après", "Microsoft Store", "Extensions", "Clic droit"];
+    public override IEnumerable<(string, string, Action)> Contenu =>
+        [("Noter l'état du PC avant une installation", "avant après comparer ajouté installateur défaire indésirable instantané", () => Onglet = 1)];
+
     public ClicDroitVM ClicDroit { get; } = new();
+    public AvantApresVM AvantApres { get; } = new();
 
     public ObservableCollection<ProgrammeVM> Programmes { get; } = [];
     public ICollectionView VueProgrammes { get; }
@@ -291,6 +295,21 @@ public sealed class ProgrammesVM : Section
         Store.ChargerSiPerime();
         Extensions.ChargerSiPerime();
         ClicDroit.ChargerSiPerime();
+        if (Onglet == 1)
+            AvantApres.Charger();
+    }
+
+    public override int Onglet
+    {
+        get => base.Onglet;
+        set
+        {
+            if (value == base.Onglet)
+                return;
+            base.Onglet = value;
+            if (value == 1)
+                AvantApres.Charger();
+        }
     }
 
     private void SignalerCoches()

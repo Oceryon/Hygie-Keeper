@@ -306,6 +306,7 @@ public sealed class PcNeufVM : ObservableObject
         {
             using var passage = PassageMisesAJour.Commencer();
             using var retenue = RetenueArret.Poser("Hygie installe des logiciels : éteindre maintenant peut en abîmer un.");
+            await AvantApresVM.NoterAsync();
             foreach (var l in choisis)
             {
                 if (_annulation.IsCancellationRequested)

@@ -1,7 +1,8 @@
 <UserControl x:Class="Hygie.App.Vues.ProgrammesVue"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:app="clr-namespace:Hygie.App">
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
     <UserControl.Resources>
         <Style x:Key="TexteAvis" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource Texte}" />
@@ -147,6 +148,9 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
+            </TabItem>
+            <TabItem Header="{app:T 'Avant / après'}">
+                <vues:AvantApresVue DataContext="{Binding AvantApres}" />
             </TabItem>
             <TabItem Header="{app:T 'Microsoft Store'}">
                 <DockPanel>

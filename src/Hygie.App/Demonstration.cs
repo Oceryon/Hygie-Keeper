@@ -472,10 +472,25 @@ internal static class Demonstration
         ([new(DateTime.Today.AddDays(-7).AddHours(12), Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Avant * Go)))], Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Apres * Go)));
 
     /// <summary>Au lundi et à maintenant, pour que le bilan de la semaine ait de quoi comparer.</summary>
-    public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = RapportMois.ParDefaut(DateTime.Today).AddHours(12), Libres = new() { ["C:"] = 214 * Go, ["D:"] = 128 * Go } },
+    public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = RapportMois.ParDefaut(DateTime.Today).AddHours(12), Libres = new() { ["C:"] = 242 * Go, ["D:"] = 128 * Go } },
         Pesee().Avant[0] with { Date = BilanSemaine.Lundi(DateTime.Today).AddDays(-1) }, new(DateTime.Now, Pesee().Tailles)];
 
-    public static IReadOnlyList<DisquePlein> Disques => [new("C:", 186 * Go, 476 * Go), new("D:", 76 * Go, 931 * Go)];
+    public static (EtatPc Avant, IReadOnlyList<Ajout> Ajouts) AvantApres()
+    {
+        const string Dossier = @"C:\Program Files\Lecteur Photo\";
+        return (new(DateTime.Today.AddHours(9.2), false, []),
+        [
+            new(GenreAjout.Demarrage, NatureChangement.Apparu, "RegistreUtilisateur | Lecteur Photo", "", $"\"{Dossier}lecteur.exe\" --reduit"),
+            new(GenreAjout.Tache, NatureChangement.Apparu, @"Exemple\Lecteur Photo, mise à jour", "", $"\"{Dossier}maj.exe\""),
+            new(GenreAjout.Service, NatureChangement.Apparu, "LecteurPhotoSvc", "", $"\"{Dossier}service.exe\""),
+            new(GenreAjout.Programme, NatureChangement.Apparu, "Lecteur Photo", "", "5.2"),
+            new(GenreAjout.Programme, NatureChangement.Apparu, "Barre d'achats malins", "", "1.0"),
+            new(GenreAjout.Extension, NatureChangement.Apparu, "Navigateur Libre | Default | exemple", "", "Barre d'achats malins"),
+            new(GenreAjout.Association, NatureChangement.Modifie, "Images JPEG", "Photos", "Lecteur Photo"),
+        ]);
+    }
+
+    public static IReadOnlyList<DisquePlein> Disques => [new("C:", 214 * Go, 476 * Go), new("D:", 76 * Go, 931 * Go)];
 
     public static IReadOnlyList<ExtensionNavigateur> Extensions()
     {

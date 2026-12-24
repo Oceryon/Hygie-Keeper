@@ -305,7 +305,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
             Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM())),
             new EspaceVM { Groupe = "Ménage" },
-            Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
+            Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), DeSoi(programmes, "Avant / après"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
                 DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), DeSoi(programmes, "Clic droit")),
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
