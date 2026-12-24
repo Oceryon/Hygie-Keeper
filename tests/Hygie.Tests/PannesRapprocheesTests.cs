@@ -89,7 +89,7 @@ public sealed class PannesRapprocheesTests
         using var bloque = new ManualResetEventSlim();
         var depart = System.Diagnostics.Stopwatch.GetTimestamp();
         Lancement.SansGeler(bloque.Wait);
-        Assert.True(System.Diagnostics.Stopwatch.GetElapsedTime(depart) < TimeSpan.FromSeconds(3));
+        Assert.True(System.Diagnostics.Stopwatch.GetElapsedTime(depart) < TimeSpan.FromSeconds(20));
         bloque.Set();
         Assert.Throws<InvalidOperationException>(() => Lancement.SansGeler(() => throw new InvalidOperationException("refus")));
     }

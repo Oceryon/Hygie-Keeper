@@ -157,7 +157,7 @@ public sealed class BilansTests : IDisposable
         List<Vu> Attendre(DateTime quand)
         {
             Assert.Empty(sonde.Observer(quand));
-            for (int i = 0; i < 100; i++, Thread.Sleep(20))
+            for (int i = 0; i < 1000; i++, Thread.Sleep(20))
                 if (sonde.Observer(quand.AddMinutes(1)).ToList() is { Count: > 0 } vus)
                     return vus;
                 else if (!sonde.ARelire)

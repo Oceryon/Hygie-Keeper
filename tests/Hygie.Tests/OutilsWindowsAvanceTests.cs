@@ -4,19 +4,28 @@ namespace Hygie.Tests;
 
 public sealed class OutilsWindowsAvanceTests
 {
-    private sealed class Releve : IProgress<double>
+    private sealed class Releve(string lu) : IProgress<double>
     {
         public List<double> Valeurs { get; } = [];
-        public void Report(double valeur) => Valeurs.Add(valeur);
+
+        public void Report(double valeur)
+        {
+            Valeurs.Add(valeur);
+            File.WriteAllText(lu, "");
+        }
     }
 
     [Fact]
     public async Task L_avancement_se_lit_au_fil_de_la_sortie()
     {
-        var releve = new Releve();
-        // La barre de DISM, dessinée en deux temps ; entre les deux, l'outil travaille.
+        var dossier = Directory.CreateTempSubdirectory("hygie-avance-").FullName;
+        var lu = Path.Combine(dossier, "lu");
+        var releve = new Releve(lu);
+        // La barre de DISM, dessinée en deux temps : l'outil n'écrit la suite qu'une fois le début lu, trente secondes au plus.
         var (code, sortie) = await OutilsWindows.ExecuterAsync("cmd.exe",
-            "/d /c \"echo [==  10.0%  ]& ping -n 2 127.0.0.1 >nul& echo [=====70.0%====  ]& exit 5\"", TimeSpan.FromMinutes(1), avance: releve);
+            $"/d /c \"echo [==  10.0%  ]& (for /l %i in (1,1,30) do @if not exist \"{lu}\" ping -n 2 127.0.0.1 >nul)& echo [=====70.0%====  ]& exit 5\"",
+            TimeSpan.FromMinutes(1), avance: releve);
+        Directory.Delete(dossier, recursive: true);
         Assert.Equal(5, code);
         Assert.Contains("70.0%", sortie);
         Assert.Equal(10, releve.Valeurs[0]);

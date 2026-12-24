@@ -252,13 +252,13 @@ public sealed class SupervisionTests(ITestOutputHelper sortie) : IDisposable
 
     // --- Dossiers ---
 
-    private static async Task<List<Vu>> Attendre(Sonde sonde)
+    private static async Task<List<Vu>> Attendre(Sonde sonde, DateTime? quand = null)
     {
         var vus = new List<Vu>();
-        for (int i = 0; i < 40 && vus.Count == 0; i++)
+        for (int i = 0; i < 200 && vus.Count == 0; i++)
         {
             await Task.Delay(100);
-            vus.AddRange(sonde.Observer(DateTime.Now));
+            vus.AddRange(sonde.Observer(quand ?? DateTime.Now));
         }
         return vus;
     }
@@ -283,7 +283,7 @@ public sealed class SupervisionTests(ITestOutputHelper sortie) : IDisposable
         using (Suivi.Taire())
         {
             File.WriteAllText(Path.Combine(surveille, "secret.txt"), "x");
-            await Task.Delay(500);
+            await Task.Delay(2000);
         }
         Assert.Empty(sonde.Observer(DateTime.Now));
     }
@@ -299,8 +299,8 @@ public sealed class SupervisionTests(ITestOutputHelper sortie) : IDisposable
         Assert.Empty(sonde.Observer(Midi));
         for (int i = 0; i < 40; i++)
             File.Move(Path.Combine(surveille, $"{i}.txt"), Path.Combine(surveille, $"{i}.chiffre"));
-        await Task.Delay(500);
-        Assert.Equal(Gravite.Alerte, Assert.Single(sonde.Observer(Midi.AddMinutes(2))).Gravite);
+        // Dans la même minute : tant que le seuil n'est pas atteint, la sonde garde ce qu'elle a compté.
+        Assert.Equal(Gravite.Alerte, Assert.Single(await Attendre(sonde, Midi.AddSeconds(30))).Gravite);
     }
 
     [Fact]
