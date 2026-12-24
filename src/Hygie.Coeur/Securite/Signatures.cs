@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -50,6 +51,30 @@ public static class Signatures
         {
             return new(EtatSignature.Inconnue);
         }
+    }
+
+    private static readonly ConcurrentDictionary<string, (long Taille, DateTime Ecrit, long Lue, Signature Signature)> Lues = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// La même, retenue une demi-heure tant que le fichier ne bouge pas : sous un antivirus d'entreprise, ouvrir des
+    /// centaines de programmes prend vingt secondes, à chaque visite de la page (relevé le 24/12/2026).
+    /// </summary>
+    internal static Signature LireRecente(string fichier)
+    {
+        try
+        {
+            var f = new FileInfo(fichier);
+            if (!f.Exists)
+                return new(EtatSignature.Inconnue);
+            if (Lues.TryGetValue(fichier, out var lue) && lue.Taille == f.Length && lue.Ecrit == f.LastWriteTimeUtc && Environment.TickCount64 - lue.Lue < 30 * 60_000)
+                return lue.Signature;
+            var signature = Lire(fichier);
+            // Fichier réservé un instant : à relire la prochaine fois.
+            if (signature.Etat != EtatSignature.Inconnue)
+                Lues[fichier] = (f.Length, f.LastWriteTimeUtc, Environment.TickCount64, signature);
+            return signature;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return new(EtatSignature.Inconnue); }
     }
 
     private static Signature Lire(string fichier, SafeFileHandle flux)

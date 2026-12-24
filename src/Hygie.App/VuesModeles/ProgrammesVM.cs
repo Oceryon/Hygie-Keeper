@@ -96,6 +96,23 @@ public sealed class ResteVM(Reste reste, string? programme = null) : ObservableO
     }
 }
 
+/// <summary>Un des endroits où un programme range ses fichiers.</summary>
+public sealed class LieuOccupeVM(LieuOccupe lieu)
+{
+    public string Quoi => lieu.Quoi;
+    public string Chemin => lieu.Chemin;
+    public string Detail => lieu.Detail;
+    public string Taille => FormatTaille.Texte(lieu.Taille);
+    public ICommand OuvrirCommande { get; } = new Commande(() =>
+    {
+        var dossier = Directory.Exists(lieu.Chemin) ? lieu.Chemin : Path.GetDirectoryName(lieu.Chemin)!;
+        if (Directory.Exists(dossier))
+            Lancement.Ouvrir(dossier);
+    });
+
+    public override string ToString() => $"{Quoi}, {Taille}";
+}
+
 public sealed class ProgrammesVM : Section
 {
     private readonly InventaireProgrammes _inventaire = new(SourcesProgrammes.Systeme());
@@ -108,11 +125,13 @@ public sealed class ProgrammesVM : Section
     private string _nomRestes = "";
     private bool _enSerie;
     private CancellationTokenSource? _arret;
+    private string _messageOccupation = "";
+    private CancellationTokenSource? _pesee;
 
     public override string Titre => "Programmes";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => AvantApres.ComparerCommande, 2 => Store.ActualiserCommande, 3 => Extensions.ActualiserCommande, _ => ClicDroit.ActualiserCommande };
-    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Avant / après", "Microsoft Store", "Extensions", "Clic droit"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => AvantApres.ComparerCommande, 2 => Store.ActualiserCommande, 3 => Extensions.ActualiserCommande, 4 => Notifications.ActualiserCommande, _ => ClicDroit.ActualiserCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Avant / après", "Microsoft Store", "Extensions", "Notifications", "Clic droit"];
     public override IEnumerable<(string, string, Action)> Contenu =>
         [("Noter l'état du PC avant une installation", "avant après comparer ajouté installateur défaire indésirable instantané", () => Onglet = 1)];
 
@@ -122,12 +141,16 @@ public sealed class ProgrammesVM : Section
     public ObservableCollection<ProgrammeVM> Programmes { get; } = [];
     public ICollectionView VueProgrammes { get; }
     public ObservableCollection<ResteVM> Restes { get; } = [];
+    public ObservableCollection<LieuOccupeVM> Lieux { get; } = [];
 
     /// <summary>Onglet des applications du Microsoft Store, chargé à la première visite de la page.</summary>
     public StoreVM Store { get; } = new();
 
     /// <summary>Onglet des extensions de navigateur, chargé de même.</summary>
     public ExtensionsVM Extensions { get; } = new();
+
+    /// <summary>Onglet des sites autorisés à envoyer des notifications.</summary>
+    public NotificationsVM Notifications { get; } = new();
 
     public ICommand ActualiserCommande { get; }
     public ICommand DesinstallerCommande { get; }
@@ -152,9 +175,78 @@ public sealed class ProgrammesVM : Section
         get => _filtre;
         set
         {
-            if (Changer(ref _filtre, value))
-                VueProgrammes.Refresh();
+            if (!Changer(ref _filtre, value))
+                return;
+            VueProgrammes.Refresh();
+            Signaler(nameof(DansLeStore));
         }
+    }
+
+    /// <summary>Ce qu'on cherche ici est parfois une application du Store, rangée dans l'onglet d'à côté.</summary>
+    public string DansLeStore => _filtre.Trim().Length < 2 || TrouvesDansLeStore().Take(4).Select(a => a.Nom).ToList() is not { Count: > 0 } noms ? ""
+        : $"Dans Microsoft Store : {string.Join(", ", noms.Take(3))}{(noms.Count > 3 ? "…" : "")}";
+
+    private IEnumerable<ApplicationStoreVM> TrouvesDansLeStore() => Store.Applications.Where(a => RechercheTexte.Contient($"{a.Nom} {a.Editeur}", _filtre));
+
+    public ICommand VoirDansLeStoreCommande => new Commande(() =>
+    {
+        Store.Selection = TrouvesDansLeStore().FirstOrDefault();
+        Onglet = Onglets.ToList().IndexOf("Microsoft Store");
+    });
+
+    /// <summary>Le détail de la place prise par la ligne choisie ; vide, il n'est pas montré.</summary>
+    public string MessageOccupation
+    {
+        get => _messageOccupation;
+        private set => Changer(ref _messageOccupation, value);
+    }
+
+    public ICommand OccupationCommande { get; }
+
+    public ICommand FermerOccupationCommande => new Commande(() =>
+    {
+        _pesee?.Cancel();
+        Lieux.Clear();
+        MessageOccupation = "";
+    });
+
+    private async Task PeserAsync()
+    {
+        var p = Selection!.Programme;
+        _pesee?.Cancel();
+        using var pesee = new CancellationTokenSource();
+        _pesee = pesee;
+        FermerRestesCommande.Execute(null);
+        Lieux.Clear();
+        MessageOccupation = $"Pesée de « {p.Nom} »…";
+        try
+        {
+            var lieux = await Task.Run(() => Occupation.Peser(p, pesee.Token), pesee.Token);
+            if (!pesee.IsCancellationRequested)
+                Montrer(p, lieux);
+        }
+        // Panneau fermé, ou autre programme demandé entre-temps.
+        catch (OperationCanceledException) { }
+        catch (Exception e) when (ErreurWindows.Est(e))
+        {
+            Suivi.NoterErreur("occupation", e);
+            MessageOccupation = $"Windows n'a pas laissé peser « {p.Nom} » : {e.Message.Trim()}";
+        }
+        finally
+        {
+            if (ReferenceEquals(_pesee, pesee))
+                _pesee = null;
+        }
+    }
+
+    internal void Montrer(ProgrammeInstalle p, IReadOnlyList<LieuOccupe> lieux)
+    {
+        Lieux.Clear();
+        foreach (var l in lieux)
+            Lieux.Add(new(l));
+        MessageOccupation = lieux.Count == 0 ? $"« {p.Nom} » : Hygie n'a trouvé aucun de ses dossiers."
+            : $"« {p.Nom} » occupe {FormatTaille.Texte(lieux.Sum(l => l.Taille))}."
+                + (Occupation.EstClaude(p) ? " Pour faire de la place, passe par Claude lui-même, en tapant « /storage » dans une conversation : ses dossiers effacés à la main emporteraient des sessions et ta connexion." : "");
     }
 
     /// <summary>Ne montre que les programmes à revoir.</summary>
@@ -211,7 +303,9 @@ public sealed class ProgrammesVM : Section
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Occupe);
         DesinstallerCommande = new CommandeAsynchrone(DesinstallerAsync, () => !Occupe && Cibles().Count > 0);
         ChercherRestesCommande = new CommandeAsynchrone(() => ChercherRestesAsync([Selection!.Programme]),
-            () => !Occupe && Selection is { Programme.DesinstallateurPresent: false });
+            () => !Occupe && Selection is { Programme: { DesinstallateurPresent: false, NonInscrit: false } });
+        OccupationCommande = new CommandeAsynchrone(PeserAsync, () => Selection is not null);
+        Store.Applications.CollectionChanged += (_, _) => Signaler(nameof(DansLeStore));
         SupprimerRestesCommande = new CommandeAsynchrone(SupprimerRestesAsync, () => !Occupe && Restes.Any(r => r.EstCoche));
         RetirerDossierCommande = new CommandeAsynchrone(RetirerDossierAsync, () => !Occupe);
         ArreterCommande = new Commande(() => _arret?.Cancel(), () => EnSerie);
@@ -294,6 +388,7 @@ public sealed class ProgrammesVM : Section
             _ = ChargerAsync();
         Store.ChargerSiPerime();
         Extensions.ChargerSiPerime();
+        Notifications.ChargerSiPerime();
         ClicDroit.ChargerSiPerime();
         if (Onglet == 1)
             AvantApres.Charger();
@@ -325,7 +420,7 @@ public sealed class ProgrammesVM : Section
         Occupe = true;
         try
         {
-            var liste = await Task.Run(_inventaire.Lister);
+            var liste = await Task.Run(() => ProgrammesAPart.Completer(_inventaire.Lister()));
             var avant = Programmes.ToList();
             var choisi = Selection?.Programme;
             Programmes.Clear();
@@ -395,7 +490,9 @@ public sealed class ProgrammesVM : Section
     {
         var cibles = Cibles();
         var laisses = Programmes.Where(p => p.EstCoche && !p.Programme.DesinstallateurPresent).Select(p => p.Nom).ToList();
-        var question = cibles.Count == 1
+        var question = cibles is [{ Paquet: not null } seule]
+            ? $"Désinstaller « {seule.Nom} » ?\n\nWindows retire l'application et les données qu'il lui réserve, sans passer par la Corbeille. « Ce qu'il occupe » montre ce qui resterait ailleurs."
+            : cibles.Count == 1
             ? $"Lancer la désinstallation de « {cibles[0].Nom} » ?\n\nSon propre désinstallateur va s'ouvrir. Une fois terminé, Hygie cherchera les restes et te les montrera avant toute suppression."
             : $"Désinstaller {Mots.Nombre(cibles.Count, "programme")}, l'un après l'autre ?\n\n{string.Join("\n", cibles.Take(12).Select(p => p.Nom))}"
                 + (cibles.Count > 12 ? $"\n… et {Mots.Nombre(cibles.Count - 12, "autre")}" : "")
@@ -436,8 +533,9 @@ public sealed class ProgrammesVM : Section
             MessageBox.Show($"{Mots.Nombre(rates.Count, "désinstallateur n'a pas pu être lancé", "désinstallateurs n'ont pas pu être lancés")}.\n\n{string.Join("\n", rates)}",
                 "Programmes", MessageBoxButton.OK, MessageBoxImage.Warning);
         await ChargerAsync();
-        if (partis.Count > 0)
-            await ChercherRestesAsync(partis);
+        // Le nom d'un paquet ne suffit pas à reconnaître ses restes : « Claude » est aussi celui de dossiers de travail.
+        if (partis.Where(p => p.Paquet is null).ToList() is { Count: > 0 } aFouiller)
+            await ChercherRestesAsync(aFouiller);
         // Une même application web s'inscrit une fois par profil du navigateur : en retirer une laisse les autres.
         var encore = partis.Select(p => p.Nom).Distinct().Where(n => Programmes.Any(l => l.Nom.Equals(n, StringComparison.OrdinalIgnoreCase))).ToList();
         if (encore.Count > 0)
@@ -452,6 +550,7 @@ public sealed class ProgrammesVM : Section
     {
         Occupe = true;
         Restes.Clear();
+        FermerOccupationCommande.Execute(null);
         try
         {
             var recherche = RechercheRestes.Systeme(_inventaire);

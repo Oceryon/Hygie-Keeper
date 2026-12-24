@@ -63,9 +63,41 @@
                                  Text="{Binding Filtre, UpdateSourceTrigger=PropertyChanged}" />
                         <Button DockPanel.Dock="Left" Content="{app:T 'Tout décocher'}" Style="{StaticResource BoutonPetit}" Margin="10,0,0,0" VerticalAlignment="Center"
                                 Command="{Binding DecocherCommande}" Visibility="{Binding DesCoches, Converter={StaticResource SiVrai}}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Ce qu\'il occupe'}" Style="{StaticResource BoutonPetit}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding OccupationCommande}" ToolTip="{app:T 'Le programme choisi, ses données et ce qu\'il range ailleurs'}" />
                         <CheckBox DockPanel.Dock="Right" Content="{app:T 'Seulement les suggestions'}" Style="{StaticResource Interrupteur}" IsChecked="{Binding SeulementSuggeres}" VerticalAlignment="Center" />
                         <TextBlock Text="{app:Lu Resume}" VerticalAlignment="Center" Margin="16,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
+                    <Button DockPanel.Dock="Top" Content="{app:Lu DansLeStore}" Style="{StaticResource BoutonPetit}" HorizontalAlignment="Left" Margin="0,0,0,10"
+                            Command="{Binding VoirDansLeStoreCommande}" Visibility="{Binding DansLeStore, Converter={StaticResource SiTexte}}" />
+
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource Cadre}" Padding="14" Margin="0,12,0,0" MaxHeight="300"
+                            Visibility="{Binding MessageOccupation, Converter={StaticResource SiTexte}}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right" Content="&#xE711;" Style="{StaticResource BoutonIcone}" VerticalAlignment="Top" Command="{Binding FermerOccupationCommande}" ToolTip="{app:T 'Fermer'}" AutomationProperties.Name="{app:T 'Fermer le détail de la place'}" />
+                                <TextBlock Text="{app:Lu MessageOccupation}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                            </DockPanel>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Lieux}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,4,8,4">
+                                                <TextBlock DockPanel.Dock="Left" Text="{app:Lu Taille}" Width="76" TextAlignment="Right" Margin="0,0,14,0" Foreground="{DynamicResource Texte}" />
+                                                <Button DockPanel.Dock="Right" Content="{app:T 'Ouvrir'}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" VerticalAlignment="Top" Command="{Binding OuvrirCommande}"
+                                                        AutomationProperties.Name="{app:Lu Quoi, StringFormat=Ouvrir {0}}" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{app:Lu Quoi}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                    <TextBlock Text="{app:Lu Detail}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                                                    <TextBlock Text="{Binding Chemin}" FontFamily="{StaticResource ChasseFixe}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
 
                     <Border DockPanel.Dock="Bottom" Style="{StaticResource Cadre}" Padding="14" Margin="0,12,0,0" MaxHeight="260"
                             Visibility="{Binding MessageRestes, Converter={StaticResource SiTexte}}">
@@ -102,6 +134,7 @@
                                 <MenuItem Header="{app:T 'Désinstaller…'}" Command="{Binding DesinstallerCommande}" />
                                 <MenuItem Header="{app:T 'Je le garde'}" Command="{Binding GarderCommande}" />
                                 <Separator />
+                                <MenuItem Header="{app:T 'Ce qu\'il occupe'}" Command="{Binding OccupationCommande}" />
                                 <MenuItem Header="{app:T 'Ouvrir son dossier'}" Command="{Binding OuvrirDossierCommande}" />
                                 <MenuItem Header="{app:T 'Copier le nom et la version'}" Command="{Binding CopierNomCommande}" />
                             </ContextMenu>
@@ -216,6 +249,25 @@
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
                             <DataGridTextColumn Header="{app:T 'Installée le'}" Binding="{app:Lu Date, StringFormat=dd/MM/yyyy}" Width="106" MinWidth="100" ElementStyle="{StaticResource CelluleTexte}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="{app:T 'Notifications'}">
+                <DockPanel DataContext="{Binding Notifications}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Retirer dans le navigateur'}" Style="{StaticResource BoutonPrincipal}" Command="{Binding GererCommande}"
+                                ToolTip="{app:T 'Ouvre le navigateur et copie l\'adresse de la page où ce droit se retire'}" />
+                        <Button DockPanel.Dock="Left" Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
+                        <TextBlock Text="{app:Lu Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Petit}" Margin="2,10,0,0" TextWrapping="Wrap"
+                               Text="{app:T 'Ces sites ont reçu, d\'un clic sur « Autoriser », le droit d\'afficher des messages en bas de l\'écran, même quand tu n\'y es pas. Une messagerie ou un agenda s\'en servent bien ; une fausse alerte de virus aussi. Un nom que tu ne reconnais pas peut partir sans risque : le site te redemandera.'}" />
+                    <DataGrid app:Tri.Cle="notifications" AutomationProperties.Name="{app:T 'Sites autorisés à envoyer des notifications'}" ItemsSource="{Binding Sites}" SelectedItem="{Binding Selection}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucun site n\'a ce droit dans les navigateurs de ce compte.'}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{app:T 'Site'}" Binding="{app:Lu Site, Propre=True}" Width="*" MinWidth="220" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Navigateur'}" Binding="{app:Lu Navigateur, Propre=True}" Width="140" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Autorisé le'}" Binding="{app:Lu Depuis, StringFormat=dd/MM/yyyy}" Width="130" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>

@@ -278,7 +278,7 @@ internal sealed partial class Traducteur
     private static partial Regex Liens();
 
     /// <summary>L'heure ou la puce en tête d'une ligne.</summary>
-    [GeneratedRegex(@"^(?:\d{2}:\d{2}, |[·•]\s+)")]
+    [GeneratedRegex(@"^(?:\d{2}:\d{2}, |[-·•]\s+)")]
     private static partial Regex Entete();
 
     [GeneratedRegex(@"^(?:[LlDd][eu] (?=\d)|[Ll]e (?=\w+di$|dimanche$))")]

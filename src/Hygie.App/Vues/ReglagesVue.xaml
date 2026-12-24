@@ -45,6 +45,14 @@
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                             <StackPanel>
+                                <CheckBox IsChecked="{Binding AffichageSimple}" Style="{StaticResource Interrupteur}" Content="{app:T 'Affichage simple'}" />
+                                <TextBlock TextWrapping="Wrap" Margin="52,6,0,0" Style="{StaticResource Discret}"
+                                           Text="{app:T 'Pour un parent, un enfant, ou les jours pressés : quatre gros boutons à la place du menu. « Tout afficher », en bas, ramène ici.'}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
+                            <StackPanel>
                                 <TextBlock Text="{app:T 'Zone de notification'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
                                 <CheckBox IsChecked="{Binding IconeZone}" Style="{StaticResource Interrupteur}" Content="{app:T 'Afficher l\'icône d\'Hygie en bas à droite, près de l\'horloge'}" />
                                 <StackPanel IsEnabled="{Binding IconeZone}">

@@ -1,0 +1,8 @@
+<Window x:Class="Hygie.App.FenetreEcran"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Hygie.App"
+        Title="{app:T 'Essai de l\'écran'}" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="Manual" Topmost="True" Cursor="None"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="16" KeyDown="Clavier" MouseLeftButtonDown="Clic" MouseRightButtonDown="Clic" Background="White">
+    <TextBlock x:Name="Aide" Text="{app:T 'Un clic ou une touche : couleur suivante. Échap : sortir.'}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="Black" />
+</Window>

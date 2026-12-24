@@ -14,7 +14,11 @@ public sealed record EtapeCession(string Cle, string Nom, string Detail, Niveau?
 /// <param name="EnLigne">Fichiers que la sauvegarde n'a pas pu prendre.</param>
 /// <param name="Chiffre">Nul si Windows ne le dit pas.</param>
 /// <param name="AutresDisques">Lettres des disques internes en plus de celui de Windows.</param>
-public sealed record EtatCession(DateTime? Copie, bool CopieIncomplete, int EnLigne, IReadOnlyList<string> Licences, bool? Chiffre, IReadOnlyList<string> AutresDisques);
+public sealed record EtatCession(DateTime? Copie, bool CopieIncomplete, int EnLigne, IReadOnlyList<string> Licences, bool? Chiffre, IReadOnlyList<string> AutresDisques)
+{
+    /// <summary>Parties de jeux, courriels et autres trouvés hors des dossiers sauvegardés.</summary>
+    public IReadOnlyList<string> Oublies { get; init; } = [];
+}
 
 /// <summary>
 /// Donner, vendre ou jeter ce PC : dans l'ordre, ce qui se perd si on l'oublie, puis l'effacement. C'est Windows qui
@@ -47,7 +51,10 @@ public static class Cession
         var racine = Path.GetPathRoot(Environment.SystemDirectory)!;
         return new(derniere?.Derniere, derniere?.Incomplete == true, derniere is null ? 0 : EnLigne.Lister(derniere.Dossiers, jeton).Count,
             Licences(new InventaireProgrammes(SourcesProgrammes.Systeme()).Lister().Select(x => x.Nom)), Volumes.EstChiffre(racine),
-            Volumes.Lister().Where(l => !l.Externe && !l.Racine.Equals(racine, StringComparison.OrdinalIgnoreCase)).Select(l => l.Lettre).ToList());
+            Volumes.Lister().Where(l => !l.Externe && !l.Racine.Equals(racine, StringComparison.OrdinalIgnoreCase)).Select(l => l.Lettre).ToList())
+        {
+            Oublies = HorsDesDossiers.Chercher(derniere?.Dossiers ?? ReglageSauvegarde.DossiersDOrigine(), jeton).Select(o => o.Nom).ToList(),
+        };
     }
 
     public static IReadOnlyList<EtapeCession> Etapes(EtatCession e, DateTime maintenant)
@@ -56,7 +63,11 @@ public static class Cession
         if (e.EnLigne > 0)
             etapes.Add(new("ligne", "Fichiers restés en ligne", $"{Mots.Nombre(e.EnLigne, "fichier")} de tes dossiers {Mots.Accorder(e.EnLigne, "n'est", "ne sont")} que chez ton service en ligne, et la sauvegarde ne les a pas. "
                 + "Tu les retrouveras avec ton compte ; pour en avoir aussi une copie chez toi, fais-les revenir.", Niveau.Information, "Sauvegarde › En ligne", "Voir"));
-        etapes.Add(new("autres", "Ce qui n'est pas dans tes dossiers", "Les sauvegardes de jeux, les bases de comptes, les courriels d'un logiciel de messagerie : ouvre une dernière fois les programmes que tu emploies, et vois où ils rangent leurs fichiers."));
+        if (e.Oublies.Count > 0)
+            etapes.Add(new("autres", "Ce qui n'est pas dans tes dossiers", $"Trouvé sur ce PC, et absent de ta sauvegarde : {string.Join(", ", e.Oublies)}. Ajoute ce que tu veux garder, puis ouvre une dernière fois les programmes que tu emploies : un autre range peut-être ses fichiers ailleurs.",
+                Niveau.Alerte, "Sauvegarde › Copier", "Les ajouter"));
+        else
+            etapes.Add(new("autres", "Ce qui n'est pas dans tes dossiers", "Les sauvegardes de jeux, les bases de comptes, les courriels d'un logiciel de messagerie : ouvre une dernière fois les programmes que tu emploies, et vois où ils rangent leurs fichiers."));
         etapes.Add(new("programmes", "Programmes et réglages", "Hygie en écrit la liste sur ton disque de sauvegarde, et le PC suivant la reprendra. Aucun mot de passe n'y est : note celui de ton Wi-Fi.", null, "Sauvegarde › PC neuf", "Préparer"));
         etapes.Add(new("mots", "Mots de passe et favoris", "Vérifie sur ton téléphone ou un autre PC que ton navigateur ou ton gestionnaire de mots de passe les a bien synchronisés."));
         etapes.Add(new("double", "Codes de connexion", "Si ce PC te sert à confirmer tes connexions (Windows Hello, clés d'accès, application de codes), ajoute un autre moyen à tes comptes avant de l'effacer. Sinon, tu pourrais rester dehors."));

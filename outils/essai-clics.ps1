@@ -114,6 +114,71 @@ try {
     }
     Stop-Essai
 
+    # --- Ce qu'un programme occupe : la première ligne de la liste suffit, le PC de chacun en a une ---
+    $f = Start-Page 'Programmes' 90
+    $ligneP = [System.Windows.Automation.ControlType]::DataItem
+    $c = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $ligneP)
+    $null = Wait-Condition { $script:ligne = $f.FindFirst('Descendants', $c); $null -ne $script:ligne } 40
+    $ligne.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Invoke-Bouton (Find-Element $f "Ce qu'il occupe")
+    Write-Verdict "Programmes : la place prise se pèse" (Wait-Condition { [bool]((Get-Textes $f) -match "^« .+ » (occupe |: Hygie n'a trouvé)") } 40)
+    Invoke-Bouton (Find-Element $f 'Fermer le détail de la place')
+    Write-Verdict 'Programmes : le détail se referme' (Wait-Condition { -not ((Get-Textes $f) -match "^« .+ » (occupe |: Hygie n'a trouvé)") } 5)
+    Stop-Essai
+
+    # --- Une arnaque : la case cochée fait paraître les gestes, et reste ---
+    $caseA = [System.Windows.Automation.ControlType]::CheckBox
+    $f = Start-Page 'Une arnaque ?' 60
+    (Find-Element $f "Quelqu'un a pris la main sur mon PC" $caseA).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    Write-Verdict 'Une arnaque : les gestes paraissent, couper Internet en premier' (Wait-Condition { [bool]((Get-Textes $f) -match '^1\. Couper Internet') })
+    Write-Verdict 'Une arnaque : la case est retenue' (Wait-Condition { (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).ArnaqueCas -in 1, 'Main' } 10)
+    Stop-Essai
+
+    # --- Demander de l'aide : le texte de ce PC, sans son nom ni celui de son compte ---
+    $f = Start-Page "Demander de l'aide" 60
+    Invoke-Bouton (Find-Element $f 'Préparer le texte')
+    $lire = { $script:texte = (Find-Element $f 'Le texte à donner, que tu peux corriger' ([System.Windows.Automation.ControlType]::Edit) 2).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value; $texte.Length -gt 200 }
+    $pret = Wait-Condition { try { & $lire } catch { $false } } 50
+    Write-Verdict "Demander de l'aide : le texte est prêt ($($texte.Length) caractères)" $pret
+    Write-Verdict "Demander de l'aide : ni nom de compte, ni nom de PC" ($pret -and $texte -notmatch [regex]::Escape($env:USERNAME) -and $texte -notmatch [regex]::Escape($env:COMPUTERNAME))
+    Stop-Essai
+
+    # --- Essayer le matériel : ce que dit Windows, puis les fenêtres de l'écran et du clavier ---
+    $f = Start-Page 'Examen du matériel' 90
+    Invoke-Bouton (Find-Element $f 'Regarder ce PC')
+    Write-Verdict 'Examen : Windows a répondu' (Wait-Condition { @(Get-Textes $f) -contains 'Écrans bleus et coupures' } 60)
+    function Find-Fenetre([string]$titre) {
+        $c = New-Object System.Windows.Automation.AndCondition(
+            (New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)), (New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, $titre)))
+        foreach ($i in 1..20) { Start-Sleep -Milliseconds 300; $w = $AE::RootElement.FindFirst('Children', $c); if (-not $w) { $w = $f.FindFirst('Children', $c) }; if ($w) { return $w } }
+    }
+    Invoke-Bouton (Find-Element $f 'Essayer les touches')
+    $clavier = Find-Fenetre 'Essai du clavier et de la souris'
+    Write-Verdict 'Examen : le clavier se dessine' ($null -ne $clavier -and [bool]((Get-Textes $clavier) -match "^0 touche vue sur les 105"))
+    if ($clavier) { Invoke-Bouton (Find-Element $clavier 'Terminer') }
+    Invoke-Bouton (Find-Element $f 'Voir les couleurs')
+    $ecran = Find-Fenetre 'Un clic ou une touche : couleur suivante. Échap : sortir.'
+    $h = [IntPtr]$(if ($ecran) { $ecran.Current.NativeWindowHandle } else { 0 })
+    # Un clic par couleur : la dernière referme la fenêtre.
+    if ($ecran) { foreach ($i in 1..6) { $null = [Essai.Fenetre]::PostMessage($h, 0x201, [IntPtr]1, [IntPtr]0x00640064); $null = [Essai.Fenetre]::PostMessage($h, 0x202, [IntPtr]0, [IntPtr]0x00640064); Start-Sleep -Milliseconds 150 } }
+    Write-Verdict "Examen : les six couleurs passent, puis la fenêtre se ferme" ($null -ne $ecran -and (Wait-Condition { -not [Essai.Fenetre]::PostMessage($h, 0, [IntPtr]0, [IntPtr]0) } 5))
+    Stop-Essai
+
+    # --- Affichage simple : aller, revenir, et retrouver le menu ---
+    function Test-Menu { try { $null -ne (Find-Element $f 'Vie privée' ([System.Windows.Automation.ControlType]::ListItem) 1) } catch { $false } }
+    $f = Start-Page 'Réglages' 90
+    Write-Verdict 'Affichage simple : le menu est là au départ' (Test-Menu)
+    (Find-Element $f 'Affichage simple' $caseA).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+    $null = Find-Element $f 'Tout va bien ?' -secondes 15
+    Write-Verdict 'Affichage simple : retenu, menu caché' ((Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).AffichageSimple -and -not (Test-Menu))
+    Invoke-Bouton (Find-Element $f 'Ça ne marche pas')
+    Invoke-Bouton (Find-Element $f 'Revenir au début')
+    Invoke-Bouton (Find-Element $f 'Retrouver un fichier')
+    Write-Verdict 'Affichage simple : sans sauvegarde, la Corbeille est proposée' ($null -ne (Find-Element $f 'Ouvrir la Corbeille' -secondes 10))
+    Invoke-Bouton (Find-Element $f 'Tout afficher')
+    Write-Verdict 'Affichage simple : « Tout afficher » rend le menu' ((Wait-Condition { Test-Menu } 10) -and -not (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).AffichageSimple)
+    Stop-Essai
+
     # --- Céder ce PC : une étape cochée le reste ---
     foreach ($tour in 1, 2) {
         $f = Start-Page 'Céder ce PC' 60

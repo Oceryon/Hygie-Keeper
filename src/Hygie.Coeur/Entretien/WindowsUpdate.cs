@@ -48,7 +48,7 @@ public static partial class WindowsUpdate
             // Operation : 1 installation, 2 désinstallation.
             if ((int)e.Operation != 1)
                 continue;
-            string titre = e.Title ?? "";
+            string titre = Titre(e.Title ?? "");
             if (titre.Length == 0 || EstSignature(titre))
                 continue;
             DateTime date = e.Date;
@@ -67,7 +67,7 @@ public static partial class WindowsUpdate
         for (int i = 0; i < resultat.Updates.Count; i++)
         {
             dynamic u = resultat.Updates.Item(i);
-            string titre = u.Title ?? "";
+            string titre = Titre(u.Title ?? "");
             if (titre.Length == 0 || EstSignature(titre))
                 continue;
             decimal taille = u.MaxDownloadSize;
@@ -127,6 +127,12 @@ public static partial class WindowsUpdate
         using var cle = machine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
         return int.TryParse(cle?.GetValue("CurrentBuildNumber") as string, out int construction) && cle.GetValue("UBR") is int revision ? new(construction, revision) : null;
     }
+
+    /// <summary>« 9ABCDEF12345-Exemple.Atelier » : une application du Store, sous son numéro de produit.</summary>
+    internal static string Titre(string brut) => DuStore().Match(brut) is { Success: true } m ? $"{m.Groups[1].Value} (Microsoft Store)" : brut.Trim();
+
+    [GeneratedRegex(@"^\s*9[A-Z0-9]{11}-(.+?)\.?\s*$")]
+    private static partial Regex DuStore();
 
     internal static IssueMiseAJour Issue(int code) => code switch
     {

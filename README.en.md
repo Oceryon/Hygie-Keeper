@@ -13,7 +13,7 @@
 
 Hygie puts in one application what usually takes four or five: cleaner, uninstaller, disk analysis, software updates, file backup, system monitoring.
 
-It is written in French and speaks English: the application and its installer follow the language of Windows. The guide, the change log and the code are in French.
+It is written in French and speaks English: the application and its installer follow the language of Windows. So does its [guide](docs/guide.en.md). The change log and the code are in French.
 
 <table>
 <tr>
@@ -101,11 +101,24 @@ Nothing goes over the Internet.
 <td width="42%" valign="middle">
 <h3>When something isn't working</h3>
 No sound, no Internet, a silent printer: say what is wrong, Hygie names the cause and offers the fix.<br><br>
-It also copies the phone's photos, unmasks a USB stick that lies about its size, and walks you through parting with a PC.
+It also copies the phone's photos, unmasks a USB stick that lies about its size, tests a used PC and walks you through parting with yours.
 </td>
 <td width="58%"><img src="docs/images/en/vue-depannage.webp" alt="Something isn't working page: the sound is muted, a button turns it back on"></td>
 </tr>
 </table>
+
+<table>
+<tr>
+<td width="58%"><img src="docs/images/en/vue-arnaque.webp" alt="Something isn't working page, A scam tab: what happened is checked, the steps follow in order"></td>
+<td width="42%" valign="middle">
+<h3>After a scam</h3>
+A fake technician took control, a code went out. Check what happened: Hygie puts the steps in order and shows what has arrived on the PC since.<br><br>
+And for a parent or a child, the simple display: four large buttons instead of the menu.
+</td>
+</tr>
+</table>
+
+Page by page, in detail: [user guide](docs/guide.en.md).
 
 ## What it refuses to do
 

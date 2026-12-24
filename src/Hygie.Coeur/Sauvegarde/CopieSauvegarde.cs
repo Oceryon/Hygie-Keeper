@@ -14,6 +14,9 @@ public sealed record OperationCopie(NatureCopie Nature, string? Source, string R
 /// <param name="Dehors">Ce que la copie ne contiendra pas, en une phrase ; vide si elle contient tout.</param>
 public sealed record PlanSauvegarde(string Racine, IReadOnlyList<OperationCopie> Operations, IReadOnlyList<string> Ecartes, int Fichiers, string Dehors = "")
 {
+    /// <summary>Chaque dossier copié et son nom dans la sauvegarde.</summary>
+    public IReadOnlyList<(string Source, string Nom)> Dossiers { get; init; } = [];
+
     /// <summary>Aucun dossier n'a pu être lu : rien copier n'est alors pas une sauvegarde.</summary>
     public bool RienDeLu => Ecartes.Count > 0 && Fichiers == 0 && Operations.Count == 0;
 
@@ -120,7 +123,7 @@ public static class CopieSauvegarde
             liens == 0 ? null : Mots.Nombre(liens, "lien vers un autre dossier", "liens vers d'autres dossiers"),
             illisibles == 0 ? null : Mots.Nombre(illisibles, "sous-dossier que Windows ne laisse pas lire", "sous-dossiers que Windows ne laisse pas lire"),
         }.OfType<string>().ToList();
-        return new(racine, operations, ecartes, fichiers, dehors.Count == 0 ? "" : $"Pas dans la copie : {string.Join(", ", dehors)}.");
+        return new(racine, operations, ecartes, fichiers, dehors.Count == 0 ? "" : $"Pas dans la copie : {string.Join(", ", dehors)}.") { Dossiers = Noms(dossiers) };
     }
 
     /// <summary>
@@ -311,7 +314,7 @@ public static class CopieSauvegarde
         tenus.Tenir(racine);
         int purgees = Purger(Path.Combine(racine, DossierVersions), maintenant, joursVersions);
         Suivi.Noter("sauvegarde", $"{nouveaux} nouveaux, {modifies} modifiés, {archives} mis de côté, {laisses} laissés, {octets} octets ; {purgees} anciennes versions retirées");
-        EcrireLisezMoi(racine, maintenant, joursVersions);
+        EcrireLisezMoi(racine, maintenant, joursVersions, plan.Dossiers);
         return Bilan(null);
 
         BilanSauvegarde Bilan(string? arret) => new(nouveaux, modifies, archives, laisses, octets, plan.Ecartes, arret, plan.Dehors);
@@ -375,14 +378,16 @@ public static class CopieSauvegarde
         return retires;
     }
 
-    private static void EcrireLisezMoi(string racine, DateTime maintenant, int jours)
+    private static void EcrireLisezMoi(string racine, DateTime maintenant, int jours, IReadOnlyList<(string Source, string Nom)> dossiers)
     {
         try
         {
             DossierDonnees.Ecrire(Path.Combine(racine, LisezMoi),
                 $"Sauvegarde du PC {Environment.MachineName} par Hygie Keeper. Dernier passage : {maintenant:dd/MM/yyyy à HH:mm}.\r\n\r\n"
                 + "Pour récupérer un fichier : dans Hygie, page Sauvegarde, onglet « Retrouver ». Sans Hygie, copie-le simplement vers le PC : chaque dossier est une copie ordinaire.\r\n"
-                + $"« {DossierVersions} » garde, par date de passage, ce qui a été modifié ou effacé sur le PC, pendant {jours} jours.\r\n");
+                + $"« {DossierVersions} » garde, par date de passage, ce qui a été modifié ou effacé sur le PC, pendant {jours} jours.\r\n"
+                // « saves » ne dit pas de quel jeu il vient, ni où le remettre.
+                + (dossiers.Count == 0 ? "" : $"\r\nD'où vient chaque dossier :\r\n{string.Concat(dossiers.Select(d => $"- {d.Nom} : {d.Source}\r\n"))}"));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }

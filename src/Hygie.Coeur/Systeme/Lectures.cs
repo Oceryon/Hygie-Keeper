@@ -6,6 +6,8 @@ namespace Hygie.Coeur.Systeme;
 /// </summary>
 public sealed class Lectures(string sujet)
 {
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> Dites = new();
+
     private readonly List<string> _manquees = [];
 
     /// <summary>Ce qui n'a pas été lu, tel que <see cref="Essayer"/> l'a reçu.</summary>
@@ -18,7 +20,11 @@ public sealed class Lectures(string sujet)
         catch (Exception e) when (ErreurWindows.Est(e) || e is System.Security.Cryptography.CryptographicException or System.Diagnostics.Eventing.Reader.EventLogException
             or InvalidDataException or System.Xml.XmlException or FormatException)
         {
-            Suivi.NoterErreur(sujet, e);
+            // La même panne revient à chaque visite de la page : le détail une fois, puis une ligne.
+            if (Dites.TryAdd($"{sujet} {quoi} {e.GetType().Name} {e.Message}", 0))
+                Suivi.NoterErreur(sujet, e);
+            else
+                Suivi.Noter(sujet, $"{quoi} : encore {e.GetType().Name}");
             _manquees.Add(quoi);
             return vide;
         }

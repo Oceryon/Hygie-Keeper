@@ -1,0 +1,80 @@
+<UserControl x:Class="Hygie.App.Vues.ExamenVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="{app:T 'Examen du matériel'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="{app:T 'Avant d\'acheter un PC d\'occasion, ou tant qu\'un PC neuf peut encore être rendu. Windows dit une partie de son état ; tes yeux et tes oreilles disent le reste.'}" />
+
+            <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Content="{app:T 'Regarder ce PC'}" Style="{StaticResource BoutonPrincipal}" VerticalAlignment="Center" Command="{Binding RegarderCommande}" />
+                <TextBlock Text="{app:T 'Ce que dit Windows'}" Style="{StaticResource TitreSection}" Margin="0" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            <DockPanel Margin="2,0,0,10" Visibility="{Binding PasAdmin, Converter={StaticResource SiVrai}}">
+                <Button DockPanel.Dock="Right" Content="{app:T 'Ouvrir en administrateur'}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding RelancerEnAdminCommande}" />
+                <TextBlock Text="{app:T 'L\'usure des disques et leurs heures de marche ne se lisent qu\'en administrateur.'}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Constats}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource IconeNiveau}" Margin="0,2,14,0" VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <TextBlock Text="{app:Lu Sujet, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Conseil, Mode=OneWay}" Style="{StaticResource Discret}" Margin="0,2,0,0" Visibility="{Binding Conseil, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{app:T 'Ce que tu essaies'}" Style="{StaticResource TitreSection}" />
+            <ItemsControl ItemsSource="{Binding Essais}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                    <CheckBox IsChecked="{Binding Marche}" Content="{app:T 'Marche'}" Margin="0,0,12,0" AutomationProperties.Name="{app:Lu Nom, StringFormat={}{0} : marche}" />
+                                    <CheckBox IsChecked="{Binding Defaut}" Content="{app:T 'Défaut'}" AutomationProperties.Name="{app:Lu Nom, StringFormat={}{0} : défaut}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="{app:Lu Nom, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource Discret}" />
+                                    <ItemsControl ItemsSource="{Binding Gestes, Mode=OneWay}" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{app:Lu Nom, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="0,8,8,0" Command="{Binding Commande, Mode=OneWay}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{app:Lu Message, Mode=OneWay}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{app:T 'La fiche'}" Style="{StaticResource TitreSection}" />
+            <TextBox Text="{Binding Remarques, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" MaxLength="2000" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                     app:Habillage.Invite="{app:T 'Tes remarques : une rayure, un chargeur qui n\'est pas d\'origine, ce que le vendeur a dit…'}" AutomationProperties.Name="{app:T 'Remarques'}" />
+            <WrapPanel Margin="0,10,0,0">
+                <Button Content="{app:T 'Enregistrer la fiche…'}" Style="{StaticResource BoutonPrincipal}" Margin="0,0,10,6" Command="{Binding EnregistrerCommande}" />
+                <Button Content="{app:T 'Copier la fiche'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,6" Command="{Binding CopierCommande}" />
+                <TextBlock Text="{app:Lu EtatFiche}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+            </WrapPanel>
+            <TextBlock Style="{StaticResource Petit}" Margin="2,8,0,0"
+                       Text="{app:T 'La fiche réunit de quoi est fait le PC, ce que dit Windows, tes essais et tes remarques, sans numéro de série ni nom. Avant de payer, demande aussi que le PC soit réinitialisé devant toi : ainsi, aucun compte de l\'ancien propriétaire n\'y reste.'}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

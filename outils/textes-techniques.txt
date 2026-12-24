@@ -35,12 +35,20 @@ Add
 Adobe
 Adobe PDF
 Affinity
+Ammyy
+Ammyy Admin
+Anki
+Anthropic
 Antidote
+Apple
 Asus
+Atera
 Audible
 Audiosrv
 Autodesk
+Balatro
 Bochs
+Bordure
 Brave
 Cache
 Camera
@@ -52,15 +60,22 @@ Champ de genre {0} inattendu.
 Champ plus long que le message.
 Chipset {0}
 Chrome
+Chrome Remote Desktop
+Cities: Skylines
 Classes
+Claude Code
 Cle
 Clients
 Code
 Code Cache
+Common Files
+ConnectWise Control
 Contour
 Cookies
 Cookies-journal
 Cubase
+Cuphead
+Dark Souls III
 Data
 Default string
 Delete
@@ -72,16 +87,22 @@ Drive
 Dropbox
 EA app
 Edge
+Elden Ring
+Elden Ring Nightreign
 Enabled
 English
 Environment
 Epic
 FL Studio
+Factorio
 Fax
 Firefox
 Folder
 Français
+Getscreen
 Gigabyte
+GoTo Opener
+GoTo Resolve
 Google
 Google Chrome
 Google Drive
@@ -97,8 +118,10 @@ Hygie.Langues.{0}.json
 Icone
 Image
 Intel
+Iperius Remote
 IsInstalled=0 and IsHidden=0 and Type='Driver'
 IsInstalled=0 and IsHidden=0 and Type='Software'
+Joplin
 Khronos
 Kobo
 La démonstration exige la variable {0} : rien n'a été produit.\n
@@ -106,6 +129,7 @@ Lenovo
 Lisez-moi Hygie.txt
 Loopback
 MMMM yyyy
+Mailbird
 Manufacturer
 Microsoft
 Microsoft Edge
@@ -113,6 +137,8 @@ Microsoft Office
 Microsoft Print to PDF
 Microsoft XPS Document Writer
 Microsoft-Windows-Windows Defender/Operational
+Minecraft (Java)
+Minecraft (Windows)
 Mise à jour, par winget, des logiciels choisis dans Hygie.
 Mozilla
 NVIDIA Corporation
@@ -126,25 +152,34 @@ Nombre inachevé.
 Not Applicable
 Opera
 Opera GX
+Oracle
 Ouvre Hygie en administrateur à la demande, sans question. Se retire dans ses Réglages.
+Package Cache
+Packages
 Par
 Parallels
 Parameters
 Partner
 Path
 Policies
+Postbox
 Preferences
 Printer
 Process Name
+Programs
+Radmin
+Radmin Server
 Realtek
+Remote Utilities
 Remove
 Sauvegarde des dossiers personnels choisis dans Hygie. Passe toutes les heures et ne copie que lorsque c'est l'heure et que le disque est branché.
-Sauvegarde du PC {0} par Hygie Keeper. Dernier passage : {1}.\r\n\r\nPour récupérer un fichier : dans Hygie, page Sauvegarde, onglet « Retrouver ». Sans Hygie, copie-le simplement vers le PC : chaque dossier est une copie ordinaire.\r\n« {2} » garde, par date de passage, ce qui a été modifié ou effacé sur le PC, pendant {3} jours.\r\n
+ScreenConnect (ConnectWise)
 Secure Preferences
 Security
 Security Packages
 Security Update
 Segoe UI
+Sekiro
 Send To OneNote
 Service Pack
 Set
@@ -152,23 +187,33 @@ Shell
 Shortcuts
 Shortcuts-journal
 Software
+Splashtop
 Spooler
 Spotify
+Stardew Valley
 Start
 Steam
+Sun
+Supremo
 System
 System Product Name
 System manufacturer
 Tailscale
 Tcpip
+Temp
 Thorium
+Thunderbird
 To be filled
 Top Sites
 Top Sites-journal
 Ubisoft
+Ubisoft Connect
+Undertale
+Unity
 Update
 Userinit
 VMware Workstation
+VNC Server
 Version {0}, d
 Virtual
 Virtual Machine
@@ -176,11 +221,14 @@ Visited Links
 Visual Studio Code
 Vivaldi
 Volume
+Windows Live Mail
 Windows Registry Editor Version 5.00\r\n
 Windows Registry Editor Version 5.00\r\n\r\n
 Windows {0} {1}
 Wintun
 Xen
+Zoho Assist
+Zotero
 \GPU Engine(*)\Utilization Percentage
 \PhysicalDisk(*)\% Idle Time
 \PhysicalDisk(*)\Avg. Disk sec/Transfer
@@ -216,12 +264,18 @@ Xen
 ^Teams Machine-Wide Installer
 ^Tor Browser$
 ^VMware (Workstation|Player)
+about
 about:addons
+about:preferences#privacy
 absorbée
 accroche {0} {1}
 accroches
+admin
+administrateur
+administrator
 adobe:acrobat_dc
 adobe:acrobat_reader_dc
+aide
 akeo:rufus
 alimentation
 alpha
@@ -233,18 +287,19 @@ anysphere:cursor
 appareils
 appid
 arm
+arnaque
 arrêt de Tab sans rien à y faire : {0}
 artifex:ghostscript
 attendu
 auto
 automatisme
 autres
+banque
 beta
 bit
 bits
 blockcontentexecutionfrominternet
 brave
-brave://extensions/?id={0}
 bthserv
 bureau
 cache
@@ -254,7 +309,7 @@ capteurs
 captures
 carte mère {0}
 chrome
-chrome://extensions/?id={0}
+chromeremotedesktophost
 chute
 cloudap
 cmd
@@ -270,6 +325,7 @@ construite et affichée
 contacts
 copie
 corbeille
+couper
 coupures
 croissance
 croissance:{0}
@@ -281,6 +337,7 @@ dam
 dd/MM/yyyy HH:mm
 dddd d MMMM
 dddd d à HH:mm
+default
 defaut
 defender
 demand
@@ -291,6 +348,7 @@ dev
 digest
 discord
 disque
+disques
 distance
 dns {0}
 docker:desktop
@@ -298,11 +356,11 @@ docker:docker_desktop
 dossiers
 double
 download --id "{0}" --exact --download-directory "{1}" --accept-package-agreements {2}
+eM Client
 echecs
 ecoute
 ecritures
 edge
-edge://extensions/?id={0}
 editeur
 effacement
 effacer
@@ -315,14 +373,17 @@ erreurs
 esr
 examen
 excel
+exceptions
 exclusion {0}
 exploitation
 explorer
 extensions
 failles
+famille
 faststone:image_viewer
 fenetre
 fenêtre
+fermer
 fichier plein : la suite de la journée n'est pas notée
 fichiers
 filezilla-project:filezilla
@@ -335,13 +396,16 @@ freedesktop:poppler
 fuite
 full
 getgreenshot:greenshot
+getscreen
 git-scm:git
 git:git
 gitforwindows:git
 gonflement
 graphique
 grave
+guest
 historique
+home
 hors d'atteinte de Tab : {0}
 hosts bloqués {0}
 hosts {0}
@@ -362,6 +426,7 @@ installateurs
 installation
 installer
 internet
+invité
 jgm:pandoc
 joplin_project:joplin
 joplinapp:joplin
@@ -381,11 +446,13 @@ list {0}
 livessp
 location
 logiciels
+maison
 manifest
 marche
 memoire
 micro
 microphone
+microsoft
 microsoft:.net
 microsoft:asp.net_core
 microsoft:edge_chromium
@@ -397,6 +464,7 @@ microsoft:windows_{0}_{1}
 miniatures
 misesajour
 modified
+moi
 mots
 mozilla:firefox
 mozilla:firefox_esr
@@ -408,6 +476,7 @@ name
 negoexts
 nen
 nettoyage
+network
 nextcloud:desktop
 nightly
 node
@@ -425,10 +494,11 @@ onedrive
 ont
 open
 opera
-opera://extensions/?id={0}
 oracle:virtualbox
 oracle:vm_virtualbox
+ordinateur
 origins
+outil
 ouverte
 ouverture
 passager {0}
@@ -441,15 +511,19 @@ place
 plantages
 powerpoint
 powershell
+preuves
 preview
 prise
 processeur
+proches
+profile
 programme:{0}:{1}
 programmes
 protection
 protections
 proxy {0}
 pua
+public
 putty:putty
 pwsh
 python
@@ -469,13 +543,18 @@ refusé {0}
 registre
 reglages
 regles
+reinstaller
 relevé
+repondre
 reseau
 restauration
 restes-{0}
+rfusclient
 rien
 rompue {0}
 runas
+rutserv
+réseau
 sans nom : {0} {1}
 sans signature {0}
 sante
@@ -487,9 +566,12 @@ script {0}
 securite
 service-{0}
 services
+sessions
 settings
 setup
 shell
+shell:RecycleBinFolder
+sites
 source
 spotify
 stable
@@ -518,6 +600,7 @@ tigris:tortoisesvn
 torproject:tor_browser
 trailers
 tspkg
+tvnserver
 téléphone
 ubisoft
 uninstall --id "{0}" --exact --silent {1}
@@ -527,6 +610,8 @@ upgrade --include-unknown {0}
 url
 usage
 user
+users
+utilisateur
 uvnc:ultravnc
 valvesoftware:steam
 valvesoftware:steam_client
@@ -535,9 +620,10 @@ version
 versions
 vidée\t{0}\tcorbeille ({1} éléments)
 vivaldi
-vivaldi://extensions/?id={0}
 vmware:workstation
 vmware:workstation_player
+vncagent
+vncserver
 vscode
 vulnerabilities
 wdigest
@@ -548,8 +634,10 @@ windowsdefender://appbrowser
 windowsdefender://coreisolation
 windowsdefender://exploitprotection
 windowsdefender://network
+windowsdefender://threat
 windowsdefender://threatsettings
 winget
+winvnc
 wlan set profileparameter name="{0}" connectionmode=manual
 wmi {0} {1}
 word

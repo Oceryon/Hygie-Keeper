@@ -98,6 +98,8 @@ public static partial class AvisProgrammes
             yield return new(NiveauAvis.Conseille, "Reste d'une application web", "Edge ou Chrome l'avait installée dans un profil qui n'existe plus : il ne peut plus la retirer. « Chercher les restes » efface son entrée, après en avoir gardé une copie.");
             yield break;
         }
+        if (p.NonInscrit)
+            yield break;
         if (!p.DesinstallateurPresent)
         {
             yield return new(NiveauAvis.Conseille, "Désinstallateur introuvable", "Le programme a sans doute disparu, son entrée est restée. « Chercher les restes » montre ce qu'il a laissé.");

@@ -1,6 +1,38 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.39 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.40 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.40.0 (24/12/2026)
+
+Hygie accompagne qui s'est fait avoir, retrouve les parties de jeux oubliées par la sauvegarde, essaie le matériel d'un PC d'occasion, et tient en quatre gros boutons pour qui n'en veut pas plus.
+
+### Ajouté
+
+- « Ça ne marche pas », onglet « Une arnaque » : quelqu'un a pris la main sur ton PC, tu as payé, donné un mot de passe, ouvert un fichier. Coche ce qui s'est passé, Hygie met les gestes dans l'ordre et montre ce qui est arrivé sur le PC depuis ce jour-là.
+- « Ça ne marche pas », onglet « Essayer le matériel », pour un PC d'occasion : licence, batterie, disques, lien avec une entreprise ou une école, puis l'écran, le clavier, les haut-parleurs et le micro. Tout tient dans une fiche à garder.
+- « Ça ne marche pas », onglet « Demander de l'aide » : ton problème, la fiche du PC, ses pannes et ce qui a changé, en un seul texte à relire. Les noms de personne, de PC et de réseau en sont retirés. Hygie ne l'envoie à personne.
+- Affichage simple, dans les Réglages : quatre gros boutons à la place du menu, pour un parent, un enfant ou les jours pressés. « Tout afficher » ramène au reste.
+- Programmes, onglet « Notifications » : les sites qui ont le droit d'afficher des messages en bas de l'écran. Beaucoup de fausses alertes de virus viennent de là.
+- Sauvegarde, « Trouvé ailleurs, et pas copié » : parties de jeux, courriels, pense-bêtes et sauvegardes d'iPhone que des programmes rangent hors de tes dossiers. « Céder ce PC » le rappelle aussi.
+- Programmes, « Ce qu'il occupe » : un programme et tout ce qu'il range ailleurs, dossier par dossier. Pour Claude, le détail va jusqu'à sa machine virtuelle, aux conversations et aux arbres de travail de Claude Code.
+- Le [guide en anglais](docs/guide.en.md).
+
+### Corrigé
+
+- Claude, et les autres applications que leur éditeur distribue en paquet Windows, manquaient à la liste des programmes. Celles du Store gardent leur onglet, et la recherche y renvoie.
+- « À reconnaître » pouvait prendre une demi-minute, à chaque visite, sur un PC tenu par un antivirus d'entreprise. Les signatures se lisent à plusieurs et se retiennent une demi-heure.
+- Le certificat de développement que posent .NET ou Visual Studio n'est plus signalé : il ne vaut que pour le PC où il est.
+- Une mise à jour ratée disait où est son journal au lieu de dire pourquoi elle a échoué.
+- Dans les mises à jour de Windows, les applications du Store portaient leur numéro de produit à la place d'un nom lisible.
+- Anciens pilotes : sur les versions de Windows qui ne savent pas les lister, Hygie le dit et indique l'outil qui le fait, au lieu d'un code d'erreur.
+- À l'ouverture, la liste des mises à jour pouvait se lire deux fois en même temps.
+- En anglais, la fiche du PC copiée gardait ses titres de lignes en français.
+
+### Pour qui lit le code
+
+- `LecturePartagee` : une lecture longue demandée par deux pages ne se fait qu'une fois.
+- `Arnaque.Gestes` et `ExamenMateriel.Juger` sont des fonctions pures, `DossierAide.Nettoyer` aussi : l'ordre des gestes, le jugement et ce qui se retire s'essaient sans rien demander à Windows.
+- `outils/essai-clics.ps1` ouvre pour de vrai l'essai de l'écran et celui du clavier.
 
 ## 1.39.0 (24/12/2026)
 

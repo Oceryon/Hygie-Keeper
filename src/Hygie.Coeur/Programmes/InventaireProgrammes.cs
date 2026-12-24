@@ -27,6 +27,12 @@ public sealed partial record ProgrammeInstalle(
     /// <summary>Fichier de l'icône, souvent le programme lui-même.</summary>
     public string? Icone { get; init; }
 
+    /// <summary>Nom complet du paquet, pour une application que son éditeur distribue ainsi ; <see cref="CleRegistre"/> porte alors sa famille.</summary>
+    public string? Paquet { get; init; }
+
+    /// <summary>Posé dans le profil sans s'inscrire auprès de Windows : personne ne sait le désinstaller, et ce n'est pas une anomalie.</summary>
+    public bool NonInscrit { get; init; }
+
     /// <summary>Rang de l'icône dans ce fichier ; négatif, c'est son numéro de ressource.</summary>
     public int RangIcone { get; init; }
 
@@ -47,6 +53,8 @@ public sealed partial record ProgrammeInstalle(
     {
         get
         {
+            if (Paquet is not null || NonInscrit)
+                return Paquet is not null;
             var exe = LigneCommande.Resoudre(LigneCommande.Executable(CommandeDesinstallation));
             return (exe is null || !Hygie.Coeur.Registre.NettoyageRegistre.CibleAbsente(exe)) && !ProfilDisparu;
         }
@@ -64,8 +72,8 @@ public sealed record SourcesProgrammes(RegistryKey Utilisateur, RegistryKey Mach
 /// <summary>
 /// Programmes installés, lus comme le Panneau de configuration les lit : les clés Uninstall de
 /// l'utilisateur, de la machine et de la machine en 32 bits. Les composants système, les mises à jour
-/// et les entrées sans désinstallateur sont écartés. Les applications du Microsoft Store (MSIX) n'y
-/// figurent pas : elles se désinstallent depuis les Paramètres de Windows.
+/// et les entrées sans désinstallateur sont écartés. Les applications empaquetées (MSIX) n'y
+/// figurent pas : voir <see cref="ApplicationsStore"/>.
 /// </summary>
 public sealed class InventaireProgrammes(SourcesProgrammes sources)
 {
@@ -182,6 +190,8 @@ public sealed class InventaireProgrammes(SourcesProgrammes sources)
     /// <returns>Vrai si le programme n'est plus installé.</returns>
     public async Task<bool> DesinstallerAsync(ProgrammeInstalle programme, CancellationToken jeton = default)
     {
+        if (programme.Paquet is { } paquet)
+            return await ApplicationsStore.DesinstallerAsync(paquet) is { } refus ? throw new InvalidOperationException(refus) : true;
         var (executable, arguments) = Decouper(programme.CommandeDesinstallation);
         executable = LigneCommande.Resoudre(executable) ?? executable;
         int premier;

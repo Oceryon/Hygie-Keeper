@@ -98,14 +98,25 @@ public static partial class AnciensPilotes
         return DerniereLigne(sortie) is { Length: > 0 } ligne ? ligne : $"Windows l'a gardé (code {code}).";
     }
 
+    /// <summary>Il le refusera jusqu'à la prochaine version de Windows : inutile de le redemander à chaque visite.</summary>
+    private static bool _sansXml;
+
+    private const string SansXml = "cette version ne sait pas encore le faire. En attendant, l'outil « Nettoyage de disque » de Windows propose le même ménage, sous « Packages de pilotes de périphériques ».";
+
+    /// <summary>Un pnputil qui ne connaît pas « /format » s'arrête au code 1 ou montre son mode d'emploi, sans une ligne de XML.</summary>
+    internal static bool Refuse(int code, string sortie) => code is 0 or 1 && !sortie.Contains("<PnpUtil", StringComparison.Ordinal);
+
     private static async Task<string> LireAsync(string arguments, CancellationToken jeton)
     {
+        if (_sansXml)
+            throw new InvalidOperationException(SansXml);
         var (code, sortie) = await OutilsWindows.ExecuterAsync("pnputil.exe", arguments, Limite, jeton);
-        if (code != 0 || !sortie.Contains("<PnpUtil", StringComparison.Ordinal))
-            throw new InvalidOperationException(code == 0
-                ? "cette version de Windows ne sait pas décrire son magasin de pilotes."
-                : $"pnputil a répondu par le code {code}.");
-        return sortie;
+        if (Refuse(code, sortie))
+        {
+            _sansXml = true;
+            throw new InvalidOperationException(SansXml);
+        }
+        return code == 0 ? sortie : throw new InvalidOperationException($"pnputil a répondu par le code {code}.");
     }
 
     /// <summary>

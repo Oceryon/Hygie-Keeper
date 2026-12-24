@@ -116,6 +116,30 @@
                        Visibility="{Binding SansDossier, Converter={StaticResource SiVrai}}" />
             <Button Content="{app:T 'Ajouter un dossier…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE710;" Command="{Binding AjouterDossierCommande}" HorizontalAlignment="Left" />
 
+            <!-- Ce que ces dossiers n'ont pas -->
+            <StackPanel Visibility="{Binding ADesOublies, Converter={StaticResource SiVrai}}">
+                <TextBlock Text="{app:T 'Trouvé ailleurs, et pas copié'}" Style="{StaticResource TitreSection}" Margin="0,18,0,4" />
+                <TextBlock Text="{app:T 'Des programmes rangent leurs fichiers hors de tes dossiers. Ajoute ce que tu ne voudrais pas perdre.'}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Oublies}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Cadre}" Padding="14,8" Margin="0,0,0,6">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{app:T 'Ajouter'}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                            Command="{Binding DataContext.AjouterOublieCommande, ElementName=Racine}" CommandParameter="{Binding}" AutomationProperties.Name="{app:Lu Nom, StringFormat=Ajouter {0}}" />
+                                    <Button DockPanel.Dock="Right" Content="&#xE8B7;" Style="{StaticResource BoutonIcone}" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip="{Binding Chemin}"
+                                            Command="{Binding DataContext.MontrerOublieCommande, ElementName=Racine}" CommandParameter="{Binding}" AutomationProperties.Name="{app:Lu Nom, StringFormat=Ouvrir le dossier de {0}}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
             <!-- Quand -->
             <TextBlock Text="{app:T 'Rythme'}" Style="{StaticResource TitreSection}" Margin="0,18,0,8" />
             <WrapPanel>

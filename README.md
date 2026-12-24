@@ -108,9 +108,20 @@ Rien ne passe par Internet.
 <td width="42%" valign="middle">
 <h3>Quand ça ne marche pas</h3>
 Pas de son, plus d'Internet, une imprimante muette : dis ce qui ne va pas, Hygie nomme la cause et propose le geste.<br><br>
-Elle copie aussi les photos du téléphone, démasque une clé USB qui ment sur sa taille, et t'accompagne quand tu te sépares d'un PC.
+Elle copie aussi les photos du téléphone, démasque une clé USB qui ment sur sa taille, essaie un PC d'occasion et t'accompagne quand tu t'en sépares.
 </td>
 <td width="58%"><img src="docs/images/vue-depannage.webp" alt="Page Ça ne marche pas : le son est en sourdine, un bouton le remet"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="58%"><img src="docs/images/vue-arnaque.webp" alt="Page Ça ne marche pas, onglet Une arnaque : ce qui s'est passé est coché, les gestes suivent dans l'ordre"></td>
+<td width="42%" valign="middle">
+<h3>Après une arnaque</h3>
+Un faux technicien a pris la main, un code est parti. Coche ce qui s'est passé : Hygie met les gestes dans l'ordre et montre ce qui est arrivé sur le PC depuis.<br><br>
+Et pour un parent ou un enfant, l'affichage simple : quatre gros boutons à la place du menu.
+</td>
 </tr>
 </table>
 
@@ -121,18 +132,18 @@ Elle copie aussi les photos du téléphone, démasque une clé USB qui ment sur 
 | Page | À quoi elle sert |
 |---|---|
 | Accueil | « Tout vérifier » en un clic, sans rien modifier ; et les suggestions, ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
-| Ça ne marche pas | Son, micro, caméra, Internet, Bluetooth, imprimante, clé USB : la cause trouvée dans Windows, et le geste qui la corrige |
+| Ça ne marche pas | Son, micro, caméra, Internet, Bluetooth, imprimante, clé USB : la cause trouvée dans Windows, et le geste qui la corrige ; quoi faire après une arnaque ; essai du matériel d'un PC d'occasion ; un texte à donner à qui t'aide |
 | Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement ; entrées de registre qui pointent vers un programme disparu |
 | Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi ; Téléchargements et Bureau rangés par genre, avec retour en arrière |
-| Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qu'une installation a ajouté sans le dire ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, menu du clic droit |
+| Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qu'une installation a ajouté sans le dire ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, sites autorisés à envoyer des notifications, menu du clic droit |
 | Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils ; vitesse, vraie taille et relecture d'une clé ou d'un disque |
 | Supervision | Près de cinquante veilleurs, bilan de la semaine, rapport du mois, « Pourquoi c'est lent, là ? », coupures d'Internet et endroit de la panne, test de débit, consommation par programme, plantages |
-| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, anciennes versions, essai de restauration, fichiers restés en ligne, photos du téléphone, clé de secours du disque, reprise sur un PC neuf, état des PC de la famille |
+| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, parties de jeux et courriels rangés ailleurs, anciennes versions, essai de restauration, fichiers restés en ligne, photos du téléphone, clé de secours du disque, reprise sur un PC neuf, état des PC de la famille |
 | Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, programmes lancés sans signature, attaques bloquées |
 | Vie privée | Qui se sert de la caméra, du micro et de ta position ; traces d'utilisation, jamais les mots de passe ; destruction de fichiers ; dossiers masqués et verrouillés ; se séparer d'un PC sans rien y laisser |
 | Historique | Chaque fichier supprimé, et les sauvegardes à restaurer en un clic |
-| Réglages | Thème, langue, taille de l'affichage, nettoyage de chaque semaine, exclusions |
+| Réglages | Thème, langue, taille de l'affichage, affichage simple, nettoyage de chaque semaine, exclusions |
 
 Le détail, page par page : [guide d'utilisation](docs/guide.md).
 

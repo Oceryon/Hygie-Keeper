@@ -203,14 +203,14 @@ public sealed class JournauxDu22DecembreTests : IDisposable
             return d;
         }
         var programmes = new List<(string, string)> { ("Tableur", Dossier("tableur", Midi.AddDays(-40))), ("Numériseur", Dossier("numeriseur", Midi.AddMinutes(-3))) };
-        Assert.Equal("Sans doute posée par Numériseur, installé dans la même heure, le 22/12/2026. ", ARecognaitre.PoseePar(programmes, certificat.Thumbprint, Midi));
-        Assert.Equal("", ARecognaitre.PoseePar(programmes, certificat.Thumbprint, Midi.AddDays(-10)));
+        Assert.Equal("Sans doute posée par Numériseur, installé dans la même heure, le 22/12/2026. ", ARecognaitre.PoseePar(programmes, certificat.Thumbprint, Midi, ARecognaitre.Copies(programmes)));
+        Assert.Equal("", ARecognaitre.PoseePar(programmes, certificat.Thumbprint, Midi.AddDays(-10), ARecognaitre.Copies(programmes)));
 
         // Une copie du certificat vaut mieux qu'une date.
         var serveur = Directory.CreateDirectory(Path.Combine(_bac, "tableur", "serveur")).FullName;
         File.WriteAllBytes(Path.Combine(serveur, "racine.cer"), certificat.Export(X509ContentType.Cert));
         File.WriteAllText(Path.Combine(serveur, "faux.crt"), "rien");
-        Assert.Equal("Posée par Tableur, qui en garde une copie dans son dossier. ", ARecognaitre.PoseePar(programmes, certificat.Thumbprint, Midi));
+        Assert.Equal("Posée par Tableur, qui en garde une copie dans son dossier. ", ARecognaitre.PoseePar(programmes, certificat.Thumbprint, Midi, ARecognaitre.Copies(programmes)));
 
         var vu = Assert.Single(ARecognaitre.Racines(new Dictionary<string, string> { [certificat.Thumbprint] = "127.0.0.1" }, _ => false, _ => "Posée par Tableur. "));
         Assert.Contains("Posée par Tableur. Empreinte", vu.Detail);

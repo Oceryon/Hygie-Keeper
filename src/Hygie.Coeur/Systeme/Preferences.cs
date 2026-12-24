@@ -24,6 +24,9 @@ public sealed class Preferences
     /// <summary>Taille de l'affichage, en pour cent ; 0 suit la taille de texte de Windows.</summary>
     public int Taille { get; set; }
 
+    /// <summary>Quatre gros boutons à la place du menu.</summary>
+    public bool AffichageSimple { get; set; }
+
     /// <summary>Place de la fenêtre à la dernière fermeture ; nulle, elle s'ouvre au milieu de l'écran.</summary>
     public PlaceFenetre? Fenetre { get; set; }
 
@@ -137,6 +140,11 @@ public sealed class Preferences
 
     /// <summary>« Céder ce PC » : les étapes que l'utilisateur dit faites.</summary>
     public List<string> CessionFaite { get; set; } = [];
+
+    /// <summary>Ce qui s'est passé, d'après l'utilisateur, sur la page « Une arnaque ? » ; et les gestes qu'il y a cochés.</summary>
+    public Hygie.Coeur.Securite.CasArnaque ArnaqueCas { get; set; }
+
+    public List<string> ArnaqueFaite { get; set; } = [];
 
     /// <summary>Les sauvegardes réglées, la première d'abord.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

@@ -82,10 +82,12 @@ public sealed class EpreuveDisqueTests : IDisposable
     public void Le_disque_de_ce_PC_se_mesure()
     {
         var windows = Volumes.Lister().First(l => l.Racine.Equals(Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase));
+        string[] Dossiers() => Directory.GetDirectories(Path.GetTempPath(), "Hygie-essai-*");
+        var avant = Dossiers();
         var d = EpreuveDisque.Mesurer(windows, null, CancellationToken.None);
         Assert.InRange(d.Ecriture, 1e6, 1e11);
         Assert.InRange(d.Lecture, 1e6, 1e11);
-        Assert.Empty(Directory.GetDirectories(Path.GetTempPath(), "Hygie-essai-*"));
+        Assert.Empty(Dossiers().Except(avant));
     }
 
     [Fact]

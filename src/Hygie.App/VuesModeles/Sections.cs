@@ -105,15 +105,69 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     /// <summary>Les mêmes pages, réunies par thème.</summary>
     public System.Windows.Data.ListCollectionView Menu { get; }
 
+    // --- Affichage simple ---
+
+    private bool _estSimple, _chezSoi;
+
+    /// <summary>Quatre gros boutons à la place du menu.</summary>
+    public bool EstSimple { get => _estSimple; private set => Changer(ref _estSimple, value); }
+
+    /// <summary>En affichage simple, une page est ouverte : il faut de quoi en revenir.</summary>
+    public bool PeutRevenir => _estSimple && !_chezSoi;
+
+    public SimpleVM Simple { get; }
+
+    /// <summary>Ce que montre la fenêtre : les gros boutons, ou la page ouverte.</summary>
+    public object ContenuCourant => _chezSoi ? Simple : _sectionCourante;
+
+    public ICommand RevenirCommande { get; }
+
+    /// <param name="simple">Appliqué tout de suite, et retenu.</param>
+    public void ChoisirSimple(bool simple)
+    {
+        if (!Demonstration.Active)
+            Preferences.Modifier(p => p.AffichageSimple = simple);
+        Simplifier(simple);
+    }
+
+    internal void Simplifier(bool simple)
+    {
+        EstSimple = simple;
+        Simple.Vider();
+        if (simple)
+            Rentrer();
+        else
+            ChezSoi(false);
+    }
+
+    /// <summary>Passe par l'Accueil, caché derrière les gros boutons : c'est lui qui relit ce que la page quittée a pu changer.</summary>
+    private void Rentrer()
+    {
+        Sections[0].Onglet = 0;
+        SectionCourante = Sections[0];
+        ChezSoi(true);
+    }
+
+    private void ChezSoi(bool chezSoi)
+    {
+        _chezSoi = chezSoi;
+        Signaler(nameof(ContenuCourant));
+        Signaler(nameof(PeutRevenir));
+    }
+
     public Section SectionCourante
     {
         get => _sectionCourante;
         set
         {
+            // Choisir une page, même celle d'avant, quitte les gros boutons.
+            if (value is not null && _chezSoi)
+                ChezSoi(false);
             // Une liste qui se reconstruit peut annoncer « rien » : la page en cours reste.
             if (value is null || !Changer(ref _sectionCourante, value))
                 return;
             Entrer();
+            Signaler(nameof(ContenuCourant));
         }
     }
 
@@ -205,7 +259,12 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     /// <summary>Revient à la page d'avant, comme dans un navigateur.</summary>
     public void Reculer()
     {
-        if (_visitees.Count == 0)
+        if (PeutRevenir)
+        {
+            Rentrer();
+            return;
+        }
+        if (_visitees.Count == 0 || _chezSoi)
             return;
         var (page, onglet) = _visitees[^1];
         _visitees.RemoveAt(_visitees.Count - 1);
@@ -294,6 +353,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         // Icons, présente sur Windows 11.
         var accueil = new AccueilVM();
         var suggestions = new SuggestionsVM();
+        var depannage = new DepannageVM();
         var nettoyage = new NettoyageVM();
         var programmes = new ProgrammesVM();
         var supervision = new SupervisionVM();
@@ -303,11 +363,12 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Sections =
         [
             new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
-            new DepannageVM(),
+            new PageReunie(depannage.Titre, depannage.Icone, new Volet("Un problème", depannage, 0, "panne dépannage"), new Volet("Une arnaque", new ArnaqueVM(), 0, "piraté escroquerie virus faux technicien avoir hameçonnage"),
+                new Volet("Essayer le matériel", new ExamenVM(), 0, "occasion acheter pixels clavier haut-parleurs"), new Volet("Demander de l'aide", new AideVM(), 0, "forum dépanneur résumé")) { Entete = depannage.Titre },
             Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM())),
             new EspaceVM { Groupe = "Ménage" },
             Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), DeSoi(programmes, "Avant / après"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
-                DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), DeSoi(programmes, "Clic droit")),
+                DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), new Volet("Notifications", programmes, programmes.Onglets.ToList().IndexOf("Notifications"), "sites alertes navigateur fausses pub autoriser"), DeSoi(programmes, "Clic droit")),
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
             Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "Mois"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
@@ -332,6 +393,9 @@ public sealed class FenetrePrincipaleVM : ObservableObject
                     Entrer();
             };
         accueil.SuggestionsComptees += n => suggestions.Compte = n == 0 ? "" : $"{n}";
+        Simple = new(this, accueil);
+        RevenirCommande = new Commande(Rentrer);
+        (_estSimple, _chezSoi) = Preferences.Lire().AffichageSimple ? (true, true) : (false, false);
         _sectionCourante.Activer();
         Ronde.Change += CompterEvenements;
         Ronde.Vus += CompterEvenements;

@@ -1,0 +1,22 @@
+<Window x:Class="Hygie.App.FenetreClavier"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Hygie.App"
+        Title="{app:T 'Essai du clavier et de la souris'}" Width="1120" Height="560" MinWidth="700" MinHeight="420" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Background="{DynamicResource Fond}">
+    <DockPanel Margin="24,20">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock Text="{app:T 'Appuie une fois sur chaque touche'}" Style="{StaticResource TitreSection}" Margin="0,0,0,4" />
+            <TextBlock x:Name="Compte" Style="{StaticResource Discret}" />
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <Button DockPanel.Dock="Right" Content="{app:T 'Terminer'}" Style="{StaticResource BoutonPrincipal}" Margin="16,0,0,0" Click="Terminer" />
+            <TextBlock Style="{StaticResource Petit}" VerticalAlignment="Center"
+                       Text="{app:T 'Une touche restée grise n\'a rien envoyé : appuie encore, sur ses bords aussi. Un portable n\'a ni pavé numérique ni toutes ces touches, et la touche Fn ne se voit pas. Sans souris, garde Échap enfoncée pour sortir.'}" />
+        </DockPanel>
+        <WrapPanel x:Name="Souris" DockPanel.Dock="Bottom" Margin="0,14,0,0" />
+        <Viewbox Stretch="Uniform" MaxHeight="420" VerticalAlignment="Top">
+            <Canvas x:Name="Clavier" />
+        </Viewbox>
+    </DockPanel>
+</Window>

@@ -2,7 +2,7 @@
 
 Il faut Pillow, Microsoft Edge, et un dossier de captures, produit après « dotnet build -c Release » par :
     $env:HYGIE_DONNEES = "$env:TEMP\\hygie-page"
-    src\\Hygie.App\\bin\\Release\\net10.0-windows10.0.19041.0\\Hygie.exe --captures captures --demo --sombre --attente 5
+    src\\Hygie.App\\bin\\Release\\net10.0-windows10.0.19041.0\\Hygie.exe --captures captures --demo --simple --sombre --attente 5
 Puis : python outils/page/dessiner.py captures
 Pour la page en anglais, des captures faites avec « --langue en », puis : python outils/page/dessiner.py captures-en --anglais
 """
@@ -34,7 +34,7 @@ GUIDE = {
     "securite": "Sécurité", "reconnaitre": "Sécurité 5", "supervision": "Supervision", "semaine": "Supervision 2", "mois": "Supervision 3",
     "connexion": "Supervision 5", "internet": "Supervision 6", "veilleurs": "Supervision 7", "sauvegarde": "Sauvegarde", "pc-neuf": "Sauvegarde 7",
     "famille": "Sauvegarde 8", "telephone": "Sauvegarde 5", "cle-du-disque": "Sauvegarde 6", "vie-privee": "Vie privée", "ceder": "Vie privée 5",
-    "historique": "Historique 2", "depannage": "Ça ne marche pas", "disques": "Optimisation 7",
+    "historique": "Historique 2", "depannage": "Ça ne marche pas", "arnaque": "Ça ne marche pas 2", "materiel": "Ça ne marche pas 3", "simple": "Affichage simple 2", "disques": "Optimisation 7",
 }
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
@@ -96,7 +96,7 @@ def tour(captures):
 
 
 def vues(captures):
-    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 8", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 4", "vue-lenteur", 0.98), ("Sauvegarde 8", "vue-famille", 0.8), ("Ça ne marche pas", "vue-depannage", 0.72)):
+    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 8", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 4", "vue-lenteur", 0.98), ("Sauvegarde 8", "vue-famille", 0.8), ("Ça ne marche pas", "vue-depannage", 0.72), ("Ça ne marche pas 2", "vue-arnaque", 0.96)):
         arrondi(sans_menu(capture(captures, nom), bas)).save(IMAGES / f"{fichier}.webp", quality=90, method=6)
 
 
@@ -111,8 +111,7 @@ if __name__ == "__main__":
         raise SystemExit(__doc__)
     dossier = pathlib.Path(dossiers[0])
     IMAGES.mkdir(exist_ok=True)
-    if not ANGLAIS:
-        guide(dossier)
+    guide(dossier)
     banniere(dossier)
     tour(dossier)
     vues(dossier)

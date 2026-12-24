@@ -11,6 +11,10 @@
 
             <DataTemplate DataType="{x:Type vm:PageReunie}"><vues:PageReunieVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DepannageVM}"><vues:DepannageVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ArnaqueVM}"><vues:ArnaqueVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ExamenVM}"><vues:ExamenVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AideVM}"><vues:AideVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SimpleVM}"><vues:SimpleVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:CessionVM}"><vues:CessionVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:QuiRegardeVM}"><vues:QuiRegardeVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:NettoyageVM}"><vues:NettoyageVue /></DataTemplate>
