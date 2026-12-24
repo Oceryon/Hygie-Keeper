@@ -193,6 +193,28 @@ try {
     }
     finally { Remove-Item -LiteralPath $perdu -ErrorAction SilentlyContinue }
 
+    # --- Depuis quand ? : la recherche lit les journaux de Windows et finit par une phrase ---
+    $f = Start-Page 'Depuis quand ?' 90
+    $reponse = '(changements? dans les quatre jours|rien noté de changé)'
+    Write-Verdict 'Depuis quand ? : rien n''est lu avant le clic' (-not (@(Get-Textes $f) -match $reponse))
+    # « Chercher » est aussi le bouton du fichier perdu : seul celui de l'onglet ouvert est à l'écran.
+    Invoke-Bouton (Find-Element $f 'Chercher')
+    Write-Verdict 'Depuis quand ? : la recherche aboutit' (Wait-Condition { [bool](@(Get-Textes $f) -match $reponse) } 60)
+    Stop-Essai
+
+    # --- Appareils : ouvrir la page n'interroge pas le réseau, et n'écrit aucun carnet ---
+    $f = Start-Page 'Appareils' 60
+    $null = Find-Element $f 'Regarder qui est là'
+    Start-Sleep 3
+    Write-Verdict 'Appareils : rien ne part sans un clic' (-not (@(Get-Textes $f) -match 'sur ton réseau en ce moment') -and -not (Test-Path (Join-Path $donnees 'appareils.json')))
+    Stop-Essai
+
+    # --- Sans rien jeter : rien n'est pesé avant le clic ---
+    $f = Start-Page 'Espace disque' 60
+    Select-Onglet 'Sans rien jeter'
+    Write-Verdict 'Sans rien jeter : prête, et rien de pesé' ((Find-Element $f 'Peser les logiciels installés').Current.IsEnabled -and -not (@(Get-Textes $f) -match 'de plus de 500 Mo'))
+    Stop-Essai
+
     # --- Papiers : la fiche s'ouvre et s'annule ; l'enregistrer écrirait dans les vrais Documents ---
     $f = Start-Page 'Sauvegarde' 90
     Select-Onglet 'Papiers'

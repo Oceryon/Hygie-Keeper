@@ -203,7 +203,7 @@ public static partial class FichierPerdu
 
     // --- Sur le PC, ailleurs ---
 
-    private static IReadOnlyList<string> DossiersPersonnels() => new[]
+    public static IReadOnlyList<string> DossiersPersonnels() => new[]
     {
         Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic, Environment.SpecialFolder.MyVideos,
     }.Select(Environment.GetFolderPath).Append(Examen.DossierTelechargements()).Where(d => Path.IsPathFullyQualified(d) && Directory.Exists(d)).ToList() is var tous
@@ -214,7 +214,7 @@ public static partial class FichierPerdu
         .Select(f => new Piste(LieuPerdu.SurLePc, f.Name, f.FullName, f.FullName, f.LastWriteTime, f.Length));
 
     /// <summary>Les données des logiciels et leurs dossiers de travail : personne n'y range un document.</summary>
-    private static bool Ecarte(DirectoryInfo d) => d.Name is "AppData" or "node_modules" || d.Name.StartsWith('.') || (d.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0;
+    internal static bool Ecarte(DirectoryInfo d) => d.Name is "AppData" or "node_modules" || d.Name.StartsWith('.') || (d.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0;
 
     internal static IEnumerable<Piste> Temporaires(IEnumerable<(string Dossier, int Profondeur)> dossiers, string cherche, CancellationToken jeton) => dossiers.Where(d => Directory.Exists(d.Dossier))
         .SelectMany(d => ExplorateurFichiers.Fichiers(new DirectoryInfo(d.Dossier), "*", recursif: true, jeton, s => Path.GetRelativePath(d.Dossier, s.FullName).Count(c => c == '\\') >= d.Profondeur))

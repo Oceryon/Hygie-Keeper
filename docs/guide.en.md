@@ -50,6 +50,14 @@ No sound, a microphone nobody hears, a black camera, no Internet, Bluetooth, the
 
 At the bottom, "What Hygie can't see": the mute button of the headset, the camera cover, a cable that only charges. When Windows has nothing unusual, that is often where it is.
 
+#### Since when?
+
+![What changed before the sound stopped working](images/en/depuis-quand.png)
+
+"It worked yesterday." Say when the trouble started and what is wrong: Hygie shows what changed in the four days before, from Windows' own records, whether Hygie was running or not. Drivers, updates, programs installed or removed, services, and what Hygie did itself. What relates to the trouble comes first, with a way to try without it.
+
+Two close dates prove nothing. Undo a single thing, see whether it helps, then move on to the next. Some programs only record the day they were installed, not the time.
+
 #### A lost file
 
 ![One file searched for everywhere at once](images/en/fichier-perdu.png)
@@ -57,6 +65,16 @@ At the bottom, "What Hygie can't see": the mute button of the headset, the camer
 Deleted, moved, or never saved: type a word of its name. Hygie searches your folders, the Recycle Bin, your backups, Windows File History and what Word, Excel or your text editor keep on their side, all at once; as administrator, also the earlier versions of the disk that Windows takes from time to time. With nothing typed, it shows what was recently thrown away or set aside.
 
 "Give back" copies the file to its place, or next to it if another one is there. "Elsewhere…" chooses a folder. The copy that was found stays where it is. For a file that lived in OneDrive, also look in its online recycle bin: it keeps for thirty days what was deleted from another device.
+
+#### Damaged files
+
+![Files that will no longer open](images/en/fichiers-abimes.png)
+
+A power cut, an interrupted copy, a tired disk: a photo can get damaged with nothing to tell you, then replace the good one in your backup. "Check my folders" reads your photos, videos and documents and shows those that are empty, cut short or altered. "Check a folder…" does the same for an external disk.
+
+"Give back the good copy" appears if your backup, plugged in, holds a healthy version: it is placed next to the other one. Open it before discarding anything.
+
+Hygie checks the structure of the files, not what they show: a subtle flaw can escape it. A password-protected file does not count as damaged. If many become unrecognizable at once, the page says so separately, because software that holds files to ransom leaves that trace.
 
 #### A scam
 
@@ -122,6 +140,14 @@ Choose a drive or a folder, then "Analyze". Nine tabs:
 
 "Tidy up" deletes nothing. The preview shows each file and its destination before moving it; folders, shortcuts and what Hygie does not recognize stay in place, as does what has just arrived, according to the age you choose. Programs are unchecked to begin with: a shortcut that leads to one of them would no longer find it. "Undo the tidying" puts each file back where it was, except those you have moved in the meantime.
 
+#### Without deleting
+
+![Compressing a game, setting a folder aside](images/en/sans-rien-jeter.png)
+
+**Compress a game or a program.** Windows can pack its files more tightly; they stay in place and open as before. "Weigh the installed programs" first estimates what each would give back, from a few pieces: a game already compressed in its own way gains almost nothing. An update rewrites the files uncompressed; just do it again. For a recent game that loads its data straight from the SSD (DirectStorage), better do without. "Put back as before" undoes everything. Programs in Program Files require administrator rights.
+
+**Set a big folder aside.** Hygie copies it to another disk, reads every file back and compares it, then offers to send the original to the Recycle Bin; the space is freed when you empty it. "Bring back" copies it to its place. Only one copy is then left, on that disk: this is not a backup. And if it was in your backup, it will disappear from there after the delay you set; Hygie reminds you first.
+
 What does not fit in the Recycle Bin is not sent there: Windows would erase it for good.
 
 ### Programs
@@ -153,6 +179,8 @@ The **Right-click** tab shows what programs add to the right-click menu of File 
 #### Startup
 
 Unchecking disables without deleting, like Task Manager; checking again is enough to go back. For a service, "Manual" is the safe setting: it starts when a program needs it. As administrator, the tab also gives the length of the last startup and the programs that Windows noted as slow.
+
+"The latest startups" says whether the PC starts more slowly than before, and since which day. Hygie compares several startups on each side: a single slow one, after an update, does not count. "What changed that day" opens "Since when?" at that date.
 
 "Leftovers from uninstalled programs" shows the services, drivers and tasks that Windows keeps although their program is gone. "Delete" first takes a copy, kept in the backups folder: a double-click on the .reg file puts a service back at the next restart, and Task Scheduler imports the .xml file.
 
@@ -267,6 +295,14 @@ The Connection tab goes back further than Hygie: Windows keeps more than a year 
 - **Starlink dish**: the share of the sky seen as blocked, the latency and the losses, when Hygie knows it.
 
 No "accelerator": the settings for TCP, Nagle or "reserved bandwidth" gain nothing on a current connection.
+
+#### Devices
+
+![Devices at home](images/en/appareils.png)
+
+Who is connected to your network, by cable or Wi-Fi. "See who is there" calls each address on the network and shows what answers; a device that is off or asleep does not appear. The name shown comes from your router, when it knows it. Give each one your own: next time, an unknown one is marked "New".
+
+Recent phones change their address on purpose from one network to another, and sometimes on the same one: one of them may therefore come back as new. If a device belongs to no one, change the Wi-Fi password on your router's page. Do this only at home; on a work PC, Hygie refuses.
 
 ### Backup
 
@@ -389,6 +425,8 @@ Theme, language (French, English or Spanish), display size, simple display, icon
 **Hygie is in French, or the other way round?** It takes the language of Windows: French, otherwise English. Settings, Application tab, "Language" picks one. A few texts stay in French either way: the logs, and what Windows itself writes in French.
 
 **Virus alerts pop up at the bottom of the screen.** If they bear the name of a site, they come from it, not from your antivirus. Programs, Notifications tab: take that right away from it.
+
+**A program worked yesterday, and not today.** "Something isn't working", "Since when?" tab: what changed in between is there, with a way to try without it.
 
 **A file has disappeared.** "Something isn't working", "A lost file" tab, looks for it everywhere. Is it Hygie? History, Runs tab: look for a piece of its name. If it is not there, Hygie neither deleted it while cleaning nor sent it to the Recycle Bin. The Shredder, on the other hand, leaves no trace on purpose.
 

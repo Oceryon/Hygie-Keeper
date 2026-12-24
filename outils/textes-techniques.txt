@@ -23,6 +23,7 @@ $env:PSModulePath = $PSHOME + '\Modules'; $dernier = { (Get-ComputerRestorePoint
 *[System[({0}) and TimeCreated[@SystemTime > '{1}']]]
 *[System[Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1 and TimeCreated[@SystemTime>='{0}']]]
 *[System[{0} and TimeCreated[@SystemTime > '{1}'{2}]] and {3}]
+*[System[{0} and TimeCreated[@SystemTime>='{1}' and @SystemTime<='{2}']]]
 -NoProfile -Command "{0}"
 7-zip:7-zip
 AMD Chipset Software
@@ -97,6 +98,7 @@ Enabled
 English
 Environment
 Epic
+Espace disque › Sans rien jeter
 Excel
 FL Studio
 Factorio
@@ -175,6 +177,7 @@ Preferences
 Printer
 Process Name
 Programs
+Provider[@Name='MsiInstaller'] and (EventID=1033 or EventID=1034)
 Radmin
 Radmin Server
 Realtek
@@ -337,6 +340,7 @@ code {0}
 colo
 commande
 commande {0}
+compression
 compte
 comptes
 config {0} start= {1}
@@ -363,6 +367,7 @@ defender
 demand
 demarrage
 demarrage-{0}
+depuis quand
 desinstaller
 dessin de la page
 dev
@@ -407,6 +412,7 @@ fenêtre
 fermer
 fichier plein : la suite de la journée n'est pas notée
 fichiers
+fichiers abîmés
 filezilla-project:filezilla
 filezilla-project:filezilla_client
 filter
@@ -492,6 +498,7 @@ microsoft:visual_studio_${an}
 microsoft:visual_studio_code
 microsoft:windows_{0}_{1}
 miniatures
+mis de côté
 misesajour
 modified
 moi
@@ -721,6 +728,9 @@ zoom:zoom
 {0}Windows Search
 {0}\Windows Defender Exploit Guard\ASR
 {0}\Windows Defender Exploit Guard\Network Protection
+Ça ne marche pas › Depuis quand ?
+Ça ne marche pas › Fichiers abîmés
+Ça ne marche pas › Une arnaque
 échec\tcorbeille\tHRESULT 0x{0}
 étape : la réponse à un clic ou à une touche, ou Windows lui-même
 étape : {0} ({1} s)

@@ -1,0 +1,76 @@
+<UserControl x:Class="Hygie.App.Vues.SansJeterVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel DataContext="{Binding Compresser}">
+                <TextBlock Text="{app:T 'Compresser un jeu ou un logiciel'}" Style="{StaticResource TitreSection}" Margin="0,0,0,2" />
+                <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                           Text="{app:T 'Windows sait ranger les fichiers d\'un programme plus serrés, sans que rien ne change pour lui. Un jeu déjà compressé à sa façon n\'y gagne presque rien : Hygie en essaie quelques morceaux avant de te le proposer. Une mise à jour récrit les fichiers sans compression, il suffit alors de recommencer.'}" />
+                <DockPanel Margin="0,0,0,8" Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}">
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Margin="14,0,0,0" Command="{Binding RelancerCommande}" />
+                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Style="{StaticResource Petit}" Text="{app:T 'Pour les logiciels de « Program Files », Windows demande les droits d\'administrateur.'}" />
+                </DockPanel>
+                <WrapPanel>
+                    <Button Content="{app:T 'Peser les logiciels installés'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,8,8" Command="{Binding ChercherCommande}" />
+                    <Button Content="{app:T 'Choisir un dossier…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" AutomationProperties.HelpText="{app:T 'Dossier d\'un jeu ou d\'un logiciel à compresser'}" />
+                </WrapPanel>
+                <vues:TravailVue />
+                <ItemsControl ItemsSource="{Binding Programmes}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                        <Button Content="{app:T 'Rendre comme avant'}" Style="{StaticResource BoutonBase}" Command="{Binding DefaireCommande}" Visibility="{Binding ADefaire, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                        <Button Content="{app:T 'Compresser'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding CompresserCommande}" Visibility="{Binding ACompresser, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{Binding Dossier, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" />
+                                        <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <StackPanel DataContext="{Binding DeCote}" Margin="0,18,0,0">
+                <TextBlock Text="{app:T 'Mettre un gros dossier de côté'}" Style="{StaticResource TitreSection}" Margin="0,0,0,2" />
+                <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                           Text="{app:T 'Des films, des photos, un vieux projet que tu n\'ouvres plus : Hygie les copie sur un autre disque, relit chaque fichier, puis te propose de jeter l\'original. Elle se souvient d\'où ils sont et les ramène d\'un clic.'}" />
+                <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="{Binding SansDisque, Mode=OneWay, Converter={StaticResource SiVrai}}" Text="{app:T 'Aucun autre disque sur ce PC. Branche un disque externe ou une clé, puis actualise.'}" />
+                <WrapPanel>
+                    <ComboBox ItemsSource="{Binding Disques}" SelectedItem="{Binding Disque}" app:Choix.Par="Texte" MinWidth="320" Margin="0,0,8,8" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Disque où mettre de côté'}" Visibility="{Binding SansDisque, Mode=OneWay, Converter={StaticResource SiFaux}}" />
+                    <Button Content="{app:T 'Choisir le dossier…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8DE;" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" AutomationProperties.HelpText="{app:T 'Dossier à mettre de côté sur l\'autre disque'}" />
+                    <Button Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,8" Command="{Binding ActualiserCommande}" AutomationProperties.Name="{app:T 'Actualiser les disques'}" />
+                </WrapPanel>
+                <vues:TravailVue />
+                <ItemsControl ItemsSource="{Binding Mis}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                        <Button Content="{app:T 'Montrer'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding MontrerCommande}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                        <Button Content="{app:T 'Oublier'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding OublierCommande}" ToolTip="{app:T 'Le retirer de cette liste, sans toucher au dossier'}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                        <Button Content="{app:T 'Ramener'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7A7;" Command="{Binding RamenerCommande}" ToolTip="{app:T 'Le recopier à sa place sur le PC ; si elle est prise, à côté'}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{Binding Origine, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" />
+                                        <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

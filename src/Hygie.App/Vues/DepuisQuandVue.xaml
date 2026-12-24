@@ -1,0 +1,50 @@
+<UserControl x:Class="Hygie.App.Vues.DepuisQuandVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Changement">
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{app:Lu Bouton, Mode=OneWay}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding OuvrirCommande, Mode=OneWay}" AutomationProperties.HelpText="{app:Lu Nom, Mode=OneWay}" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{app:Lu Nom, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu Quand, Mode=OneWay}" Style="{StaticResource Petit}" />
+                        <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Visibility="{Binding Detail, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                        <TextBlock Text="{app:Lu Essai, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding Essai, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left" DataContext="{Binding Enquete}">
+            <TextBlock Text="{app:T 'Depuis quand ?'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="{app:T 'Ça marchait, et ça ne marche plus. Dis quand le souci a commencé : Hygie montre ce qui a changé juste avant, d\'après ce que Windows a noté, même les jours où elle ne tournait pas. Elle lit seulement.'}" />
+            <WrapPanel>
+                <TextBlock Text="{app:T 'Ça a commencé'}" VerticalAlignment="Center" Margin="2,0,10,8" Foreground="{DynamicResource Texte}" />
+                <ComboBox ItemsSource="{Binding Epoques}" SelectedItem="{Binding Epoque}" app:Choix.Par="Nom" MinWidth="180" Margin="0,0,16,8" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Ça a commencé'}" />
+                <TextBlock Text="{app:T 'Ce qui ne va pas'}" VerticalAlignment="Center" Margin="2,0,10,8" Foreground="{DynamicResource Texte}" />
+                <ComboBox ItemsSource="{Binding Soucis}" SelectedItem="{Binding Souci}" app:Choix.Par="Nom" MinWidth="220" Margin="0,0,16,8" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Ce qui ne va pas'}" />
+                <Button Content="{app:T 'Chercher'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,0,8" Command="{Binding ChercherCommande}" />
+            </WrapPanel>
+            <vues:TravailVue />
+            <TextBlock Text="{app:Lu Notes}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="{Binding Notes, Converter={StaticResource SiTexte}}" />
+            <StackPanel Visibility="{Binding APremiers, Mode=OneWay, Converter={StaticResource SiVrai}}">
+                <TextBlock Text="{app:T 'Les premières pistes'}" Style="{StaticResource TitreSection}" Margin="0,8,0,2" />
+                <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,0,0,8" Text="{app:T 'Ce qui touche à ce souci, du plus proche au plus lointain. Des dates voisines ne sont pas une preuve : défais une seule chose à la fois, et regarde si ça change.'}" />
+                <ItemsControl ItemsSource="{Binding Premiers, Mode=OneWay}" ItemTemplate="{StaticResource Changement}" Focusable="False" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding AAutres, Mode=OneWay, Converter={StaticResource SiVrai}}">
+                <TextBlock Text="{app:Lu TitreAutres, Mode=OneWay}" Style="{StaticResource TitreSection}" Margin="0,12,0,8" />
+                <ItemsControl ItemsSource="{Binding Autres, Mode=OneWay}" ItemTemplate="{StaticResource Changement}" Focusable="False" />
+            </StackPanel>
+            <DockPanel Margin="2,10,0,0">
+                <Button DockPanel.Dock="Right" Content="{app:T 'Restauration de Windows'}" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding RestaurerCommande}" />
+                <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{app:T 'Si rien n\'y fait, Windows peut revenir à un point de restauration d\'avant cette date. Tes fichiers ne bougent pas ; les logiciels et pilotes installés depuis partent.'}" />
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

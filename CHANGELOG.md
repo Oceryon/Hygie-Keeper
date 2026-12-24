@@ -1,6 +1,24 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.41 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.42 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.42.0 (24/12/2026)
+
+Hygie dit ce qui a changé juste avant qu'un souci commence, retrouve de la place sans rien jeter, repère les photos et documents qui ne s'ouvriront plus, et montre qui est branché sur le réseau de la maison.
+
+### Ajouté
+
+- « Ça ne marche pas », onglet « Depuis quand ? » : dis quand le souci a commencé et ce qu'il touche. Hygie met devant les pilotes, mises à jour et logiciels qui ont changé dans les quatre jours d'avant, même si elle ne tournait pas, avec le moyen d'essayer sans.
+- Programmes, onglet « Démarrage », en administrateur : la durée des derniers allumages, et depuis quel jour le PC s'allume moins vite. Un bouton mène à ce qui a changé ce jour-là.
+- Espace disque, onglet « Sans rien jeter », pour compresser un jeu ou un logiciel : Windows range ses fichiers plus serrés, ils s'ouvrent comme avant, et un bouton défait tout. Hygie estime le gain d'abord : certains jeux n'y gagnent presque rien.
+- Au même endroit, mettre un gros dossier de côté sur un autre disque : copié, relu et comparé fichier par fichier avant de proposer l'original à la Corbeille. Hygie se souvient d'où il vient et le ramène.
+- « Ça ne marche pas », onglet « Fichiers abîmés » : photos, vidéos et documents vides, coupés ou altérés. Si ta sauvegarde en a une version saine, un bouton la pose à côté.
+- Supervision, onglet « Appareils » : ce qui est branché sur le réseau de la maison, ce qui y est nouveau, et un nom à donner à chacun. Seulement quand tu cliques ; rien ne sort de chez toi.
+
+### Pour qui lit le code
+
+- `Compression` passe par le fournisseur de fichiers de Windows, comme `compact /exe`. Un fichier réécrit redevient ordinaire.
+- `FichiersAbimes` lit la structure des fichiers, sans les ouvrir avec un logiciel ni ajouter de bibliothèque.
 
 ## 1.41.0 (24/12/2026)
 

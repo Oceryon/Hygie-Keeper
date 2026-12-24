@@ -97,6 +97,54 @@ internal static class Demonstration
         new(Hygie.Coeur.Sauvegarde.LieuPerdu.Recuperation, "Classeur1.xlsb", @"C:\Users\moi\AppData\Local\Microsoft\Office\UnsavedFiles\Classeur1.xlsb", "", DateTime.Today.AddDays(-1).AddHours(11.7), 31 * 1024, "Office, jamais enregistré"),
     ], []);
 
+    public static IReadOnlyList<Hygie.Coeur.Depannage.Changement> Changements()
+    {
+        var hier = DateTime.Today.AddDays(-1);
+        return
+        [
+            new(hier.AddHours(18.6), Hygie.Coeur.Depannage.GenreChangement.Pilote, "Pilote du son Exemple Audio", "version 6.0.9411 remplacée par 6.0.9502", Hygie.Coeur.Depannage.Souci.Son),
+            new(hier.AddHours(9.2), Hygie.Coeur.Depannage.GenreChangement.Windows, "2026-12 Mise à jour cumulative pour Windows 11 (KB5000001)"),
+            new(hier.AddDays(-1).AddHours(20.1), Hygie.Coeur.Depannage.GenreChangement.MisAJour, "Atelier Vidéo 9.4.1", "Studio Exemple"),
+            new(hier.AddDays(-2), Hygie.Coeur.Depannage.GenreChangement.Installe, "Jeu des Îles", "Exemple SA", JourSeul: true),
+        ];
+    }
+
+    public static IReadOnlyList<DureeDemarrage> Allumages() =>
+        ((int[])[52, 49, 55, 51, 58, 50, 33, 31, 35, 30, 32, 34, 29, 31, 36, 30, 33, 31, 32, 30]).Select((s, i) => new DureeDemarrage(DateTime.Today.AddDays(-i).AddHours(8.1 + i % 3 * 0.2), TimeSpan.FromSeconds(s), TimeSpan.FromSeconds(s * 0.4))).ToList();
+
+    public static IReadOnlyList<ACompresser> Compressibles() =>
+    [
+        new("Jeu des Îles", @"C:\Program Files\Jeu des Îles", 62 * Go, 62 * Go, 18_420, 19 * Go),
+        new("Atelier Vidéo", @"C:\Program Files\Atelier Vidéo", 9 * Go, 5 * Go, 12_310, 0),
+        new("Course de nuit", @"D:\Jeux\Course de nuit", 38 * Go, 38 * Go, 940, 2 * Go),
+    ];
+
+    public static IReadOnlyList<DossierMisDeCote> DossiersMisDeCote() =>
+        [new(@"C:\Users\moi\Videos\Films de famille 2019", VolumeExterne, "le disque E: Sauvegarde", @"Hygie-Mis-de-cote\Films de famille 2019", DateTime.Today.AddDays(-12), 48 * Go, 214)];
+
+    public static (Hygie.Coeur.Sauvegarde.BilanAbimes, IReadOnlyDictionary<string, Hygie.Coeur.Sauvegarde.VersionSauvee>) Abimes()
+    {
+        Hygie.Coeur.Sauvegarde.FichierAbime Un(string relatif, int jours, long taille, Hygie.Coeur.Sauvegarde.Degat degat) => new($@"C:\Users\moi\{relatif}", taille, DateTime.Today.AddDays(-jours).AddHours(17.5), degat);
+        var abimes = new[]
+        {
+            Un(@"Documents\Lettres\assurance.docx", 46, 88 * 1024, Hygie.Coeur.Sauvegarde.Degat.Zeros), Un(@"Pictures\Été\plage au soir.jpg", 160, 5 * Mo, Hygie.Coeur.Sauvegarde.Degat.Coupe), Un(@"Videos\anniversaire.mp4", 210, 640 * Mo, Hygie.Coeur.Sauvegarde.Degat.Coupe),
+        };
+        return (new(abimes, 12_480, 31), abimes.Take(2).ToDictionary(a => a.Chemin, a => new Hygie.Coeur.Sauvegarde.VersionSauvee(@"E:\exemple", a.Date.AddDays(-1), a.Taille, DateTime.Today.AddDays(-9))));
+    }
+
+    public const string DernierAllumage = "Dernier démarrage : 52 s, dont 21 s jusqu'au bureau ; 38 s en moyenne sur 20. Aucun programme signalé comme lent par Windows.";
+
+    public static (IReadOnlyList<Hygie.Coeur.Reseau.AppareilReseau> Vus, IReadOnlyList<Hygie.Coeur.Reseau.AppareilConnu> Connus, string Nouveau) AppareilsMaison()
+    {
+        (int Fin, string Adresse, string Annonce, string Nom)[] tous =
+        [
+            (1, "00:11:22:00:00:01", "box", ""), (20, "00:11:22:00:00:14", "PC-SALON", ""), (24, "00:11:22:00:00:18", "tele-salon", "Télévision"), (31, "00:11:22:00:00:1F", "imprimante", ""),
+            (42, "A6:11:22:00:00:2A", "", "Téléphone de Claire"), (57, "00:11:22:00:00:39", "", ""),
+        ];
+        return (tous.Select(a => new Hygie.Coeur.Reseau.AppareilReseau($"192.168.1.{a.Fin}", a.Adresse, a.Annonce, a.Fin == 1, a.Fin == 20)).ToList(),
+            tous.Select(a => new Hygie.Coeur.Reseau.AppareilConnu { Adresse = a.Adresse, Nom = Langue.T(a.Nom), Premier = DateTime.Today.AddDays(a.Fin == 57 ? 0 : -64) }).ToList(), tous[^1].Adresse);
+    }
+
     public static IReadOnlyList<Hygie.Coeur.Developpement.Projet> ProjetsDeCode()
     {
         static Hygie.Coeur.Developpement.DossierRefait R(string projet, string dossier, Hygie.Coeur.Developpement.GenreRefait genre, long taille, string? donnees = null) => new($@"D:\Projets\{projet}\{dossier}", genre, taille, donnees);

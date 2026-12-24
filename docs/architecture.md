@@ -104,6 +104,15 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Sauvegarde/PapiersPc.cs` : `fiche.json` à côté des papiers, un dossier par objet. Seuls des documents y entrent, jamais ce qui s'exécute.
 - `Systeme/Entreprise.cs` : un PC géré, et les réglages qu'une stratégie tient. Toujours faux sur un PC personnel, où une stratégie vient d'un outil et peut se défaire.
 
+### Depuis quand, sans rien jeter, fichiers abîmés et appareils
+
+- `Depannage/DepuisQuand.cs` : réunit ce que Windows note déjà (Kernel-PnP, MsiInstaller, Windows Update, inscriptions des logiciels) et les journaux d'Hygie. Windows reconfigure les mêmes pilotes à chaque allumage : seul un changement de version compte.
+- `Demarrage/Allumages.cs` : des médianes, au moins quatre allumages de chaque côté et un écart net. Sinon, la page ne dit rien.
+- `Espace/Compression.cs` : WOF, fichier par fichier, par une poignée déjà ouverte. L'estimation serre deux cents morceaux avec Deflate, d'où « environ ».
+- `Espace/MisDeCote.cs` : copie sous un nom provisoire, SHA-256 des deux côtés, puis le nom définitif. L'original ne part que par la Corbeille, et seulement s'il n'a pas changé entre-temps. Un lien ou un fichier en ligne arrête tout : la copie serait incomplète.
+- `Sauvegarde/FichiersAbimes.cs` : un lecteur de structure par format. Dans le doute, le fichier est réputé sain ; un contenu connu sous une mauvaise extension aussi.
+- `Reseau/Appareils.cs` : la box se reconnaît à l'adresse de sa carte, deux maisons ayant souvent les mêmes adresses IP. Pas de base de fabricants : elle vieillirait dans le code.
+
 ### Les langues
 
 Hygie pense, garde et journalise en français, et traduit au moment d'afficher. Le code écrit une phrase française finie, `$"{Mots.Nombre(n, "fichier")} dans {dossier}"` ; `Langue.T` retrouve dans `Langues/en.json` le modèle « {0} dans {1} », et traduit ce qui remplit les trous. Aucun code n'a donc à connaître la langue, et aucune clé, aucun lien, aucun fichier n'en dépend.

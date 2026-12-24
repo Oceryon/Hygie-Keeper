@@ -270,6 +270,10 @@
             <TabItem Header="{app:T 'Ranger'}">
                 <vues:RangerVue DataContext="{Binding Ranger}" />
             </TabItem>
+
+            <TabItem Header="{app:T 'Sans rien jeter'}">
+                <vues:SansJeterVue DataContext="{Binding SansJeter}" />
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

@@ -22,7 +22,7 @@ $env:HYGIE_DONNEES = "$env:TEMP\hygie-essai"
 dotnet run --project src/Hygie.App
 ```
 
-Cinq essais touchent au vrai PC (désinstallation, tâche planifiée, chiffrement) et sont ignorés, sauf si `HYGIE_ESSAI_REEL` ou `HYGIE_ESSAI_EFS` vaut 1.
+Quelques essais touchent au vrai PC (désinstallation, tâche planifiée, chiffrement) et sont ignorés, sauf si `HYGIE_ESSAI_REEL` ou `HYGIE_ESSAI_EFS` vaut 1. `HYGIE_ESSAI_ADMIN` écrit dans Program Files et sur un second disque : GitHub le met à 1.
 
 ## Voir et cliquer sans écran
 
