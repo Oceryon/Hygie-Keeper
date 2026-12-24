@@ -96,6 +96,17 @@ Nothing goes over the Internet.
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="42%" valign="middle">
+<h3>When something isn't working</h3>
+No sound, no Internet, a silent printer: say what is wrong, Hygie names the cause and offers the fix.<br><br>
+It also copies the phone's photos, unmasks a USB stick that lies about its size, and walks you through parting with a PC.
+</td>
+<td width="58%"><img src="docs/images/en/vue-depannage.webp" alt="Something isn't working page: the sound is muted, a button turns it back on"></td>
+</tr>
+</table>
+
 ## What it refuses to do
 
 - **Empty the memory.** Windows fills it on purpose; emptying it forces everything to be read again.

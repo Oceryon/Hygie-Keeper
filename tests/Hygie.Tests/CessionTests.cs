@@ -5,6 +5,14 @@ namespace Hygie.Tests;
 
 public sealed class CessionTests
 {
+    /// <summary>Le carnet du PC ne garde aucun mot de passe : promettre les clés Wi-Fi ferait effacer un PC pour rien.</summary>
+    [Fact]
+    public void Le_carnet_ne_promet_aucun_mot_de_passe()
+    {
+        var etape = Cession.Etapes(new(DateTime.Today, true, 0, [], false, []), DateTime.Today).Single(e => e.Cle == "programmes");
+        Assert.Contains("Aucun mot de passe n'y est", etape.Detail);
+    }
+
     private static readonly DateTime Midi = new(2026, 12, 24, 12, 0, 0);
     private static readonly EtatCession Pret = new(Midi.AddHours(-2), false, 0, [], true, []);
 

@@ -9,7 +9,7 @@
                        Text="{app:T 'Certaines clés USB et cartes vendues à bas prix annoncent dix fois leur vraie taille : elles acceptent tout, puis perdent les fichiers sans un mot. Et un vieux disque peut avoir oublié ce qu\'on lui a confié. Un essai le dit.'}" />
             <DockPanel Margin="0,0,0,10" HorizontalAlignment="Left">
                 <Button DockPanel.Dock="Right" Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="8,0,0,0" Command="{Binding ActualiserCommande}" />
-                <ComboBox ItemsSource="{Binding Lecteurs}" SelectedItem="{Binding Lecteur}" MinWidth="420" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Disque à vérifier'}" />
+                <ComboBox ItemsSource="{Binding Lecteurs}" SelectedItem="{Binding Lecteur}" app:Choix.Par="Texte" MinWidth="420" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Disque à vérifier'}" />
             </DockPanel>
             <vues:TravailVue />
             <TextBox Text="{Binding Illisibles, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="220" Margin="0,0,0,10" AutomationProperties.Name="{app:T 'Fichiers qui ne se lisent plus'}" Visibility="{Binding Illisibles, Converter={StaticResource SiTexte}}" />

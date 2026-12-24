@@ -103,6 +103,17 @@ Rien ne passe par Internet.
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="42%" valign="middle">
+<h3>Quand ça ne marche pas</h3>
+Pas de son, plus d'Internet, une imprimante muette : dis ce qui ne va pas, Hygie nomme la cause et propose le geste.<br><br>
+Elle copie aussi les photos du téléphone, démasque une clé USB qui ment sur sa taille, et t'accompagne quand tu te sépares d'un PC.
+</td>
+<td width="58%"><img src="docs/images/vue-depannage.webp" alt="Page Ça ne marche pas : le son est en sourdine, un bouton le remet"></td>
+</tr>
+</table>
+
 <details>
 <summary><b>Toutes les pages</b></summary>
 <br>
@@ -110,15 +121,16 @@ Rien ne passe par Internet.
 | Page | À quoi elle sert |
 |---|---|
 | Accueil | « Tout vérifier » en un clic, sans rien modifier ; et les suggestions, ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
+| Ça ne marche pas | Son, micro, caméra, Internet, Bluetooth, imprimante, clé USB : la cause trouvée dans Windows, et le geste qui la corrige |
 | Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement ; entrées de registre qui pointent vers un programme disparu |
 | Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi ; Téléchargements et Bureau rangés par genre, avec retour en arrière |
 | Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qu'une installation a ajouté sans le dire ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, menu du clic droit |
 | Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués |
-| Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils |
+| Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils ; vitesse, vraie taille et relecture d'une clé ou d'un disque |
 | Supervision | Près de cinquante veilleurs, bilan de la semaine, rapport du mois, « Pourquoi c'est lent, là ? », coupures d'Internet et endroit de la panne, test de débit, consommation par programme, plantages |
-| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, anciennes versions, essai de restauration, reprise sur un PC neuf, état des PC de la famille |
+| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, anciennes versions, essai de restauration, fichiers restés en ligne, photos du téléphone, clé de secours du disque, reprise sur un PC neuf, état des PC de la famille |
 | Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, programmes lancés sans signature, attaques bloquées |
-| Vie privée | Qui se sert de la caméra, du micro et de ta position ; traces d'utilisation, jamais les mots de passe ; destruction de fichiers ; dossiers masqués et verrouillés |
+| Vie privée | Qui se sert de la caméra, du micro et de ta position ; traces d'utilisation, jamais les mots de passe ; destruction de fichiers ; dossiers masqués et verrouillés ; se séparer d'un PC sans rien y laisser |
 | Historique | Chaque fichier supprimé, et les sauvegardes à restaurer en un clic |
 | Réglages | Thème, langue, taille de l'affichage, nettoyage de chaque semaine, exclusions |
 

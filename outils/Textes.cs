@@ -175,6 +175,6 @@ public sealed class Textes : CSharpSyntaxWalker
         var nu = Regex.Replace(t, @"\{\d+\}", "\u0001");
         if (!Regex.IsMatch(nu, "[a-zà-ÿ]{2}|^[A-Z][a-z] [A-Z]") || Regex.IsMatch(nu, @"^(https?:|[A-Z]:\\|\\\\|HK|SOFTWARE|SYSTEM\\|root\\|ms-|--|/)|\\[A-Za-z]+\\|[<>]\w+[ />]|SELECT .* FROM|\w=\w+;|^\w+\.\w+(\.\w+)*$"))
             return false;
-        return Regex.IsMatch(nu, "[àâéèêëîïôùûçœÀÉÈÊÔÇ]") || Regex.IsMatch(nu, @"[A-Za-z]{2,}[ ,:].*[A-Za-z]{2,}") || Regex.IsMatch(nu, "^[A-Z][a-z]{2,}$") || Regex.IsMatch(nu, @"^[A-Z][a-z]+(['-][a-z]+)+$|^\d+ [a-z]{2,}|(^|\u0001)[A-Z][a-z]+ \u0001|^[A-Z][a-z]+ [A-Z]+$") || Regex.IsMatch(nu, "\u0001.*(^|[ (.])[a-z]{2,}|(^|[ (.])[a-z]{2,}.*\u0001") || Regex.IsMatch(nu, @"^[a-z]{3,}$");
+        return Regex.IsMatch(nu, "[àâéèêëîïôùûçœÀÉÈÊÔÇ]") || Regex.IsMatch(nu, @"[A-Za-z]{2,}[ ,:].*[A-Za-z]{2,}") || Regex.IsMatch(nu, "^[A-Z][a-z]{2,}$") || Regex.IsMatch(nu, @"^[A-Z][a-z]+(['-][a-z]+)+$|^\d+ [a-z]{2,}|(^|\u0001)[A-Z][a-z]+ \u0001|^[A-Z][a-z]+ [A-Z]+$") || Regex.IsMatch(nu, "\u0001.*(^|[ (.])[a-z]{2,}|(^|[ (.])[a-z]{2,}.*\u0001") || Regex.IsMatch(nu, @"^[a-z]{3,}$|^[LD]'[a-z]{3,}$|^[A-Z][a-z]{2,} : \u0001");
     }
 }

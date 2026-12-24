@@ -57,7 +57,7 @@ public static class Cession
             etapes.Add(new("ligne", "Fichiers restés en ligne", $"{Mots.Nombre(e.EnLigne, "fichier")} de tes dossiers {Mots.Accorder(e.EnLigne, "n'est", "ne sont")} que chez ton service en ligne, et la sauvegarde ne les a pas. "
                 + "Tu les retrouveras avec ton compte ; pour en avoir aussi une copie chez toi, fais-les revenir.", Niveau.Information, "Sauvegarde › En ligne", "Voir"));
         etapes.Add(new("autres", "Ce qui n'est pas dans tes dossiers", "Les sauvegardes de jeux, les bases de comptes, les courriels d'un logiciel de messagerie : ouvre une dernière fois les programmes que tu emploies, et vois où ils rangent leurs fichiers."));
-        etapes.Add(new("programmes", "Programmes, réglages et Wi-Fi", "Hygie en écrit la liste sur ton disque de sauvegarde. Le PC suivant la reprendra : programmes, clés Wi-Fi et réglages.", null, "Sauvegarde › PC neuf", "Préparer"));
+        etapes.Add(new("programmes", "Programmes et réglages", "Hygie en écrit la liste sur ton disque de sauvegarde, et le PC suivant la reprendra. Aucun mot de passe n'y est : note celui de ton Wi-Fi.", null, "Sauvegarde › PC neuf", "Préparer"));
         etapes.Add(new("mots", "Mots de passe et favoris", "Vérifie sur ton téléphone ou un autre PC que ton navigateur ou ton gestionnaire de mots de passe les a bien synchronisés."));
         etapes.Add(new("double", "Codes de connexion", "Si ce PC te sert à confirmer tes connexions (Windows Hello, clés d'accès, application de codes), ajoute un autre moyen à tes comptes avant de l'effacer. Sinon, tu pourrais rester dehors."));
         if (e.Licences.Count > 0)

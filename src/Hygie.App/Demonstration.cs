@@ -81,7 +81,7 @@ internal static class Demonstration
     /// <summary>Une panne ordinaire par problème.</summary>
     public static Hygie.Coeur.Depannage.Verdict Depannage(Hygie.Coeur.Depannage.Symptome symptome) => Hygie.Coeur.Depannage.Exemples.De(symptome);
 
-    public static (string, bool) Epreuve() => Hygie.Coeur.Entretien.EpreuveDisque.Phrase(new Hygie.Coeur.Entretien.Capacite(1863L * Go, 1863L * Go, false, new(128e6, 141e6)));
+    public static (string, bool) Epreuve() => Hygie.Coeur.Entretien.EpreuveDisque.Phrase(new Hygie.Coeur.Entretien.Capacite(1310 * Go, 1310 * Go, false, new(128e6, 141e6)));
 
     public static Hygie.Coeur.Entretien.EtatCession Cession() => new(DateTime.Today.AddDays(-3).AddHours(8.8), false, 473, ["Adobe", "Antidote"], false, ["D:"]);
 

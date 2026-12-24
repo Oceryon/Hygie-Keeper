@@ -1,6 +1,30 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.38 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.39 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.39.0 (24/12/2026)
+
+Hygie aide quand quelque chose ne marche pas, copie les photos du téléphone, éprouve une clé USB, et pense à la clé de secours du disque avant que Windows la réclame.
+
+### Ajouté
+
+- « Ça ne marche pas », juste sous l'Accueil : pas de son, micro muet, caméra noire, Internet, Bluetooth, imprimante, clé USB. Hygie regarde dans l'ordre ce qui peut l'empêcher, nomme la première cause et propose le geste. Regarder ne change rien.
+- Sauvegarde, onglet « Clé du disque » : Windows chiffre souvent le disque d'un PC récent, et peut réclamer un jour une clé de 48 chiffres. Hygie dit si la tienne est à l'abri, l'écrit sur un autre support et reconnaît une copie que tu as déjà. Elle ne l'affiche pas et ne la garde pas.
+- Sauvegarde, onglet « Téléphone » : les nouvelles photos d'un téléphone ou d'une carte, copiées et rangées par mois. Rien n'est retiré de l'appareil, et une photo jetée sur le PC ne revient pas.
+- Sauvegarde, onglet « En ligne » : les fichiers dont OneDrive et ses semblables ne laissent que le nom sur le PC, et que la sauvegarde ne peut donc pas prendre. Coche ceux qui comptent, ils reviennent.
+- Optimisation, onglet « Disques et clés » : la vitesse d'une clé ou d'un disque, sa vraie taille (certaines clés vendues à bas prix mentent), et les fichiers qui ne se lisent plus.
+- Vie privée, onglet « Céder ce PC » : quoi mettre à l'abri, quelles licences libérer, puis comment effacer pour de bon, dans l'ordre. Hygie n'efface rien elle-même.
+- « Tout vérifier » signale un disque chiffré dont rien ne dit que la clé est à l'abri.
+
+### Corrigé
+
+- En anglais, une cinquantaine de confirmations (supprimer, désinstaller, réparer…) s'affichaient encore en français. Le contrôle des traductions ne les voyait pas ; il les voit.
+- Ouvrir un site ou un dossier depuis Hygie pouvait figer la fenêtre deux secondes.
+
+### Pour qui lit le code
+
+- `Depannage/` sépare ce que Windows dit (`Constats`), ce qu'Hygie en conclut (`Jugement`, une fonction pure, essayée sans panne) et le geste.
+- `Hygie.exe --captures` compte une page et cinq onglets de plus ; `outils/page/dessiner.py` suit leurs nouveaux numéros.
 
 ## 1.38.0 (24/12/2026)
 
