@@ -137,6 +137,9 @@ public sealed class BilansTests : IDisposable
         var fin = releves[^1].Date;
         Assert.InRange(releves.Count(r => fin - r.Date <= RelevesEspace.EnDetail), 13, 15);
         Assert.InRange(releves.Count(r => fin - r.Date > RelevesEspace.EnDetail), 6, 8);
+        // Celui d'il y a une heure suffit ; celui d'hier, ou pris avec d'autres droits, non.
+        Assert.True(RelevesEspace.DejaPris([new(fin.AddHours(-1), [], true)], fin, true));
+        Assert.False(RelevesEspace.DejaPris([new(fin.AddHours(-21), [], true), new(fin.AddHours(-1), [], false)], fin, true));
         Assert.True(fin - releves[0].Date <= RelevesEspace.Conservation && fin - releves[0].Date > TimeSpan.FromDays(50));
     }
 

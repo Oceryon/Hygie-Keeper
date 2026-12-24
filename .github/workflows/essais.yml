@@ -48,4 +48,5 @@ jobs:
         run: outils/construire.ps1
       - name: S'en servir pour de vrai
         shell: pwsh
-        run: outils/essai-jetable.ps1 -Installateur (Get-Item publication/Installer-Hygie-Keeper-*.exe).FullName
+        # L'essai entier, pesée du disque comprise, ne tourne que sur main : il prend dix minutes de plus.
+        run: outils/essai-jetable.ps1 -Installateur (Get-Item publication/Installer-Hygie-Keeper-*.exe).FullName -Rapide:($env:GITHUB_EVENT_NAME -eq 'pull_request')

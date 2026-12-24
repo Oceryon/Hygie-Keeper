@@ -372,6 +372,8 @@ public partial class App : Application
                 $"{FormatTaille.Texte(bilan.Octets)} libérés, {Mots.Nombre(bilan.Elements, "élément supprimé")}{laisses}.");
             // Un relevé par semaine, pour que la page Suggestions sache ce qui a grossi même si on l'ouvre rarement. Après
             // l'annonce, et borné : sur un disque lent plein de petits fichiers, peser les dossiers prend des minutes.
+            if (Hygie.Coeur.Suggestions.RelevesEspace.DejaPris(DateTime.Now))
+                return 0;
             long depart = System.Diagnostics.Stopwatch.GetTimestamp();
             using (var limite = new CancellationTokenSource(TimeSpan.FromMinutes(10)))
                 try { Hygie.Coeur.Suggestions.RelevesEspace.Relever(DateTime.Now, limite.Token); }

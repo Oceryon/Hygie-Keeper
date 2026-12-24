@@ -20,6 +20,10 @@ Tout le code relu avec l'œil d'un programme malveillant sans droits, qui voudra
 - Un carnet du PC ou des réglages auxquels il manque un morceau se lisent quand même.
 - Les fichiers publiés ne contiennent plus le chemin du PC qui les a compilés.
 
+### Changé
+
+- Le nettoyage planifié ne pèse plus les dossiers du disque quand un relevé du jour existe déjà : jusqu'à dix minutes de travail en moins.
+
 ### Pour qui lit le code
 
 - Actions de GitHub figées par leur empreinte, paquets par `packages.lock.json`, CodeQL et Dependabot : voir « Fabrication » dans SECURITY.md.
