@@ -51,7 +51,7 @@
                 <DataGridTextColumn Header="{app:T 'Durée'}" Binding="{app:Lu Duree}" SortMemberPath="Ticks" Width="90" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                 <DataGridTextColumn Header="{app:T 'Connexion'}" Binding="{app:Lu Nom, Propre=True}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
                 <DataGridTextColumn Header="{app:T 'Relais'}" Binding="{app:Lu Relais}" Width="*" MinWidth="80" ElementStyle="{StaticResource CelluleTexte}" />
-                <DataGridTextColumn Header="{app:T 'Où'}" Binding="{app:Lu Lieu}" Width="*" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Où'}" Binding="{app:Lu Lieu}" Width="*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" />
                 <DataGridTextColumn Header="{app:T 'Cause'}" Binding="{app:Lu Cause}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
             </DataGrid.Columns>
         </DataGrid>

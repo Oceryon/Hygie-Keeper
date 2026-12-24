@@ -1,6 +1,34 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.37 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.38 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.38.0 (24/12/2026)
+
+Hygie parle anglais, raconte le mois du PC, montre ce qu'une installation a ajouté, range Téléchargements et garde un œil sur les PC de la famille.
+
+### Ajouté
+
+- L'interface en anglais, installateur compris. Hygie prend la langue de Windows ; Réglages, « Langue » en choisit une. Les journaux et ce que Windows écrit lui-même restent en français.
+- Supervision, onglet « Mois » : la place, les logiciels, les pannes et les sauvegardes du mois sur une page, avec la seule chose à faire s'il y en a une.
+- Programmes, onglet « Avant / après » : note l'état du PC, installe, puis compare. Ce qui se lance maintenant tout seul passe en tête, et se coupe d'un clic. Avant une mise à jour de logiciels, Hygie note l'état toute seule.
+- Sauvegarde, onglet « Famille » : chaque PC de la maison dépose un résumé dans un dossier partagé. On y voit lequel n'est plus sauvegardé ou manque de place. Rien ne passe par Internet.
+- Espace disque, onglet « Ranger » : Téléchargements et le Bureau triés par genre dans un seul dossier, avec aperçu. Rien n'est supprimé, et le dernier rangement se défait.
+- Supervision, onglet « Connexion » : où a eu lieu chaque coupure, la box, le Wi-Fi, le câble ou la ligne. Un filtre ne garde que celles à montrer à ton opérateur.
+
+### Changé
+
+- La carte du disque et les courbes suivent la langue ; les colonnes de dates sont un peu plus larges.
+- L'export de la liste des programmes a ses titres dans la langue d'Hygie.
+
+### Sécurité
+
+- Ce qui se lit dans le dossier partagé de la famille, ou dans le carnet du rangement, a pu être écrit par n'importe quel programme : Hygie n'en suit aucune consigne, et ne déplace rien hors des dossiers qu'elle range. Voir SECURITY.md.
+
+### Pour qui lit le code
+
+- Hygie écrit toujours en français et traduit au moment d'afficher : `Langue`, `Traducteur`, `Langues/en.json`, `{app:Lu …}`, `app:Choix.Par`. L'explication est dans docs/architecture.md.
+- `outils/textes.ps1` lit le code avec le compilateur C# et dit chaque phrase que l'anglais ne connaît pas.
+- `outils/page/dessiner.py` refait toutes les images de la documentation, dans les deux langues.
 
 ## 1.37.0 (24/12/2026)
 

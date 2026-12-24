@@ -256,8 +256,8 @@ public sealed class ProgrammesVM : Section
         var lignes = VueProgrammes.Cast<ProgrammeVM>().ToList();
         try
         {
-            ExportCsv.Ecrire(dialogue.FileName, ["Nom", "Éditeur", "Version", "Installé le", "Taille", "Ouvert le", "Suggestion"],
-                lignes.Select(p => (IReadOnlyList<string>)[p.Nom, p.Editeur, p.Version, $"{p.Date:dd/MM/yyyy}", p.Taille, $"{p.Ouverture:dd/MM/yyyy}", p.Avis.Titre]));
+            ExportCsv.Ecrire(dialogue.FileName, [.. new[] { "Nom", "Éditeur", "Version", "Installé le", "Taille", "Ouvert le", "Suggestion" }.Select(Langue.T)],
+                lignes.Select(p => (IReadOnlyList<string>)[p.Nom, p.Editeur, p.Version, $"{p.Date:dd/MM/yyyy}", p.Taille, $"{p.Ouverture:dd/MM/yyyy}", Langue.T(p.Avis.Titre)]));
             Resume = $"{Mots.Nombre(lignes.Count, "ligne enregistrée")} dans {dialogue.FileName}.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

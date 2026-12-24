@@ -24,7 +24,7 @@ Un dossier par sujet : `Nettoyage`, `Registre`, `Espace`, `Demarrage`, `Programm
 - `CheminReel` et `DossierDonnees` : où mène vraiment un fichier ouvert, et l'écriture dans les dossiers d'Hygie. Tout ce qui écrit ou supprime passe par là.
 - `Suivi` : journal détaillé, sans nom de fichier pour le Broyeur et les Dossiers protégés.
 - `Mots` et `FormatTaille` : nombres accordés et tailles lisibles.
-- `Langue` : les textes dans une autre langue. Le français sert de clé ; ce qui n'est pas traduit s'affiche en français.
+- `Langue` et `Traducteur` : l'anglais, voir plus bas.
 
 ### Catégorie de nettoyage
 
@@ -69,6 +69,24 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Optimisation/Reglages.cs` : un `Reglage` liste ses valeurs de registre ; l'état d'avant est écrit avant toute modification.
 - `Systeme/VerificationGenerale.cs` : les points de « Tout vérifier ». L'échec de l'un n'arrête pas les autres.
 
+### Rapport, avant / après, famille, rangement
+
+- `Supervision/RapportMois.cs` : une fonction pure, des relevés du mois vers une page. Une seule chose à faire, jamais une liste.
+- `Supervision/AvantApres.cs` : neuf lecteurs, chacun une clé et une valeur par chose. Un lecteur que Windows refuse ne se compare pas, au lieu de faire croire que tout a disparu.
+- `Sauvegarde/PcDeLaFamille.cs` : le résumé d'un PC dans un dossier partagé. Ce qui s'y lit a pu être écrit par n'importe qui : sujets connus seulement, tailles bornées, et c'est ce PC-ci qui juge.
+- `Espace/Rangement.cs` : le carnet du dernier rangement est écrit avant le premier déplacement. En défaisant, il n'est pas cru : rien ne sort des dossiers qu'Hygie range.
+- `Surveillance/LieuPanne.cs` : la box n'est mise en cause que si elle a déjà répondu un jour où tout allait bien.
+
+### Français et anglais
+
+Hygie pense, garde et journalise en français, et traduit au moment d'afficher. Le code écrit une phrase française finie, `$"{Mots.Nombre(n, "fichier")} dans {dossier}"` ; `Langue.T` retrouve dans `Langues/en.json` le modèle « {0} dans {1} », et traduit ce qui remplit les trous. Aucun code n'a donc à connaître la langue, et aucune clé, aucun lien, aucun fichier n'en dépend.
+
+- `Traducteur` cherche dans l'ordre : la phrase exacte, une valeur (date, taille, nombre), un modèle à trous, plusieurs phrases à la suite, une énumération. Plusieurs lectures sont souvent possibles ; il garde celle qui laisse le moins de français. Une phrase dont il ne connaît que deux mots reste entière en français.
+- `{app:T '…'}` pour un texte de page, `{app:Lu Propriete}` pour une valeur affichée ; avec `Propre=True`, le nom d'un dossier ou d'un programme garde sa langue. `app:Choix.Par` fait de même pour une liste déroulante.
+- `Langue.T` ne s'appelle qu'aux portes de l'affichage : dialogue, notification, presse-papiers, dessin.
+- `outils/textes.ps1` relève tout ce que le code peut écrire et dit ce que l'anglais ne connaît pas. `Hygie.exe --captures … --langue en` écrit `manquants.txt`, ce qui est apparu à l'écran sans être traduit, en tout ou en partie.
+- L'installateur a ses propres phrases, les deux langues côte à côte (`Dit.cs`).
+
 ## L'application
 
 `FenetrePrincipaleVM` liste les pages ; chacune dérive de `Section`, qui porte titre, icône, onglets, commande de relecture et ce que la recherche peut y trouver. `App.xaml` associe chaque modèle à sa vue par un `DataTemplate`. `Sections.cs` dresse la liste du menu.
@@ -79,6 +97,7 @@ Une `PageReunie` rassemble plusieurs sections sous une rangée d'onglets : « Vi
 - `Theme.cs` : toutes les couleurs, en clair et en sombre. Une vue n'écrit jamais une couleur : un essai le vérifie.
 - `Styles.xaml` : boutons, cartes, onglets, tableaux. Une vue emploie ces styles au lieu de régler ses propres marges.
 - `TailleTexte.cs` : l'affichage agrandi, dans la limite de ce qui tient dans la fenêtre.
+- `Choix.cs`, `LuExtension.cs`, `TExtension.cs` : ce qui s'affiche, dans la langue choisie.
 - `ControleAcces.cs` : ce qu'un lecteur d'écran et la touche Tab trouvent sur chaque page.
 - `Dessins/` : carte du disque et courbes.
 - `Ronde.cs` : le superviseur vivant, les notifications et le nombre d'événements à voir.

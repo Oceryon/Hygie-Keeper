@@ -61,6 +61,10 @@ Le carnet du PC reste sur ton disque de sauvegarde. Il liste tes logiciels, tes 
 
 Un veilleur interroge l'antenne Starlink de la maison, si elle existe, à l'adresse locale 192.168.100.1. Hygie lit seulement son état et ses dernières coupures : elle ne règle rien, et ne demande ni n'affiche sa position géographique. La question ne franchit pas plus de quatre routeurs ; sans réponse, elle n'est reposée qu'une fois par heure. Si une antenne a répondu, son veilleur apparaît dans la Supervision, et le couper arrête tout échange avec elle.
 
+Pendant une coupure d'Internet, et une fois de temps en temps quand tout va bien, Hygie demande à la box de la maison si elle répond (un simple « ping » à son adresse locale). La question ne va pas plus loin que la box. Couper le veilleur des coupures l'arrête.
+
+« Famille » n'existe que si tu choisis un dossier partagé. Ce PC y dépose son nom, sa place libre, l'âge de sa sauvegarde et le nom des points à voir ; ni fichier, ni logiciel, ni compte. Qui peut ouvrir ce dossier peut le lire. Et comme n'importe qui peut y écrire, ce qui en vient n'est que montré : Hygie ne reprend que les sujets qu'elle connaît, juge elle-même ce qui est grave, et n'agit jamais d'après un autre PC.
+
 La supervision ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom de fichier, ni dans le journal ni dans le suivi.
 
 ## Ouverture en administrateur

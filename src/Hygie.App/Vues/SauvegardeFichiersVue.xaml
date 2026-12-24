@@ -175,7 +175,7 @@
                                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                                     <Button DockPanel.Dock="Right" Content="&#xE8B7;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="{app:T 'Montrer cette version sur le disque de sauvegarde'}"
                                             AutomationProperties.Name="{app:T 'Montrer cette version sur le disque de sauvegarde'}" />
-                                    <TextBlock Text="{Binding Fichier.Nom, FallbackValue=Versions}" Style="{StaticResource TitreCarte}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0" />
+                                    <TextBlock Text="{app:Lu Fichier.Nom, FallbackValue=Versions, Propre=True}" Style="{StaticResource TitreCarte}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0" />
                                 </DockPanel>
                                 <ListBox ItemsSource="{Binding Versions}" SelectedItem="{Binding Version}" Style="{StaticResource Liste}" AutomationProperties.Name="{app:T 'Versions de ce fichier'}">
                                     <ListBox.ItemTemplate>
