@@ -161,6 +161,7 @@ public partial class App : Application
             VeilleLogiciels.Demarrer();
             VeilleFailles.Demarrer();
             AnnonceRapport.Demarrer();
+            VeilleFamille.Demarrer();
         }
         AppliquerZone();
 
@@ -402,6 +403,8 @@ public partial class App : Application
             var maintenant = DateTime.Now;
             // L'un après l'autre : un second endroit absent ou plein n'empêche pas le premier, ni l'inverse.
             var codes = Preferences.Lire().Sauvegardes.Where(s => s.EstDue(maintenant)).Select(s => SauvegarderVers(s, maintenant)).ToList();
+            if (VeilleFamille.Passer() is { } annonce)
+                Notification.Afficher("Un PC de la maison a besoin de toi", annonce, Hygie.Coeur.Sauvegarde.PcDeLaFamille.Page);
             return codes.Count == 0 ? 0 : codes.Max();
         }
         catch (Exception ex)

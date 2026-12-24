@@ -490,6 +490,17 @@ internal static class Demonstration
         ]);
     }
 
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.ResumePc> Famille()
+    {
+        var maintenant = DateTime.Now;
+        return
+        [
+            new(Environment.MachineName, "PC du salon", maintenant, Disques, true, maintenant.Date.AddHours(8.8), []),
+            new("PC-EXEMPLE-2", "PC de Camille", maintenant.AddHours(-3), [new("C:", 11 * Go, 237 * Go)], true, maintenant.Date.AddDays(-1).AddHours(20), ["Windows Update"]),
+            new("PC-EXEMPLE-3", "Portable de Sacha", maintenant.AddDays(-2), [new("C:", 301 * Go, 476 * Go)], true, maintenant.Date.AddDays(-39), []),
+        ];
+    }
+
     public static IReadOnlyList<DisquePlein> Disques => [new("C:", 214 * Go, 476 * Go), new("D:", 76 * Go, 931 * Go)];
 
     public static IReadOnlyList<ExtensionNavigateur> Extensions()

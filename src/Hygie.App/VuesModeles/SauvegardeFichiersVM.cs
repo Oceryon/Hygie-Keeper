@@ -41,9 +41,9 @@ public sealed class SauvegardeFichiersVM : Section
 
     public override string Titre => "Sauvegarde";
     public override string Icone => "\uE8F1";
-    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "PC neuf"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "PC neuf", "Famille"];
 
-    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletPcNeuf = 3;
+    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletPcNeuf = 3, OngletFamille = 4;
 
     public RetrouverVM Retrouver { get; } = new();
     public EssaiVM Essai { get; } = new();
@@ -104,7 +104,14 @@ public sealed class SauvegardeFichiersVM : Section
             Essai.Relire();
         else if (Onglet == OngletPcNeuf)
             PcNeuf.Ouvrir();
+        else if (Onglet == OngletFamille)
+            Famille.Ouvrir();
     }
+
+    public FamilleVM Famille { get; } = new();
+
+    public override IEnumerable<(string, string, Action)> Contenu =>
+        [("PC de la famille", "maison réseau partagé résumé autre ordinateur parents enfants plusieurs", () => Onglet = OngletFamille)];
 
     public override void Desactiver() => Retrouver.Fermer();
 

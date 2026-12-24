@@ -123,6 +123,9 @@ public sealed class Preferences
     /// <summary>Le second endroit où vont les mêmes dossiers ; nul si un seul suffit.</summary>
     public Sauvegarde.ReglageSauvegarde? SecondeSauvegarde { get; set; }
 
+    /// <summary>Nul tant que ce PC ne dépose pas de résumé pour les autres PC de la maison.</summary>
+    public Sauvegarde.ReglageFamille? Famille { get; set; }
+
     /// <summary>Les sauvegardes réglées, la première d'abord.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public IEnumerable<Sauvegarde.ReglageSauvegarde> Sauvegardes => new[] { Sauvegarde, SecondeSauvegarde }.OfType<Sauvegarde.ReglageSauvegarde>();
@@ -146,6 +149,8 @@ public sealed class Preferences
                 textes.RemoveAll(t => t is null);
         foreach (var s in lues.Sauvegardes)
             (s.Dossiers, s.Volume, s.Reussies) = ([.. (s.Dossiers ?? []).Where(d => d is not null)], s.Volume ?? "", s.Reussies ?? []);
+        if (lues.Famille is { } f)
+            (f.Dossier, f.Nom) = (f.Dossier ?? "", f.Nom ?? "");
         return lues;
     }
 
