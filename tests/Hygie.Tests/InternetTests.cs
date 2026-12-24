@@ -66,7 +66,8 @@ public sealed class InternetTests : IDisposable
     public async Task Test_complet_sur_un_faux_serveur()
     {
         var faux = new FauxCloudflare();
-        var r = await TestDebit.MesurerAsync(faux, new DureesDebit(3, TimeSpan.FromMilliseconds(900), TimeSpan.FromMilliseconds(900), TimeSpan.FromMilliseconds(200)), null, CancellationToken.None);
+        // Quatre secondes par sens : à moins d'une, une machine chargée n'a parfois rien reçu après la chauffe (vu chez GitHub le 24/12/2026).
+        var r = await TestDebit.MesurerAsync(faux, new DureesDebit(3, TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(4), TimeSpan.FromMilliseconds(200)), null, CancellationToken.None);
 
         Assert.True(r.Descente > 0);
         Assert.True(r.Montee > 0);
