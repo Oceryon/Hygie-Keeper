@@ -96,7 +96,8 @@ Test-Partie 'Nettoyage réel' {
     # Ces machines portent des millions de petits fichiers : la pesée des dossiers, à la fin, va jusqu'à sa limite de dix minutes.
     if ($Rapide) {
         New-Item -ItemType Directory -Force $donnees | Out-Null
-        ConvertTo-Json -AsArray @(@{ Date = (Get-Date).AddMinutes(-5).ToString('s'); Tailles = @{}; Administrateur = $true }) | Set-Content (Join-Path $donnees 'releves.json')
+        Set-Content (Join-Path $donnees 'releves.json') ('[{"Date":"' + (Get-Date).AddMinutes(-5).ToString('s') + '","Tailles":{},"Administrateur":true}]')
+        Write-Verdict 'Hygie voit le relevé du jour posé pour cet essai' ([Hygie.Coeur.Suggestions.RelevesEspace]::DejaPris((Get-Date)))
     }
     $code = Invoke-Programme $hygie @('--nettoyage-auto') 720
     Write-Verdict "Le passage se termine bien, en $([int]$chrono.Elapsed.TotalSeconds) s (code $code)" ($code -eq 0)
