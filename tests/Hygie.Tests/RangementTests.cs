@@ -9,18 +9,21 @@ public sealed class RangementTests : IDisposable
     private static readonly DateTime Midi = new(2026, 12, 24, 12, 0, 0);
     private readonly string _dossier = Directory.CreateTempSubdirectory("hygie-rangement-").FullName;
     private readonly Func<IReadOnlyList<Endroit>> _avant = Rangement.Lister;
+    private readonly string _ancien = Rangement.Carnet, _donnees = Directory.CreateTempSubdirectory("hygie-carnet-").FullName;
     private string Range => Path.Combine(_dossier, Rangement.SousDossier);
 
     public RangementTests()
     {
         Rangement.Lister = () => [new("Téléchargements", _dossier)];
-        File.Delete(Rangement.Carnet);
+        // Un dossier qui n'existe pas encore, comme au premier lancement, et jamais celui de l'utilisateur.
+        Rangement.Carnet = Path.Combine(_donnees, "neuf", "rangements.json");
     }
 
     public void Dispose()
     {
         Rangement.Lister = _avant;
-        File.Delete(Rangement.Carnet);
+        Rangement.Carnet = _ancien;
+        Directory.Delete(_donnees, recursive: true);
         Directory.Delete(_dossier, recursive: true);
     }
 

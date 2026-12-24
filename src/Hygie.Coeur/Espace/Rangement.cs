@@ -48,7 +48,7 @@ public static class Rangement
     internal static Func<IReadOnlyList<Endroit>> Lister { get; set; } = () =>
         [new("Téléchargements", Suggestions.Examen.DossierTelechargements()), new("Bureau", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory))];
 
-    internal static string Carnet => Path.Combine(Produit.Donnees, "rangements.json");
+    internal static string Carnet { get; set; } = Path.Combine(Produit.Donnees, "rangements.json");
 
     public static IReadOnlyList<Endroit> Endroits() => Lister().Where(e => e.Chemin.Length > 0 && Directory.Exists(e.Chemin)).ToList();
 
