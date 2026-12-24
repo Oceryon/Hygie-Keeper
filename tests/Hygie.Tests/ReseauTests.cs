@@ -56,6 +56,90 @@ public sealed class ReseauTests(ITestOutputHelper sortie) : IDisposable
         Assert.Equal("STARLINK, de 12:01:01 à 12:01:19. Cause : obstacle devant l'antenne.", vu.Detail);
     }
 
+    // --- Où est la panne ---
+
+    private static readonly System.Net.IPAddress LaBox = System.Net.IPAddress.Parse("192.168.1.1");
+
+    private SondeCoupures Situees(Func<string, EtatLiaison?> liaison, List<CoupurePassee> notees) => new(Contexte(),
+        d => _passages.Where(p => p.Quand > d && p.Quand <= _maintenant).OrderBy(p => p.Quand).ToList(), () => new Dictionary<string, ReseauActif> { [Cable] = new("Fibre", false, true) },
+        (_, _) => "", (_, _) => 0, notees.Add, new VigieBox((carte, _) => liaison(carte)));
+
+    private bool EnPanne => _maintenant >= Midi.AddMinutes(1) && _maintenant < Midi.AddMinutes(9);
+
+    [Theory]
+    [InlineData(true, false, true, LieuPanne.Ligne)]
+    [InlineData(true, false, false, LieuPanne.Box)]
+    [InlineData(false, true, false, LieuPanne.SansFil)]
+    [InlineData(false, false, false, LieuPanne.Cable)]
+    public void Lieu_SeDitPendantPuisSeGarde(bool reliee, bool sansFil, bool repond, string lieu)
+    {
+        Perdre(Cable, Midi.AddMinutes(1));
+        Retrouver(Cable, Midi.AddMinutes(9));
+        var notees = new List<CoupurePassee>();
+        var vus = Passer(Situees(_ => EnPanne ? new(reliee, sansFil, LaBox, repond) : new(true, sansFil, LaBox, true), notees), Midi, Midi.AddMinutes(12));
+        Assert.Contains(LieuPanne.Phrase(lieu), vus[0].Detail);
+        Assert.Contains($"Où : {lieu}.", vus[1].Detail);
+        Assert.Equal(lieu, Assert.Single(notees).Lieu);
+    }
+
+    /// <summary>Des box ne répondent jamais à cette question : leur silence pendant une panne ne les accuse pas.</summary>
+    [Fact]
+    public void Lieu_UneBoxToujoursMuetteNEstPasAccusee()
+    {
+        Perdre(Cable, Midi.AddMinutes(1));
+        Retrouver(Cable, Midi.AddMinutes(9));
+        var notees = new List<CoupurePassee>();
+        Passer(Situees(_ => new(true, false, LaBox, false), notees), Midi, Midi.AddMinutes(12));
+        Assert.Equal("", Assert.Single(notees).Lieu);
+    }
+
+    /// <summary>La ligne tombe, puis on redémarre la box par acquit de conscience : c'est la ligne.</summary>
+    [Fact]
+    public void Lieu_RedemarrerLaBoxNeLAccusePas()
+    {
+        Perdre(Cable, Midi.AddMinutes(1));
+        Retrouver(Cable, Midi.AddMinutes(9));
+        var notees = new List<CoupurePassee>();
+        Passer(Situees(_ => new(true, false, LaBox, !EnPanne || _maintenant < Midi.AddMinutes(6)), notees), Midi, Midi.AddMinutes(12));
+        Assert.Equal(LieuPanne.Ligne, Assert.Single(notees).Lieu);
+    }
+
+    [Fact]
+    public void Lieu_LeReleveLeDitEtLHistoriqueLeGarde()
+    {
+        var une = new CoupurePassee(Midi, Midi.AddMinutes(3), "Fibre", Lieu: LieuPanne.Ligne);
+        var releve = HistoriqueConnexion.Releve([une, new(Midi.AddHours(1), Midi.AddHours(1.1), "Fibre")], Midi.Date, Midi.Date);
+        Assert.Contains("Où : ligne ou fournisseur (1), inconnu (1).", releve);
+        Assert.Contains("12:03:00, 3 min, ligne ou fournisseur", releve);
+        Assert.Contains("la box répondait à ce PC", releve);
+        // Le journal de Windows raconte la même coupure sans le savoir.
+        Assert.Equal(une, Assert.Single(HistoriqueConnexion.Fusionner([une with { Lieu = "" }], [une], Midi.AddDays(-1))));
+        Assert.Equal(une, Assert.Single(HistoriqueConnexion.Fusionner([une], [une with { Lieu = "", Debut = Midi.AddSeconds(-1) }], Midi.AddDays(-1))));
+    }
+
+    [Theory]
+    [InlineData("192.168.1.1", true)]
+    [InlineData("10.0.0.1", true)]
+    [InlineData("172.20.10.1", true)]
+    [InlineData("100.64.0.1", true)]
+    [InlineData("fe80::1", true)]
+    [InlineData("172.32.0.1", false)]
+    [InlineData("8.8.8.8", false)]
+    [InlineData("2001:4860:4860::8888", false)]
+    public void Lieu_RienNeSortDeLaMaison(string adresse, bool maison) => Assert.Equal(maison, VigieBox.EstDeLaMaison(System.Net.IPAddress.Parse(adresse)));
+
+    /// <summary>Sur ce PC : ne doit ni échouer ni durer, quelle que soit la carte.</summary>
+    [Fact]
+    public void Lieu_SeLitSurCePc()
+    {
+        var vigie = new VigieBox();
+        var cartes = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Where(c => c.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up).Select(c => JournalConnexions.Cle(c.Id)).ToList();
+        vigie.Apprendre(cartes);
+        foreach (var carte in cartes)
+            sortie.WriteLine($"{carte} : {vigie.Situer(carte)}");
+        Assert.Equal("", vigie.Situer("absente"));
+    }
+
     /// <summary>L'après-midi du 16/12/2026 : le téléphone prenait le relais, et l'ancien veilleur ne voyait rien.</summary>
     [Fact]
     public void Coupure_SeVoitMemeQuandUneAutreConnexionPrendLeRelais()

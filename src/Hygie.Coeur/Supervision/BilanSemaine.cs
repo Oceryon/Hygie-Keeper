@@ -101,7 +101,8 @@ public static class BilanSemaine
         var longue = coupures.MaxBy(c => c.Duree)!;
         yield return new($"{Mots.Nombre(coupures.Count, "coupure")} d'Internet, {SondeCoupures.Precise(HistoriqueConnexion.Total(coupures))} au total",
             (coupures.Count == 1 ? $"{Majuscule(longue.Debut.ToString("dddd d à HH:mm", Francais))}." : $"La plus longue : {SondeCoupures.Precise(longue.Duree)}, {longue.Debut.ToString("dddd d à HH:mm", Francais)}.")
-            + (HistoriqueConnexion.Causes(coupures) is { Length: > 0 } causes ? $" {causes}" : ""));
+            + (HistoriqueConnexion.Causes(coupures) is { Length: > 0 } causes ? $" {causes}" : "")
+            + (HistoriqueConnexion.Lieux(coupures) is { Length: > 0 } lieux ? $" {lieux}" : ""));
     }
 
     internal static IEnumerable<LigneBilan> Disque(IReadOnlyList<Releve> releves, DateTime lundi, DateTime fin)

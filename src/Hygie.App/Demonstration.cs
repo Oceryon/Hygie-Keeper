@@ -450,15 +450,15 @@ internal static class Demonstration
     public static IReadOnlyList<CoupurePassee> Coupures()
     {
         const string Obstacle = "obstacle devant l'antenne", Satellite = "pas de satellite en vue";
-        CoupurePassee Une(int jours, double heure, int secondes, string cause = "", string relais = "")
+        CoupurePassee Une(int jours, double heure, int secondes, string cause = "", string relais = "", string lieu = Hygie.Coeur.Surveillance.LieuPanne.Ligne)
         {
             var debut = DateTime.Today.AddDays(-jours).AddHours(heure);
-            return new(debut, debut.AddSeconds(secondes), "Box du salon", cause, relais);
+            return new(debut, debut.AddSeconds(secondes), "Box du salon", cause, relais, jours > 30 ? "" : lieu);
         }
         return
         [
-            Une(290, 20.3, 1580), Une(204, 3.1, 5400), Une(151, 14.2, 42), Une(97, 22.8, 310), Une(63, 6.4, 900), Une(24, 18.6, 95), Une(17, 21.1, 38, Satellite),
-            Une(9, 13.2, 214, Obstacle), Une(9, 13.4, 71, Obstacle), Une(4, 19.7, 480, Obstacle, "« Téléphone »"), Une(4, 19.95, 126, Obstacle), Une(2, 8.3, 24, Satellite), Une(1, 22.15, 57, Obstacle),
+            Une(290, 20.3, 1580), Une(204, 3.1, 5400), Une(151, 14.2, 42), Une(97, 22.8, 310), Une(63, 6.4, 900), Une(24, 18.6, 95, lieu: Hygie.Coeur.Surveillance.LieuPanne.Box), Une(17, 21.1, 38, Satellite),
+            Une(9, 13.2, 214, Obstacle), Une(9, 13.4, 71, Obstacle), Une(4, 19.7, 480, Obstacle, "« Téléphone »"), Une(4, 19.95, 126, Obstacle), Une(3, 7.8, 41, lieu: Hygie.Coeur.Surveillance.LieuPanne.SansFil), Une(2, 8.3, 24, Satellite), Une(1, 22.15, 57, Obstacle),
         ];
     }
 

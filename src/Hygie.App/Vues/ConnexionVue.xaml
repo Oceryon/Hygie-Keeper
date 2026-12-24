@@ -9,6 +9,8 @@
             <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="{app:T 'Période'}" />
             <Button DockPanel.Dock="Right" Content="{app:T 'Copier le relevé'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8C8;" Command="{Binding CopierCommande}"
                     ToolTip="{app:T 'La liste datée des coupures de cette période, prête à coller dans une réclamation'}" />
+            <CheckBox IsChecked="{Binding SeulementLigne}" Style="{StaticResource Interrupteur}" Margin="14,0,0,0" VerticalAlignment="Center" Content="{app:T 'Ligne ou fournisseur seulement'}"
+                      ToolTip="{app:T 'Ne garde que les coupures pendant lesquelles la box répondait : celles qui regardent ton fournisseur'}" Visibility="{Binding LieuxConnus, Converter={StaticResource SiVrai}}" />
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
         </DockPanel>
         <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="-6,-6,-6,6">
@@ -38,6 +40,7 @@
             <StackPanel>
                 <TextBlock Text="{Binding TitreBarres}" Style="{StaticResource TitreCarte}" />
                 <ItemsControl ItemsSource="{Binding Barres}" Style="{StaticResource Histogramme}" Margin="0,8,0,0" />
+                <TextBlock Text="{Binding Lieux}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Texte}" Visibility="{Binding Lieux, Converter={StaticResource SiTexte}}" />
                 <TextBlock Text="{Binding Causes}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource Texte}" Visibility="{Binding Causes, Converter={StaticResource SiTexte}}" />
             </StackPanel>
         </Border>
@@ -48,6 +51,7 @@
                 <DataGridTextColumn Header="{app:T 'Durée'}" Binding="{Binding Duree}" SortMemberPath="Ticks" Width="90" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                 <DataGridTextColumn Header="{app:T 'Connexion'}" Binding="{Binding Nom}" Width="*" MinWidth="90" ElementStyle="{StaticResource CelluleTexte}" />
                 <DataGridTextColumn Header="{app:T 'Relais'}" Binding="{Binding Relais}" Width="*" MinWidth="80" ElementStyle="{StaticResource CelluleTexte}" />
+                <DataGridTextColumn Header="{app:T 'Où'}" Binding="{Binding Lieu}" Width="*" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" />
                 <DataGridTextColumn Header="{app:T 'Cause'}" Binding="{Binding Cause}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
             </DataGrid.Columns>
         </DataGrid>
