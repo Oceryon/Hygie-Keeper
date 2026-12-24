@@ -2,6 +2,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Windows;
+using Hygie.Coeur.Systeme;
 using Microsoft.Win32;
 using Hygie.Coeur.Protection;
 
@@ -24,12 +25,12 @@ public partial class FenetreCertificat : Window
     {
         if (Saisie.Password.Length < 8 || Saisie.Password != Confirmation.Password)
         {
-            Erreur.Text = Saisie.Password.Length < 8 ? "Huit caractères au moins." : "Les deux saisies ne correspondent pas.";
+            Erreur.Text = Langue.T(Saisie.Password.Length < 8 ? "Huit caractères au moins." : "Les deux saisies ne correspondent pas.");
             return;
         }
         var dialogue = new SaveFileDialog
         {
-            Title = "Copie de la clé de chiffrement", Filter = "Certificat avec sa clé|*.pfx",
+            Title = Langue.T("Copie de la clé de chiffrement"), Filter = Langue.T("Certificat avec sa clé|*.pfx"),
             FileName = $"{ChiffrementEfs.PrefixeCle}{Environment.MachineName}.pfx",
         };
         if (dialogue.ShowDialog(this) != true)
@@ -41,7 +42,7 @@ public partial class FenetreCertificat : Window
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException or CryptographicException)
         {
-            Erreur.Text = ex.Message;
+            Erreur.Text = Langue.T(ex.Message);
         }
     }
 }

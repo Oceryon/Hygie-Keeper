@@ -16,6 +16,10 @@ public static class RechercheTexte
         return mots.All(plat.Contains);
     }
 
+    /// <summary>Le même, sur ce qui s'affiche : une page anglaise se cherche en anglais, et le français marche encore.</summary>
+    public static bool ContientLu(string cherche, params string?[] textes) =>
+        Contient(string.Join(' ', textes) + (Langue.Active ? " " + string.Join(' ', textes.Select(t => Langue.T(t ?? ""))) : ""), cherche);
+
     /// <summary>
     /// Rang d'une réponse, 0 étant la meilleure ; nul si elle ne convient pas. Un titre qui commence par la
     /// recherche passe avant un titre dont un mot commence ainsi, puis avant ce qui se trouve au milieu ou à côté.

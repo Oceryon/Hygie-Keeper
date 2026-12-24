@@ -1,0 +1,83 @@
+<UserControl x:Class="Hygie.App.Vues.FamilleVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Chaque PC de la maison dépose un résumé dans un dossier que vous partagez déjà : sur un autre PC, un boîtier de stockage ou la box. Tu vois d\'ici lequel n\'est plus sauvegardé ou manque de place. Rien ne passe par Internet, et aucun PC n\'en commande un autre.'}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Choisir le dossier partagé…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8B7;" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" Visibility="{Binding Participe, Converter={StaticResource SiFaux}}" />
+                <Button Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,8" Command="{Binding ActualiserCommande}" Visibility="{Binding Participe, Converter={StaticResource SiVrai}}" />
+                <Button Content="{app:T 'Ouvrir le dossier'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding OuvrirCommande}" ToolTip="{Binding Dossier}" Visibility="{Binding Participe, Converter={StaticResource SiVrai}}" />
+                <Button Content="{app:T 'Changer de dossier…'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" Visibility="{Binding Participe, Converter={StaticResource SiVrai}}" />
+                <Button Content="{app:T 'Ne plus participer'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding QuitterCommande}" ToolTip="{app:T 'Retire du dossier le résumé de ce PC'}"
+                        Visibility="{Binding Participe, Converter={StaticResource SiVrai}}" />
+            </WrapPanel>
+            <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            <ItemsControl ItemsSource="{Binding Pcs}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,10">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE7F4;" FontFamily="{StaticResource Icones}" FontSize="22" Width="40" Margin="0,2,0,0" VerticalAlignment="Top">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{app:Lu Date, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" Style="{StaticResource TitreCarte}" />
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding Avis}" Focusable="False" Margin="0,4,0,2">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{app:Lu Texte, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{app:Lu Place, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource Petit}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Style="{StaticResource CadrePlein}" Margin="0,4,0,0">
+                <StackPanel>
+                    <TextBlock Text="{app:T 'Ce PC'}" Style="{StaticResource TitreCarte}" />
+                    <DockPanel Margin="0,8,0,0" Visibility="{Binding Participe, Converter={StaticResource SiVrai}}">
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Enregistrer'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding RenommerCommande}" />
+                        <TextBox Text="{Binding Nom, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" app:Habillage.Invite="{app:T 'Son nom pour la famille, par exemple « PC du salon »'}" AutomationProperties.Name="{app:T 'Nom de ce PC pour la famille'}" />
+                    </DockPanel>
+                    <CheckBox IsChecked="{Binding Prevenir}" Style="{StaticResource Interrupteur}" Margin="0,12,0,0" Visibility="{Binding Participe, Converter={StaticResource SiVrai}}"
+                              Content="{app:T 'Me prévenir, une fois par semaine au plus, quand un autre PC n\'est plus sauvegardé ou manque de place'}" />
+                    <Expander Header="{app:T 'Ce que ce PC dépose, mot pour mot'}" Margin="0,12,0,0">
+                        <TextBox Text="{Binding Apercu, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5" Margin="0,8,0,0"
+                                 AutomationProperties.Name="{app:T 'Résumé de ce PC'}" />
+                    </Expander>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -12,7 +12,7 @@
                     <CheckBox IsChecked="{Binding Active}" Style="{StaticResource Interrupteur}" Content="{app:T 'Supervision active'}" FontWeight="SemiBold" />
                 </StackPanel>
                 <TextBlock Style="{StaticResource SousTitrePage}" Margin="0,4,24,18">
-                    <Run Text="{app:T 'Ce qui se passe et ce qui change sur ce PC, noté ici et nulle part ailleurs.'}" /> <Run Text="{Binding Etat, Mode=OneWay}" />
+                    <Run Text="{app:T 'Ce qui se passe et ce qui change sur ce PC, noté ici et nulle part ailleurs.'}" /> <Run Text="{app:Lu Etat, Mode=OneWay}" />
                 </TextBlock>
             </DockPanel>
             <Border Style="{StaticResource Bandeau}" Visibility="{Binding Intermittente, Converter={StaticResource SiVrai}}">
@@ -30,13 +30,13 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top">
                         <Button DockPanel.Dock="Right" Content="&#xE74D;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="{app:T 'Effacer le journal…'}" AutomationProperties.Name="{app:T 'Effacer le journal'}" Command="{Binding EffacerCommande}" />
-                        <ComboBox ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="{app:T 'Période'}" />
-                        <ComboBox ItemsSource="{Binding Gravites}" SelectedItem="{Binding GraviteMinimale}" Width="110" Margin="8,0,0,0" AutomationProperties.Name="{app:T 'Importance'}" />
-                        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="180" Margin="8,0" AutomationProperties.Name="{app:T 'Thème'}" />
+                        <ComboBox app:Choix.Par="." ItemsSource="{Binding Periodes}" SelectedItem="{Binding Periode}" Width="110" AutomationProperties.Name="{app:T 'Période'}" />
+                        <ComboBox app:Choix.Par="." ItemsSource="{Binding Gravites}" SelectedItem="{Binding GraviteMinimale}" Width="110" Margin="8,0,0,0" AutomationProperties.Name="{app:T 'Importance'}" />
+                        <ComboBox app:Choix.Par="." ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="180" Margin="8,0" AutomationProperties.Name="{app:T 'Thème'}" />
                         <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged, Delay=250}"
                                  app:Habillage.Invite="{app:T 'Chercher'}" app:Habillage.Recherche="True" AutomationProperties.Name="{app:T 'Chercher dans les événements'}" />
                     </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,10,0,4" Foreground="{DynamicResource TexteDiscret}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{app:Lu Resume}" TextWrapping="Wrap" Margin="2,10,0,4" Foreground="{DynamicResource TexteDiscret}" />
                     <ListBox ItemsSource="{Binding EvenementsParJour}" Style="{StaticResource Liste}" ItemContainerStyle="{StaticResource LigneNue}" Padding="14,0"
                              app:Habillage.Invite="{app:T 'Rien à montrer avec ces filtres.'}" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel"
                              AutomationProperties.Name="{app:T 'Événements'}">
@@ -44,7 +44,7 @@
                             <GroupStyle>
                                 <GroupStyle.HeaderTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TitreCarte}" Margin="7,10,0,4" />
+                                        <TextBlock Text="{app:Lu Name}" Style="{StaticResource TitreCarte}" Margin="7,10,0,4" />
                                     </DataTemplate>
                                 </GroupStyle.HeaderTemplate>
                             </GroupStyle>
@@ -54,14 +54,14 @@
                                 <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="2,7" Margin="0,0,14,0">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                            <Button Content="{Binding NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}"
+                                            <Button Content="{app:Lu NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}"
                                                     ToolTip="{app:T 'Ouvrir la page où agir'}" Visibility="{Binding AUnePage, Converter={StaticResource SiVrai}}" />
                                             <Button Content="&#xE838;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="{app:T 'Montrer dans l\'Explorateur'}"
                                                     AutomationProperties.Name="{app:T 'Montrer dans l\'Explorateur'}" Visibility="{Binding AMontrer, Converter={StaticResource SiVrai}}" />
                                             <Button Content="&#xE713;" Style="{StaticResource BoutonIcone}" Command="{Binding ReglerCommande}" ToolTip="{app:T 'Régler ou couper ce veilleur'}"
                                                     AutomationProperties.Name="{app:T 'Régler ce veilleur'}" />
                                         </StackPanel>
-                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Heure}" Width="46" Foreground="{DynamicResource TexteDiscret}" />
+                                        <TextBlock DockPanel.Dock="Left" Text="{app:Lu Heure}" Width="46" Foreground="{DynamicResource TexteDiscret}" />
                                         <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" Margin="0,1,0,0">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -81,7 +81,7 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <StackPanel Margin="0,0,12,0">
-                                            <TextBlock Text="{Binding Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}">
+                                            <TextBlock Text="{app:Lu Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Style.Triggers>
@@ -92,7 +92,7 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}"
+                                            <TextBlock Text="{app:Lu Detail}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}"
                                                        Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
                                         </StackPanel>
                                     </DockPanel>
@@ -104,7 +104,11 @@
             </TabItem>
 
             <TabItem Header="{app:T 'Semaine'}">
-                <vues:SemaineVue DataContext="{Binding Semaine}" />
+                <vues:BilanVue DataContext="{Binding Semaine}" />
+            </TabItem>
+
+            <TabItem Header="{app:T 'Mois'}">
+                <vues:MoisVue DataContext="{Binding Mois}" />
             </TabItem>
 
             <TabItem Header="{app:T 'Connexion'}">
@@ -120,7 +124,7 @@
                     <DockPanel DockPanel.Dock="Top">
                         <Button DockPanel.Dock="Right" Content="{app:T 'Réglages d\'origine'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OrigineCommande}" />
                         <Button DockPanel.Dock="Right" Content="&#xE838;" Style="{StaticResource BoutonIcone}" FontSize="16" Margin="6,0,0,0" ToolTip="{app:T 'Ouvrir le dossier du journal'}" AutomationProperties.Name="{app:T 'Ouvrir le dossier du journal'}" Command="{Binding OuvrirDossierCommande}" />
-                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" Width="100" AutomationProperties.Name="{app:T 'Durée de conservation'}" />
+                        <ComboBox app:Choix.Par="." DockPanel.Dock="Right" ItemsSource="{Binding Durees}" SelectedItem="{Binding Duree}" Width="100" AutomationProperties.Name="{app:T 'Durée de conservation'}" />
                         <TextBlock DockPanel.Dock="Right" Text="{app:T 'Garder le journal'}" VerticalAlignment="Center" Margin="14,0,8,0" Foreground="{DynamicResource Texte}" />
                         <TextBox Text="{Binding RechercheVeilleurs, UpdateSourceTrigger=PropertyChanged}"
                                  app:Habillage.Invite="{app:T 'Chercher un veilleur'}" app:Habillage.Recherche="True" AutomationProperties.Name="{app:T 'Chercher un veilleur'}" />
@@ -135,10 +139,10 @@
                                     <StackPanel Visibility="{Binding ADesVeilleurs, Converter={StaticResource SiVrai}}">
                                         <DockPanel Margin="2,14,14,4">
                                             <Button DockPanel.Dock="Right" Content="{app:T 'Tout couper'}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
-                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Tout couper : {0}}" Command="{Binding CouperCommande}" />
+                                                    AutomationProperties.Name="{app:Lu Nom, StringFormat=Tout couper : {0}}" Command="{Binding CouperCommande}" />
                                             <Button DockPanel.Dock="Right" Content="{app:T 'Tout activer'}" Style="{StaticResource BoutonPetit}"
-                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Tout activer : {0}}" Command="{Binding ActiverCommande}" />
-                                            <TextBlock Text="{Binding Nom}" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
+                                                    AutomationProperties.Name="{app:Lu Nom, StringFormat=Tout activer : {0}}" Command="{Binding ActiverCommande}" />
+                                            <TextBlock Text="{app:Lu Nom}" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
                                         </DockPanel>
                                         <ItemsControl ItemsSource="{Binding Montres}" Focusable="False">
                                     <ItemsControl.ItemTemplate>
@@ -146,16 +150,16 @@
                                             <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="2,9" Margin="0,0,14,0">
                                                 <DockPanel IsEnabled="{Binding Disponible}">
                                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="14,0,0,0" IsEnabled="{Binding Actif}">
-                                                        <ComboBox ItemsSource="{Binding Seuils}" SelectedItem="{Binding Seuil}" DisplayMemberPath="Texte" Width="118" Margin="0,0,14,0"
-                                                                  AutomationProperties.Name="{Binding Nom, StringFormat=Seuil de : {0}}" Visibility="{Binding AUnSeuil, Converter={StaticResource SiVrai}}" />
-                                                        <CheckBox IsChecked="{Binding Notifier}" Content="{app:T 'Notifier'}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nom, StringFormat=Notifier : {0}}" />
+                                                        <ComboBox ItemsSource="{Binding Seuils}" SelectedItem="{Binding Seuil}" app:Choix.Par="Texte" Width="118" Margin="0,0,14,0"
+                                                                  AutomationProperties.Name="{app:Lu Nom, StringFormat=Seuil de : {0}}" Visibility="{Binding AUnSeuil, Converter={StaticResource SiVrai}}" />
+                                                        <CheckBox IsChecked="{Binding Notifier}" Content="{app:T 'Notifier'}" VerticalAlignment="Center" AutomationProperties.Name="{app:Lu Nom, StringFormat=Notifier : {0}}" />
                                                     </StackPanel>
                                                     <StackPanel>
-                                                        <CheckBox IsChecked="{Binding Actif}" Style="{StaticResource Interrupteur}" AutomationProperties.Name="{Binding Nom}">
-                                                            <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                        <CheckBox IsChecked="{Binding Actif}" Style="{StaticResource Interrupteur}" AutomationProperties.Name="{app:Lu Nom}">
+                                                            <TextBlock Text="{app:Lu Nom}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                                                         </CheckBox>
-                                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12.5" Margin="52,3,0,0" Foreground="{DynamicResource TexteDiscret}" />
-                                                        <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" FontSize="12.5" Margin="52,2,0,0" Visibility="{Binding Etat, Converter={StaticResource SiTexte}}">
+                                                        <TextBlock Text="{app:Lu Description}" TextWrapping="Wrap" FontSize="12.5" Margin="52,3,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                                        <TextBlock Text="{app:Lu Etat}" TextWrapping="Wrap" FontSize="12.5" Margin="52,2,0,0" Visibility="{Binding Etat, Converter={StaticResource SiTexte}}">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="TextBlock">
                                                                     <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
@@ -199,7 +203,7 @@
                                 ToolTip="{app:T 'L\'outil de Windows qui trace jour par jour les plantages et les installations'}" />
                         <Border />
                     </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{app:Lu Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                         <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,8,12" Visibility="{Binding ADesServices, Converter={StaticResource SiVrai}}">
@@ -212,12 +216,12 @@
                                             <DataTemplate>
                                                 <StackPanel Margin="0,8,0,0">
                                                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}">
-                                                        <Run Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" />
+                                                        <Run Text="{app:Lu Nom, Mode=OneWay, Propre=True}" FontWeight="SemiBold" />
                                                         <Run Text=" - " Foreground="{DynamicResource TexteDiscret}" />
-                                                        <Run Text="{Binding Constat, Mode=OneWay}" />
-                                                        <Run Text="{Binding Motif, Mode=OneWay}" />
+                                                        <Run Text="{app:Lu Constat, Mode=OneWay}" />
+                                                        <Run Text="{app:Lu Motif, Mode=OneWay}" />
                                                     </TextBlock>
-                                                    <TextBlock Text="{Binding Conseil, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{app:Lu Conseil, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -231,20 +235,20 @@
                                     <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
                                         <DockPanel>
                                             <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0">
-                                                <TextBlock Text="{Binding Nombre, Mode=OneWay, StringFormat={}{0} fois}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                                <TextBlock Text="{Binding Dernier, Mode=OneWay, StringFormat=dernier le {0:dd/MM HH:mm}}" HorizontalAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
-                                                <Button Content="{Binding Geste, Mode=OneWay}" Style="{StaticResource BoutonPetit}" HorizontalAlignment="Right" Margin="0,6,0,0" Command="{Binding GesteCommande}"
-                                                        Visibility="{Binding AGeste, Converter={StaticResource SiVrai}}" AutomationProperties.Name="{Binding Programme, StringFormat=Que faire pour {0}}" />
+                                                <TextBlock Text="{app:Lu Nombre, Mode=OneWay, StringFormat={}{0} fois}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Dernier, Mode=OneWay, StringFormat=dernier le {0:dd/MM HH:mm}}" HorizontalAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
+                                                <Button Content="{app:Lu Geste, Mode=OneWay}" Style="{StaticResource BoutonPetit}" HorizontalAlignment="Right" Margin="0,6,0,0" Command="{Binding GesteCommande}"
+                                                        Visibility="{Binding AGeste, Converter={StaticResource SiVrai}}" AutomationProperties.Name="{app:Lu Programme, StringFormat=Que faire pour {0}}" />
                                             </StackPanel>
                                             <StackPanel>
                                                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Texte}">
-                                                    <Run Text="{Binding Programme, Mode=OneWay}" FontWeight="SemiBold" />
+                                                    <Run Text="{app:Lu Programme, Mode=OneWay}" FontWeight="SemiBold" />
                                                     <Run Text=" - " Foreground="{DynamicResource TexteDiscret}" />
-                                                    <Run Text="{Binding Nature, Mode=OneWay}" Foreground="{DynamicResource TexteDiscret}" />
+                                                    <Run Text="{app:Lu Nature, Mode=OneWay}" Foreground="{DynamicResource TexteDiscret}" />
                                                 </TextBlock>
-                                                <TextBlock Text="{Binding Ou, Mode=OneWay, StringFormat=En cause : {0}}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Ou, Converter={StaticResource SiTexte}}" />
-                                                <TextBlock Text="{Binding Conseil, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
-                                                <TextBlock Text="{Binding Avant, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Avant, Converter={StaticResource SiTexte}}" />
+                                                <TextBlock Text="{app:Lu Ou, Mode=OneWay, StringFormat=En cause : {0}}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Ou, Converter={StaticResource SiTexte}}" />
+                                                <TextBlock Text="{app:Lu Conseil, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Avant, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Avant, Converter={StaticResource SiTexte}}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>

@@ -10,7 +10,7 @@ internal static class PressePapiers
     {
         try
         {
-            Clipboard.SetText(texte);
+            Clipboard.SetText(Hygie.Coeur.Systeme.Langue.T(texte));
             return true;
         }
         catch (COMException) { return false; }

@@ -34,13 +34,13 @@ public sealed class ExclusionsVM : ObservableObject
     {
         ExclureDossierCommande = new Commande(() =>
         {
-            var dialogue = new OpenFolderDialog { Title = "Dossier que le nettoyage ne doit jamais toucher" };
+            var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier que le nettoyage ne doit jamais toucher") };
             if (dialogue.ShowDialog() == true)
                 Exclure(dialogue.FolderName);
         });
         ExclureFichierCommande = new Commande(() =>
         {
-            var dialogue = new OpenFileDialog { Title = "Fichier que le nettoyage ne doit jamais toucher" };
+            var dialogue = new OpenFileDialog { Title = Langue.T("Fichier que le nettoyage ne doit jamais toucher") };
             if (dialogue.ShowDialog() == true)
                 Exclure(dialogue.FileName);
         });

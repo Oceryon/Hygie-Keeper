@@ -21,8 +21,8 @@
                             <Button Content="{app:T 'Tout cocher'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding ToutCocherCommande}" />
                             <Button Content="{app:T 'Cocher ce qui corrige une faille'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding CocherCorrectifsCommande}"
                                     Visibility="{Binding ADesCorrectifs, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'D\'après la base de failles de la page Sécurité'}" />
-                            <Button Content="{Binding Planifiees.BoutonSuivre}" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding SuivreCommande}"
-                                    ToolTip="{Binding Planifiees.InfoSuivre}" />
+                            <Button Content="{app:Lu Planifiees.BoutonSuivre}" Style="{StaticResource BoutonBase}" Margin="0,0,10,10" Command="{Binding SuivreCommande}"
+                                    ToolTip="{app:Lu Planifiees.InfoSuivre}" />
                             <Button Content="{app:T 'Ne plus proposer'}" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding EcarterCommande}"
                                     ToolTip="{app:T 'Retire les logiciels cochés de cette liste : utile pour ceux que winget ne sait pas mettre à jour'}" />
                         </WrapPanel>
@@ -32,7 +32,7 @@
                                 Visibility="{Binding AReinstaller, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Désinstalle l\'ancienne version, puis installe la nouvelle'}" />
                         <Button DockPanel.Dock="Right" Content="{app:T 'Arrêter après celle-ci'}" Style="{StaticResource BoutonPetit}" Command="{Binding ArreterCommande}"
                                 Visibility="{Binding Installe, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'L\'installation en cours va jusqu\'au bout ; les suivantes ne commencent pas'}" />
-                        <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu Resume}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     </DockPanel>
 
                     <!-- Fenêtre basse : ce cadre défile, la liste reste visible. -->
@@ -46,10 +46,10 @@
                                         ToolTip="{app:T 'Le Store met à jour lui-même ses applications ; ce bouton ouvre sa page'}" />
                                 <WrapPanel>
                                     <TextBlock Text="{app:T 'Mettre à jour tout seul'}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
-                                    <ComboBox ItemsSource="{Binding Planifiees.Jours}" AutomationProperties.Name="{app:T 'Jour des mises à jour planifiées'}" SelectedItem="{Binding Planifiees.Jour}" DisplayMemberPath="Nom" Width="120" />
-                                    <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
-                                    <ComboBox ItemsSource="{Binding Planifiees.Heures}" AutomationProperties.Name="{app:T 'Heure des mises à jour planifiées'}" SelectedItem="{Binding Planifiees.Heure}" Width="76" />
-                                    <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,14,0" Foreground="{DynamicResource Texte}" />
+                                    <ComboBox ItemsSource="{Binding Planifiees.Jours}" AutomationProperties.Name="{app:T 'Jour des mises à jour planifiées'}" SelectedItem="{Binding Planifiees.Jour}" app:Choix.Par="Nom" Width="136" />
+                                    <TextBlock Text="{app:T 'à'}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
+                                    <ComboBox app:Choix.Par="." ItemsSource="{Binding Planifiees.Heures}" AutomationProperties.Name="{app:T 'Heure des mises à jour planifiées'}" SelectedItem="{Binding Planifiees.Heure}" Width="76" />
+                                    <TextBlock Text="{app:T 'h'}" VerticalAlignment="Center" Margin="6,0,14,0" Foreground="{DynamicResource Texte}" />
                                     <Button Content="{app:T 'Enregistrer'}" Style="{StaticResource BoutonBase}" Command="{Binding Planifiees.PlanifierCommande}" />
                                     <Button Content="{app:T 'Arrêter'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding Planifiees.DeplanifierCommande}" />
                                 </WrapPanel>
@@ -65,7 +65,7 @@
                             <DockPanel Margin="0,4,0,0" Visibility="{Binding Planifiees.TitrePuces, Converter={StaticResource SiTexte}}">
                                 <Button DockPanel.Dock="Right" Content="{app:T 'Retirer les absents…'}" Style="{StaticResource BoutonPetit}" Command="{Binding Planifiees.RetirerAbsentsCommande}"
                                         ToolTip="{app:T 'Cherche dans cette liste les logiciels qui ne sont plus sur ce PC'}" />
-                                <TextBlock Text="{Binding Planifiees.TitrePuces}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Text="{app:Lu Planifiees.TitrePuces}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                             </DockPanel>
                             <!-- Quarante logiciels suivis ne doivent pas chasser la liste de l'écran. -->
                             <ScrollViewer MaxHeight="92" VerticalScrollBarVisibility="Auto" Margin="0,6,0,4">
@@ -78,12 +78,12 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Button ContentStringFormat="{}{0}  ×" Content="{Binding}" Style="{StaticResource Puce}" Margin="0,0,6,6"
-                                                Command="{Binding DataContext.Planifiees.RetirerCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="{Binding DataContext.Planifiees.InfoPuce, ElementName=Racine}" />
+                                                Command="{Binding DataContext.Planifiees.RetirerCommande, ElementName=Racine}" CommandParameter="{Binding}" ToolTip="{app:Lu DataContext.Planifiees.InfoPuce, ElementName=Racine}" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             </ScrollViewer>
-                            <TextBlock Text="{Binding Planifiees.Etat}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                            <TextBlock Text="{app:Lu Planifiees.Etat}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
                             <DockPanel Margin="0,8,0,0" Visibility="{Binding AEcartees, Converter={StaticResource SiVrai}}">
                                 <TextBlock Text="{app:T 'Plus proposés'}" FontWeight="SemiBold" Margin="0,3,10,0" Foreground="{DynamicResource Texte}" />
                                 <ItemsControl ItemsSource="{Binding Ecartees}">
@@ -111,7 +111,7 @@
                             <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
+                                        <CheckBox AutomationProperties.Name="{app:Lu Nom, Mode=OneWay, Propre=True}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -120,8 +120,8 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center" Margin="4,3">
-                                            <TextBlock Text="{Binding Nom, Mode=OneWay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nom, Mode=OneWay}" Foreground="{DynamicResource Texte}" />
-                                            <TextBlock Text="{Binding Faille, Mode=OneWay}" TextWrapping="Wrap" FontSize="12" Visibility="{Binding Faille, Converter={StaticResource SiTexte}}">
+                                            <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" TextTrimming="CharacterEllipsis" ToolTip="{app:Lu Nom, Mode=OneWay, Propre=True}" Foreground="{DynamicResource Texte}" />
+                                            <TextBlock Text="{app:Lu Faille, Mode=OneWay}" TextWrapping="Wrap" FontSize="12" Visibility="{Binding Faille, Converter={StaticResource SiTexte}}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
@@ -137,14 +137,14 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="{app:T 'Installée'}" Binding="{Binding Version}" Width="95" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
-                            <DataGridTextColumn Header="{app:T 'Disponible'}" Binding="{Binding Disponible}" Width="100" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="{app:T 'Installée'}" Binding="{app:Lu Version, Propre=True}" Width="95" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="{app:T 'Disponible'}" Binding="{app:Lu Disponible}" Width="100" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTextColumn Header="{app:T 'Identifiant winget'}" Binding="{Binding Id}" Width="1.3*" MinWidth="110" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
-                            <DataGridTextColumn Header="{app:T 'Source'}" Binding="{Binding Source}" Width="80" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="{app:T 'Source'}" Binding="{app:Lu Source}" Width="80" ElementStyle="{StaticResource CelluleTexte}" IsReadOnly="True" />
                             <DataGridTemplateColumn Header="{app:T 'État'}" Width="2.4*" MinWidth="110" SortMemberPath="Etat">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,3" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{app:Lu Etat}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="4,3" Foreground="{DynamicResource Texte}" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -156,7 +156,7 @@
             <TabItem Header="{app:T 'Pilotes'}">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{app:T 'Ton matériel'}" Style="{StaticResource TitreCarte}" Margin="2,0,0,6" />
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding Pilotes.ResumeMateriel}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{app:Lu Pilotes.ResumeMateriel}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button Content="{app:T 'Chercher les dernières versions'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Command="{Binding Pilotes.ChercherVersionsCommande}"
                                 ToolTip="{app:T 'Demande au catalogue de Microsoft Update et à NVIDIA ; rien n\'est installé'}" />
@@ -164,20 +164,20 @@
                     <DataGrid DockPanel.Dock="Top" app:Tri.Cle="pilotes-materiel" AutomationProperties.Name="{app:T 'Pilotes du matériel'}" ItemsSource="{Binding Pilotes.Materiel}" Style="{StaticResource Tableau}" MaxHeight="330" Margin="0,0,0,18"
                               app:Habillage.Invite="{app:T 'Aucun pilote de fabricant : Windows Update s\'occupe de tout.'}" IsReadOnly="True" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{app:T 'Matériel'}" Binding="{Binding Materiel, Mode=OneWay}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Type'}" Binding="{Binding Famille, Mode=OneWay}" Width="125" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Matériel'}" Binding="{app:Lu Materiel, Mode=OneWay}" Width="2*" MinWidth="170" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Type'}" Binding="{app:Lu Famille, Mode=OneWay}" Width="125" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTemplateColumn Header="{app:T 'Installée'}" Width="1.2*" SortMemberPath="Installee">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Installee}" ToolTip="{Binding InstalleeDetail}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{app:Lu Installee}" ToolTip="{app:Lu InstalleeDetail}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource Texte}" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="{app:T 'Daté du'}" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="90" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Daté du'}" Binding="{app:Lu Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="106" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTemplateColumn Header="{app:T 'Dernière connue'}" Width="1.2*" SortMemberPath="Derniere">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Derniere}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0" ToolTip="{Binding DerniereDetail}">
+                                        <TextBlock Text="{app:Lu Derniere}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0" ToolTip="{app:Lu DerniereDetail}">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Foreground" Value="{DynamicResource Texte}" />
@@ -200,7 +200,7 @@
                                             <Button Content="{app:T 'Installer'}" Style="{StaticResource BoutonPetit}" Margin="0,0,6,0" Command="{Binding InstallerCommande}" FontWeight="SemiBold"
                                                     Visibility="{Binding PeutInstaller, Converter={StaticResource SiVrai}}"
                                                     ToolTip="{app:T 'Prend la version du catalogue de Microsoft Update ; Windows vérifie la signature et qu\'elle convient à ce matériel'}" />
-                                            <Button Content="{Binding TextePage}" Style="{StaticResource BoutonPetit}" Command="{Binding OuvrirPageCommande}"
+                                            <Button Content="{app:Lu TextePage}" Style="{StaticResource BoutonPetit}" Command="{Binding OuvrirPageCommande}"
                                                     Visibility="{Binding APage, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Ouvre la page de téléchargement du fabricant'}" />
                                             <Button Content="{app:T 'Catalogue'}" Style="{StaticResource BoutonPetit}" Margin="6,0,0,0" Command="{Binding OuvrirCatalogueCommande}"
                                                     Visibility="{Binding MontrerCatalogue, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Ouvre le catalogue Microsoft Update sur ce matériel'}" />
@@ -222,8 +222,8 @@
                                             <Button DockPanel.Dock="Right" Content="{app:T 'Catalogue'}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Command="{Binding OuvrirCatalogueCommande}"
                                                     Visibility="{Binding ACatalogue, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Ouvre le catalogue Microsoft Update sur ce matériel'}" />
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                                <TextBlock Text="{Binding Probleme}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                                                <TextBlock Text="{app:Lu Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Probleme}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -239,22 +239,22 @@
                                 Visibility="{Binding Pilotes.EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="{app:T 'Installer un pilote exige les droits administrateur'}" />
                         <Border />
                     </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding Pilotes.Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{app:Lu Pilotes.Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     <DataGrid app:Tri.Cle="pilotes" AutomationProperties.Name="{app:T 'Pilotes proposés'}" ItemsSource="{Binding Pilotes.Pilotes}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucun pilote proposé par Windows Update.'}" IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox AutomationProperties.Name="{Binding Titre, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
+                                        <CheckBox AutomationProperties.Name="{app:Lu Titre, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Selectionnable}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="{app:T 'Pilote'}" Binding="{Binding Titre, Mode=OneWay}" Width="2*" MinWidth="160" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Matériel'}" Binding="{Binding Modele, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Daté du'}" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{Binding Taille, Mode=OneWay}" SortMemberPath="TailleOctets" Width="80" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="{app:T 'État'}" Binding="{Binding Etat, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Pilote'}" Binding="{app:Lu Titre, Mode=OneWay}" Width="2*" MinWidth="160" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Matériel'}" Binding="{app:Lu Modele, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Daté du'}" Binding="{app:Lu Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="106" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{app:Lu Taille, Mode=OneWay}" SortMemberPath="TailleOctets" Width="80" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="{app:T 'État'}" Binding="{app:Lu Etat, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -264,17 +264,17 @@
                     <StackPanel DataContext="{Binding VersionHygie}" MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,14,0">
                         <Border Style="{StaticResource CadrePlein}">
                             <StackPanel>
-                                <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreCarte}" />
-                                <TextBlock Text="{Binding Installee}" Style="{StaticResource Discret}" Margin="0,3,0,0" Visibility="{Binding ADisponible, Converter={StaticResource SiVrai}}" />
-                                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Texte}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                                <TextBlock Text="{app:Lu Titre}" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:Lu Installee}" Style="{StaticResource Discret}" Margin="0,3,0,0" Visibility="{Binding ADisponible, Converter={StaticResource SiVrai}}" />
+                                <TextBlock Text="{app:Lu Detail}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Texte}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
                                 <WrapPanel Margin="0,14,0,0">
-                                    <Button Content="{Binding TexteInstaller}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Margin="0,0,10,0" Command="{Binding InstallerCommande}"
+                                    <Button Content="{app:Lu TexteInstaller}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Margin="0,0,10,0" Command="{Binding InstallerCommande}"
                                             Visibility="{Binding ADisponible, Converter={StaticResource SiVrai}}" />
                                     <Button Content="{app:T 'Chercher maintenant'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding ChercherCommande}" />
                                     <Button Content="{app:T 'Toutes les versions'}" Style="{StaticResource BoutonBase}" Command="{Binding VoirCommande}" ToolTip="{app:T 'Ouvre la page des publications sur GitHub'}" />
                                 </WrapPanel>
                                 <ProgressBar Value="{Binding Avance, Mode=OneWay}" Maximum="1" Margin="0,14,0,0" Visibility="{Binding Telecharge, Converter={StaticResource SiVrai}}" AutomationProperties.Name="{app:T 'Téléchargement'}" />
-                                <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" Margin="0,12,0,0">
+                                <TextBlock Text="{app:Lu Etat}" TextWrapping="Wrap" Margin="0,12,0,0">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock" BasedOn="{StaticResource Discret}">
                                             <Style.Triggers>
@@ -291,7 +291,7 @@
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0" Visibility="{Binding ADisponible, Converter={StaticResource SiVrai}}">
                             <StackPanel>
                                 <TextBlock Text="{app:T 'Ce qui change'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,8" />
-                                <TextBlock Text="{Binding Notes}" TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Text="{app:Lu Notes}" TextWrapping="Wrap" LineHeight="21" Foreground="{DynamicResource Texte}" />
                             </StackPanel>
                         </Border>
 
@@ -314,23 +314,23 @@
                                 Visibility="{Binding EstAdmin, Converter={StaticResource SiFaux}}" ToolTip="{app:T 'Retirer un pilote du magasin de Windows exige les droits administrateur'}" />
                         <Border />
                     </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{app:Lu Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                     <DataGrid app:Tri.Cle="anciens-pilotes" AutomationProperties.Name="{app:T 'Anciens pilotes'}" ItemsSource="{Binding Anciens}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucune ancienne version de pilote.'}" IsReadOnly="False" CanUserAddRows="False" RowHeight="34">
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="44" MinWidth="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox AutomationProperties.Name="{Binding Pilote, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <CheckBox AutomationProperties.Name="{app:Lu Pilote, Mode=OneWay}" IsChecked="{Binding EstCoche, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="{app:T 'Pilote'}" Binding="{Binding Pilote, Mode=OneWay}" Width="1.3*" MinWidth="150" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Fournisseur'}" Binding="{Binding Fournisseur, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Pilote'}" Binding="{app:Lu Pilote, Mode=OneWay}" Width="1.3*" MinWidth="150" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Fournisseur'}" Binding="{app:Lu Fournisseur, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                             <DataGridTextColumn Header="{app:T 'Version'}" Binding="{Binding Version, Mode=OneWay}" Width="130" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Daté du'}" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Remplacée par'}" Binding="{Binding Remplacant, Mode=OneWay}" Width="1.2*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{Binding Taille, Mode=OneWay}" SortMemberPath="TailleOctets" Width="85" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="{app:T 'État'}" Binding="{Binding Etat, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Daté du'}" Binding="{app:Lu Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="106" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Remplacée par'}" Binding="{app:Lu Remplacant, Mode=OneWay}" Width="1.2*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{app:Lu Taille, Mode=OneWay}" SortMemberPath="TailleOctets" Width="85" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="{app:T 'État'}" Binding="{app:Lu Etat, Mode=OneWay}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -346,18 +346,18 @@
                             <Button Content="{app:T 'Ouvrir Récupération'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding RecuperationCommande}" Visibility="{Binding AReinstaller, Converter={StaticResource SiVrai}}"
                                     ToolTip="{app:T 'Paramètres, Système, Récupération : « Réinstaller maintenant » remet Windows à neuf en gardant tes fichiers et tes logiciels'}" />
                         </WrapPanel>
-                        <TextBlock Text="{Binding Reparation}" TextWrapping="Wrap" Margin="2,0,0,10" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" Visibility="{Binding Reparation, Converter={StaticResource SiTexte}}" />
-                        <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu Reparation}" TextWrapping="Wrap" Margin="2,0,0,10" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" Visibility="{Binding Reparation, Converter={StaticResource SiTexte}}" />
+                        <TextBlock Text="{app:Lu Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" />
                         <ItemsControl ItemsSource="{Binding Echecs}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Dernier, Mode=OneWay, StringFormat=dernier échec le {0:dd/MM/yyyy}}" VerticalAlignment="Top" Margin="16,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{app:Lu Dernier, Mode=OneWay, StringFormat=dernier échec le {0:dd/MM/yyyy}}" VerticalAlignment="Top" Margin="16,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" />
-                                                <TextBlock Text="{Binding Explication, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource Texte}" />
-                                                <TextBlock Text="{Binding Echecs, Mode=OneWay, StringFormat=Tentatives échouées depuis la dernière réussite : {0}}" Margin="0,2,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                                <TextBlock Text="{app:Lu Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" />
+                                                <TextBlock Text="{app:Lu Explication, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Echecs, Mode=OneWay, StringFormat=Tentatives échouées depuis la dernière réussite : {0}}" Margin="0,2,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -367,22 +367,22 @@
                         <TextBlock Text="{app:T 'En attente'}" Style="{StaticResource TitreCarte}" Margin="2,10,0,6" />
                         <DockPanel Margin="0,0,0,8">
                             <Button DockPanel.Dock="Left" Content="{app:T 'Chercher ce qui attend'}" Style="{StaticResource BoutonBase}" Command="{Binding ChercherAttenteCommande}" />
-                            <TextBlock Text="{Binding Attente}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:Lu Attente}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{DynamicResource Texte}" />
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding EnAttente}" Focusable="False" Margin="0,0,0,8">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Titre, Mode=OneWay}" TextWrapping="Wrap" Margin="6,2" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Titre, Mode=OneWay}" TextWrapping="Wrap" Margin="6,2" Foreground="{DynamicResource Texte}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="{app:T 'Historique'}" Style="{StaticResource TitreCarte}" Margin="2,10,0,6" />
                         <DataGrid app:Tri.Cle="windows-update" AutomationProperties.Name="{app:T 'Mises à jour de Windows'}" ItemsSource="{Binding Historique}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucune mise à jour dans l\'historique.'}" RowHeight="NaN" MinRowHeight="34" MaxHeight="420">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{app:T 'Mise à jour'}" Binding="{Binding Titre, Mode=OneWay}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="{app:T 'Le'}" Binding="{Binding Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="95" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="{app:T 'Issue'}" Binding="{Binding Issue, Mode=OneWay}" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="{app:T 'Ce que veut dire l\'erreur'}" Binding="{Binding Explication, Mode=OneWay}" Width="1.5*" ElementStyle="{StaticResource CelluleLongue}" />
+                                <DataGridTextColumn Header="{app:T 'Mise à jour'}" Binding="{app:Lu Titre, Mode=OneWay}" Width="2*" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Le'}" Binding="{app:Lu Date, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="106" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Issue'}" Binding="{app:Lu Issue, Mode=OneWay}" Width="150" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Ce que veut dire l\'erreur'}" Binding="{app:Lu Explication, Mode=OneWay}" Width="1.5*" ElementStyle="{StaticResource CelluleLongue}" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>

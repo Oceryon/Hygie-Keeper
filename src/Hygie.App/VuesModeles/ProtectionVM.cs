@@ -164,7 +164,7 @@ public sealed class ProtectionVM : Section
 
     private async Task AjouterAsync()
     {
-        var dialogue = new OpenFolderDialog { Title = "Dossier à protéger" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier à protéger") };
         if (dialogue.ShowDialog() != true)
             return;
         var dossier = dialogue.FolderName;

@@ -18,6 +18,9 @@ public sealed class Preferences
     /// <summary>Clair, sombre, ou comme Windows.</summary>
     public ChoixTheme Theme { get; set; }
 
+    /// <summary>« fr », « en » ; vide, celle de Windows.</summary>
+    public string Langue { get; set; } = "";
+
     /// <summary>Taille de l'affichage, en pour cent ; 0 suit la taille de texte de Windows.</summary>
     public int Taille { get; set; }
 
@@ -111,11 +114,20 @@ public sealed class Preferences
     /// <summary>Dernier moment où les événements ont été regardés : les suivants sont nouveaux.</summary>
     public DateTime? EvenementsVus { get; set; }
 
+    /// <summary>Dire, dans les premiers jours du mois, que le rapport du mois passé est prêt.</summary>
+    public bool AnnoncerRapport { get; set; } = true;
+
+    /// <summary>Premier jour du dernier mois annoncé.</summary>
+    public DateTime? RapportAnnonce { get; set; }
+
     /// <summary>Nulle tant que la page Sauvegarde n'a rien choisi.</summary>
     public Sauvegarde.ReglageSauvegarde? Sauvegarde { get; set; }
 
     /// <summary>Le second endroit où vont les mêmes dossiers ; nul si un seul suffit.</summary>
     public Sauvegarde.ReglageSauvegarde? SecondeSauvegarde { get; set; }
+
+    /// <summary>Nul tant que ce PC ne dépose pas de résumé pour les autres PC de la maison.</summary>
+    public Sauvegarde.ReglageFamille? Famille { get; set; }
 
     /// <summary>Les sauvegardes réglées, la première d'abord.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -139,7 +151,9 @@ public sealed class Preferences
             else if (liste.GetValue(lues) is List<string> textes)
                 textes.RemoveAll(t => t is null);
         foreach (var s in lues.Sauvegardes)
-            (s.Dossiers, s.Volume) = ([.. (s.Dossiers ?? []).Where(d => d is not null)], s.Volume ?? "");
+            (s.Dossiers, s.Volume, s.Reussies) = ([.. (s.Dossiers ?? []).Where(d => d is not null)], s.Volume ?? "", s.Reussies ?? []);
+        if (lues.Famille is { } f)
+            (f.Dossier, f.Nom) = (f.Dossier ?? "", f.Nom ?? "");
         return lues;
     }
 

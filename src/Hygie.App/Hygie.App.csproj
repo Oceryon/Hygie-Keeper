@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <Resource Include="Ressources\Hygie.ico" />
+    <EmbeddedResource Include="Langues\*.json" LogicalName="Hygie.Langues.%(Filename).json" />
     <!-- Copiée à côté de l'exécutable : c'est l'icône des notifications. -->
     <Content Include="Ressources\Hygie.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

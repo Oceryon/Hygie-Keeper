@@ -142,7 +142,7 @@ public sealed class VeilleurVM : ObservableObject
 
     private static string Il_y_a(TimeSpan d) => d.TotalSeconds < 60 ? "à l'instant" : d.TotalMinutes < 60 ? $"il y a {d.TotalMinutes:N0} min" : $"il y a {d.TotalHours:N0} h";
 
-    public bool Contient(string texte) => RechercheTexte.Contient($"{Nom} {Description} {Groupe}", texte);
+    public bool Contient(string texte) => RechercheTexte.ContientLu(texte, Nom, Description, Groupe);
 
     public override string ToString() => Nom;
 }
@@ -175,6 +175,11 @@ public sealed class ThemeVM(string nom, IReadOnlyList<VeilleurVM> veilleurs, Act
     public override string ToString() => nom;
 }
 
+public sealed record ChoixTexteVM(string Nom, string Valeur)
+{
+    public override string ToString() => Nom;
+}
+
 public sealed record ChoixVM(string Nom, int Valeur)
 {
     public override string ToString() => Nom;
@@ -182,7 +187,7 @@ public sealed record ChoixVM(string Nom, int Valeur)
 
 public sealed class SupervisionVM : Section
 {
-    private const int OngletEvenements = 0, OngletSemaine = 1, OngletConnexion = 2, OngletDirect = 3, OngletVeilleurs = 4, OngletPlantages = 5, Maximum = 2000;
+    private const int OngletEvenements = 0, OngletSemaine = 1, OngletMois = 2, OngletConnexion = 3, OngletDirect = 4, OngletVeilleurs = 5, OngletPlantages = 6, Maximum = 2000;
 
     private readonly DispatcherTimer _minuteur = new() { Interval = TimeSpan.FromSeconds(5) };
     private Preferences _preferences = Preferences.Lire();
@@ -203,12 +208,14 @@ public sealed class SupervisionVM : Section
 
     public override string Titre => "Supervision";
     public override string Icone => "";
-    public override IReadOnlyList<string> Onglets { get; } = ["Événements", "Semaine", "Connexion", "En direct", "Veilleurs", "Plantages"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Événements", "Semaine", "Mois", "Connexion", "En direct", "Veilleurs", "Plantages"];
     public override IEnumerable<(string, string, Action)> Contenu => Veilleurs.Select(v => (v.Nom, $"{v.Groupe} {v.Description}", new Action(() => AllerRegler(v.Veilleur))))
-        .Prepend(("Pourquoi c'est lent, là ?", "rame ralenti lenteur bloque fige coupable processeur", () => Onglet = Onglets.ToList().IndexOf("En direct")));
+        .Prepend(("Pourquoi c'est lent, là ?", "rame ralenti lenteur bloque fige coupable processeur", () => Onglet = OngletDirect))
+        .Prepend(("Rapport du mois", "bilan résumé mensuel changé place pannes sauvegardes chose à faire", () => Onglet = OngletMois));
 
     public EnDirectVM EnDirect { get; } = new();
     public SemaineVM Semaine { get; } = new();
+    public MoisVM Mois { get; } = new();
     public ConnexionVM Connexion { get; } = new();
     public PlantagesVM Plantages { get; } = new();
 
@@ -354,6 +361,8 @@ public sealed class SupervisionVM : Section
             EnDirect.Desactiver();
         if (Onglet == OngletSemaine)
             Semaine.Charger();
+        else if (Onglet == OngletMois)
+            Mois.Charger();
         else if (Onglet == OngletConnexion)
             Connexion.Charger();
         else if (Onglet == OngletPlantages)
@@ -413,7 +422,7 @@ public sealed class SupervisionVM : Section
                 var noms = CatalogueSupervision.Tous.ToDictionary(v => v.Id);
                 var retenus = lus.Select(e => new EvenementVM(e, noms.GetValueOrDefault(e.Veilleur), e.Date > (_vus ?? DateTime.MinValue), AllerRegler))
                     .Where(e => (int)e.Evenement.Gravite >= GraviteMinimale.Valeur && (Theme == Themes[0] || e.Groupe == Theme)
-                        && RechercheTexte.Contient($"{e.Titre} {e.Detail} {e.NomVeilleur}", Recherche)).ToList();
+                        && RechercheTexte.ContientLu(Recherche, e.Titre, e.Detail, e.NomVeilleur)).ToList();
                 EvenementsParJour = ParJour(retenus.Take(Maximum).ToList());
                 Resume = Resumer(retenus, lus.Count);
                 _aMarquer = lecture;
@@ -482,7 +491,7 @@ public sealed class SupervisionVM : Section
 
     private void AjouterDossier()
     {
-        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = "Dossier dont tu veux voir tout ce qui bouge" };
+        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = Langue.T("Dossier dont tu veux voir tout ce qui bouge") };
         if (dialogue.ShowDialog() != true || _preferences.DossiersSurveilles.Any(d => Chemins.Egaux(d, dialogue.FolderName)))
             return;
         Regler(p => p.DossiersSurveilles.Add(dialogue.FolderName));

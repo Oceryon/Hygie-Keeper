@@ -27,15 +27,15 @@
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Left" Style="{StaticResource IconeEtat}" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                        <Button Content="{Binding Libelle}" Style="{StaticResource BoutonPetit}" Command="{Binding AgirCommande}" Visibility="{Binding Libelle, Converter={StaticResource SiTexte}}" />
-                        <Button Content="{Binding Reponse, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0" Command="{Binding EcarterCommande}" Visibility="{Binding PeutEcarter, Converter={StaticResource SiVrai}}"
+                        <Button Content="{app:Lu Libelle}" Style="{StaticResource BoutonPetit}" Command="{Binding AgirCommande}" Visibility="{Binding Libelle, Converter={StaticResource SiTexte}}" />
+                        <Button Content="{app:Lu Reponse, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0" Command="{Binding EcarterCommande}" Visibility="{Binding PeutEcarter, Converter={StaticResource SiVrai}}"
                                 ToolTip="{app:T 'Ne plus le montrer ici ni sur l\'Accueil'}" />
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                        <TextBlock Text="{Binding Conseil}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Conseil, Converter={StaticResource SiTexte}}" />
-                        <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Alerte}" Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
+                        <TextBlock Text="{app:Lu Nom}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu Detail}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu Conseil}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Conseil, Converter={StaticResource SiTexte}}" />
+                        <TextBlock Text="{app:Lu Erreur}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Alerte}" Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -44,11 +44,11 @@
         <DataTemplate x:Key="ModeleReglage">
             <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="4,9">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" VerticalAlignment="Center" Margin="16,0,4,0" FontSize="12" MaxWidth="260" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
-                    <CheckBox IsChecked="{Binding EstApplique}" Style="{StaticResource Interrupteur}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsEnabled="{Binding Modifiable}" VerticalContentAlignment="Top">
+                    <TextBlock DockPanel.Dock="Right" Text="{app:Lu Etat}" VerticalAlignment="Center" Margin="16,0,4,0" FontSize="12" MaxWidth="260" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                    <CheckBox IsChecked="{Binding EstApplique}" Style="{StaticResource Interrupteur}" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay}" IsEnabled="{Binding Modifiable}" VerticalContentAlignment="Top">
                         <StackPanel Margin="2,0,0,0">
-                            <TextBlock Text="{Binding Nom}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12.5" Margin="0,2,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                            <TextBlock Text="{app:Lu Nom}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:Lu Description}" TextWrapping="Wrap" FontSize="12.5" Margin="0,2,0,0" Foreground="{DynamicResource TexteDiscret}" />
                         </StackPanel>
                     </CheckBox>
                 </DockPanel>
@@ -67,7 +67,7 @@
             </DockPanel>
             <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="{app:T 'Les portes ouvertes de ce PC, et comment les fermer. Ton antivirus cherche les virus ; Hygie regarde ce qui les laisserait entrer.'}" />
-            <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource Alerte}" Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
+            <TextBlock Text="{app:Lu Erreur}" TextWrapping="Wrap" Margin="0,0,0,12" Foreground="{DynamicResource Alerte}" Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding Onglet}">
@@ -75,10 +75,10 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
                         <DockPanel Margin="0,0,0,12">
-                            <Button DockPanel.Dock="Left" Content="{Binding TexteBouton}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72C;" Command="{Binding ChercherCommande}" />
+                            <Button DockPanel.Dock="Left" Content="{app:Lu TexteBouton}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72C;" Command="{Binding ChercherCommande}" />
                             <CheckBox DockPanel.Dock="Right" Content="{app:T 'Chaque jour'}" Style="{StaticResource Interrupteur}" IsChecked="{Binding ChaqueJour}" VerticalAlignment="Center" Margin="16,0,0,0"
                                       Visibility="{Binding BasePresente, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Hygie reprend les changements une fois par jour, environ 7 Mo, et te prévient si un de tes logiciels est touché'}" />
-                            <TextBlock Text="{Binding Etat}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:Lu Etat}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
                         </DockPanel>
                         <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{app:T 'Examen en cours'}" Margin="0,0,0,12" Visibility="{Binding Occupe, Converter={StaticResource SiVrai}}" />
 
@@ -96,7 +96,7 @@
                             <TextBlock Text="{app:T 'Aucune faille connue dans les logiciels que la base reconnaît.'}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </Border>
 
-                        <Button Content="{Binding LibellePrets, Mode=OneWay}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE896;" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToutMettreAJourCommande}"
+                        <Button Content="{app:Lu LibellePrets, Mode=OneWay}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE896;" HorizontalAlignment="Left" Margin="0,0,0,12" Command="{Binding ToutMettreAJourCommande}"
                                 Visibility="{Binding PlusieursPrets, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Les coche dans la page Mises à jour ; rien ne s\'installe avant ton accord'}" />
 
                         <ItemsControl ItemsSource="{Binding Touches}" Focusable="False">
@@ -106,9 +106,9 @@
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Left" Style="{StaticResource IconeEtat}" />
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Titre, Mode=OneWay}" Style="{StaticResource TitreCarte}" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding Urgence, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Alerte}" Visibility="{Binding Urgence, Converter={StaticResource SiTexte}}" />
-                                                <TextBlock Text="{Binding Resume, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Titre, Mode=OneWay}" Style="{StaticResource TitreCarte}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{app:Lu Urgence, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Alerte}" Visibility="{Binding Urgence, Converter={StaticResource SiTexte}}" />
+                                                <TextBlock Text="{app:Lu Resume, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource Texte}" />
                                                 <StackPanel Margin="0,0,0,10" Visibility="{Binding EstOuvert, Converter={StaticResource SiVrai}}">
                                                     <ItemsControl ItemsSource="{Binding Failles}" Focusable="False">
                                                         <ItemsControl.ItemTemplate>
@@ -120,20 +120,20 @@
                                                                         <StackPanel>
                                                                             <TextBlock Foreground="{DynamicResource Texte}" TextWrapping="Wrap">
                                                                                 <Run Text="{Binding Id, Mode=OneWay}" FontWeight="SemiBold" />
-                                                                                <Run Text="{Binding Urgence, Mode=OneWay}" Foreground="{DynamicResource Alerte}" />
+                                                                                <Run Text="{app:Lu Urgence, Mode=OneWay}" Foreground="{DynamicResource Alerte}" />
                                                                             </TextBlock>
-                                                                            <TextBlock Text="{Binding Detail, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
+                                                                            <TextBlock Text="{app:Lu Detail, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
                                                                         </StackPanel>
                                                                     </DockPanel>
                                                                 </Border>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
-                                                    <TextBlock Text="{Binding Suite, Mode=OneWay}" Margin="0,4,0,0" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Suite, Converter={StaticResource SiTexte}}" />
+                                                    <TextBlock Text="{app:Lu Suite, Mode=OneWay}" Margin="0,4,0,0" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Suite, Converter={StaticResource SiTexte}}" />
                                                 </StackPanel>
                                                 <WrapPanel>
-                                                    <Button Content="{Binding Libelle, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="0,0,10,0" Command="{Binding AgirCommande}" />
-                                                    <ToggleButton Content="{Binding LibelleDetail, Mode=OneWay}" Style="{StaticResource BoutonBascule}" Margin="0,0,10,0" IsChecked="{Binding EstOuvert}" />
+                                                    <Button Content="{app:Lu Libelle, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Margin="0,0,10,0" Command="{Binding AgirCommande}" />
+                                                    <ToggleButton Content="{app:Lu LibelleDetail, Mode=OneWay}" Style="{StaticResource BoutonBascule}" Margin="0,0,10,0" IsChecked="{Binding EstOuvert}" />
                                                     <Button Content="{app:T 'Ignorer'}" Style="{StaticResource BoutonPetit}" Command="{Binding EcarterCommande}" ToolTip="{app:T 'Accepte les failles connues aujourd\'hui ; une nouvelle fera revenir ce logiciel'}" />
                                                 </WrapPanel>
                                             </StackPanel>
@@ -149,9 +149,9 @@
                         </StackPanel>
 
                         <StackPanel Margin="0,8,0,0" Visibility="{Binding BasePresente, Converter={StaticResource SiVrai}}">
-                            <TextBlock Text="{Binding Reconnus, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
-                            <ToggleButton Content="{Binding LibelleIgnores, Mode=OneWay}" Style="{StaticResource BoutonBascule}" HorizontalAlignment="Left" Margin="0,8,0,0" IsChecked="{Binding IgnoresOuverts}" />
-                            <TextBlock Text="{Binding Ignores, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Margin="0,8,0,0" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding IgnoresOuverts, Converter={StaticResource SiVrai}}" />
+                            <TextBlock Text="{app:Lu Reconnus, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
+                            <ToggleButton Content="{app:Lu LibelleIgnores, Mode=OneWay}" Style="{StaticResource BoutonBascule}" HorizontalAlignment="Left" Margin="0,8,0,0" IsChecked="{Binding IgnoresOuverts}" />
+                            <TextBlock Text="{app:Lu Ignores, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Margin="0,8,0,0" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding IgnoresOuverts, Converter={StaticResource SiVrai}}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -162,7 +162,7 @@
                     <StackPanel Margin="0,0,14,0">
                         <DockPanel Margin="0,0,0,12">
                             <Button DockPanel.Dock="Left" Content="{app:T 'Examiner de nouveau'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Command="{Binding ExaminerCommande}" />
-                            <TextBlock Text="{Binding ResumeProtections, Mode=OneWay}" VerticalAlignment="Center" Margin="18,0,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                            <TextBlock Text="{app:Lu ResumeProtections, Mode=OneWay}" VerticalAlignment="Center" Margin="18,0,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Protections}" ItemTemplate="{StaticResource ModelePoint}" Focusable="False" />
                     </StackPanel>
@@ -180,7 +180,7 @@
                                 <ItemsControl ItemsSource="{Binding Defender}" ItemTemplate="{StaticResource ModeleReglage}" Focusable="False" />
                             </Border>
                         </StackPanel>
-                        <TextBlock Text="{Binding SansDefender, Mode=OneWay}" TextWrapping="Wrap" Margin="0,0,0,16" Foreground="{DynamicResource Texte}" Visibility="{Binding SansDefender, Converter={StaticResource SiTexte}}" />
+                        <TextBlock Text="{app:Lu SansDefender, Mode=OneWay}" TextWrapping="Wrap" Margin="0,0,0,16" Foreground="{DynamicResource Texte}" Visibility="{Binding SansDefender, Converter={StaticResource SiTexte}}" />
                         <TextBlock Text="{app:T 'Windows'}" Style="{StaticResource TitreSection}" Margin="0,0,0,8" />
                         <Border Style="{StaticResource Cadre}" Padding="14,4">
                             <ItemsControl ItemsSource="{Binding Reglages}" ItemTemplate="{StaticResource ModeleReglage}" Focusable="False" />
@@ -228,10 +228,10 @@
                                 <DataTemplate>
                                     <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Date, Mode=OneWay}" VerticalAlignment="Top" Margin="16,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{app:Lu Date, Mode=OneWay}" VerticalAlignment="Top" Margin="16,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                                                <TextBlock Text="{Binding Detail, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                                                <TextBlock Text="{app:Lu Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Detail, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -252,7 +252,7 @@
                             <Border />
                         </DockPanel>
                         <TextBlock Text="{app:T 'Ce que ce PC ouvre au réseau'}" Style="{StaticResource TitreCarte}" Margin="2,0,0,6" />
-                        <TextBlock Text="{Binding ResumePartages}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu ResumePartages}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
                         <Button Content="{app:T 'Fermer l\'Assistance à distance'}" Style="{StaticResource BoutonBase}" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding FermerAssistanceCommande}"
                                 Visibility="{Binding Assistance, Converter={StaticResource SiVrai}}" />
                         <ItemsControl ItemsSource="{Binding Partages}" Focusable="False">
@@ -261,10 +261,10 @@
                                     <Border Style="{StaticResource Cadre}" Padding="14,8" Margin="0,0,0,6">
                                         <DockPanel>
                                             <Button DockPanel.Dock="Right" Content="{app:T 'Ne plus partager'}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Center" Margin="12,0,0,0" Command="{Binding Retirer}"
-                                                    AutomationProperties.Name="{Binding Nom, StringFormat=Ne plus partager {0}}" />
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                                    AutomationProperties.Name="{app:Lu Nom, StringFormat=Ne plus partager {0}}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{app:Lu Etat}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                                 <TextBlock Text="{Binding Chemin, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
                                             </StackPanel>
                                         </DockPanel>
@@ -273,23 +273,23 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <TextBlock Text="{app:T 'Réseaux Wi-Fi mémorisés'}" Style="{StaticResource TitreCarte}" Margin="2,14,0,6" />
-                        <TextBlock Text="{Binding ResumeWiFi}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu ResumeWiFi}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" />
                         <DataGrid app:Tri.Cle="wifi" AutomationProperties.Name="{app:T 'Réseaux Wi-Fi mémorisés'}" ItemsSource="{Binding Reseaux}" Style="{StaticResource Tableau}" app:Habillage.Invite="{app:T 'Aucun réseau Wi-Fi mémorisé.'}" RowHeight="NaN" MinRowHeight="34" MaxHeight="460">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="{app:T 'Réseau'}" Binding="{Binding Nom, Mode=OneWay}" Width="*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="{app:T 'Sécurité'}" Binding="{Binding Securite, Mode=OneWay}" Width="135" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="{app:T 'Connexion'}" Binding="{Binding Connexion, Mode=OneWay}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="{app:T 'Dernière fois'}" Binding="{Binding DernierAcces, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="100" ElementStyle="{StaticResource CelluleTexte}" />
-                                <DataGridTextColumn Header="{app:T 'Avis'}" Binding="{Binding Avis, Mode=OneWay}" Width="2.2*" ElementStyle="{StaticResource CelluleLongue}" />
+                                <DataGridTextColumn Header="{app:T 'Réseau'}" Binding="{app:Lu Nom, Mode=OneWay, Propre=True}" Width="*" MinWidth="140" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Sécurité'}" Binding="{app:Lu Securite, Mode=OneWay}" Width="135" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Connexion'}" Binding="{app:Lu Connexion, Mode=OneWay}" Width="115" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Dernière fois'}" Binding="{app:Lu DernierAcces, Mode=OneWay, StringFormat=dd/MM/yyyy}" Width="106" ElementStyle="{StaticResource CelluleTexte}" />
+                                <DataGridTextColumn Header="{app:T 'Avis'}" Binding="{app:Lu Avis, Mode=OneWay}" Width="2.2*" ElementStyle="{StaticResource CelluleLongue}" />
                                 <DataGridTemplateColumn Width="200" MinWidth="200">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0">
                                                 <Button Content="{app:T 'À la demande'}" Style="{StaticResource BoutonPetit}" Command="{Binding ALaDemande}" Margin="0,0,6,0"
                                                         Visibility="{Binding Automatique, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Le PC ne s\'y connecte plus seul ; le réseau reste mémorisé'}"
-                                                        AutomationProperties.Name="{Binding Nom, StringFormat=Connexion à la demande pour {0}}" />
+                                                        AutomationProperties.Name="{app:Lu Nom, StringFormat=Connexion à la demande pour {0}}" />
                                                 <Button Content="{app:T 'Oublier'}" Style="{StaticResource BoutonPetit}" Command="{Binding Oublier}"
-                                                        AutomationProperties.Name="{Binding Nom, StringFormat=Oublier le réseau {0}}" />
+                                                        AutomationProperties.Name="{app:Lu Nom, StringFormat=Oublier le réseau {0}}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>

@@ -9,7 +9,7 @@
                        Text="{app:T 'Contenu écrasé par des données aléatoires, nom effacé, puis suppression. Pour ce qui ne doit être récupérable par personne.'}" />
             <Border Style="{StaticResource Bandeau}"
                     Visibility="{Binding AvertissementSsd, Converter={StaticResource SiTexte}}">
-                <TextBlock Text="{Binding AvertissementSsd}" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" />
+                <TextBlock Text="{app:Lu AvertissementSsd}" TextWrapping="Wrap" Foreground="{DynamicResource Alerte}" />
             </Border>
             <WrapPanel>
                 <Button Content="{app:T 'Ajouter des fichiers'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8E5;" Margin="0,0,10,10" Command="{Binding AjouterFichiersCommande}" />
@@ -18,10 +18,10 @@
                 <Button Content="{app:T 'Broyer'}" Style="{StaticResource BoutonDanger}" app:Habillage.Icone="&#xE75C;" Margin="0,0,10,10" Command="{Binding BroyerCommande}" />
                 <Button Content="{app:T 'Annuler'}" Style="{StaticResource BoutonBase}" Margin="0,0,0,10" Command="{Binding AnnulerCommande}" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
             </WrapPanel>
-            <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource Texte}" Visibility="{Binding Resume, Converter={StaticResource SiTexte}}" />
+            <TextBlock Text="{app:Lu Resume}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource Texte}" Visibility="{Binding Resume, Converter={StaticResource SiTexte}}" />
         </StackPanel>
         <ListBox ItemsSource="{Binding Elements}" SelectedItem="{Binding Selection}" Style="{StaticResource Liste}" FontFamily="{StaticResource ChasseFixe}" FontSize="13"
-                 app:Habillage.Invite="{Binding Attente}" AutomationProperties.Name="{app:T 'Éléments à broyer'}"
+                 app:Habillage.Invite="{app:Lu Attente}" AutomationProperties.Name="{app:T 'Éléments à broyer'}"
                  AllowDrop="True" Drop="Deposer" DragOver="Survoler" />
     </DockPanel>
 </UserControl>

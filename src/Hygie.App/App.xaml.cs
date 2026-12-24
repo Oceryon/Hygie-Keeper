@@ -25,6 +25,12 @@ public partial class App : Application
         var arguments = OuvertureAdministrateur.Recevoir(e.Args, out bool parTache);
         bool Demande(string argument) => arguments.Contains(argument, StringComparer.OrdinalIgnoreCase);
 
+        // Les phrases se font en français, nombres et dates compris, quel que soit Windows : la traduction part de là.
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+        int langue = Array.IndexOf(arguments, Captures.ArgumentLangue);
+        Langue.ChoisirCode(langue >= 0 && langue + 1 < arguments.Length ? arguments[langue + 1] : Demande(Captures.Argument) ? "fr" : Preferences.Lire().Langue,
+            Demonstration.Active ? code => System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream($"Hygie.Langues.demonstration-{code}.json") : null);
+
         // Dessiner par la carte graphique charge son pilote pour de bon : 60 Mo et mille descripteurs de plus, gardés même
         // fenêtre fermée. Ces pages ne bougent pas : le processeur les dessine aussi vite (mesuré le 16/12/2026).
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
@@ -160,6 +166,8 @@ public partial class App : Application
             VeilleVersion.Demarrer();
             VeilleLogiciels.Demarrer();
             VeilleFailles.Demarrer();
+            AnnonceRapport.Demarrer();
+            VeilleFamille.Demarrer();
         }
         AppliquerZone();
 
@@ -332,11 +340,14 @@ public partial class App : Application
                 Shutdown(0);
                 return;
             }
+            var avant = await Task.Run(() => Hygie.Coeur.Supervision.AvantApres.Observer(DateTime.Now, automatique: true).Etat);
             var bilan = await Task.Run(() => MisesAJourPlanifiees.ExecuterAsync(ChoixSuivi.Lire(p), ouvert: p.LaisserOuverts ? ProgrammesOuverts.Est : null, echecs: p.EchecsPlanifies));
             Preferences.Modifier(x => x.EchecsPlanifies = p.EchecsPlanifies);
+            if (bilan.Faites.Count > 0)
+                VuesModeles.AvantApresVM.Garder(avant);
             // Un passage quotidien qui n'a rien fait n'a rien à dire.
             if (bilan.Faites.Count + bilan.Echouees.Count > 0 || NettoyagePlanifie.Lire(NettoyagePlanifie.NomMisesAJour) is not { Quotidien: true })
-                Notification.Afficher("Mises à jour planifiées", bilan.Texte);
+                Notification.Afficher("Mises à jour planifiées", bilan.Texte + (bilan.Faites.Count > 0 ? await VuesModeles.AvantApresVM.DireAjoutsAsync() : ""));
         }
         catch (Exception ex)
         {
@@ -398,6 +409,8 @@ public partial class App : Application
             var maintenant = DateTime.Now;
             // L'un après l'autre : un second endroit absent ou plein n'empêche pas le premier, ni l'inverse.
             var codes = Preferences.Lire().Sauvegardes.Where(s => s.EstDue(maintenant)).Select(s => SauvegarderVers(s, maintenant)).ToList();
+            if (VeilleFamille.Passer() is { } annonce)
+                Notification.Afficher("Un PC de la maison a besoin de toi", annonce, Hygie.Coeur.Sauvegarde.PcDeLaFamille.Page);
             return codes.Count == 0 ? 0 : codes.Max();
         }
         catch (Exception ex)

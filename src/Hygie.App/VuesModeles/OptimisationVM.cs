@@ -222,7 +222,7 @@ public sealed class OptimisationVM : Section
         SessionCommande = new CommandeAsynchrone(BasculerSessionAsync, () => !_occupe);
         ParcourirCommande = new Commande(() =>
         {
-            var dialogue = new Microsoft.Win32.OpenFileDialog { Filter = "Programmes|*.exe", Title = "Programme à fermer pendant le jeu" };
+            var dialogue = new Microsoft.Win32.OpenFileDialog { Filter = Langue.T("Programmes|*.exe"), Title = Langue.T("Programme à fermer pendant le jeu") };
             if (dialogue.ShowDialog() == true)
                 Ajouter(dialogue.FileName);
         });

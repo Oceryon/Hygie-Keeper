@@ -111,9 +111,13 @@ public sealed class ProgrammesVM : Section
 
     public override string Titre => "Programmes";
     public override string Icone => "";
-    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => Store.ActualiserCommande, 2 => Extensions.ActualiserCommande, _ => ClicDroit.ActualiserCommande };
-    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Microsoft Store", "Extensions", "Clic droit"];
+    public override ICommand Rafraichir => Onglet switch { 0 => ActualiserCommande, 1 => AvantApres.ComparerCommande, 2 => Store.ActualiserCommande, 3 => Extensions.ActualiserCommande, _ => ClicDroit.ActualiserCommande };
+    public override IReadOnlyList<string> Onglets { get; } = ["Programmes", "Avant / après", "Microsoft Store", "Extensions", "Clic droit"];
+    public override IEnumerable<(string, string, Action)> Contenu =>
+        [("Noter l'état du PC avant une installation", "avant après comparer ajouté installateur défaire indésirable instantané", () => Onglet = 1)];
+
     public ClicDroitVM ClicDroit { get; } = new();
+    public AvantApresVM AvantApres { get; } = new();
 
     public ObservableCollection<ProgrammeVM> Programmes { get; } = [];
     public ICollectionView VueProgrammes { get; }
@@ -245,15 +249,15 @@ public sealed class ProgrammesVM : Section
     {
         var dialogue = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Enregistrer la liste des programmes", Filter = "Tableau (*.csv)|*.csv", FileName = $"programmes-{DateTime.Now:yyyy-MM-dd}.csv",
+            Title = Langue.T("Enregistrer la liste des programmes"), Filter = Langue.T("Tableau (*.csv)|*.csv"), FileName = $"programmes-{DateTime.Now:yyyy-MM-dd}.csv",
         };
         if (dialogue.ShowDialog() != true)
             return;
         var lignes = VueProgrammes.Cast<ProgrammeVM>().ToList();
         try
         {
-            ExportCsv.Ecrire(dialogue.FileName, ["Nom", "Éditeur", "Version", "Installé le", "Taille", "Ouvert le", "Suggestion"],
-                lignes.Select(p => (IReadOnlyList<string>)[p.Nom, p.Editeur, p.Version, $"{p.Date:dd/MM/yyyy}", p.Taille, $"{p.Ouverture:dd/MM/yyyy}", p.Avis.Titre]));
+            ExportCsv.Ecrire(dialogue.FileName, [.. new[] { "Nom", "Éditeur", "Version", "Installé le", "Taille", "Ouvert le", "Suggestion" }.Select(Langue.T)],
+                lignes.Select(p => (IReadOnlyList<string>)[p.Nom, p.Editeur, p.Version, $"{p.Date:dd/MM/yyyy}", p.Taille, $"{p.Ouverture:dd/MM/yyyy}", Langue.T(p.Avis.Titre)]));
             Resume = $"{Mots.Nombre(lignes.Count, "ligne enregistrée")} dans {dialogue.FileName}.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -291,6 +295,21 @@ public sealed class ProgrammesVM : Section
         Store.ChargerSiPerime();
         Extensions.ChargerSiPerime();
         ClicDroit.ChargerSiPerime();
+        if (Onglet == 1)
+            AvantApres.Charger();
+    }
+
+    public override int Onglet
+    {
+        get => base.Onglet;
+        set
+        {
+            if (value == base.Onglet)
+                return;
+            base.Onglet = value;
+            if (value == 1)
+                AvantApres.Charger();
+        }
     }
 
     private void SignalerCoches()
@@ -462,7 +481,7 @@ public sealed class ProgrammesVM : Section
     /// <summary>Un programme que Windows ne connaît pas, ou dont le désinstallateur a disparu : on part de son dossier.</summary>
     private async Task RetirerDossierAsync()
     {
-        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = "Choisis le dossier du programme à retirer" };
+        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = Langue.T("Choisis le dossier du programme à retirer") };
         if (dialogue.ShowDialog() != true)
             return;
         Occupe = true;

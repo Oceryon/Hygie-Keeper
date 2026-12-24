@@ -1,39 +1,56 @@
-﻿# Relève les textes à traduire : ceux des pages ({app:T '…'}) et ceux du code (Langue.T, Langue.Phrase).
-# Usage : pwsh -NoProfile -File outils\textes.ps1 [-Vers langues\en.json]
-# Avec -Vers, complète ce fichier (« français » : « traduction ») : les traductions déjà faites restent, les textes
-# nouveaux arrivent vides, ceux qui ont disparu des pages s'en vont. Sans, dit seulement où l'on en est.
-param([string]$Vers)
+﻿# Relève tout ce qu'Hygie peut écrire à l'écran, et dit ce que l'anglais ne connaît pas encore. PowerShell 7.
+#   pwsh -NoProfile -File outils\textes.ps1            les textes sans traduction, avec leur fichier
+#   pwsh -NoProfile -File outils\textes.ps1 -Noter     les range parmi les textes techniques, qui ne se traduisent pas
+# Un texte à traduire s'ajoute à la main dans src\Hygie.Coeur\Langues\en.json : « français » : « anglais ». Le relevé suit
+# le code et non son exécution : il voit donc aussi des clés et des noms de réglages, d'où textes-techniques.txt.
+param([switch]$Noter)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$source = Join-Path (Split-Path $PSScriptRoot) 'src'
-$fichiers = Get-ChildItem $source -Recurse -Include *.xaml, *.cs | Where-Object FullName -NotMatch '\\(obj|bin)\\'
-$textes = [Collections.Generic.SortedSet[string]]::new([StringComparer]::Ordinal)
-$enDur = 0
+$racine = Split-Path $PSScriptRoot
+# Le compilateur C# du kit .NET sait lire le code : inutile d'en télécharger un.
+$roslyn = Join-Path (Split-Path (Get-Command dotnet).Source) "sdk\$(dotnet --version)\Roslyn\bincore"
+$modules = "$roslyn\Microsoft.CodeAnalysis.dll", "$roslyn\Microsoft.CodeAnalysis.CSharp.dll"
+Add-Type -Path $modules
+Add-Type -Path "$PSScriptRoot\Textes.cs" -CompilerOptions '/nowarn:CS1701' -IgnoreWarnings `
+    -ReferencedAssemblies ($modules + 'System.Collections', 'System.Linq', 'System.Text.RegularExpressions', 'System.Runtime', 'System.Collections.Immutable', 'netstandard')
+
+$releve = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+function Add-Texte($texte, $fichier) { if ($texte) { [void]$releve.TryAdd($texte, $fichier) } }
+# La démonstration a son propre dictionnaire ; les captures ne s'affichent pas.
+$fichiers = Get-ChildItem "$racine\src\Hygie.App", "$racine\src\Hygie.Coeur" -Recurse -Include *.cs, *.xaml |
+    Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' -and $_.Name -notin 'Demonstration.cs', 'Captures.cs' } | Sort-Object FullName
 foreach ($f in $fichiers) {
-    $contenu = Get-Content -Raw -Encoding UTF8 $f.FullName
-    if ($f.Extension -eq '.xaml') {
-        foreach ($m in [regex]::Matches($contenu, "\{app:T '((?:[^'\\]|\\.)*)'\}")) {
-            [void]$textes.Add([Net.WebUtility]::HtmlDecode(($m.Groups[1].Value -replace '\\(.)', '$1')))
-        }
+    if ($f.Extension -eq '.cs') {
+        foreach ($t in [Textes]::Relever([string[]]@($f.FullName))) { Add-Texte $t[0] $f.Name }
         continue
     }
-    foreach ($m in [regex]::Matches($contenu, 'Langue\.(?:T|Phrase)\(\$?"((?:[^"\\]|\\.)*)"')) {
-        $script:n = -1
-        [void]$textes.Add([regex]::Replace(($m.Groups[1].Value -replace '\\(.)', '$1'), '\{[^{}]*\}', { $script:n++; "{$script:n}" }))
+    $page = Get-Content -Raw -Encoding UTF8 $f.FullName
+    foreach ($m in [regex]::Matches($page, "\{app:T '((?:[^'\\]|\\.)*)'\}")) {
+        Add-Texte ([Net.WebUtility]::HtmlDecode(($m.Groups[1].Value -replace '\\(.)', '$1'))) $f.Name
     }
-    # Une phrase entre guillemets : deux mots de suite en minuscules, ou un accent.
-    foreach ($ligne in ($contenu -split "`n") -notmatch '^\s*//') {
-        foreach ($m in [regex]::Matches($ligne, '(?<!Langue\.(?:T|Phrase)\(\$?)"((?:[^"\\]|\\.)*)"')) {
-            if ($m.Groups[1].Value -cmatch '[a-zà-ÿ]{2,} [a-zà-ÿ]{2,}|[àâéèêëîïôùûç]') { $enDur++ }
-        }
+    foreach ($m in [regex]::Matches($page, "\{app:Lu [^""]*?StringFormat=(?:'([^']*)'|((?:\{\}|\{0[^}]*\}|[^,}""])*))")) {
+        $t = ($m.Groups[1].Value + $m.Groups[2].Value) -replace '^\{\}', '' -replace '\{0[^}]*\}', '{0}'
+        if ($t -match '[a-z]{2}' -and $t -match '\{0\}') { Add-Texte $t $f.Name }
     }
 }
-"$($textes.Count) textes prêts à traduire, environ $enDur phrases encore écrites dans le code."
-if (-not $Vers) { return }
-$chemin = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Vers)
-$faits = if (Test-Path $chemin) { Get-Content -Raw -Encoding UTF8 $chemin | ConvertFrom-Json -AsHashtable } else { @{} }
-$sortie = [ordered]@{}
-foreach ($t in $textes) { $sortie[$t] = "$($faits[$t])" }
-[void](New-Item -ItemType Directory -Force (Split-Path $chemin))
-[IO.File]::WriteAllText($chemin, ($sortie | ConvertTo-Json).Replace("`r`n", "`n") + "`n")
-"$chemin : $(@($sortie.Values | Where-Object Length).Count) traduits, $(@($sortie.Values | Where-Object { -not $_ }).Count) à faire."
+
+$anglais = [Text.Json.JsonSerializer]::Deserialize([IO.File]::ReadAllText("$racine\src\Hygie.Coeur\Langues\en.json"), [Collections.Generic.Dictionary[string, string]])
+$carnet = "$PSScriptRoot\textes-techniques.txt"
+$techniques = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+if (Test-Path $carnet) { foreach ($l in [IO.File]::ReadAllLines($carnet)) { [void]$techniques.Add($l) } }
+function Format-Ligne($texte) { $texte.Replace("`r", '\r').Replace("`n", '\n').Replace("`t", '\t') }
+$connus = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($c in $anglais.Keys) { [void]$connus.Add($c.Trim()) }
+$manque = @($releve.GetEnumerator() | Where-Object { -not $connus.Contains($_.Key.Trim()) -and -not $techniques.Contains((Format-Ligne $_.Key)) })
+
+if ($Noter) {
+    $lus = [Collections.Generic.HashSet[string]]::new([string[]]@($releve.Keys | ForEach-Object { Format-Ligne $_ }), [StringComparer]::Ordinal)
+    $lignes = [string[]]@(@($techniques | Where-Object { $lus.Contains($_) }) + @($manque | ForEach-Object { Format-Ligne $_.Key }))
+    [Array]::Sort($lignes, [StringComparer]::Ordinal)
+    [IO.File]::WriteAllText($carnet, ($lignes -join "`n") + "`n")
+    "$($lignes.Count) textes techniques notés."
+    return
+}
+foreach ($m in $manque) { "$($m.Value) : $(Format-Ligne $m.Key)" }
+"$($releve.Count) textes relevés, $($manque.Count) sans traduction."
+exit [int]($manque.Count -gt 0)

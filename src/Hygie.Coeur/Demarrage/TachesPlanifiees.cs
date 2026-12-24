@@ -52,6 +52,17 @@ public static class TachesPlanifiees
         return actions;
     }
 
+    /// <param name="chemin">Tel que <see cref="Actions"/> le rend. Nul si la tâche n'existe plus ou ne se lit pas.</param>
+    internal static bool? EstActive(string chemin)
+    {
+        try
+        {
+            int separateur = chemin.LastIndexOf('\\');
+            return Connecter() is { } service ? (bool)((dynamic)service).GetFolder(separateur <= 0 ? "\\" : "\\" + chemin[..separateur]).GetTask(chemin[(separateur + 1)..]).Enabled : null;
+        }
+        catch (Exception e) when (ErreurWindows.Est(e)) { return null; }
+    }
+
     public static void ChangerEtat(ElementDemarrage element, bool actif)
     {
         if (element.Origine != OrigineDemarrage.TachePlanifiee)

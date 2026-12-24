@@ -7,7 +7,8 @@ namespace Hygie.Coeur.Surveillance;
 /// <summary>Une coupure passée.</summary>
 /// <param name="Cause">Vide si personne ne l'a donnée : seule une antenne Starlink la connaît, et seulement pendant qu'Hygie tourne.</param>
 /// <param name="Relais">Connexion qui a pris la suite ; vide, plus rien ne passait.</param>
-public sealed record CoupurePassee(DateTime Debut, DateTime Fin, string Nom, string Cause = "", string Relais = "")
+/// <param name="Lieu">Un de ceux de <see cref="LieuPanne"/> ; vide si Hygie ne tournait pas, ou n'a pas eu le temps de regarder.</param>
+public sealed record CoupurePassee(DateTime Debut, DateTime Fin, string Nom, string Cause = "", string Relais = "", string Lieu = "")
 {
     public TimeSpan Duree => Fin - Debut;
 }
@@ -53,7 +54,8 @@ public static class HistoriqueConnexion
 
     private static CoupurePassee? Interpreter(string ligne)
     {
-        try { return JsonSerializer.Deserialize<CoupurePassee>(ligne); }
+        // Une ligne écrite avant que le lieu existe n'en dit rien.
+        try { return JsonSerializer.Deserialize<CoupurePassee>(ligne) is { } c ? c with { Lieu = c.Lieu ?? "" } : null; }
         catch (JsonException) { return null; }
     }
 
@@ -145,7 +147,7 @@ public static class HistoriqueConnexion
     }
 
     // Une ligne sans relais ni cause vient du journal de Windows ; celle d'Hygie porte le vrai nom du réseau.
-    private static int Savoir(CoupurePassee c) => (c.Cause.Length > 0 ? 2 : 0) + (c.Relais.StartsWith('«') ? 1 : 0);
+    private static int Savoir(CoupurePassee c) => (c.Cause.Length > 0 ? 4 : 0) + (c.Lieu.Length > 0 ? 2 : 0) + (c.Relais.StartsWith('«') ? 1 : 0);
 
     /// <summary>Tranches de même longueur, vides comprises, de la plus ancienne à celle d'aujourd'hui.</summary>
     public static IReadOnlyList<TrancheConnexion> Trancher(IReadOnlyList<CoupurePassee> coupures, IReadOnlyList<DateTime> debuts) =>
@@ -162,6 +164,14 @@ public static class HistoriqueConnexion
         return causes.Count == 0 ? "" : $"Causes données par l'antenne : {string.Join(", ", causes.Select(g => $"{g.Key} ({g.Count()})"))}.";
     }
 
+    /// <summary>« Où : ligne ou fournisseur (8), Wi-Fi (2), inconnu (1). » ; vide si aucun lieu n'est connu.</summary>
+    public static string Lieux(IReadOnlyList<CoupurePassee> coupures)
+    {
+        var connus = coupures.Where(c => c.Lieu.Length > 0).GroupBy(c => c.Lieu).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} ({g.Count()})").ToList();
+        int inconnus = coupures.Count(c => c.Lieu.Length == 0);
+        return connus.Count == 0 ? "" : $"Où : {string.Join(", ", connus)}{(inconnus > 0 ? $", inconnu ({inconnus})" : "")}.";
+    }
+
     /// <summary>De quoi coller dans une réclamation au fournisseur : la période, le total, puis chaque coupure à la seconde.</summary>
     public static string Releve(IReadOnlyList<CoupurePassee> coupures, DateTime debut, DateTime fin)
     {
@@ -174,11 +184,15 @@ public static class HistoriqueConnexion
             lignes.Add($"{Mots.Nombre(coupures.Count, "coupure")}, {Supervision.SondeCoupures.Precise(Total(coupures))} au total. La plus longue : {Supervision.SondeCoupures.Precise(longue.Duree)}, le {longue.Debut:dd/MM/yyyy à HH:mm}.");
             if (Causes(coupures) is { Length: > 0 } causes)
                 lignes.Add(causes);
+            if (Lieux(coupures) is { Length: > 0 } lieux)
+                lignes.Add(lieux);
             lignes.Add("");
-            lignes.AddRange(coupures.OrderBy(c => c.Debut).Select(c => $"{c.Debut:dd/MM/yyyy HH:mm:ss} à {c.Fin:HH:mm:ss}, {Supervision.SondeCoupures.Precise(c.Duree)}{(c.Cause.Length > 0 ? $", {c.Cause}" : "")}"));
+            lignes.AddRange(coupures.OrderBy(c => c.Debut).Select(c => $"{c.Debut:dd/MM/yyyy HH:mm:ss} à {c.Fin:HH:mm:ss}, {Supervision.SondeCoupures.Precise(c.Duree)}{(c.Lieu.Length > 0 ? $", {c.Lieu}" : "")}{(c.Cause.Length > 0 ? $", {c.Cause}" : "")}"));
         }
         lignes.Add("");
         lignes.Add("Heures relevées par Windows sur ce PC : la carte réseau était branchée, Internet ne répondait plus.");
+        if (coupures.Any(c => c.Lieu == LieuPanne.Ligne))
+            lignes.Add("« Ligne ou fournisseur » : pendant la coupure, la box répondait à ce PC. La panne était donc après elle.");
         return string.Join(Environment.NewLine, lignes);
     }
 

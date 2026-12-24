@@ -89,7 +89,7 @@ internal static class SuiviFenetre
 
 /// <summary>
 /// Remplace celui de WPF dans toute l'application (même nom, trouvé en premier) : la question et sa réponse
-/// entrent dans le suivi, sans que chaque page ait à y penser.
+/// entrent dans le suivi, en français, et s'affichent dans la langue d'Hygie, sans que chaque page ait à y penser.
 /// </summary>
 internal static class MessageBox
 {
@@ -97,7 +97,7 @@ internal static class MessageBox
         MessageBoxResult parDefaut = MessageBoxResult.None)
     {
         Suivi.Noter("question", Suivi.Discret ? titre : $"{titre} : {texte}");
-        var reponse = System.Windows.MessageBox.Show(texte, titre, boutons, image, parDefaut);
+        var reponse = System.Windows.MessageBox.Show(Langue.T(texte), Langue.T(titre), boutons, image, parDefaut);
         Suivi.Noter("réponse", $"{titre} : {reponse}");
         return reponse;
     }

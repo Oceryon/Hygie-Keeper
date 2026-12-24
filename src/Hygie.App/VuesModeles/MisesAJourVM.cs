@@ -349,6 +349,8 @@ public sealed class MisesAJourVM : Section
             using var passage = PassageMisesAJour.Commencer();
             // Éteindre le PC au milieu d'une installation laisse le logiciel à moitié posé : Windows pose la question.
             using var retenue = RetenueArret.Poser("Hygie met des logiciels à jour : éteindre maintenant peut en abîmer un.");
+            Resume = "État du PC noté avant de commencer…";
+            await AvantApresVM.NoterAsync();
             for (int i = 0; i < choisis.Count && !_arreter; i++)
             {
                 tentees++;
@@ -377,7 +379,8 @@ public sealed class MisesAJourVM : Section
             }
             var bilan = $"{geste} : {Mots.Nombre(reussies, "faite")} sur {choisis.Count}"
                 + (tentees < choisis.Count ? $", {Mots.Nombre(choisis.Count - tentees, "pas commencée", "pas commencées")}" : "")
-                + (tentees > reussies ? $", {tentees - reussies} en échec" : "") + ".";
+                + (tentees > reussies ? $", {tentees - reussies} en échec" : "") + "."
+                + (reussies > 0 ? await AvantApresVM.DireAjoutsAsync() : "");
             Resume = bilan + (choisis.Any(p => p.AReinstaller) ? " « Réinstaller » règle ceux dont l'installateur a changé."
                 : " « Actualiser » relit l'état réel.");
             // Cela dure souvent vingt minutes : on est passé à autre chose.

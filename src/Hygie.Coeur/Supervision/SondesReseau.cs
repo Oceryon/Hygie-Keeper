@@ -12,13 +12,14 @@ namespace Hygie.Coeur.Supervision;
 /// <param name="cause">Ce que l'antenne dit d'une coupure, entre deux instants ; vide si elle n'en sait rien.</param>
 /// <param name="compter">Nombre de coupures entre deux instants, pour dire l'habitude ; nul si on ne peut pas savoir.</param>
 /// <param name="noter">Reçoit chaque coupure finie, pour l'historique.</param>
+/// <param name="box">Dit où est la panne ; nul, la question ne se pose pas.</param>
 public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyList<PassageReseau>> passages, Func<IReadOnlyDictionary<string, ReseauActif>> connexions,
-    Func<DateTime, DateTime, string> cause, Func<DateTime, DateTime, int?> compter, Action<CoupurePassee>? noter = null) : Sonde
+    Func<DateTime, DateTime, string> cause, Func<DateTime, DateTime, int?> compter, Action<CoupurePassee>? noter = null, VigieBox? box = null) : Sonde
 {
     internal static readonly TimeSpan Longue = TimeSpan.FromMinutes(5), Calme = TimeSpan.FromHours(1), Absence = TimeSpan.FromMinutes(2);
     private const int Habitude = 30;
 
-    internal sealed record Coupure(DateTime Debut, DateTime Fin, string Nom, string Cause, string Relais, bool Limitee)
+    internal sealed record Coupure(DateTime Debut, DateTime Fin, string Nom, string Cause, string Relais, bool Limitee, string Lieu = "")
     {
         public TimeSpan Duree => Fin - Debut;
     }
@@ -27,6 +28,7 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
 
     private readonly Dictionary<string, ReseauActif> _noms = [];
     private readonly FilDesCoupures _fil = new();
+    private readonly List<string> _lieux = [];
     private Memoire? _memoire;
     private DateTime _dernier, _lu;
     private bool _dite;
@@ -39,6 +41,8 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
         {
             Nommer();
             _fil.Reprendre(_noms.Where(c => c.Value.Internet).Select(c => c.Key));
+            _lieux.Clear();
+            Apprendre();
             // Seulement maintenant : si Windows n'a pas répondu, la reprise est à refaire, pas à croire faite.
             _dernier = _lu = maintenant;
             return Calmer(maintenant);
@@ -58,14 +62,24 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
             else if (!enCours)
                 _dite = false;
         }
+        if (_fil.EnCours is { } panne)
+        {
+            if (box?.Situer(panne.Carte) is { Length: > 0 } lieu)
+                _lieux.Add(lieu);
+        }
+        // Une box remplacée, ou un autre Wi-Fi.
+        else if (lus.Count > 0)
+            Apprendre();
         if (_fil is { EnCours: { } c, Relais: null } && !_dite && maintenant - c.Debut >= Longue)
         {
             _dite = true;
-            vus.Add(new(Gravite.Attention, $"Plus d'Internet depuis {Mots.Duree(maintenant - c.Debut)}", Phrase($"{Nom(c.Carte)}, à {c.Debut:HH:mm}", CauseDite(cause(c.Debut, maintenant)))));
+            vus.Add(new(Gravite.Attention, $"Plus d'Internet depuis {Mots.Duree(maintenant - c.Debut)}", Phrase($"{Nom(c.Carte)}, à {c.Debut:HH:mm}", LieuPanne.Phrase(LieuPanne.Retenir(_lieux)), CauseDite(cause(c.Debut, maintenant)))));
         }
         vus.AddRange(Calmer(maintenant));
         return vus;
     }
+
+    private void Apprendre() => box?.Apprendre(_noms.Where(c => c.Value.Internet).Select(c => c.Key));
 
     /// <summary>Retient aussi les connexions parties : le téléphone qui a servi trente secondes garde son nom.</summary>
     private void Nommer()
@@ -82,8 +96,9 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
     {
         var (debut, fin, carte, relais) = finie;
         bool limitee = relais is not null && _noms.GetValueOrDefault(relais) is { Limitee: true };
-        var coupure = new Coupure(debut, fin, Nom(carte), cause(debut, fin), relais is null ? "" : _noms.TryGetValue(relais, out var r) ? $"« {r.Nom} »" : "une autre connexion", limitee);
-        noter?.Invoke(new(debut, fin, coupure.Nom, coupure.Cause, coupure.Relais));
+        var coupure = new Coupure(debut, fin, Nom(carte), cause(debut, fin), relais is null ? "" : _noms.TryGetValue(relais, out var r) ? $"« {r.Nom} »" : "une autre connexion", limitee, LieuPanne.Retenir(_lieux));
+        _lieux.Clear();
+        noter?.Invoke(new(debut, fin, coupure.Nom, coupure.Cause, coupure.Relais, coupure.Lieu));
         if (!_memoire!.Instable)
             _memoire.Coupures.RemoveAll(c => fin - c.Fin > Calme);
         _memoire.Coupures.Add(coupure);
@@ -106,15 +121,17 @@ public sealed class SondeCoupures(Contexte contexte, Func<DateTime, IReadOnlyLis
         var duree = Precise(c.Duree);
         var quand = $"De {c.Debut:HH:mm:ss} à {c.Fin:HH:mm:ss}";
         return c.Relais.Length == 0
-            ? new(Gravite.Information, $"Internet coupé pendant {duree}", Phrase(c.Nom == "Internet" ? quand : $"{c.Nom}, {quand.ToLowerInvariant()}", CauseDite(c.Cause)))
+            ? new(Gravite.Information, $"Internet coupé pendant {duree}", Phrase(c.Nom == "Internet" ? quand : $"{c.Nom}, {quand.ToLowerInvariant()}", LieuDit(c.Lieu), CauseDite(c.Cause)))
             : new(Gravite.Information, $"{c.Nom} coupé pendant {duree}, relais par {c.Relais}",
-                Phrase(quand, CauseDite(c.Cause), c.Limitee ? "Cette connexion est comptée : c'est son forfait qui a servi" : ""));
+                Phrase(quand, LieuDit(c.Lieu), CauseDite(c.Cause), c.Limitee ? "Cette connexion est comptée : c'est son forfait qui a servi" : ""));
     }
 
     /// <summary>À la seconde près pour une coupure courte : la plupart le sont.</summary>
     public static string Precise(TimeSpan d) => d is { TotalMinutes: >= 1 and < 10, Seconds: > 0 } ? $"{d.Minutes} min {d.Seconds:00}" : Mots.Duree(d);
 
     private static string Majuscule(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    private static string LieuDit(string lieu) => lieu.Length == 0 ? "" : $"Où : {lieu}";
 
     private static string CauseDite(string cause) => cause.Length == 0 ? "" : $"Cause : {cause}";
 

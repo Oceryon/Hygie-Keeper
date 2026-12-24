@@ -232,7 +232,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             Reponses.Clear();
             if (value.Trim().Length > 0)
                 foreach (var d in Destinations
-                    .Select((d, i) => (Destination: d, Ordre: i, Rang: RechercheTexte.Rang(d.Texte, d.Alentour, value)))
+                    .Select((d, i) => (Destination: d, Ordre: i, Rang: RechercheTexte.Rang(Langue.T(d.Texte), Langue.Active ? $"{d.Texte} {Langue.T(d.Alentour)}" : d.Alentour, value)))
                     .Where(x => x.Rang is not null).OrderBy(x => x.Rang).ThenBy(x => x.Ordre).Take(ReponsesMontrees))
                     Reponses.Add(d.Destination);
             Choisie = Reponses.FirstOrDefault();
@@ -305,11 +305,11 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
             Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM())),
             new EspaceVM { Groupe = "Ménage" },
-            Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
+            Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), DeSoi(programmes, "Avant / après"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
                 DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), DeSoi(programmes, "Clic droit")),
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
-            Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
+            Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "Mois"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
                 new Volet("Internet", new InternetVM(), 0, "débit test vitesse consommation données"), DeSoi(supervision, "Veilleurs"), DeSoi(supervision, "Plantages")),
             new SauvegardeFichiersVM { Groupe = "Le PC" },
             new SecuriteVM { Groupe = "Protection" },

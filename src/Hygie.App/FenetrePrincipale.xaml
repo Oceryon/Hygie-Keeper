@@ -23,7 +23,7 @@
                 <Image DockPanel.Dock="Left" Source="Ressources/Hygie.ico" Width="34" Height="34" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{x:Static systeme:Produit.Nom}" FontFamily="{StaticResource Titres}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource MenuTitre}" />
-                    <TextBlock Text="{Binding Droits}" FontSize="12" Foreground="{DynamicResource MenuDiscret}" ToolTip="{Binding DetailDroits}" />
+                    <TextBlock Text="{app:Lu Droits}" FontSize="12" Foreground="{DynamicResource MenuDiscret}" ToolTip="{app:Lu DetailDroits}" />
                 </StackPanel>
             </DockPanel>
 
@@ -48,8 +48,8 @@
                                         <DockPanel Background="Transparent">
                                             <TextBlock DockPanel.Dock="Left" Text="{Binding Icone}" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" />
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Texte}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
-                                                <TextBlock Text="{Binding Lieu}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Lieu, Converter={StaticResource SiTexte}}" />
+                                                <TextBlock Text="{app:Lu Texte}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
+                                                <TextBlock Text="{app:Lu Lieu}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" Visibility="{Binding Lieu, Converter={StaticResource SiTexte}}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </DataTemplate>
@@ -71,7 +71,7 @@
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MenuDiscret}" Margin="20,11,0,4">
+                                <TextBlock Text="{app:Lu Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource MenuDiscret}" Margin="20,11,0,4">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Style.Triggers>
@@ -97,16 +97,16 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Cadre" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="0,5,9,5" ToolTip="{Binding DetailCompte}">
+                                    <Border x:Name="Cadre" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="0,5,9,5" ToolTip="{app:Lu DetailCompte}">
                                         <DockPanel x:Name="Ligne">
                                             <Border x:Name="Repere" DockPanel.Dock="Left" Width="3" Height="18" CornerRadius="1.5" Background="Transparent" Margin="0,0,9,0" />
                                             <TextBlock x:Name="Glyphe" DockPanel.Dock="Left" Text="{Binding Icone}" FontFamily="{StaticResource Icones}" FontSize="16" Width="28"
                                                        Foreground="{DynamicResource MenuDiscret}" VerticalAlignment="Center" />
                                             <Border x:Name="Pastille" DockPanel.Dock="Right" Background="{DynamicResource AccentPlein}" CornerRadius="9" MinWidth="20" Padding="6,1" VerticalAlignment="Center"
                                                     Visibility="{Binding Compte, Converter={StaticResource SiTexte}}">
-                                                <TextBlock x:Name="Nombre" Text="{Binding Compte}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SurAccent}" HorizontalAlignment="Center" />
+                                                <TextBlock x:Name="Nombre" Text="{app:Lu Compte}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SurAccent}" HorizontalAlignment="Center" />
                                             </Border>
-                                            <TextBlock x:Name="NomPage" Text="{Binding Titre}" Foreground="{DynamicResource MenuTexte}" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="NomPage" Text="{app:Lu Titre}" Foreground="{DynamicResource MenuTexte}" VerticalAlignment="Center" />
                                         </DockPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>

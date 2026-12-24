@@ -200,7 +200,7 @@ public sealed class RetrouverVM : ObservableObject
 
     private async Task RendreAilleursAsync()
     {
-        var dialogue = new OpenFolderDialog { Title = "Où poser ce fichier ?" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Où poser ce fichier ?") };
         if (dialogue.ShowDialog() == true)
             await RendreAsync(Path.Combine(dialogue.FolderName, Fichier!.Nom));
     }

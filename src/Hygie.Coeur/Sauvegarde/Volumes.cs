@@ -64,7 +64,7 @@ public static class Volumes
     }
 
     /// <summary>Un serveur éteint ne répond pas « non », il ne répond pas : on n'attend pas la minute que Windows lui laisse.</summary>
-    private static bool Repond(string dossier)
+    internal static bool Repond(string dossier)
     {
         var question = Task.Run(() => Directory.Exists(dossier));
         return question.Wait(TimeSpan.FromSeconds(10)) && question.Result;

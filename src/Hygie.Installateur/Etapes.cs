@@ -39,7 +39,7 @@ namespace Hygie.Installateur
         private static Version Trois(Version v) => new Version(v.Major, v.Minor, Math.Max(v.Build, 0));
 
         public static Stream Archive() => Assembly.GetExecutingAssembly().GetManifestResourceStream("application.zip")
-            ?? throw new Obstacle("Cet installateur est vide : il se construit par outils\\construire.ps1.");
+            ?? throw new Obstacle(Dit.T("Cet installateur est vide : il se construit par outils\\construire.ps1.", "This installer is empty: it is built by outils\\construire.ps1."));
 
         public static bool DotNetPresent(string? dossier = null)
         {
@@ -57,7 +57,7 @@ namespace Hygie.Installateur
             }
             catch (Win32Exception) { }  // pas de winget sur ce PC : le contrôle qui suit le dira
             if (!DotNetPresent())
-                throw new Obstacle(".NET 10 n'a pas pu être installé. Prends « .NET Desktop Runtime 10, x64 » sur la page de Microsoft, installe-le, puis réessaie.");
+                throw new Obstacle(Dit.T(".NET 10 n'a pas pu être installé. Prends « .NET Desktop Runtime 10, x64 » sur la page de Microsoft, installe-le, puis réessaie.", ".NET 10 could not be installed. Get \".NET Desktop Runtime 10, x64\" from the Microsoft page, install it, then try again."));
         }
 
         /// <summary>
@@ -73,7 +73,7 @@ namespace Hygie.Installateur
                     .Where(n => n.StartsWith("Microsoft.DesktopAppInstaller_", StringComparison.OrdinalIgnoreCase) && n.Contains("_x64__"))
                     .Select(n => Path.Combine(Programmes, "WindowsApps", n, "winget.exe"))
                     .LastOrDefault(File.Exists)
-                    ?? throw new Obstacle(".NET 10 manque sur ce PC. Prends « .NET Desktop Runtime 10, x64 » sur la page de Microsoft, installe-le, puis réessaie.");
+                    ?? throw new Obstacle(Dit.T(".NET 10 manque sur ce PC. Prends « .NET Desktop Runtime 10, x64 » sur la page de Microsoft, installe-le, puis réessaie.", ".NET 10 is missing on this PC. Get \".NET Desktop Runtime 10, x64\" from the Microsoft page, install it, then try again."));
         }
 
         /// <summary>Demande à l'Hygie ouverte de se fermer ; rend vrai si une Hygie tournait.</summary>
@@ -83,9 +83,9 @@ namespace Hygie.Installateur
                 return false;
             // Avant la version 1.20, Hygie ne sait pas se fermer sur demande : elle ouvrirait sa fenêtre.
             if (!(VersionInstallee() >= new Version(1, 20)))
-                throw new Obstacle("Hygie est ouverte. Quitte-la d'abord : clic droit sur son icône près de l'horloge, « Quitter ».");
+                throw new Obstacle(Dit.T("Hygie est ouverte. Quitte-la d'abord : clic droit sur son icône près de l'horloge, « Quitter ».", "Hygie is open. Quit it first: right-click its icon near the clock, \"Quit\"."));
             if (Attendre(Installee, "--quitter") != 0)
-                throw new Obstacle("Hygie travaille encore, ou attend une réponse. Laisse-la finir, puis réessaie.");
+                throw new Obstacle(Dit.T("Hygie travaille encore, ou attend une réponse. Laisse-la finir, puis réessaie.", "Hygie is still working, or waiting for an answer. Let it finish, then try again."));
             // La place est rendue un instant avant que Windows ait fini de fermer le programme.
             for (var depart = Stopwatch.StartNew(); Ouverte() && depart.Elapsed < TimeSpan.FromSeconds(10);)
                 System.Threading.Thread.Sleep(200);
@@ -122,11 +122,11 @@ namespace Hygie.Installateur
                 }
                 catch (Win32Exception e) when (e.NativeErrorCode == Refuse)
                 {
-                    throw new Obstacle("Windows n'a pas reçu ton accord : refusé, ou resté sans réponse plus de deux minutes. Rien n'a changé.");
+                    throw new Obstacle(Dit.T("Windows n'a pas reçu ton accord : refusé, ou resté sans réponse plus de deux minutes. Rien n'a changé.", "Windows did not get your approval: refused, or left unanswered for more than two minutes. Nothing has changed."));
                 }
             }
             if (code != CopieFaite && code != SansAdministrateur)
-                throw new Obstacle("La copie dans Program Files a échoué. Rien n'a changé.");
+                throw new Obstacle(Dit.T("La copie dans Program Files a échoué. Rien n'a changé.", "The copy to Program Files failed. Nothing has changed."));
             return code == CopieFaite;
         }
 
@@ -138,7 +138,7 @@ namespace Hygie.Installateur
                 try { Pose.Installer(archive, Cible); }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
                 {
-                    throw new Obstacle("Le dossier d'Hygie est occupé. Ferme les fenêtres ouvertes sur " + Cible + ", puis réessaie. " + e.Message);
+                    throw new Obstacle(Dit.T("Le dossier d'Hygie est occupé. Ferme les fenêtres ouvertes sur " + Cible + ", puis réessaie. ", "The Hygie folder is in use. Close the windows open on " + Cible + ", then try again. ") + e.Message);
                 }
             }
             return administrateur && Attendre(Installee, "--activer-administrateur " + compte) != 0 ? SansAdministrateur : CopieFaite;
@@ -148,7 +148,7 @@ namespace Hygie.Installateur
         public static void Declarer()
         {
             if (Attendre(Installee, "--inscrire") != 0)
-                throw new Obstacle("Hygie est en place, mais ne s'est pas déclarée à Windows. Réessaie.");
+                throw new Obstacle(Dit.T("Hygie est en place, mais ne s'est pas déclarée à Windows. Réessaie.", "Hygie is in place, but did not register with Windows. Try again."));
         }
 
         public static void Ouvrir(IEnumerable<string> arguments) =>

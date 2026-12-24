@@ -1,13 +1,13 @@
-"""Dessine les images de la page GitHub à partir des captures du PC inventé : bannière, tour animé, vues détaillées.
+"""Dessine les images de la page GitHub et du guide à partir des captures du PC inventé.
 
 Il faut Pillow, Microsoft Edge, et un dossier de captures, produit après « dotnet build -c Release » par :
     $env:HYGIE_DONNEES = "$env:TEMP\\hygie-page"
     src\\Hygie.App\\bin\\Release\\net10.0-windows10.0.19041.0\\Hygie.exe --captures captures --demo --sombre --attente 5
 Puis : python outils/page/dessiner.py captures
+Pour la page en anglais, des captures faites avec « --langue en », puis : python outils/page/dessiner.py captures-en --anglais
 """
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,6 +17,24 @@ from PIL import Image, ImageDraw
 ICI = pathlib.Path(__file__).resolve().parent
 DEPOT = ICI.parent.parent
 IMAGES = DEPOT / "docs" / "images"
+ANGLAIS = "--anglais" in sys.argv
+if ANGLAIS:
+    IMAGES /= "en"
+
+BANNIERE = {
+    "Nettoyer, ranger et surveiller<br>Windows 11, sans rien supprimer<br>dans ton dos.": "Clean, tidy and watch over<br>Windows 11, without deleting<br>anything behind your back.",
+    "Gratuite et libre": "Free and open source",
+    "Ni compte, ni statistiques, ni publicité": "No account, no statistics, no ads",
+    "Aperçu, accord et journal à chaque retrait": "Preview, approval and log for every removal",
+}
+
+# Le guide montre ces pages en entier. « Microsoft Store » et « Démarrage » liraient le vrai PC : elles n'y sont pas.
+GUIDE = {
+    "suggestions": "Accueil 2", "espace-disque": "Espace disque", "ranger": "Espace disque 9", "programmes": "Programmes", "avant-apres": "Programmes 2",
+    "securite": "Sécurité", "reconnaitre": "Sécurité 5", "supervision": "Supervision", "semaine": "Supervision 2", "mois": "Supervision 3",
+    "connexion": "Supervision 5", "internet": "Supervision 6", "veilleurs": "Supervision 7", "sauvegarde": "Sauvegarde", "pc-neuf": "Sauvegarde 4",
+    "famille": "Sauvegarde 5", "vie-privee": "Vie privée", "historique": "Historique 2",
+}
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 
@@ -45,7 +63,12 @@ def sans_menu(image, bas=1.0):
 def banniere(captures):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as bac:
         bac = pathlib.Path(bac)
-        shutil.copy(ICI / "banniere.html", bac)
+        page = (ICI / "banniere.html").read_text(encoding="utf-8")
+        for francais, anglais in BANNIERE.items() if ANGLAIS else ():
+            if francais not in page:
+                raise SystemExit(f"« {francais} » n'est plus dans banniere.html.")
+            page = page.replace(francais, anglais)
+        (bac / "banniere.html").write_text(page, encoding="utf-8")
         icone = Image.open(DEPOT / "src/Hygie.App/Ressources/Hygie.ico")
         icone.size = max(icone.info["sizes"])
         icone.convert("RGBA").save(bac / "icone.png")
@@ -59,7 +82,7 @@ def banniere(captures):
 
 def tour(captures):
     """Une page toutes les deux secondes et demie, avec un fondu court."""
-    noms = ["Accueil", "Espace disque", "Programmes", "Sécurité", "Supervision 3", "Vie privée", "Sauvegarde 4"]
+    noms = ["Accueil", "Espace disque", "Programmes", "Sécurité", "Supervision 4", "Vie privée", "Sauvegarde 4"]
     pages = [arrondi(capture(captures, n).resize((1000, 812), Image.LANCZOS), 12) for n in noms]
     images, durees = [], []
     for i, page in enumerate(pages):
@@ -72,14 +95,23 @@ def tour(captures):
 
 
 def vues(captures):
-    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 7", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 3", "vue-lenteur", 0.98)):
+    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 8", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 4", "vue-lenteur", 0.98), ("Sauvegarde 5", "vue-famille", 0.8)):
         arrondi(sans_menu(capture(captures, nom), bas)).save(IMAGES / f"{fichier}.webp", quality=90, method=6)
 
 
+def guide(captures):
+    for fichier, nom in GUIDE.items():
+        capture(captures, nom).quantize(256, dither=Image.Dither.NONE).save(IMAGES / f"{fichier}.png", optimize=True)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    dossiers = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(dossiers) != 1:
         raise SystemExit(__doc__)
-    dossier = pathlib.Path(sys.argv[1])
+    dossier = pathlib.Path(dossiers[0])
+    IMAGES.mkdir(exist_ok=True)
+    if not ANGLAIS:
+        guide(dossier)
     banniere(dossier)
     tour(dossier)
     vues(dossier)

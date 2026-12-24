@@ -248,9 +248,9 @@ public sealed class DemarrageVM : Section
     {
         VueElements = CollectionViewSource.GetDefaultView(Elements);
         VueElements.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ElementDemarrageVM.Groupe)));
-        VueElements.Filter = o => o is ElementDemarrageVM e && RechercheTexte.Contient($"{e.Nom} {e.Editeur} {e.Commande}", _filtre);
+        VueElements.Filter = o => o is ElementDemarrageVM e && RechercheTexte.ContientLu(_filtre, e.Nom, e.Editeur, e.Commande);
         VueServices = CollectionViewSource.GetDefaultView(Services);
-        VueServices.Filter = o => o is ServiceVM s && RechercheTexte.Contient($"{s.NomAffiche} {s.Details}", _filtre);
+        VueServices.Filter = o => o is ServiceVM s && RechercheTexte.ContientLu(_filtre, s.NomAffiche, s.Details);
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Chargement);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
     }

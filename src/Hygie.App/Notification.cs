@@ -27,6 +27,8 @@ public static class Notification
         try
         {
             Declarer();
+            // Le journal garde le français ; seul ce qui s'affiche se traduit.
+            (titre, texte) = (Hygie.Coeur.Systeme.Langue.T(titre), Hygie.Coeur.Systeme.Langue.T(texte));
             var xml = new XmlDocument();
             xml.LoadXml("<toast><visual><binding template=\"ToastGeneric\">"
                 + $"<text>{SecurityElement.Escape(titre)}</text><text>{SecurityElement.Escape(texte)}</text>"

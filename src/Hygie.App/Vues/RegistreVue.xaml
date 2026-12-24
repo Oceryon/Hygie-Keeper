@@ -18,7 +18,7 @@
             <DockPanel Margin="0,0,0,12">
                 <Button DockPanel.Dock="Left" Content="{app:T 'Analyser'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE9D9;" Command="{Binding AnalyserCommande}" />
                 <Button DockPanel.Dock="Left" Content="{app:T 'Retirer la sélection'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74D;" Margin="10,0,0,0" Command="{Binding RetirerCommande}" />
-                <TextBlock Text="{Binding Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                <TextBlock Text="{app:Lu Resume}" VerticalAlignment="Center" Margin="18,0" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
             </DockPanel>
         </StackPanel>
         <Border VerticalAlignment="Top">
@@ -37,21 +37,21 @@
                         <DataTemplate>
                             <StackPanel Margin="10,8">
                                 <DockPanel>
-                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="32" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" />
+                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="32" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay}" />
                                     <ToggleButton DockPanel.Dock="Right" Content="{app:T 'Détail'}" Style="{StaticResource BoutonBascule}" IsChecked="{Binding EstOuverte}" VerticalAlignment="Top" Margin="16,0,0,0" />
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Compte, Mode=OneWay}" VerticalAlignment="Top" Margin="16,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{app:Lu Compte, Mode=OneWay}" VerticalAlignment="Top" Margin="16,4,0,0" Foreground="{DynamicResource TexteDiscret}" />
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
+                                        <TextBlock Text="{app:Lu Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{app:Lu Description}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <ItemsControl ItemsSource="{Binding Entrees}" Margin="32,6,0,0" Visibility="{Binding EstOuverte, Converter={StaticResource SiVrai}}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel Margin="0,3">
-                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="30" AutomationProperties.Name="{Binding Cible, Mode=OneWay}" />
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCochee}" IsEnabled="{Binding EstDisponible}" VerticalAlignment="Top" MinWidth="30" AutomationProperties.Name="{app:Lu Cible, Mode=OneWay}" />
                                                 <StackPanel>
-                                                    <TextBlock Text="{Binding Cible, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Texte}" />
+                                                    <TextBlock Text="{app:Lu Cible, Mode=OneWay}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Texte}" />
                                                     <TextBlock Text="{Binding Emplacement, Mode=OneWay}" TextWrapping="Wrap" FontSize="11.5" FontFamily="{StaticResource ChasseFixe}"
                                                                Foreground="{DynamicResource TexteDiscret}" />
                                                 </StackPanel>

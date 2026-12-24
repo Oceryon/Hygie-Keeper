@@ -23,6 +23,17 @@ public static class Elevation
             ((App)Application.Current).Quitter();
     }
 
+    /// <summary>Ferme Hygie et la rouvre sur la même page, avec les mêmes droits : pour ce qui ne se lit qu'à l'ouverture.</summary>
+    public static void Rouvrir()
+    {
+        if (!App.AccepterDeFermer(0))
+            return;
+        var page = (Application.Current.MainWindow?.DataContext as FenetrePrincipaleVM)?.PartieCourante.Titre ?? "";
+        try { Process.Start(OuvertureAdministrateur.Lanceur(Environment.ProcessPath!), [OuvertureAdministrateur.ArgumentApres, $"{Environment.ProcessId}", OuvertureAdministrateur.ArgumentPage, page])?.Dispose(); }
+        catch (Win32Exception e) { Suivi.NoterErreur("réouverture", e); return; }
+        ((App)Application.Current).Quitter();
+    }
+
     /// <summary>Active ou retire l'ouverture en administrateur ; faux si l'utilisateur ou Windows l'a refusé.</summary>
     public static bool Regler(bool activer)
     {

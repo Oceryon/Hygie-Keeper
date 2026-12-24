@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <Version>1.37.0</Version>
+    <Version>1.38.0</Version>
     <Product>Hygie</Product>
     <Company>Oceryon</Company>
     <!-- Les fichiers publiés citent leurs sources : sans cela, sous leur chemin complet, donc avec le nom de session de l'auteur. -->

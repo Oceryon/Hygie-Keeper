@@ -14,7 +14,7 @@
                     <StackPanel MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,14,0">
                         <Border Style="{StaticResource CadrePlein}">
                             <DockPanel>
-                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" DisplayMemberPath="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Thème'}" />
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" app:Choix.Par="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Thème'}" />
                                 <StackPanel Margin="0,0,20,0">
                                     <TextBlock Text="{app:T 'Thème'}" Style="{StaticResource TitreCarte}" />
                                     <TextBlock Text="{app:T 'Clair, sombre, ou celui de Windows, suivi quand il change.'}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
@@ -24,7 +24,18 @@
 
                         <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
                             <DockPanel>
-                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Tailles}" SelectedItem="{Binding Taille}" DisplayMemberPath="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Taille de l\'affichage'}" />
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Langues}" SelectedItem="{Binding LangueChoisie}" app:Choix.Par="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Langue'}" />
+                                <Button DockPanel.Dock="Right" Content="{app:T 'Rouvrir Hygie'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" VerticalAlignment="Center" Command="{Binding RouvrirCommande}" Visibility="{Binding LangueAttend, Converter={StaticResource SiVrai}}" />
+                                <StackPanel Margin="0,0,20,0">
+                                    <TextBlock Text="{app:T 'Langue'}" Style="{StaticResource TitreCarte}" />
+                                    <TextBlock Text="{app:T 'Celle d\'Hygie, à sa prochaine ouverture. Les journaux restent en français.'}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
+                            <DockPanel>
+                                <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Tailles}" SelectedItem="{Binding Taille}" app:Choix.Par="Nom" Width="170" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Taille de l\'affichage'}" />
                                 <StackPanel Margin="0,0,20,0">
                                     <TextBlock Text="{app:T 'Taille de l\'affichage'}" Style="{StaticResource TitreCarte}" />
                                     <TextBlock Text="{app:T 'Celle du texte de Windows (Paramètres › Accessibilité), ou une à toi. Quand la fenêtre est trop petite pour tout montrer, le menu se réduit à ses icônes, puis la taille s\'arrête à ce qui tient.'}" TextWrapping="Wrap" Margin="0,3,0,0" Style="{StaticResource Discret}" />
@@ -56,8 +67,8 @@
                                 </CheckBox>
                                 <TextBlock TextWrapping="Wrap" Margin="52,8,0,0" Style="{StaticResource Discret}"
                                            Text="{app:T 'Windows demande ton accord une seule fois, ici. Les dossiers, fichiers et sites ouverts depuis Hygie gardent des droits ordinaires.'}" />
-                                <TextBlock Text="{Binding EtatAdministrateur, Mode=OneWay}" TextWrapping="Wrap" Margin="52,6,0,0" Style="{StaticResource Discret}" />
-                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="52,6,0,0" Foreground="{DynamicResource Texte}"
+                                <TextBlock Text="{app:Lu EtatAdministrateur, Mode=OneWay}" TextWrapping="Wrap" Margin="52,6,0,0" Style="{StaticResource Discret}" />
+                                <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="52,6,0,0" Foreground="{DynamicResource Texte}"
                                            Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
                             </StackPanel>
                         </Border>
@@ -90,17 +101,17 @@
                                 <WrapPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
                                         <TextBlock Text="{app:T 'Chaque'}" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Texte}" />
-                                        <ComboBox ItemsSource="{Binding Jours}" SelectedItem="{Binding Jour}" DisplayMemberPath="Nom" Width="120" AutomationProperties.Name="{app:T 'Jour'}" />
-                                        <TextBlock Text="à" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
-                                        <ComboBox ItemsSource="{Binding Heures}" SelectedItem="{Binding Heure}" Width="76" AutomationProperties.Name="{app:T 'Heure'}" />
-                                        <TextBlock Text="h" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Texte}" />
+                                        <ComboBox ItemsSource="{Binding Jours}" SelectedItem="{Binding Jour}" app:Choix.Par="Nom" Width="120" AutomationProperties.Name="{app:T 'Jour'}" />
+                                        <TextBlock Text="{app:T 'à'}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource Texte}" />
+                                        <ComboBox app:Choix.Par="." ItemsSource="{Binding Heures}" SelectedItem="{Binding Heure}" Width="76" AutomationProperties.Name="{app:T 'Heure'}" />
+                                        <TextBlock Text="{app:T 'h'}" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Texte}" />
                                     </StackPanel>
                                     <Button Content="{app:T 'Enregistrer'}" Style="{StaticResource BoutonPrincipal}" Margin="0,0,10,8" Command="{Binding PlanifierCommande}" />
                                     <Button Content="{app:T 'Supprimer'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,8" Command="{Binding DeplanifierCommande}" ToolTip="{app:T 'Arrêter le nettoyage planifié'}" />
                                     <Button Content="{app:T 'Lancer maintenant'}" Style="{StaticResource BoutonBase}" Margin="0,0,0,8" Command="{Binding LancerMaintenantCommande}"
                                             ToolTip="{app:T 'Un passage tout de suite, identique au passage planifié'}" />
                                 </WrapPanel>
-                                <TextBlock Text="{Binding EtatPlanification}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Text="{app:Lu EtatPlanification}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
                             </StackPanel>
                         </Border>
 
@@ -116,7 +127,7 @@
                                 </WrapPanel>
                                 <ListBox ItemsSource="{Binding ListeExclusions}" SelectedItem="{Binding ExclusionSelectionnee}" Style="{StaticResource Liste}" Background="{DynamicResource Champ}" MinHeight="86" MaxHeight="200"
                                          app:Habillage.Invite="{app:T 'Aucune exclusion.'}" FontFamily="{StaticResource ChasseFixe}" FontSize="12.5" AutomationProperties.Name="{app:T 'Exclusions'}" />
-                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Alerte}"
+                                <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Alerte}"
                                            Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
                             </StackPanel>
                         </Border>
@@ -133,7 +144,7 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding Version, Mode=OneWay}" Style="{StaticResource TitreCarte}" />
                                     <TextBlock Text="{app:T 'Nettoyer, ranger et surveiller Windows, sans rien envoyer ailleurs. Logiciel libre, licence GPL version 3 ou ultérieure.'}" TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource Discret}" />
-                                    <TextBlock Text="{Binding Donnees, StringFormat='Données : {0}'}" Margin="0,4,0,14" TextWrapping="Wrap" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{app:Lu Donnees, StringFormat='Données : {0}'}" Margin="0,4,0,14" TextWrapping="Wrap" Style="{StaticResource Discret}" />
                                     <WrapPanel>
                                         <Button Content="{app:T 'Ouvrir le dossier de données'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="0,0,10,8" Command="{Binding OuvrirDonneesCommande}" />
                                         <Button Content="{app:T 'Code source sur GitHub'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE943;" Margin="0,0,10,8" Command="{Binding OuvrirDepotCommande}" />

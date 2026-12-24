@@ -207,12 +207,12 @@ public static partial class CatalogueSupervision
             { NotifieDOrigine = true, SeuilDOrigine = 65, Seuils = [50, 55, 60, 65, 70], Unite = "°C" },
         new("appareils", Pannes, "Appareils branchés", "USB et écrans branchés, Bluetooth associé. Un appareil jamais vu se distingue des habitués.", Rapide,
             c => new SondeAppareils(c, Releves.Appareils)),
-        new("internet", Pannes, "Coupures d'Internet", "Chaque coupure, sa durée, la connexion qui prend le relais, et sa cause quand l'équipement sait la dire. Une alerte à partir de ce nombre en une heure, puis un bilan. C'est l'avis de Windows : Hygie n'envoie rien pour le savoir.", Rapide, c =>
+        new("internet", Pannes, "Coupures d'Internet", "Chaque coupure, sa durée, la connexion qui prend le relais, et sa cause quand l'équipement sait la dire. Une alerte à partir de ce nombre en une heure, puis un bilan. Pendant la panne, Hygie demande à ta box, et à elle seule, si elle répond : rien ne sort de la maison.", Rapide, c =>
             {
                 var journal = new JournalConnexions(Releves.Connecte);
                 return new SondeCoupures(c, journal.Depuis, JournalConnexions.Actifs,
                     // Seule une antenne déjà reconnue est interrogée : ailleurs, la question n'aurait pas de sens.
-                    (debut, fin) => c.Mesures.Antenne.Vue is null ? "" : SondeCoupures.CauseParmi(c.Mesures.Antenne.Coupures(), debut, fin), journal.Compter, Produit.DonneesDEssai ? null : HistoriqueConnexion.Noter);
+                    (debut, fin) => c.Mesures.Antenne.Vue is null ? "" : SondeCoupures.CauseParmi(c.Mesures.Antenne.Coupures(), debut, fin), journal.Compter, Produit.DonneesDEssai ? null : HistoriqueConnexion.Noter, new VigieBox());
             }) { NotifieDOrigine = true, SeuilDOrigine = 3, Seuils = [2, 3, 5, 10], Unite = "coupures" },
         new("antenne", Pannes, "Antenne Starlink déplacée", "L'antenne ne vise plus où elle visait, de plus de cet angle : coup de vent, choc, fixation qui lâche. Hygie lui demande son état sur le réseau local, sans rien régler ni demander où elle se trouve.", Minute,
             c => new SondeAntenne(c, c.Mesures.Antenne.Lire, c.Mesures.Antenne.Oublier)) { NotifieDOrigine = true, SeuilDOrigine = 5, Seuils = [3, 5, 10, 20], Unite = "°", Utile = () => AntenneStarlink.EstConnue },

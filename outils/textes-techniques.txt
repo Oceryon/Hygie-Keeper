@@ -1,0 +1,536 @@
+ (Microsoft Store)
+ and @SystemTime < '{0}'
+ per second
+# Chemins qu'Hygie ne supprime jamais (un par ligne)
+# Nettoyage du {0}
+# bilan : {0} octets, {1} éléments, {2} laissés
+# nettoyage planifié
+# origine : Registre
+# origine : Tout régler
+# origine : {0}
+# origine : {0}, vers la Corbeille
+# sauté : {0}, {1} ouvert
+# état\toctets\tchemin
+$env:PSModulePath = $PSHOME + '\Modules'; $dernier = { (Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Select-Object -Last 1).SequenceNumber }; $avant = & $dernier; Checkpoint-Computer -Description '{0}' -RestorePointType MODIFY_SETTINGS; $apres = & $dernier; if ($apres -and $apres -ne $avant) { Write-Host 'Point de restauration créé.' } else { Write-Host 'Aucun point créé : Windows n''en fait qu''un par 24 h, et seulement si la Protection du système est active.' }; Start-Sleep 6
+'le' d MMMM 'à' HH:mm
+(Provider[@Name='.NET Runtime'] and EventID=1026)
+(Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Application Hang'] and EventID=1002)
+(Provider[@Name='Microsoft-Windows-Kernel-Power'] and EventID=41) or (Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and EventID=1001)
+(Provider[@Name='{0}'] and ({1}))
+*[System[((Provider[@Name='Service Control Manager'] and (EventID=7000 or EventID=7009 or EventID=7022 or EventID=7023 or EventID=7024 or EventID=7026 or EventID=7031 or EventID=7034)) or (Provider[@Name='Microsoft-Windows-Kernel-General'] and EventID=12)) and TimeCreated[@SystemTime > '{0}']]]
+*[System[(EventID=100 or EventID=101)]]
+*[System[({0}) and TimeCreated[@SystemTime > '{1}']]]
+*[System[Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1 and TimeCreated[@SystemTime>='{0}']]]
+*[System[{0} and TimeCreated[@SystemTime > '{1}'{2}]] and {3}]
+-NoProfile -Command "{0}"
+7-zip:7-zip
+AMD Chipset Software
+AMD Software {0}
+ASP.NET Core
+Accent
+Acer
+Add
+Adobe PDF
+Asus
+Bochs
+Brave
+Cache
+Carnet du PC.json
+Carnet {0}.json
+Champ
+Champ de genre {0} inattendu.
+Champ plus long que le message.
+Chipset {0}
+Chrome
+Classes
+Cle
+Clients
+Code
+Code Cache
+Contour
+Cookies
+Cookies-journal
+Data
+Default string
+Delete
+Dell
+Destination
+Directory
+Discord
+Drive
+Dropbox
+EA app
+Edge
+Enabled
+English
+Environment
+Epic
+Fax
+Firefox
+Folder
+Français
+Gigabyte
+Google
+Google Chrome
+Google Drive
+Hewlett
+History
+History-journal
+Hotfix
+Hygie
+Hygie - sauvegarde
+Hygie Cleaner
+Hygie.Langues.demonstration-{0}.json
+Hygie.Langues.{0}.json
+Icone
+Intel
+IsInstalled=0 and IsHidden=0 and Type='Driver'
+IsInstalled=0 and IsHidden=0 and Type='Software'
+Khronos
+La démonstration exige la variable {0} : rien n'a été produit.\n
+Lenovo
+Lisez-moi Hygie.txt
+MMMM yyyy
+Manufacturer
+Microsoft
+Microsoft Edge
+Microsoft Print to PDF
+Microsoft XPS Document Writer
+Microsoft-Windows-Windows Defender/Operational
+Mise à jour, par winget, des logiciels choisis dans Hygie.
+Mozilla
+NVIDIA Corporation
+Name
+Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).
+Network Action Predictor
+Network Action Predictor-journal
+Nombre inachevé.
+Not Applicable
+Opera
+Opera GX
+Ouvre Hygie en administrateur à la demande, sans question. Se retire dans ses Réglages.
+Par
+Parallels
+Parameters
+Partner
+Path
+Policies
+Preferences
+Process Name
+Realtek
+Remove
+Sauvegarde des dossiers personnels choisis dans Hygie. Passe toutes les heures et ne copie que lorsque c'est l'heure et que le disque est branché.
+Sauvegarde du PC {0} par Hygie Keeper. Dernier passage : {1}.\r\n\r\nPour récupérer un fichier : dans Hygie, page Sauvegarde, onglet « Retrouver ». Sans Hygie, copie-le simplement vers le PC : chaque dossier est une copie ordinaire.\r\n« {2} » garde, par date de passage, ce qui a été modifié ou effacé sur le PC, pendant {3} jours.\r\n
+Secure Preferences
+Security
+Security Packages
+Security Update
+Segoe UI
+Send To OneNote
+Service Pack
+Set
+Shell
+Shortcuts
+Shortcuts-journal
+Software
+Spotify
+Start
+Steam
+System
+System Product Name
+System manufacturer
+Tcpip
+Thorium
+To be filled
+Top Sites
+Top Sites-journal
+Ubisoft
+Update
+Userinit
+Version {0}, d
+Virtual Machine
+Visited Links
+Visual Studio Code
+Vivaldi
+Windows Registry Editor Version 5.00\r\n
+Windows Registry Editor Version 5.00\r\n\r\n
+Windows {0} {1}
+Xen
+\GPU Engine(*)\Utilization Percentage
+\PhysicalDisk(*)\% Idle Time
+\PhysicalDisk(*)\Avg. Disk sec/Transfer
+\Processor Information(_Total)\% Processor Performance
+\Processor(_Total)\% DPC Time
+\Processor(_Total)\% Interrupt Time
+^(Windows Live|Windows Essentials)
+^(Zoom|Zoom Workplace)$
+^Adobe Acrobat( Reader)?( DC)?$
+^Adobe Flash Player
+^Adobe Shockwave Player
+^Docker Desktop$
+^FastStone Image Viewer$
+^Foxit (PDF )?Reader$
+^Foxit (PDF Editor|PhantomPDF)
+^GPL Ghostscript$
+^KeePass Password Safe
+^Microsoft (Office|Word|Excel|PowerPoint|Outlook|Access|Project|Visio)\b.* (2016|2019)\b
+^Microsoft (Office|Word|Excel|PowerPoint|Outlook|Access|Project|Visio)\b.* 2010\b
+^Microsoft (Office|Word|Excel|PowerPoint|Outlook|Access|Project|Visio)\b.* 2013\b
+^Microsoft (Office|Word|Excel|PowerPoint|Outlook|Access|Project|Visio)\b.* 2021\b
+^Microsoft Edge$
+^Microsoft Office\b.*\b2010\b
+^Microsoft Office\b.*\b2013\b
+^Microsoft Office\b.*\b201[69]\b
+^Microsoft Silverlight
+^Microsoft Visual Studio Code
+^Mozilla Firefox( ESR)?$
+^Mozilla Thunderbird( ESR)?$
+^NVIDIA .*(Pilote graphique|Graphics Driver)
+^Oracle (VM )?VirtualBox$
+^PDF-XChange Editor$
+^Teams Machine-Wide Installer
+^Tor Browser$
+^VMware (Workstation|Player)
+about:addons
+absorbée
+accroche {0} {1}
+accroches
+adobe:acrobat_dc
+adobe:acrobat_reader_dc
+akeo:rufus
+alimentation
+alpha
+amd
+analyse
+antenne
+antivirus
+anysphere:cursor
+appareils
+appid
+arm
+arrêt de Tab sans rien à y faire : {0}
+artifex:ghostscript
+attendu
+auto
+automatisme
+beta
+bit
+bits
+blockcontentexecutionfrominternet
+brave
+brave://extensions/?id={0}
+bureau
+cache
+calibre-ebook:calibre
+canary
+capteurs
+captures
+carte mère {0}
+chrome
+chrome://extensions/?id={0}
+chute
+cloudap
+cmd
+code {0}
+colo
+commande
+commande {0}
+comptes
+connexions
+construite et affichée
+contacts
+corbeille
+coupures
+croissance
+croissance:{0}
+cscript
+d MMMM 'à' HH:mm
+d MMMM yyyy
+d MMMM à HH:mm
+dam
+dd/MM/yyyy HH:mm
+dddd d MMMM
+dddd d à HH:mm
+defaut
+defender
+demarrage
+demarrage-{0}
+desinstaller
+dev
+digest
+discord
+distance
+dns {0}
+docker:desktop
+docker:docker_desktop
+dossiers
+download --id "{0}" --exact --download-directory "{1}" --accept-package-agreements {2}
+echecs
+ecoute
+ecritures
+edge
+edge://extensions/?id={0}
+editeur
+effacement
+effacé\t0\t{0}\{1}\{2}
+envoi
+epic
+erreur
+erreurs
+esr
+examen
+excel
+exclusion {0}
+exploitation
+explorer
+extensions
+failles
+faststone:image_viewer
+fenetre
+fenêtre
+fichier plein : la suite de la journée n'est pas notée
+fichiers
+filezilla-project:filezilla
+filezilla-project:filezilla_client
+fin
+firefox
+foxit:pdf_editor
+foxit:pdf_reader
+freedesktop:poppler
+fuite
+full
+getgreenshot:greenshot
+git-scm:git
+git:git
+gitforwindows:git
+gonflement
+graphique
+grave
+historique
+hors d'atteinte de Tab : {0}
+hosts bloqués {0}
+hosts {0}
+icacls "{0}" /remove:d *{1}
+icône pour tout nom : {0} U+{1}
+ignoré\t{0}\t{1}
+imagemagick:imagemagick
+import "{0}"
+info
+inkscape:inkscape
+innotek
+insider
+insiders
+install
+install --id "{0}" --exact --silent --accept-package-agreements {1}
+install --id "{0}" --exact --source {1} --silent --accept-package-agreements {2}
+installateurs
+installation
+installer
+internet
+jgm:pandoc
+joplin_project:joplin
+joplinapp:joplin
+journaux
+keepass:keepass
+keepassxc:keepassxc
+kerberos
+lancements
+latest
+lent
+les
+list --id "{0}" --exact --source winget --upgrade-available --include-unknown {1}
+list --id "{0}" --exact {1}
+list {0}
+livessp
+location
+logiciels
+manifest
+marche
+memoire
+microphone
+microsoft:.net
+microsoft:asp.net_core
+microsoft:edge_chromium
+microsoft:powershell
+microsoft:powertoys
+microsoft:visual_studio_${an}
+microsoft:visual_studio_code
+microsoft:windows_{0}_{1}
+miniatures
+misesajour
+modified
+mozilla:firefox
+mozilla:firefox_esr
+mozilla:thunderbird
+msedge
+mshta
+muicache
+name
+negoexts
+nen
+nettoyage
+nextcloud:desktop
+nightly
+node
+nom de code lu à voix haute : {0} « {1} »
+notepad-plus-plus:notepad++
+notifications
+npm
+nuget
+nvidia:gpu_display_driver
+obstruction
+octet
+octets
+onedrive
+ont
+open
+opera
+opera://extensions/?id={0}
+oracle:virtualbox
+oracle:vm_virtualbox
+origins
+ouverte
+ouverture
+passager {0}
+path
+pdf-xchange:pdf-xchange_editor
+pip
+place
+plantages
+powerpoint
+powershell
+preview
+prise
+processeur
+programme:{0}:{1}
+programmes
+protection
+protections
+proxy {0}
+pua
+putty:putty
+pwsh
+python
+python:cpython
+python:python
+pythonw
+raccourcis
+racine {0}
+racines
+rafale
+rarlab:winrar
+recents
+redemarrage
+redemarrer
+reduit
+refusé {0}
+registre
+reglages
+regles
+relevé
+reseau
+restauration
+restes-{0}
+rien
+rompue {0}
+runas
+sans nom : {0} {1}
+sans signature {0}
+sante
+sauvegarde
+sauvegardes
+schannel
+script proxy {0}
+script {0}
+securite
+service-{0}
+services
+settings
+setup
+shell
+source
+spotify
+stable
+start Spooler
+steam
+steamwebhelper
+stockage
+stop Spooler
+store:{0}
+suivi
+sumatrapdfreader:sumatrapdf
+supervision
+supprimé\t{0}\t{1}
+tache-{0}
+taches
+taille des dossiers
+teamviewer:full_client
+teamviewer:remote
+teamviewer:teamviewer
+telechargements
+temperature
+temporaire:{0}:{1}
+the
+tigris:tortoisesvn
+torproject:tor_browser
+trailers
+tspkg
+ubisoft
+uninstall --id "{0}" --exact --silent {1}
+upc
+upgrade --id "{0}" --exact --include-unknown --silent --accept-package-agreements {1}
+upgrade --include-unknown {0}
+url
+usage
+user
+uvnc:ultravnc
+valvesoftware:steam
+valvesoftware:steam_client
+verrouillage
+version
+versions
+vidée\t{0}\tcorbeille ({1} éléments)
+vivaldi
+vivaldi://extensions/?id={0}
+vmware:workstation
+vmware:workstation_player
+vscode
+vulnerabilities
+wdigest
+webcam
+win
+windows
+windowsdefender://appbrowser
+windowsdefender://coreisolation
+windowsdefender://exploitprotection
+windowsdefender://network
+windowsdefender://threatsettings
+winget
+wlan set profileparameter name="{0}" connectionmode=manual
+wmi {0} {1}
+word
+wscript
+yyyy-MM-dd HH'h'mm
+yyyy-MM-dd'T'HH:mm:ss
+yyyy-MM-dd'T'HH:mm:ss'Z'
+yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'
+yyyy-MM-ddTHH:mm:ss.000Z
+zoom:meetings
+zoom:workplace
+zoom:workplace_desktop
+zoom:zoom
+{0} : échec, {1}
+{0} supprimés, {1} octets libérés, {2} laissés{3}
+{0} « {1} » dans {2}
+{0} éléments, {1} octets
+{0}.abime
+{0}.copie
+{0}.exe
+{0}.json.gz
+{0}.pfx
+{0}.tmp
+{0}.verrou
+{0}/chipsets/am4/{1}.html
+{0}/chipsets/am5/{1}.html
+{0}/graphics/radeon-rx/radeon-rx-{1}000-series/amd-radeon-rx-{2}.html
+échec\tcorbeille\tHRESULT 0x{0}

@@ -1,3 +1,4 @@
+using Hygie.Coeur.Systeme;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -92,7 +93,7 @@ public sealed class Courbe : FrameworkElement
         d.DrawLine(new Pen((Brush)FindResource("TexteDiscret"), 1), new Point(point.X, 0), new Point(point.X, h));
         d.DrawEllipse((Brush)FindResource("Accent"), new Pen((Brush)FindResource("Carte"), 2), point, 5, 5);
         double passe = (v.Count - 1 - vise) * Secondes;
-        var texte = new FormattedText($"{(EnOctets ? $"{Hygie.Coeur.Systeme.FormatTaille.Texte((long)v[vise])}/s" : $"{v[vise]:N0} %")} · {(passe < 1 ? "maintenant" : $"il y a {passe:N0} s")}",
+        var texte = new FormattedText(Langue.T($"{(EnOctets ? $"{Hygie.Coeur.Systeme.FormatTaille.Texte((long)v[vise])}/s" : $"{v[vise]:N0} %")} · {(passe < 1 ? "maintenant" : $"il y a {passe:N0} s")}"),
             Francais, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, (Brush)FindResource("Texte"), VisualTreeHelper.GetDpi(this).PixelsPerDip);
         // La bulle passe de l'autre côté du trait avant de sortir du cadre.
         double gauche = point.X + 10 + texte.Width + 16 > l ? point.X - 10 - texte.Width - 16 : point.X + 10;

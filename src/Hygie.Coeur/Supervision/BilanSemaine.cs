@@ -26,20 +26,20 @@ public static class BilanSemaine
         var fin = lundi.AddDays(7);
         bool Dedans(DateTime d) => d >= lundi && d < fin;
         var semaine = evenements.Where(e => Dedans(e.Date)).OrderBy(e => e.Date).ToList();
-        return new PartieBilan[]
-        {
+        return Remplies(
             new("À regarder", ARegarder(semaine).ToList()),
             new("Ce qui a changé", Changements(semaine).ToList()),
             new("Connexion", Connexion(coupures.Where(c => Dedans(c.Debut)).ToList()).ToList()),
             new("Disque système", Disque(releves, lundi, fin).ToList()),
-            new("Ce qu'Hygie a fait", Hygie(semaine, nettoyages.Where(n => Dedans(n.Date)).ToList()).ToList()),
-        }.Where(p => p.Lignes.Count > 0).ToList();
+            new("Ce qu'Hygie a fait", Hygie(semaine, nettoyages.Where(n => Dedans(n.Date)).ToList()).ToList()));
     }
+
+    internal static IReadOnlyList<PartieBilan> Remplies(params PartieBilan[] parties) => parties.Where(p => p.Lignes.Count > 0).ToList();
 
     // Ceux-là ont leur partie à eux.
     private static readonly string[] Ailleurs = ["programmes", "internet", "gonflement"];
 
-    private static IEnumerable<LigneBilan> ARegarder(IReadOnlyList<Evenement> semaine)
+    internal static IEnumerable<LigneBilan> ARegarder(IReadOnlyList<Evenement> semaine)
     {
         var noms = CatalogueSupervision.Tous.ToDictionary(v => v.Id);
         foreach (var groupe in semaine.Where(e => e.Gravite != Gravite.Information && !Ailleurs.Contains(e.Veilleur)).GroupBy(e => e.Veilleur)
@@ -60,7 +60,7 @@ public static class BilanSemaine
     private static string Quand(IReadOnlyList<Evenement> vus) => vus.Count == 1
         ? Majuscule(vus[0].Date.ToString("dddd d à HH:mm", Francais)) : $"{vus.Count} fois, la dernière {vus[^1].Date.ToString("dddd d à HH:mm", Francais)}";
 
-    private static IEnumerable<LigneBilan> Changements(IReadOnlyList<Evenement> semaine)
+    internal static IEnumerable<LigneBilan> Changements(IReadOnlyList<Evenement> semaine)
     {
         var arrives = Noms(semaine, "programmes", "Installé : ");
         var partis = Noms(semaine, "programmes", "Désinstallé : ");
@@ -94,17 +94,18 @@ public static class BilanSemaine
         semaine.Where(e => e.Veilleur == veilleur && e.Titre.StartsWith(avant, StringComparison.Ordinal) && e.Titre.EndsWith(apres, StringComparison.Ordinal))
             .Select(e => e.Titre[avant.Length..^apres.Length]).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-    private static IEnumerable<LigneBilan> Connexion(IReadOnlyList<CoupurePassee> coupures)
+    internal static IEnumerable<LigneBilan> Connexion(IReadOnlyList<CoupurePassee> coupures)
     {
         if (coupures.Count == 0)
             yield break;
         var longue = coupures.MaxBy(c => c.Duree)!;
         yield return new($"{Mots.Nombre(coupures.Count, "coupure")} d'Internet, {SondeCoupures.Precise(HistoriqueConnexion.Total(coupures))} au total",
             (coupures.Count == 1 ? $"{Majuscule(longue.Debut.ToString("dddd d à HH:mm", Francais))}." : $"La plus longue : {SondeCoupures.Precise(longue.Duree)}, {longue.Debut.ToString("dddd d à HH:mm", Francais)}.")
-            + (HistoriqueConnexion.Causes(coupures) is { Length: > 0 } causes ? $" {causes}" : ""));
+            + (HistoriqueConnexion.Causes(coupures) is { Length: > 0 } causes ? $" {causes}" : "")
+            + (HistoriqueConnexion.Lieux(coupures) is { Length: > 0 } lieux ? $" {lieux}" : ""));
     }
 
-    private static IEnumerable<LigneBilan> Disque(IReadOnlyList<Releve> releves, DateTime lundi, DateTime fin)
+    internal static IEnumerable<LigneBilan> Disque(IReadOnlyList<Releve> releves, DateTime lundi, DateTime fin)
     {
         // Le relevé le plus proche de chaque bout, à droits égaux, et assez d'écart pour que la comparaison dise quelque chose.
         var (debut, dernier) = releves.GroupBy(r => r.Eleve).Select(g => (
@@ -118,7 +119,7 @@ public static class BilanSemaine
                 $"{(c.Avant == 0 ? "Absent" : FormatTaille.Texte(c.Avant))} le {debut.Date:dd/MM}, {(c.Maintenant == 0 ? "disparu" : FormatTaille.Texte(c.Maintenant))} le {dernier.Date:dd/MM}. {c.Dossier}", Page: "Espace disque");
     }
 
-    private static IEnumerable<LigneBilan> Hygie(IReadOnlyList<Evenement> semaine, IReadOnlyList<EntreeHistorique> nettoyages)
+    internal static IEnumerable<LigneBilan> Hygie(IReadOnlyList<Evenement> semaine, IReadOnlyList<EntreeHistorique> nettoyages)
     {
         if (nettoyages.Count > 0)
             yield return new($"{Mots.Nombre(nettoyages.Count, "nettoyage")}, {FormatTaille.Texte(nettoyages.Sum(n => n.Octets))} libérés",
@@ -137,5 +138,5 @@ public static class BilanSemaine
 
     private static string Majuscule(string texte) => texte.Length == 0 ? texte : char.ToUpper(texte[0], Francais) + texte[1..];
 
-    private static readonly System.Globalization.CultureInfo Francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    internal static readonly System.Globalization.CultureInfo Francais = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
 }

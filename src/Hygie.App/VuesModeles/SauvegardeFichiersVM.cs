@@ -41,9 +41,9 @@ public sealed class SauvegardeFichiersVM : Section
 
     public override string Titre => "Sauvegarde";
     public override string Icone => "\uE8F1";
-    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "PC neuf"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "PC neuf", "Famille"];
 
-    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletPcNeuf = 3;
+    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletPcNeuf = 3, OngletFamille = 4;
 
     public RetrouverVM Retrouver { get; } = new();
     public EssaiVM Essai { get; } = new();
@@ -104,7 +104,14 @@ public sealed class SauvegardeFichiersVM : Section
             Essai.Relire();
         else if (Onglet == OngletPcNeuf)
             PcNeuf.Ouvrir();
+        else if (Onglet == OngletFamille)
+            Famille.Ouvrir();
     }
+
+    public FamilleVM Famille { get; } = new();
+
+    public override IEnumerable<(string, string, Action)> Contenu =>
+        [("PC de la famille", "maison réseau partagé résumé autre ordinateur parents enfants plusieurs", () => Onglet = OngletFamille)];
 
     public override void Desactiver() => Retrouver.Fermer();
 
@@ -354,7 +361,7 @@ public sealed class SauvegardeFichiersVM : Section
 
     private void ChoisirReseau()
     {
-        var dialogue = new OpenFolderDialog { Title = "Dossier du réseau où copier" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier du réseau où copier") };
         if (dialogue.ShowDialog() != true)
             return;
         if (Volumes.CheminReseau(dialogue.FolderName) is not { } dossier)
@@ -380,7 +387,7 @@ public sealed class SauvegardeFichiersVM : Section
 
     private void AjouterDossier()
     {
-        var dialogue = new OpenFolderDialog { Title = "Dossier à sauvegarder" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier à sauvegarder") };
         if (dialogue.ShowDialog() != true)
             return;
         var choisi = dialogue.FolderName;

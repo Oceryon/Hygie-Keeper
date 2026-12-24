@@ -134,7 +134,7 @@ internal static class Demonstration
         Preferences.Modifier(p =>
         {
             p.EvenementsVus = maintenant.Date.AddDays(-2);
-            p.Sauvegarde = new() { Dossiers = DossiersPersonnels(), Volume = VolumeExterne, Description = "le disque E: Sauvegarde", Heures = 24, JoursVersions = 30,
+            p.Sauvegarde = new() { Dossiers = DossiersPersonnels(), Volume = VolumeExterne, Description = "le disque E: Sauvegarde", Heures = 24, JoursVersions = 30, Reussies = [.. Enumerable.Range(0, 60).Where(j => j is not (>= 8 and < 19)).Select(j => maintenant.Date.AddDays(-j)).Reverse()],
                 Derniere = maintenant.Date.AddHours(8).AddMinutes(47), DernierBilan = $"{maintenant:dd/MM} à 08:47 : 37 fichiers ajoutés, 4 modifiés (812 Mo copiés).",
                 DernierControle = maintenant.Date.AddDays(-6), BilanControle = $"{maintenant.AddDays(-6):dd/MM} à 08:51 : 214 copies relues au hasard (512 Mo), dont 209 comparées à l'original : tout est bon." };
         });
@@ -449,16 +449,16 @@ internal static class Demonstration
 
     public static IReadOnlyList<CoupurePassee> Coupures()
     {
-        const string Obstacle = "obstacle devant l'antenne", Satellite = "pas de satellite en vue";
-        CoupurePassee Une(int jours, double heure, int secondes, string cause = "", string relais = "")
+        const string Obstacle = "obstacle devant l'antenne", Satellite = "aucun satellite en vue";
+        CoupurePassee Une(int jours, double heure, int secondes, string cause = "", string relais = "", string lieu = Hygie.Coeur.Surveillance.LieuPanne.Ligne)
         {
             var debut = DateTime.Today.AddDays(-jours).AddHours(heure);
-            return new(debut, debut.AddSeconds(secondes), "Box du salon", cause, relais);
+            return new(debut, debut.AddSeconds(secondes), "Box du salon", cause, relais, jours > 30 ? "" : lieu);
         }
         return
         [
-            Une(290, 20.3, 1580), Une(204, 3.1, 5400), Une(151, 14.2, 42), Une(97, 22.8, 310), Une(63, 6.4, 900), Une(24, 18.6, 95), Une(17, 21.1, 38, Satellite),
-            Une(9, 13.2, 214, Obstacle), Une(9, 13.4, 71, Obstacle), Une(4, 19.7, 480, Obstacle, "« Téléphone »"), Une(4, 19.95, 126, Obstacle), Une(2, 8.3, 24, Satellite), Une(1, 22.15, 57, Obstacle),
+            Une(290, 20.3, 1580), Une(204, 3.1, 5400), Une(151, 14.2, 42), Une(97, 22.8, 310), Une(63, 6.4, 900), Une(24, 18.6, 95, lieu: Hygie.Coeur.Surveillance.LieuPanne.Box), Une(17, 21.1, 38, Satellite),
+            Une(9, 13.2, 214, Obstacle), Une(9, 13.4, 71, Obstacle), Une(4, 19.7, 480, Obstacle, "« Téléphone »"), Une(4, 19.95, 126, Obstacle), Une(3, 7.8, 41, lieu: Hygie.Coeur.Surveillance.LieuPanne.SansFil), Une(2, 8.3, 24, Satellite), Une(1, 22.15, 57, Obstacle),
         ];
     }
 
@@ -472,7 +472,49 @@ internal static class Demonstration
         ([new(DateTime.Today.AddDays(-7).AddHours(12), Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Avant * Go)))], Pesees.ToDictionary(p => p.Dossier, p => (long)(p.Apres * Go)));
 
     /// <summary>Au lundi et à maintenant, pour que le bilan de la semaine ait de quoi comparer.</summary>
-    public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = BilanSemaine.Lundi(DateTime.Today).AddDays(-1) }, new(DateTime.Now, Pesee().Tailles)];
+    public static List<Releve> Releves() => [Pesee().Avant[0] with { Date = RapportMois.ParDefaut(DateTime.Today).AddHours(12), Libres = new() { ["C:"] = 242 * Go, ["D:"] = 128 * Go } },
+        Pesee().Avant[0] with { Date = BilanSemaine.Lundi(DateTime.Today).AddDays(-1) }, new(DateTime.Now, Pesee().Tailles)];
+
+    public static (EtatPc Avant, IReadOnlyList<Ajout> Ajouts) AvantApres()
+    {
+        const string Dossier = @"C:\Program Files\Lecteur Photo\";
+        return (new(DateTime.Today.AddHours(9.2), false, []),
+        [
+            new(GenreAjout.Demarrage, NatureChangement.Apparu, "RegistreUtilisateur | Lecteur Photo", "", $"\"{Dossier}lecteur.exe\" --reduit"),
+            new(GenreAjout.Tache, NatureChangement.Apparu, @"Exemple\Lecteur Photo, mise à jour", "", $"\"{Dossier}maj.exe\""),
+            new(GenreAjout.Service, NatureChangement.Apparu, "LecteurPhotoSvc", "", $"\"{Dossier}service.exe\""),
+            new(GenreAjout.Programme, NatureChangement.Apparu, "Lecteur Photo", "", "5.2"),
+            new(GenreAjout.Programme, NatureChangement.Apparu, "Barre d'achats malins", "", "1.0"),
+            new(GenreAjout.Extension, NatureChangement.Apparu, "Navigateur Libre | Default | exemple", "", "Barre d'achats malins"),
+            new(GenreAjout.Association, NatureChangement.Modifie, "Images JPEG", "Photos", "Lecteur Photo"),
+        ]);
+    }
+
+    public static IReadOnlyList<ARanger> ARanger()
+    {
+        var jour = DateTime.Today.AddDays(-20);
+        return
+        [
+            new(@"C:\Exemple\musique-libre.zip", "Archives", 190L << 20, jour), new(@"C:\Exemple\photos-mariage.zip", "Archives", 1400L << 20, jour.AddDays(-60)),
+            new(@"C:\Exemple\billet-train.pdf", "Documents", 210_000, jour), new(@"C:\Exemple\facture-2026-10.pdf", "Documents", 88_000, jour.AddDays(-30)), new(@"C:\Exemple\recette-tarte.docx", "Documents", 34_000, jour.AddDays(-90)),
+            new(@"C:\Exemple\plage.jpg", "Images", 4L << 20, jour), new(@"C:\Exemple\plan-maison.png", "Images", 2L << 20, jour.AddDays(-9)),
+            new(@"C:\Exemple\navigateur-libre-setup.exe", Rangement.Programmes, 96L << 20, jour),
+            new(@"C:\Exemple\spectacle.mp4", "Vidéos", 780L << 20, jour.AddDays(-15)),
+        ];
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.ResumePc> Famille()
+    {
+        var maintenant = DateTime.Now;
+        return
+        [
+            new(Environment.MachineName, "PC du salon", maintenant, Disques, true, maintenant.Date.AddHours(8.8), []),
+            new("PC-EXEMPLE-2", "PC de Camille", maintenant.AddHours(-3), [new("C:", 11 * Go, 237 * Go)], true, maintenant.Date.AddDays(-1).AddHours(20), ["Windows Update"]),
+            new("PC-EXEMPLE-3", "Portable de Sacha", maintenant.AddDays(-2), [new("C:", 301 * Go, 476 * Go)], true, maintenant.Date.AddDays(-39), []),
+        ];
+    }
+
+    public static IReadOnlyList<DisquePlein> Disques => [new("C:", 214 * Go, 476 * Go), new("D:", 76 * Go, 931 * Go)];
 
     public static IReadOnlyList<ExtensionNavigateur> Extensions()
     {

@@ -1,0 +1,76 @@
+<UserControl x:Class="Hygie.App.Vues.AvantApresVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Left" Content="{app:T 'Comparer'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8AB;" Margin="0,0,10,0" Command="{Binding ComparerCommande}"
+                    Visibility="{Binding EstNote, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Relire le PC et le comparer à l\'état noté'}" />
+            <Button DockPanel.Dock="Left" Content="{app:Lu BoutonNoter}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE722;" Command="{Binding NoterCommande}"
+                    ToolTip="{app:T 'À faire juste avant une installation'}" />
+            <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Command="{Binding RelancerAdminCommande}"
+                    ToolTip="{app:T 'Pour couper un service ou ce qui concerne tous les comptes'}" Visibility="{Binding PasAdmin, Converter={StaticResource SiVrai}}" />
+            <TextBlock Text="{app:Lu Depuis}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0" Foreground="{DynamicResource TexteDiscret}" />
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{app:Lu Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite"
+                   Visibility="{Binding Resume, Converter={StaticResource SiTexte}}" />
+        <Border DockPanel.Dock="Top" Style="{StaticResource CadrePlein}" Visibility="{Binding EstNote, Converter={StaticResource SiFaux}}">
+            <StackPanel>
+                <TextBlock Text="{app:T 'Ce qu\'une installation ajoute sans le dire'}" Style="{StaticResource TitreCarte}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource Texte}"
+                           Text="{app:T '1. Juste avant d\'installer un logiciel, demande à Hygie de noter l\'état du PC. Cela prend quelques secondes.'}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" Text="{app:T '2. Installe-le, puis reviens ici.'}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}"
+                           Text="{app:T '3. Hygie montre ce qui a été ajouté : programmes lancés au démarrage, services, tâches, extensions de navigateur, applications par défaut changées. Ce qui se lance tout seul se coupe d\'un clic, et se remet de même.'}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Style="{StaticResource Petit}"
+                           Text="{app:T 'Avant de mettre des logiciels à jour, Hygie note l\'état du PC toute seule. L\'état reste sur ce PC : des noms et des chemins, jamais le contenu d\'un fichier.'}" />
+            </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Parties}" Focusable="False" Margin="0,0,14,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{app:Lu Titre}" Style="{StaticResource TitreCarte}" />
+                                <ItemsControl ItemsSource="{Binding Lignes}" Focusable="False" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,8,0,0">
+                                                <Button DockPanel.Dock="Right" Content="{app:Lu Geste}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" MinWidth="86" Margin="12,0,0,0" Command="{Binding GesteCommande}"
+                                                        ToolTip="{app:Lu Aide}" ToolTipService.IsEnabled="{Binding AGeste}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{app:Lu Titre, StringFormat=Agir sur : {0}}"
+                                                        Visibility="{Binding AGeste, Converter={StaticResource SiVrai}}" />
+                                                <TextBlock DockPanel.Dock="Right" Text="{app:Lu Etat}" VerticalAlignment="Top" Margin="12,4,0,0" Style="{StaticResource Petit}" />
+                                                <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" Margin="0,2,0,0" VerticalAlignment="Top">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="&#xE710;" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding EstParti}" Value="True">
+                                                                    <Setter Property="Text" Value="&#xE738;" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding ARegarder}" Value="True">
+                                                                    <Setter Property="Text" Value="&#xE946;" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <StackPanel>
+                                                    <TextBlock Text="{app:Lu Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                    <TextBlock Text="{app:Lu Detail}" TextWrapping="Wrap" Style="{StaticResource Petit}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

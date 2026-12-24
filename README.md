@@ -9,6 +9,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-GPL%203-2563EB?style=for-the-badge&labelColor=101A33" alt="Licence GPL 3"></a>
 </p>
 
+<p align="center"><b>Français</b> &nbsp;·&nbsp; <a href="README.en.md">English</a></p>
+
 <p align="center">
   <a href="#ce-quelle-fait">Ce qu'elle fait</a> &nbsp;·&nbsp;
   <a href="#ce-quelle-refuse-de-faire">Ce qu'elle refuse</a> &nbsp;·&nbsp;
@@ -18,7 +20,7 @@
   <a href="CHANGELOG.md">Nouveautés</a>
 </p>
 
-Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, sauvegarde des fichiers, surveillance du système.
+Hygie réunit dans une seule application ce qu'on demande d'habitude à quatre ou cinq : nettoyeur, désinstallateur, analyse du disque, mises à jour des logiciels, sauvegarde des fichiers, surveillance du système. En français et en anglais.
 
 <table>
 <tr>
@@ -90,6 +92,17 @@ Ce que tu retires part à la Corbeille.
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="58%"><img src="docs/images/vue-famille.webp" alt="Page Sauvegarde, onglet Famille : trois PC, dont un plus sauvegardé et un presque plein"></td>
+<td width="42%" valign="middle">
+<h3>Veiller sur les PC de la famille</h3>
+Chaque PC de la maison dépose un résumé dans un dossier que vous partagez déjà. Tu vois lequel n'est plus sauvegardé ou manque de place, sans aller les ouvrir un par un.<br><br>
+Rien ne passe par Internet.
+</td>
+</tr>
+</table>
+
 <details>
 <summary><b>Toutes les pages</b></summary>
 <br>
@@ -98,16 +111,16 @@ Ce que tu retires part à la Corbeille.
 |---|---|
 | Accueil | « Tout vérifier » en un clic, sans rien modifier ; et les suggestions, ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
 | Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement ; entrées de registre qui pointent vers un programme disparu |
-| Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi |
-| Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, menu du clic droit |
+| Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi ; Téléchargements et Bureau rangés par genre, avec retour en arrière |
+| Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qu'une installation a ajouté sans le dire ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, menu du clic droit |
 | Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils |
-| Supervision | Près de cinquante veilleurs, bilan de la semaine, « Pourquoi c'est lent, là ? », coupures d'Internet, test de débit, consommation par programme, plantages |
-| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, anciennes versions, essai de restauration, reprise sur un PC neuf |
+| Supervision | Près de cinquante veilleurs, bilan de la semaine, rapport du mois, « Pourquoi c'est lent, là ? », coupures d'Internet et endroit de la panne, test de débit, consommation par programme, plantages |
+| Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, anciennes versions, essai de restauration, reprise sur un PC neuf, état des PC de la famille |
 | Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, programmes lancés sans signature, attaques bloquées |
 | Vie privée | Qui se sert de la caméra, du micro et de ta position ; traces d'utilisation, jamais les mots de passe ; destruction de fichiers ; dossiers masqués et verrouillés |
 | Historique | Chaque fichier supprimé, et les sauvegardes à restaurer en un clic |
-| Réglages | Thème, taille de l'affichage, nettoyage de chaque semaine, exclusions |
+| Réglages | Thème, langue, taille de l'affichage, nettoyage de chaque semaine, exclusions |
 
 Le détail, page par page : [guide d'utilisation](docs/guide.md).
 
@@ -157,7 +170,7 @@ Elle se désinstalle depuis « Applications installées » de Windows.
 <br>
 
 ```powershell
-.\Installer-Hygie-Keeper-1.37.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
+.\Installer-Hygie-Keeper-1.38.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
 ```
 
 Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. Depuis une console sans droits d'administrateur, Windows demande quand même son accord.

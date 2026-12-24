@@ -8,7 +8,8 @@ namespace Hygie.Coeur.Suggestions;
 
 /// <param name="Tailles">Négative pour un dossier que Windows a refusé de montrer : son poids est inconnu, pas nul.</param>
 /// <param name="Administrateur">Avec ces droits, Windows montre davantage : deux relevés ne se comparent qu'à droits égaux.</param>
-public sealed record Releve(DateTime Date, Dictionary<string, long> Tailles, bool? Administrateur = null)
+/// <param name="Libres">Place libre de chaque disque du PC, par lettre ; nulle avant la version 1.38.</param>
+public sealed record Releve(DateTime Date, Dictionary<string, long> Tailles, bool? Administrateur = null, Dictionary<string, long>? Libres = null)
 {
     // Avant la version 1.20, rien ne le disait ; ce dossier-là, lui, ne se lit qu'en administrateur.
     internal bool Eleve => Administrateur ?? Tailles.Keys.Any(d => d.EndsWith(@"\WindowsApps", StringComparison.OrdinalIgnoreCase) && !d.Contains(@"\AppData\", StringComparison.OrdinalIgnoreCase));
@@ -120,7 +121,7 @@ public static class RelevesEspace
         lock (Verrou)
         {
             var tous = Lire();
-            var nouveau = new Releve(maintenant, tailles, Privileges.EstAdministrateur());
+            var nouveau = new Releve(maintenant, tailles, Privileges.EstAdministrateur(), DisquesPleins.Lister().ToDictionary(d => d.Nom, d => d.Libre));
             var (avant, autres) = (tous.Where(r => r.Eleve == nouveau.Eleve).ToList(), tous.Where(r => r.Eleve != nouveau.Eleve && maintenant - r.Date <= Conservation));
             Enregistrer([.. Ajouter(avant, nouveau).Concat(autres).OrderBy(r => r.Date)]);
             return (avant, tailles);

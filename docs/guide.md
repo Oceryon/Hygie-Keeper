@@ -1,5 +1,7 @@
 # Guide d'utilisation
 
+*[English overview](../README.en.md). Hygie also speaks English: this guide does not, yet.*
+
 Le principe, partout le même : Hygie regarde, montre, puis attend ta décision. Analyser ne modifie jamais rien.
 
 ## Se repérer
@@ -48,7 +50,7 @@ La famille « Dossiers disparus du PATH » retire de la liste des dossiers où t
 
 ![Carte du disque](images/espace-disque.png)
 
-Choisis un lecteur ou un dossier, puis « Analyser ». Huit onglets :
+Choisis un lecteur ou un dossier, puis « Analyser ». Neuf onglets :
 
 - **Carte** : chaque dossier prend la surface de son poids. Un clic y entre, la flèche en haut en ressort, un clic droit l'ouvre dans l'Explorateur.
 - **Dossiers** et **Types** : la même chose en liste, et par genre de fichiers.
@@ -57,6 +59,11 @@ Choisis un lecteur ou un dossier, puis « Analyser ». Huit onglets :
 - **Photos proches** : la même photo redimensionnée ou recompressée, groupée autour de la meilleure version.
 - **Dossiers vides** : ceux qui ne contiennent rien, sous-dossiers compris.
 - **Ce qui a grossi** : ce que chaque dossier de ton profil et des programmes a pris ou rendu depuis une date passée. Hygie les pèse une fois par jour ; un double clic ouvre l'analyse du dossier.
+- **Ranger** : les fichiers qui traînent dans Téléchargements ou sur le Bureau, triés par genre dans un seul dossier, « Rangé », au même endroit.
+
+![Ranger Téléchargements](images/ranger.png)
+
+« Ranger » ne supprime rien. L'aperçu montre chaque fichier et sa destination avant de le déplacer ; les dossiers, les raccourcis et ce qu'Hygie ne reconnaît pas restent en place, comme ce qui vient d'arriver, selon l'âge choisi. Les programmes sont décochés d'origine : un raccourci qui mène à l'un d'eux ne le trouverait plus. « Défaire » remet chaque fichier où il était, sauf ceux que tu as déplacés entre-temps.
 
 Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
 
@@ -71,6 +78,12 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 - « Programme absent de la liste… » retire un programme copié à la main ou dont le désinstallateur a disparu. Choisis son dossier : Hygie montre ce qui va avec (raccourcis, réglages), et ce qu'elle n'a reconnu qu'au nom reste décoché. Elle refuse si le programme est ouvert, s'il a son propre désinstallateur, ou si le dossier en contient un autre. Dossiers et raccourcis partent à la Corbeille.
 - « Ouvert le » vide veut dire que Windows n'en sait rien, pas que le programme ne sert pas.
 - L'icône de disquette exporte la liste affichée pour un tableur.
+
+#### Avant / après
+
+![Ce qu'une installation a ajouté](images/avant-apres.png)
+
+Un installateur annonce rarement tout ce qu'il pose. Avant d'installer quelque chose, clique sur « Noter l'état du PC » ; après, sur « Comparer ». Hygie montre d'abord ce qui se lance maintenant tout seul (démarrage, tâches, services), puis les programmes, les extensions de navigateur et les réglages de Windows qui ont changé. « Couper » se défait d'un clic et ne désinstalle rien. Avant une mise à jour de logiciels, Hygie note l'état toute seule.
 
 L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, et quelles pages elles peuvent lire. « Toutes les pages » comprend ce que tu tapes ; c'est normal pour un bloqueur de publicités, moins pour un jeu. Le retrait se fait dans le navigateur, seul à pouvoir les enlever proprement : « Gérer dans le navigateur » l'ouvre et copie l'adresse de la bonne page.
 
@@ -139,12 +152,15 @@ Près de cinquante veilleurs notent ce qui se passe et ce qui change : programme
 
 - **Événements** : le journal, par jour, avec filtres. L'engrenage d'une ligne mène au réglage du veilleur.
 - **Semaine** : le bilan, du lundi au dimanche. Ce qui mérite un regard, ce qui a changé, ce qu'Hygie a fait ; les flèches remontent dans le temps.
-- **Connexion** : les coupures d'Internet sur une semaine, un mois ou un an, avec leur durée et leur cause quand elle est connue.
+- **Mois** : une page à lire en une minute. La place prise ou rendue, les logiciels, les pannes, les sauvegardes, et la seule chose à faire s'il y en a une. Hygie prévient au début du mois quand le rapport est prêt ; « Copier le rapport » en fait un texte à coller dans un message.
+- **Connexion** : les coupures d'Internet sur une semaine, un mois ou un an, avec leur durée, l'endroit de la panne et sa cause quand elle est connue.
 - **En direct** : processeur, mémoire, réseau, programmes actifs, santé des disques. « Pourquoi c'est lent, là ? » se clique pendant que le PC rame : Hygie l'observe trente secondes, puis nomme ce qui le ralentit et dit quoi faire. Un programme, un disque débordé ou fatigué, la mémoire pleine, un pilote, la chaleur, l'économie d'énergie. Quand rien ne ressort, elle le dit aussi. Elle ne ferme rien.
 - **Veilleurs** : chacun s'active, se règle et notifie ou non ; un thème entier se coupe d'un geste.
 - **Plantages** : trente jours de plantages, par programme, avec ce qui les explique le plus souvent et un bouton pour la suite (les pilotes, le test de la mémoire, le dossier du programme) ; les coupures brutales et les écrans bleus de Windows, avec ce que désigne leur code. Quand un logiciel se met à planter, la page rappelle ce qui a été installé ou mis à jour dans les trois jours d'avant : une piste, pas une preuve. En tête, les services et pilotes qui échouent à presque chaque démarrage ; ceux de Windows sont souvent sans gravité, et c'est dit.
 
 ![Bilan de la semaine](images/semaine.png)
+
+![Rapport du mois](images/mois.png)
 
 ![Coupures d'Internet](images/connexion.png)
 
@@ -155,6 +171,8 @@ Elle ne voit que pendant qu'Hygie tourne. « La laisser tourner en fond » règl
 Le premier passage prend ses repères en silence. Les premiers jours, elle apprend : une journée calme ne veut pas dire qu'elle est en panne.
 
 **Internet.** Chaque coupure est notée avec sa durée et, s'il y en a une, la connexion qui a pris le relais. À partir de trois en une heure, une seule alerte, puis un bilan quand c'est fini. Avec une antenne Starlink, Hygie donne aussi la cause, et prévient si le vent ou un choc l'a déplacée, avec le geste pour la remettre ; sans antenne, Hygie n'en parle nulle part. L'alerte s'affiche sur ce PC seulement.
+
+**Où est la panne ?** Pendant une coupure, Hygie demande à ta box si elle est là. Elle répond : la ligne ou le fournisseur est en cause, redémarrer la box a peu de chances d'aider. Elle se tait alors qu'elle répondait d'habitude : c'est la box. Le Wi-Fi ou le câble est tombé : c'est chez toi. La question ne sort pas de la maison. Les coupures d'avant la version 1.38 n'ont pas cette réponse. « Ligne ou fournisseur seulement » ne garde que celles à montrer à ton opérateur.
 
 L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de passages, et Hygie en reprend les coupures. « Copier le relevé » en fait une liste datée à la seconde, à joindre à une réclamation ; le nom du réseau n'y figure pas. Un câble débranché ou un PC éteint ne comptent pas comme une panne.
 
@@ -199,6 +217,14 @@ Une fois par jour, la sauvegarde note dans un carnet les logiciels installés, l
 
 La sauvegarde elle-même reste à régler sur le nouveau PC. « Enregistrer le carnet de ce PC… » en fait un fichier à emporter, sans sauvegarde.
 
+#### Famille
+
+![Les PC de la maison](images/famille.png)
+
+Pour garder un œil sur les PC de la maison sans aller les voir un par un. Chacun dépose un petit résumé dans un dossier que vous partagez déjà : sur un autre PC, un boîtier de stockage ou la box. Sa place libre, l'âge de sa sauvegarde, et les points à voir, rien d'autre : « Ce que ce PC dépose, mot pour mot » montre le texte exact. Hygie peut prévenir, une fois par semaine au plus, quand un autre PC n'est plus sauvegardé ou manque de place.
+
+Rien ne passe par Internet et aucun PC n'en commande un autre. « Ne plus participer » reprend le résumé de ce PC et laisse ceux des autres.
+
 ### Vie privée
 
 ![Qui se sert de la caméra et du micro](images/vie-privee.png)
@@ -233,9 +259,11 @@ Tout ce qu'Hygie a supprimé, fichier par fichier, avec une recherche ; le bilan
 
 ### Réglages
 
-Thème, taille de l'affichage, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
+Thème, langue (français ou anglais), taille de l'affichage, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
 
 ## Questions fréquentes
+
+**Hygie est en anglais, ou l'inverse ?** Elle prend la langue de Windows : français, sinon anglais. Réglages, onglet Application, « Langue » en choisit une. Quelques textes restent en français dans les deux cas : ceux que Windows donne lui-même, et les journaux.
 
 **Un fichier a disparu, est-ce Hygie ?** Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
 
