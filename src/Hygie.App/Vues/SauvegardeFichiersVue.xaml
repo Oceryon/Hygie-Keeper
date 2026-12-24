@@ -26,6 +26,9 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
 
+            <Border Style="{StaticResource CadrePlein}" Padding="14,10" Margin="0,0,0,14" Visibility="{Binding MentionEntreprise, Mode=OneWay, Converter={StaticResource SiTexte}}">
+                <TextBlock Text="{app:Lu MentionEntreprise, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
+            </Border>
             <!-- Sauvegarde enregistrée : où elle en est -->
             <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,18" Visibility="{Binding EstChoisie, Converter={StaticResource SiVrai}}">
                 <StackPanel>
@@ -316,6 +319,9 @@
             </TabItem>
             <TabItem Header="{app:T 'Famille'}">
                 <vues:FamilleVue DataContext="{Binding Famille}" />
+            </TabItem>
+            <TabItem Header="{app:T 'Papiers'}">
+                <vues:PapiersVue DataContext="{Binding Papiers}" />
             </TabItem>
         </TabControl>
     </DockPanel>

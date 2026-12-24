@@ -78,6 +78,45 @@ internal static class Demonstration
         [.. new[] { (0, 64), (1, 118), (2, 37) }.Select(m => (DateTime.Today.AddMonths(-m.Item1).ToString("yyyy-MM"),
             (IReadOnlyList<Hygie.Coeur.Telephone.PhotoAPrendre>)Enumerable.Range(1, m.Item2).Select(i => Hygie.Coeur.Telephone.PhotoAPrendre.Exemple($"IMG_{i:0000}.HEIC", (long)(3.4 * Mo), DateTime.Today.AddMonths(-m.Item1))).ToList()))];
 
+    public static Hygie.Coeur.Entretien.EtatVersion VersionWindows()
+    {
+        Hygie.Coeur.Entretien.EcartWindows E(Hygie.Coeur.Entretien.GenreEcart genre, string nom, string detail, string reglage = "") => new(genre, nom, detail, reglage);
+        var reglages = CatalogueReglages.Tous.Where(r => r.Id is "pub-conseils" or "pub-parametres").Select(r => E(Hygie.Coeur.Entretien.GenreEcart.Reglage, r.Nom, "En place avant, plus maintenant.", r.Id));
+        return new(new("Windows 11", "25H2", "26200.7462", new(2027, 10, 12)), new("26H2", [], false), 214L << 30, DateTime.Now.AddHours(-20), false, true, false, false, [])
+        {
+            Precedente = "24H2", NoteLe = DateTime.Today.AddDays(-6), Retour = DateTime.Today.AddDays(7).AddHours(21.5),
+            Ecarts = [E(Hygie.Coeur.Entretien.GenreEcart.Protection, "Restauration du système", "En ordre avant, à revoir maintenant."), .. reglages, E(Hygie.Coeur.Entretien.GenreEcart.Ajoute, "Installé : Copilot", "")],
+        };
+    }
+
+    public static Hygie.Coeur.Sauvegarde.Enquete FichiersPerdus() => Hygie.Coeur.Sauvegarde.FichierPerdu.Reunir(
+    [
+        new(Hygie.Coeur.Sauvegarde.LieuPerdu.SurLePc, "budget vacances.xlsx", @"C:\Users\moi\Pictures\Été\budget vacances.xlsx", @"C:\Users\moi\Pictures\Été\budget vacances.xlsx", DateTime.Today.AddDays(-160).AddHours(18.2), 24 * 1024),
+        new(Hygie.Coeur.Sauvegarde.LieuPerdu.Corbeille, "budget 2026.xlsx", @"C:\$Recycle.Bin\exemple\$R1.xlsx", @"C:\Users\moi\Documents\Maison\budget 2026.xlsx", DateTime.Today.AddDays(-2).AddHours(21.4), 88 * 1024),
+        new(Hygie.Coeur.Sauvegarde.LieuPerdu.Sauvegarde, "budget 2026.xlsx", @"E:\Hygie\Documents\Maison\budget 2026.xlsx", @"C:\Users\moi\Documents\Maison\budget 2026.xlsx", DateTime.Today.AddDays(-3).AddHours(19), 86 * 1024),
+        new(Hygie.Coeur.Sauvegarde.LieuPerdu.Recuperation, "Classeur1.xlsb", @"C:\Users\moi\AppData\Local\Microsoft\Office\UnsavedFiles\Classeur1.xlsb", "", DateTime.Today.AddDays(-1).AddHours(11.7), 31 * 1024, "Office, jamais enregistré"),
+    ], []);
+
+    public static IReadOnlyList<Hygie.Coeur.Developpement.Projet> ProjetsDeCode()
+    {
+        static Hygie.Coeur.Developpement.DossierRefait R(string projet, string dossier, Hygie.Coeur.Developpement.GenreRefait genre, long taille, string? donnees = null) => new($@"D:\Projets\{projet}\{dossier}", genre, taille, donnees);
+        return
+        [
+            new(@"D:\Projets\recettes-de-famille", true, false, DateTime.Today.AddMonths(-7), 14 * Mo, [R("recettes-de-famille", "node_modules", Hygie.Coeur.Developpement.GenreRefait.Node, 1_140 * Mo), R("recettes-de-famille", ".next", Hygie.Coeur.Developpement.GenreRefait.Web, 212 * Mo)])
+                { Git = new("main", 0, 0, 0, 0, false) },
+            new(@"D:\Projets\Atelier", true, false, DateTime.Today.AddMonths(-5), 32 * Mo, [R("Atelier", @"Atelier.Appli\bin", Hygie.Coeur.Developpement.GenreRefait.DotNet, 486 * Mo), R("Atelier", @"Atelier.Essais\bin", Hygie.Coeur.Developpement.GenreRefait.DotNet, 96 * Mo, "essais.sqlite")])
+                { Git = new("export", 3, 1, 2, 0, false) },
+            new(@"D:\Projets\meteo-du-jardin", false, false, DateTime.Today.AddMonths(-16), 2 * Mo, [R("meteo-du-jardin", ".venv", Hygie.Coeur.Developpement.GenreRefait.Python, 318 * Mo)]),
+            new(@"D:\Projets\Atelier\arbres\nouvel-export", true, true, DateTime.Today.AddDays(-41), 118 * Mo, []) { Git = new("nouvel-export", 0, 0, 1, 0, false) },
+        ];
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Developpement.DisqueVirtuel> DisquesDeCode() =>
+    [
+        new("Docker", @"C:\Users\moi\AppData\Local\Docker\wsl\disk\docker_data.vhdx", 38 * Go, false, true),
+        new("Ubuntu", @"C:\Users\moi\AppData\Local\wsl\ubuntu\ext4.vhdx", 11 * Go, false, false),
+    ];
+
     /// <summary>Une panne ordinaire par problème.</summary>
     public static Hygie.Coeur.Depannage.Verdict Depannage(Hygie.Coeur.Depannage.Symptome symptome) => Hygie.Coeur.Depannage.Exemples.De(symptome);
 
@@ -542,13 +581,27 @@ internal static class Demonstration
         ];
     }
 
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.ObjetAchete> Papiers()
+    {
+        var jour = DateOnly.FromDateTime(DateTime.Today);
+        Hygie.Coeur.Sauvegarde.ObjetAchete O(string nom, DateOnly? achat, int annees, string marchand, string serie, params string[] papiers) => new($@"C:\Users\moi\Documents\Papiers du PC\{nom}", new(nom, achat, annees, marchand, serie), papiers);
+        return
+        [
+            O("Écran du bureau", jour.AddYears(-2).AddDays(24), 2, "Magasin Exemple", "EX-27-004512", "facture écran.pdf", "étiquette au dos.jpg"),
+            O("PC du salon", jour.AddMonths(-7), 3, "Magasin Exemple", "EX-PC-88120", "facture.pdf"),
+            O("Suite bureautique", jour.AddYears(-1), 0, "", "", "courriel d'achat.eml"),
+        ];
+    }
+
+    public static Hygie.Coeur.Sauvegarde.ProposAide GestesProposes() => new(Environment.MachineName, "PC de Camille", DateTime.Today.AddHours(9.8), ["redemarrer", "panne", "appeler"]);
+
     public static IReadOnlyList<Hygie.Coeur.Sauvegarde.ResumePc> Famille()
     {
         var maintenant = DateTime.Now;
         return
         [
             new(Environment.MachineName, "PC du salon", maintenant, Disques, true, maintenant.Date.AddHours(8.8), []),
-            new("PC-EXEMPLE-2", "PC de Camille", maintenant.AddHours(-3), [new("C:", 11 * Go, 237 * Go)], true, maintenant.Date.AddDays(-1).AddHours(20), ["Windows Update"]),
+            new("PC-EXEMPLE-2", "PC de Camille", maintenant.AddHours(-3), [new("C:", 11 * Go, 237 * Go)], true, maintenant.Date.AddDays(-1).AddHours(20), ["Windows Update"]) { Appel = "internet", AppelLe = maintenant.AddHours(-3) },
             new("PC-EXEMPLE-3", "Portable de Sacha", maintenant.AddDays(-2), [new("C:", 301 * Go, 476 * Go)], true, maintenant.Date.AddDays(-39), []),
         ];
     }

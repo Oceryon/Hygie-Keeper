@@ -67,11 +67,47 @@ public sealed partial class LangueTests : IDisposable
     [InlineData("12 rue", null)]
     public void Dates_nombres_et_tailles(string francais, string? anglais) => Assert.Equal(anglais, Traducteur.Valeur(francais));
 
+    /// <summary>L'espagnol garde la virgule et la date en chiffres du français, mais pas ses mots.</summary>
+    [Theory]
+    [InlineData("24/12/2026", "24/12/2026")]
+    [InlineData("24/12 à 09:11", "24/12 a las 09:11")]
+    [InlineData("24/12/2026 à 09:11", "24/12/2026 a las 09:11")]
+    [InlineData("jeudi 24 décembre", "jueves 24 de diciembre")]
+    [InlineData("1er août 2026", "1 de agosto de 2026")]
+    [InlineData("décembre 2026", "diciembre de 2026")]
+    [InlineData("1\u202F234,5 Go", "1\u202F234,5\u00A0GB")]
+    [InlineData("12 octets", "12\u00A0bytes")]
+    [InlineData("58 %", "58\u00A0%")]
+    [InlineData("3", "3")]
+    [InlineData("mars attaque", null)]
+    public void Dates_nombres_et_tailles_en_espagnol(string francais, string? espagnol) => Assert.Equal(espagnol, Traducteur.Valeur(francais, Parler.Espagnol));
+
+    /// <summary>Une langue qu'Hygie ne parle pas donne l'anglais ; un choix fait dans les Réglages l'emporte.</summary>
+    [Theory]
+    [InlineData("", "fr", "fr")]
+    [InlineData("", "es", "es")]
+    [InlineData("", "de", "en")]
+    [InlineData("fr", "es", "fr")]
+    [InlineData("inconnue", "es", "es")]
+    public void La_langue_suit_le_choix_puis_Windows(string reglage, string windows, string attendue) => Assert.Equal(attendue, Langue.CodePour(reglage, windows));
+
     [Fact]
     public void Deux_mots_reconnus_ne_font_pas_une_traduction()
     {
         Assert.Equal("Le fichier des comptes de la ville est parti, rien à faire", En("Le fichier des comptes de la ville est parti, rien à faire", ("Rien à faire", "Nothing to do")));
         Assert.Equal("Zorglub, nothing to do", En("Zorglub, rien à faire", ("Rien à faire", "Nothing to do")));
+    }
+
+    /// <summary>La demande d'aide gardait des lignes en français, au-delà d'une certaine longueur.</summary>
+    [Fact]
+    public void Un_long_texte_se_traduit_jusqu_a_sa_derniere_ligne()
+    {
+        var lignes = Enumerable.Range(1, 12).SelectMany(_ => new[] { "- BIOS : 1.20", "- Barrettes : 2 × 16 Go, 3200 MT/s", "- Pilote : ZX", "", "Pannes des 30 derniers jours" });
+        var rendu = EnAnglais("Demande d'aide, le 24/12/2026\r\n\r\nLe problème\r\nZorglub\r\n\r\n" + string.Join('\n', lignes));
+        Assert.StartsWith("Request for help, 24 Dec 2026\r\n\r\nThe problem\r\nZorglub\r\n\r\n- BIOS: 1.20\n", rendu, StringComparison.Ordinal);
+        Assert.Equal(12, rendu.Split('\n').Count(l => l == "- Modules: 2 × 16 GB, 3200 MT/s"));
+        Assert.Equal(12, rendu.Split('\n').Count(l => l == "- Driver: ZX"));
+        Assert.EndsWith("Failures in the last 30 days", rendu, StringComparison.Ordinal);
     }
 
     private static string EnAnglais(string francais)
@@ -101,6 +137,32 @@ public sealed partial class LangueTests : IDisposable
     public void Une_phrase_se_traduit_en_entier_ou_pas_du_tout(string francais, string anglais) => Assert.Equal(anglais, EnAnglais(francais));
 
     [Theory]
+    [InlineData("C: 214 Go libres sur 476 Go", "C: 214\u00A0GB libres de 476\u00A0GB")]
+    [InlineData("46 Go le 01/12, 22 Go le 24/12", "46\u00A0GB el 01/12, 22\u00A0GB el 24/12")]
+    [InlineData("le samedi", "el sábado")]
+    [InlineData("0 fichier", "0 archivos")]
+    [InlineData("1 fois", "1 vez")]
+    [InlineData("Fournit des droits élevés pour Brave.", "Fournit des droits élevés pour Brave.")]
+    public void Les_memes_phrases_en_espagnol(string francais, string espagnol)
+    {
+        Langue.ChoisirCode("es");
+        Assert.Equal(espagnol, Langue.T(francais));
+    }
+
+    /// <summary>Une phrase ajoutée dans une langue l'est dans toutes, avec ses retours à la ligne.</summary>
+    [Fact]
+    public void Toutes_les_langues_connaissent_les_memes_phrases()
+    {
+        var anglais = Langue.Lire("en")!;
+        foreach (var (code, _) in Langue.Offertes.Skip(2))
+        {
+            var autre = Langue.Lire(code)!;
+            Assert.Equal(anglais.Keys.Order(StringComparer.Ordinal), autre.Keys.Order(StringComparer.Ordinal));
+            Assert.Empty(autre.Where(t => t.Value.Length == 0 || t.Value.Count(c => c == '\n') != t.Key.Count(c => c == '\n')).Select(t => t.Key));
+        }
+    }
+
+    [Theory]
     [InlineData("Images")]
     [InlineData("Vidéos")]
     [InlineData("Pare-feu")]
@@ -111,26 +173,30 @@ public sealed partial class LangueTests : IDisposable
     }
 
     /// <summary>Un trou inventé ou mal recopié laisserait un vide dans la phrase.</summary>
-    [Fact]
-    public void Chaque_traduction_n_emploie_que_les_trous_de_sa_phrase()
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void Chaque_traduction_n_emploie_que_les_trous_de_sa_phrase(string code)
     {
-        var textes = Langue.Lire("en")!;
+        var textes = Langue.Lire(code)!;
         Assert.True(textes.Count > 3000);
         static HashSet<string> Trous(string t) => [.. Trou().Matches(t).Select(m => m.Value)];
         Assert.Empty(textes.Where(t => !Trous(t.Value).IsSubsetOf(Trous(t.Key))).Select(t => t.Key));
-        Assert.Empty(textes.Where(t => t.Value.AsSpan().IndexOfAny('—', '’', '«') >= 0).Select(t => t.Key));
+        Assert.Empty(textes.Where(t => t.Value.AsSpan().IndexOfAny('—', '’') >= 0 || code == "en" && t.Value.Contains('«')).Select(t => t.Key));
         // Un bout de phrase garde l'espace qui le lie aux autres.
         Assert.Empty(textes.Where(t => t.Value.Length > 0 && t.Key[0] == ' ' != (t.Value[0] == ' ') && t.Key[1] is not (':' or ';' or '%')).Select(t => t.Key));
     }
 
     /// <summary>Remplies d'un nom et d'un nombre, toutes les phrases du dictionnaire se retrouvent, et vite.</summary>
-    [Fact]
-    public void Chaque_phrase_du_dictionnaire_se_retrouve_une_fois_remplie()
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es")]
+    public void Chaque_phrase_du_dictionnaire_se_retrouve_une_fois_remplie(string code)
     {
-        Langue.ChoisirCode("en");
+        Langue.ChoisirCode(code);
         var perdues = new List<string>();
         var montre = System.Diagnostics.Stopwatch.StartNew();
-        foreach (var francais in Langue.Lire("en")!.Where(t => t.Key != t.Value && t.Key.Count(char.IsLetter) >= 12).Select(t => t.Key))
+        foreach (var francais in Langue.Lire(code)!.Where(t => t.Key != t.Value && t.Key.Count(char.IsLetter) >= 12).Select(t => t.Key))
         {
             var remplie = Trou().Replace(francais, m => m.Value == "{0}" ? "3" : "Zorglub");
             if (Langue.T(remplie) == remplie)

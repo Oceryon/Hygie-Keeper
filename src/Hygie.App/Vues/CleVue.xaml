@@ -4,6 +4,9 @@
              xmlns:app="clr-namespace:Hygie.App">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <Border Style="{StaticResource CadrePlein}" Padding="14,10" Margin="0,0,0,10" Visibility="{Binding MentionEntreprise, Mode=OneWay, Converter={StaticResource SiTexte}}">
+                <TextBlock Text="{app:Lu MentionEntreprise, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
+            </Border>
             <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
                        Text="{app:T 'Windows chiffre souvent le disque d\'un PC récent sans le dire bien fort. Après un changement de carte mère ou de BIOS, il réclame alors une clé de 48 chiffres. Sans elle, ce que contient le disque est perdu, sauf ta sauvegarde. Hygie ne montre pas cette clé et ne la garde pas : elle vérifie que toi, tu l\'as.'}" />
             <WrapPanel>

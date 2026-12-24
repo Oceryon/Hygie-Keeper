@@ -168,6 +168,8 @@ public partial class App : Application
             VeilleFailles.Demarrer();
             AnnonceRapport.Demarrer();
             VeilleFamille.Demarrer();
+            VeilleWindows.Demarrer();
+            VeilleGaranties.Demarrer();
         }
         AppliquerZone();
 
@@ -323,6 +325,7 @@ public partial class App : Application
         VeilleVersion.Arreter();
         VeilleLogiciels.Arreter();
         VeilleFailles.Arreter();
+        VeilleWindows.Arreter();
         _instance?.Dispose();
         Suivi.Fermer($"code {e.ApplicationExitCode}");
         base.OnExit(e);

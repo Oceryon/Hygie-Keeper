@@ -100,7 +100,7 @@ public static class Examen
                 return [];
             }
         }, jeton)));
-        var resultat = new ResultatExamen(maintenant, Suggestion.Ordonner(trouvees.SelectMany(t => t)).ToList(), notes.Order().ToList());
+        var resultat = new ResultatExamen(maintenant, Suggestion.Ordonner(trouvees.SelectMany(t => t).Where(s => !Entreprise.HorsDePortee(s.Id, Entreprise.Gere, Privileges.EstAdministrateur()))).ToList(), notes.Order().ToList());
         Garder(resultat);
         return resultat;
     }

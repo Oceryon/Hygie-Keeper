@@ -77,7 +77,9 @@ La clé de récupération d'un disque n'est ni affichée, ni gardée, ni notée 
 
 Faire revenir un fichier resté en ligne le demande à ton propre service (OneDrive ou autre), par Windows. Hygie ne parle pas à ce service et n'a pas accès à ton compte.
 
-« Famille » n'existe que si tu choisis un dossier partagé. Ce PC y dépose son nom, sa place libre, l'âge de sa sauvegarde et le nom des points à voir ; ni fichier, ni logiciel, ni compte. Qui peut ouvrir ce dossier peut le lire. Et comme n'importe qui peut y écrire, ce qui en vient n'est que montré : Hygie ne reprend que les sujets qu'elle connaît, juge elle-même ce qui est grave, et n'agit jamais d'après un autre PC.
+« Famille » n'existe que si tu choisis un dossier partagé. Ce PC y dépose son nom, sa place libre, l'âge de sa sauvegarde et le nom des points à voir ; ni fichier, ni logiciel, ni compte. Qui peut ouvrir ce dossier peut le lire. Et comme n'importe qui peut y écrire, ce qui en vient n'est que montré : Hygie ne reprend que les sujets qu'elle connaît, juge elle-même ce qui est grave, et n'agit jamais d'après un autre PC. Une demande d'aide ou un geste proposé y passe sous un simple nom, pris dans une liste écrite dans le code : une phrase, une adresse ou un ordre glissé dans le dossier est ignoré. Un geste ouvre une page, rien d'autre. Si ce dossier est en ligne, le service choisi voit ces résumés.
+
+« Papiers » écrit dans Documents, « Papiers du PC », et n'en fait rien sortir. « Développement » interroge git sans rien envoyer, jamais en administrateur, et laisse de côté un dépôt dont la configuration nomme des commandes à lancer.
 
 La supervision ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom de fichier, ni dans le journal ni dans le suivi.
 

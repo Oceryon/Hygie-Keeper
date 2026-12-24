@@ -1,0 +1,55 @@
+<UserControl x:Class="Hygie.App.Vues.FichierPerduVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left" DataContext="{Binding Recherche}">
+            <TextBlock Text="{app:T 'Un fichier perdu'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="{app:T 'Effacé, déplacé ou jamais enregistré : Hygie cherche d\'un coup dans tes dossiers, la Corbeille, tes sauvegardes, les anciennes versions de Windows et ce que tes logiciels gardent. Elle lit seulement, et n\'écrase rien en le rendant.'}" />
+            <DockPanel Margin="0,0,0,8" MinWidth="560">
+                <Button DockPanel.Dock="Right" Content="{app:T 'Chercher'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="10,0,0,0" IsDefault="True" Command="{Binding ChercherCommande}" />
+                <TextBox Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" app:Habillage.Invite="{app:T 'Un mot de son nom'}" app:Habillage.Recherche="True" IsEnabled="{Binding Libre}"
+                         AutomationProperties.Name="{app:T 'Nom du fichier perdu'}" ToolTip="{app:T 'Des mots de son nom, dans n\'importe quel ordre. Vide : ce qui a été jeté ou gardé récemment'}" />
+            </DockPanel>
+            <vues:TravailVue />
+            <TextBlock Text="{app:Lu Notes}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="{Binding Notes, Converter={StaticResource SiTexte}}" />
+            <ItemsControl ItemsSource="{Binding Lieux}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,8,0,8">
+                            <TextBlock Text="{app:Lu Nom, Mode=OneWay}" Style="{StaticResource TitreSection}" Margin="0,0,0,2" />
+                            <TextBlock Text="{app:Lu Aide, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Pistes}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                                            <DockPanel>
+                                                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                                                    <Button Content="{app:T 'Montrer'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding MontrerCommande}" Visibility="{Binding SeMontre, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                                    <Button Content="{app:T 'Ailleurs…'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding AilleursCommande}" Visibility="{Binding ARendre, Mode=OneWay, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Le rendre dans un dossier que tu choisis'}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                                    <Button Content="{app:T 'Rendre'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7A7;" Command="{Binding RendreCommande}" Visibility="{Binding ARetour, Mode=OneWay, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Le remettre à sa place ; s\'il y est encore, la copie se pose à côté'}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                                </WrapPanel>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                                                    <TextBlock Text="{Binding Dossier, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Visibility="{Binding ADossier, Mode=OneWay, Converter={StaticResource SiVrai}}" />
+                                                    <TextBlock Text="{app:Lu Source, Mode=OneWay}" Style="{StaticResource Petit}" Visibility="{Binding Source, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <DockPanel Margin="2,10,0,0">
+                <Button DockPanel.Dock="Right" Content="{app:T 'Ouvrir OneDrive en ligne'}" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OneDriveCommande}" />
+                <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{app:T 'S\'il était dans OneDrive, cherche aussi dans sa corbeille en ligne : elle garde les fichiers trente jours, même effacés depuis un autre appareil.'}" />
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

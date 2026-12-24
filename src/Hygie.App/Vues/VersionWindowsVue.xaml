@@ -1,0 +1,58 @@
+<UserControl x:Class="Hygie.App.Vues.VersionWindowsVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,8,0" MaxWidth="900" HorizontalAlignment="Left">
+            <WrapPanel Margin="0,0,0,10">
+                <Button Content="{app:T 'Ouvrir Windows Update'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE895;" Command="{Binding WindowsUpdateCommande}" />
+                <Button Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding ActualiserCommande}" />
+                <Button Content="{app:T 'Noter l\'état du PC'}" Style="{StaticResource BoutonBase}" Margin="10,0,0,0" Command="{Binding NoterCommande}" ToolTip="{app:T 'Hygie le fait seule chaque semaine tant qu\'elle tourne. Les différences montrées sont alors tenues pour lues'}" />
+            </WrapPanel>
+            <vues:TravailVue />
+            <TextBlock Text="{app:Lu Titre}" Style="{StaticResource TitreSection}" Margin="0,0,0,2" />
+            <TextBlock Text="{app:Lu Suivie}" Style="{StaticResource Discret}" TextWrapping="Wrap" Visibility="{Binding Suivie, Converter={StaticResource SiTexte}}" />
+            <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0" Padding="14,10" Visibility="{Binding PeutRevenir, Converter={StaticResource SiVrai}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Revenir en arrière…'}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding RetourCommande}" ToolTip="{app:T 'Ouvre la page Récupération de Windows : c\'est elle qui le fait'}" />
+                    <TextBlock Text="{app:Lu Retour}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                </DockPanel>
+            </Border>
+            <StackPanel Visibility="{Binding AChange, Converter={StaticResource SiVrai}}">
+                <TextBlock Text="{app:T 'Ce qui a changé'}" Style="{StaticResource TitreSection}" Margin="0,18,0,2" />
+                <TextBlock Text="{app:Lu Changement}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Groupes}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8" Padding="14,10">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,2">
+                                        <Button DockPanel.Dock="Right" Content="{app:Lu Bouton, Mode=OneWay}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Top" Command="{Binding AllerCommande}" Visibility="{Binding ALien, Mode=OneWay, Converter={StaticResource SiVrai}}" />
+                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay}" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" Margin="0" />
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding Ecarts}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,6,0,0">
+                                                    <Button DockPanel.Dock="Right" Content="{app:T 'Remettre'}" Style="{StaticResource BoutonPetit}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding RemettreCommande}" Visibility="{Binding ARemettre, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{app:Lu Nom, Mode=OneWay}" />
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                        <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Visibility="{Binding Detail, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <TextBlock Text="{app:T 'Avant la prochaine version'}" Style="{StaticResource TitreSection}" Margin="0,18,0,2" />
+            <TextBlock Text="{app:Lu Proposee}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <vues:EtapesVue />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

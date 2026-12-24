@@ -18,7 +18,7 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 
 ![Quatre gros boutons à la place du menu](images/simple.png)
 
-Pour un parent, un enfant, ou les jours pressés. Réglages, onglet Application, « Affichage simple » : le menu laisse la place à quatre boutons. « Tout va bien ? » regarde l'état du PC, « Ça ne marche pas » et « Je me suis peut-être fait avoir » ouvrent la page du même sujet, « Retrouver un fichier » mène à la sauvegarde, ou à la Corbeille s'il n'y en a pas. « Revenir au début » reste en haut de chaque page ; « Tout afficher » rend le menu. Rien n'est interdit, seulement rangé.
+Pour un parent, un enfant, ou les jours pressés. Réglages, onglet Application, « Affichage simple » : le menu laisse la place à quatre boutons. « Tout va bien ? » regarde l'état du PC, « Ça ne marche pas » et « Je me suis peut-être fait avoir » ouvrent la page du même sujet, « Retrouver un fichier » cherche partout où il peut se trouver encore. Quand un proche t'a proposé des gestes par le dossier de la famille, ils s'affichent là, en premier. « Revenir au début » reste en haut de chaque page ; « Tout afficher » rend le menu. Rien n'est interdit, seulement rangé.
 
 ## Par où commencer
 
@@ -47,6 +47,14 @@ Cinq au plus, la plus utile en haut. Hygie propose, elle ne coche rien à ta pla
 Pas de son, un micro que personne n'entend, une caméra noire, plus d'Internet, le Bluetooth, l'imprimante, une clé USB que le PC ignore. Choisis ce qui ne marche pas : Hygie regarde dans l'ordre ce qui peut l'empêcher, et nomme la première cause trouvée. Le bouton à côté la corrige (remettre le son, relancer un service, allumer le Bluetooth) ou ouvre la bonne page de Windows. Regarder ne change rien ; corriger attend ton clic.
 
 En bas, « Ce que Hygie ne voit pas » : le bouton muet du casque, le cache de la caméra, un câble qui ne fait que charger. Quand Windows n'a rien d'anormal, c'est souvent là.
+
+#### Un fichier perdu
+
+![Un fichier cherché partout à la fois](images/fichier-perdu.png)
+
+Effacé, déplacé, ou jamais enregistré : tape un mot de son nom. Hygie cherche d'un coup dans tes dossiers, la Corbeille, tes sauvegardes, l'Historique des fichiers de Windows et ce que Word, Excel ou ton éditeur de texte gardent de leur côté ; en administrateur, dans les anciennes versions du disque que Windows prend de temps en temps. Sans rien taper, elle montre ce qui a été jeté ou mis de côté récemment.
+
+« Rendre » recopie le fichier à sa place, ou à côté si un autre y est déjà. « Ailleurs… » choisit un dossier. La copie trouvée reste où elle est. Pour un fichier qui vivait dans OneDrive, regarde aussi sa corbeille en ligne : elle garde trente jours ce qui a été effacé depuis un autre appareil.
 
 #### Une arnaque
 
@@ -79,6 +87,17 @@ Vider le cache d'un navigateur par habitude ne rend pas le PC plus rapide : il s
 Les entrées qui pointent vers un fichier vérifiablement absent. C'est du rangement : Windows ne sera pas plus rapide après. Une sauvegarde est prise avant chaque retrait et se restaure depuis l'Historique.
 
 La famille « Dossiers disparus du PATH » retire de la liste des dossiers où ton compte cherche des commandes ceux qui n'existent plus, souvent laissés par une ancienne version d'un programme que winget a mis à jour. Seul ce dossier part, le reste du PATH reste écrit tel quel ; celui de la machine n'est jamais touché. Les dossiers que .NET et npm déclarent avant de les créer sont laissés.
+
+#### Développement
+
+![Des projets délaissés et ce qui s'y refait](images/developpement.png)
+
+Pour qui programme. « Chercher mes projets » trouve ceux que tu n'as pas touchés depuis trois mois (réglable) et ce que tes outils y refont tout seuls : modules de npm, sorties de compilation, environnements Python. Un dossier n'est proposé que si le fichier qui permet de le refaire est à côté, si git ne le suit pas et s'il ne contient pas de base de données. Tout part à la Corbeille.
+
+Sous chaque projet, ce qui n'existe que sur ce PC : fichiers modifiés, commits non envoyés, absence de dépôt distant. C'est à lire avant de jeter un vieux projet entier.
+
+- **Arbres de travail** : ces copies d'un dépôt que des outils comme Claude Code créent et oublient. Hygie copie la commande de git qui les retire ; git la refuse s'il y reste du travail non enregistré.
+- **Disques de Linux et de Docker** : ils grossissent et ne rapetissent jamais seuls. « Resserrer » rend à Windows la place déjà libérée dedans (droits d'administrateur nécessaires).
 
 ### Espace disque
 
@@ -150,6 +169,14 @@ Une version que son installateur refuse est retentée une fois par semaine. « R
 **Anciens pilotes** : les versions qu'une mise à jour a remplacées et que Windows garde quand même. Les retirer ne change rien aux pilotes en service ; tu ne pourras plus revenir à ces versions depuis le Gestionnaire de périphériques.
 
 **Windows Update** : les mises à jour de Windows qui échouent encore, avec ce que veut dire leur erreur, puis l'historique. Une mise à jour réussie plus tard, remplacée par une plus récente ou déjà contenue dans ton Windows ne compte plus. « Réparer les fichiers de Windows » peut dépasser deux heures : tu peux changer de page, mais laisse Hygie ouverte pour lire le résultat. « Chercher ce qui attend » demande à Windows Update ce qu'il a en réserve (il peut mettre une minute). Quand une mise à jour échoue sans cesse, « Réparer les fichiers de Windows » lance DISM puis le vérificateur de fichiers système : compte de dix minutes à une demi-heure. En administrateur, l'avancement et la conclusion s'écrivent sur la page ; sinon, l'outil ouvre sa fenêtre.
+
+**Version de Windows** : la tienne, et jusqu'à quand Microsoft la corrige. C'est Windows Update qui installe la suivante ; Hygie prépare et compare.
+
+![Ce que la nouvelle version a changé](images/version-windows.png)
+
+- **Avant** : les étapes dans l'ordre. La place, une copie de tes fichiers, la clé du disque, les appareils déjà en panne, ce que Windows lui-même dit de ce PC.
+- **Après** : les réglages revenus en arrière, avec « Remettre », les protections retombées, les appareils qui ne marchent plus, ce qui est apparu. Hygie compare avec l'état qu'elle note chaque semaine tant qu'elle tourne ; « Noter l'état du PC » le fait tout de suite.
+- **Revenir en arrière** : Windows le permet dix jours. La date limite est écrite, et le bouton ouvre la page qui le fait. Vider « Windows.old » y met fin.
 
 **Hygie Keeper** : Hygie elle-même. Elle cherche une nouvelle version chaque jour et te prévient une fois. « Installer la version… » la télécharge, contrôle qu'elle vient bien de son auteur, puis Hygie se ferme et se rouvre. Si elle est en plein travail, elle te demande d'attendre. On y arrive aussi par le numéro de version, en bas à gauche, et par l'icône près de l'horloge.
 
@@ -297,7 +324,19 @@ La sauvegarde elle-même reste à régler sur le nouveau PC. « Enregistrer le c
 
 Pour garder un œil sur les PC de la maison sans aller les voir un par un. Chacun dépose un petit résumé dans un dossier que vous partagez déjà : sur un autre PC, un boîtier de stockage ou la box. Sa place libre, l'âge de sa sauvegarde, et les points à voir, rien d'autre : « Ce que ce PC dépose, mot pour mot » montre le texte exact. Hygie peut prévenir, une fois par semaine au plus, quand un autre PC n'est plus sauvegardé ou manque de place.
 
-Rien ne passe par Internet et aucun PC n'en commande un autre. « Ne plus participer » reprend le résumé de ce PC et laisse ceux des autres.
+Si l'un de vous habite ailleurs, un dossier partagé en ligne (OneDrive ou autre) fait l'affaire : c'est alors ce service qui transporte les résumés.
+
+**S'aider à distance.** Celui qui a un souci choisit ce qui ne va pas dans une liste, puis « Demander ». Les autres PC le voient. Celui qui aide coche jusqu'à six gestes (redémarrer, brancher le disque de sauvegarde, faire les mises à jour, l'appeler…) ; ils s'affichent en gros boutons chez l'autre, qui les fait lui-même et coche ce qui est fait. Hygie ne prend la main sur aucun PC, et aucun geste ne demande un mot de passe, un paiement ou un logiciel à installer : si quelqu'un en réclame un, ce n'est pas ta famille. Une demande s'efface au bout de deux semaines.
+
+Hygie n'envoie rien elle-même et aucun PC n'en commande un autre. « Ne plus participer » reprend le résumé de ce PC et laisse ceux des autres.
+
+#### Papiers
+
+![Factures, garanties et licences](images/papiers.png)
+
+La facture que l'on cherche le jour de la panne. « Ajouter un achat » demande un nom, une date et la durée de la garantie ; « Ajouter ce PC » remplit son modèle et son numéro de série. « Ajouter un papier… » copie la facture ou la photo de l'étiquette à côté. Hygie prévient quarante-cinq jours avant la fin : il est encore temps de faire réparer.
+
+Ce sont des dossiers ordinaires, dans Documents, « Papiers du PC » : ils s'ouvrent sans Hygie et partent avec ta sauvegarde. Rien ne quitte ce PC.
 
 ### Vie privée
 
@@ -339,15 +378,15 @@ Tout ce qu'Hygie a supprimé, fichier par fichier, avec une recherche ; le bilan
 
 ### Réglages
 
-Thème, langue (français ou anglais), taille de l'affichage, affichage simple, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
+Thème, langue (français, anglais ou espagnol), taille de l'affichage, affichage simple, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
 
 ## Questions fréquentes
 
-**Hygie est en anglais, ou l'inverse ?** Elle prend la langue de Windows : français, sinon anglais. Réglages, onglet Application, « Langue » en choisit une. Quelques textes restent en français dans les deux cas : ceux que Windows donne lui-même, et les journaux.
+**Hygie ne parle pas ma langue ?** Elle prend celle de Windows si c'est le français ou l'espagnol, l'anglais sinon. Réglages, onglet Application, « Langue » en choisit une. L'espagnol n'a pas encore été relu par quelqu'un dont c'est la langue. Quelques textes restent en français dans tous les cas : ceux que Windows donne lui-même, et les journaux.
 
 **Des alertes de virus surgissent en bas de l'écran.** Si elles portent le nom d'un site, elles viennent de lui, pas de ton antivirus. Programmes, onglet Notifications : retire-lui ce droit.
 
-**Un fichier a disparu, est-ce Hygie ?** Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
+**Un fichier a disparu.** « Ça ne marche pas », onglet « Un fichier perdu », le cherche partout. Est-ce Hygie ? Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
 
 **Le nettoyage planifié a-t-il tourné ?** Réglages, onglet Nettoyage, et le bas de l'Accueil. Il se rattrape au démarrage suivant si le PC était éteint, et ne se lance jamais sur batterie.
 
@@ -356,6 +395,8 @@ Thème, langue (français ou anglais), taille de l'affichage, affichage simple, 
 **Où est passée la page Suggestions, Registre, Démarrage, Internet, Confidentialité ?** Dans une page voisine, sous un onglet, depuis la version 1.36 : Accueil, Nettoyage, Programmes, Supervision, Vie privée. Ctrl + K les trouve par leur ancien nom.
 
 **Un vieux téléphone ou une clé ne donne rien.** « Ça ne marche pas », « Clé ou disque USB » : la cause la plus fréquente est un câble qui ne fait que charger.
+
+**C'est mon PC de travail.** Quand une entreprise ou une école gère le PC, l'Accueil le dit. Les réglages qu'elle impose portent « Réglé par ton entreprise » et ne se changent pas d'ici ; Hygie ne te conseille pas non plus de copier des documents de travail sur un disque à toi.
 
 **Protéger un dossier du nettoyage ?** Réglages, onglet Nettoyage, « Exclusions ».
 

@@ -85,7 +85,7 @@ public sealed class ExamenMaterielTests
         try
         {
             remplir(racine);
-            return ExamenMateriel.Organisation(racine);
+            return Hygie.Coeur.Systeme.Entreprise.Organisation(racine);
         }
         finally { Registry.CurrentUser.DeleteSubKeyTree(nom); }
     }

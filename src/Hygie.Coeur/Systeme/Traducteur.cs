@@ -21,6 +21,7 @@ internal sealed partial class Traducteur
     private const int PoidsMinimal = 3, PoidsSur = 12;
     private const int ProfondeurMaximale = 12;
 
+    private readonly Parler _parler;
     private readonly Dictionary<string, string> _exacts = new(StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<string, string> _noms;
     private readonly List<Modele> _modeles;
@@ -28,8 +29,9 @@ internal sealed partial class Traducteur
     private readonly List<Modele> _suites;
 
     /// <param name="noms">Des noms propres à traduire aussi : ceux de la démonstration.</param>
-    public Traducteur(IReadOnlyDictionary<string, string> textes, IReadOnlyDictionary<string, string>? noms = null)
+    public Traducteur(IReadOnlyDictionary<string, string> textes, IReadOnlyDictionary<string, string>? noms = null, Parler? parler = null)
     {
+        _parler = parler ?? Parler.Anglais;
         _noms = noms ?? new Dictionary<string, string>();
         var modeles = new List<Modele>();
         var suites = new List<Modele>();
@@ -68,7 +70,7 @@ internal sealed partial class Traducteur
     /// <returns>Nul si rien, dans cette phrase, n'est connu.</returns>
     public string? Traduire(string francais, out int reste)
     {
-        var rendu = Rendre(francais, 0, []);
+        var rendu = RendreTexte(francais, 0, []);
         reste = rendu.Reste;
         // Une description venue de Windows où deux mots seulement se reconnaissent se lit mieux en français.
         return rendu.Reste > 0 && (rendu.Texte == francais || rendu.Reste * 2 > Lettres(francais) && MotOutil().Count(rendu.Texte) > 1) ? null : rendu.Texte;
@@ -77,6 +79,19 @@ internal sealed partial class Traducteur
     public string? Traduire(string francais) => Traduire(francais, out _);
 
     private static int Lettres(string t) => t.Count(char.IsLetter);
+
+    /// <summary>Un long texte à copier épuise la recherche avant sa dernière ligne : il se reprend alors ligne à ligne.</summary>
+    private Rendu RendreTexte(string t, int profondeur, Dictionary<string, Rendu> vus)
+    {
+        var rendu = Rendre(t, profondeur, vus);
+        if (rendu.Reste == 0 || !t.Contains('\n'))
+            return rendu;
+        var lignes = t.Split('\n').Select(Ligne).ToList();
+        return lignes.Sum(l => l.Reste) is var moins && moins < rendu.Reste ? new(string.Join('\n', lignes.Select(l => l.Texte)), moins) : rendu;
+
+        // Gardée sous un nom qu'aucune phrase ne porte : lue de plus près, elle ne vaut pas celle déjà cherchée.
+        Rendu Ligne(string ligne) => vus.TryGetValue("\n" + ligne, out var vue) ? vue : vus["\n" + ligne] = Rendre(ligne, 0, []);
+    }
 
     private Rendu Rendre(string t, int profondeur, Dictionary<string, Rendu> vus)
     {
@@ -91,7 +106,7 @@ internal sealed partial class Traducteur
 
     private Rendu Chercher(string t, int profondeur, Dictionary<string, Rendu> vus)
     {
-        if ((Exact(t) ?? Valeur(t)) is { } connu)
+        if ((Exact(t) ?? Valeur(t, _parler)) is { } connu)
             return new(connu, 0);
         var brut = new Rendu(t, Lettres(t));
         if (brut.Reste == 0 || profondeur > ProfondeurMaximale)
@@ -114,11 +129,12 @@ internal sealed partial class Traducteur
             return aucun;
 
         // La meilleure lecture ; à égalité, la première trouvée, donc celle du modèle le plus long.
-        var mieux = brut;
+        // À reste égal, une lecture l'emporte sur la phrase brute : « BIOS : 1.20 » y gagne au moins ses deux points.
+        var mieux = brut with { Reste = brut.Reste + 1 };
         foreach (var lecture in Lectures(t, profondeur, vus))
             if (lecture.Reste < mieux.Reste && (mieux = lecture).Reste == 0)
                 break;
-        return mieux;
+        return mieux.Reste > brut.Reste ? brut : mieux;
     }
 
     private IEnumerable<Rendu> Lectures(string t, int profondeur, Dictionary<string, Rendu> vus)
@@ -142,8 +158,11 @@ internal sealed partial class Traducteur
         }
         if (Compte().Match(t) is { Success: true } compte && Exact(t[compte.Length..]) is { } compté)
             yield return new(compte.Value + compté, 0);
-        if (Datee().Match(t) is { Success: true } datee && Valeur(t[3..]) is { } jour)
-            yield return new(datee.Value switch { "le " => "on ", "Le " => "On ", "du " => "dated ", _ => "Dated " } + jour, 0);
+        if (Datee().Match(t) is { Success: true } datee && Valeur(t[3..], _parler) is { } jour)
+        {
+            var petit = datee.Value is "le " or "Le " ? _parler.LeEnTete : _parler.DuEnTete;
+            yield return new((char.IsUpper(datee.Value[0]) ? Basculer(petit) : petit) + jour, 0);
+        }
         foreach (var m in _suites)
             if (t.Contains(m.Repere, StringComparison.Ordinal))
                 for (int debut = t.LastIndexOf(m.Morceaux[0], StringComparison.Ordinal); debut > 0; debut = t.LastIndexOf(m.Morceaux[0], debut - 1, StringComparison.Ordinal))
@@ -159,7 +178,7 @@ internal sealed partial class Traducteur
             // « Thé et café » est peut-être un nom : il faut qu'un côté au moins soit connu.
             if (lien.Value is " et " or " ou " or " du " or " le " && tete.Reste > 0 && queue.Reste > 0)
                 continue;
-            yield return Joindre(tete, lien.Value switch { " et " => " and ", " ou " => " or ", " : " => ": ", " ; " => "; ", " du " => ", ", " le " => " on ", var l => l }, queue);
+            yield return Joindre(tete, lien.Value switch { " et " => _parler.Et, " ou " => _parler.Ou, " : " => ": ", " ; " => "; ", " du " => _parler.Du, " le " => _parler.Le, var l => l }, queue);
         }
     }
 
@@ -216,7 +235,7 @@ internal sealed partial class Traducteur
         var parNumero = new Dictionary<int, string>();
         for (int i = 0; i < trous.Length; i++)
         {
-            var dedans = Rendre(trous[i], profondeur + 1, vus);
+            var dedans = RendreTexte(trous[i], profondeur + 1, vus);
             // « Fournit des droits élevés pour Brave » : ce qui précède « pour » est une phrase, pas un nom.
             if (i == 0 && m.Poids < PoidsSur && m.Morceaux[0].Length == 0 && Inconnue(dedans))
                 return new("", int.MaxValue / 2);
@@ -229,41 +248,29 @@ internal sealed partial class Traducteur
 
     // --- Dates, nombres et tailles ---
 
-    private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR"), En = CultureInfo.GetCultureInfo("en-US");
-    private static readonly Dictionary<string, string> Mois = Paires(f => f.MonthNames, f => f.AbbreviatedMonthNames), Jours = Paires(f => f.DayNames, f => f.AbbreviatedDayNames);
-
-    private static Dictionary<string, string> Paires(params Func<DateTimeFormatInfo, string[]>[] listes)
-    {
-        var paires = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var liste in listes)
-            foreach (var (fr, en) in liste(Fr.DateTimeFormat).Zip(liste(En.DateTimeFormat)).Where(p => p.First.Length > 0))
-                paires.TryAdd(fr.TrimEnd('.'), en);
-        return paires;
-    }
-
     /// <summary>Un nombre, une taille ou une date, seul ; nul pour tout le reste.</summary>
-    internal static string? Valeur(string t)
+    internal static string? Valeur(string t, Parler? parler = null)
     {
+        var p = parler ?? Parler.Anglais;
         if (t.Length > 60)
             return null;
         if (Nombre().Match(t) is { Success: true } n)
         {
-            var chiffres = n.Groups["n"].Value.Replace('\u202F', ',').Replace('\u00A0', ',');
+            var chiffres = n.Groups["n"].Value.Replace("\u202F", p.Mille, StringComparison.Ordinal).Replace("\u00A0", p.Mille, StringComparison.Ordinal);
             if (n.Groups["d"].Success)
-                chiffres += "." + n.Groups["d"].Value;
-            var unite = n.Groups["u"].Value switch { "octets" => " bytes", "octet" => " byte", "Ko" => " KB", "Mo" => " MB", "Go" => " GB", "To" => " TB", "%" => "%", "" => "", var u => " " + u };
-            return n.Groups["s"].Value + chiffres + unite + (n.Groups["r"].Value is " par seconde" ? " per second" : n.Groups["r"].Value);
+                chiffres += p.Virgule + n.Groups["d"].Value;
+            var unite = n.Groups["u"].Value switch { "octets" => p.Unite + "bytes", "octet" => p.Unite + "byte", "Ko" => p.Unite + "KB", "Mo" => p.Unite + "MB", "Go" => p.Unite + "GB", "To" => p.Unite + "TB", "%" => p.Pourcent, "" => "", var u => p.Unite + u };
+            return n.Groups["s"].Value + chiffres + unite + (n.Groups["r"].Value is " par seconde" ? p.ParSeconde : n.Groups["r"].Value);
         }
         if (Chiffree().Match(t) is { Success: true } c && int.Parse(c.Groups["m"].Value, CultureInfo.InvariantCulture) is >= 1 and <= 12 and var mois)
-            return $"{c.Groups["j"].Value.TrimStart('0')} {En.DateTimeFormat.AbbreviatedMonthNames[mois - 1]}{(c.Groups["a"].Success ? " " + c.Groups["a"].Value : "")}{(c.Groups["h"].Success ? ", " + c.Groups["h"].Value : "")}";
-        if (Mensuelle().Match(t) is { Success: true } l && Mois.TryGetValue(l.Groups["mois"].Value, out var seul))
-            return seul + l.Groups["a"].Value;
+            return p.Date(c.Groups["j"].Value, mois, c.Groups["a"].Value, t[..(t.AsSpan().IndexOf(' ') is > 0 and var fin ? fin : t.Length)]) + (c.Groups["h"].Success ? p.AvantHeure + c.Groups["h"].Value : "");
+        if (Mensuelle().Match(t) is { Success: true } l && p.Mois.TryGetValue(l.Groups["mois"].Value, out var seul))
+            return p.MoisSeul(seul, l.Groups["a"].Value);
         if (Ecrite().Match(t) is { Success: true } e && (e.Groups["jour"].Success || e.Groups["mois"].Success)
-            && (!e.Groups["jour"].Success || Jours.ContainsKey(e.Groups["jour"].Value)) && (!e.Groups["mois"].Success || Mois.ContainsKey(e.Groups["mois"].Value)))
+            && (!e.Groups["jour"].Success || p.Jours.ContainsKey(e.Groups["jour"].Value)) && (!e.Groups["mois"].Success || p.Mois.ContainsKey(e.Groups["mois"].Value)))
         {
-            var parties = new[] { e.Groups["jour"].Success ? Jours[e.Groups["jour"].Value] : "", e.Groups["j"].Value, e.Groups["mois"].Success ? Mois[e.Groups["mois"].Value] : "", e.Groups["a"].Value };
-            var texte = string.Join(' ', parties.Where(p => p.Length > 0)) + (e.Groups["h"].Success ? ", " + e.Groups["h"].Value : "");
-            return texte;
+            return p.Jour(e.Groups["jour"].Success ? p.Jours[e.Groups["jour"].Value] : "", e.Groups["j"].Value, e.Groups["mois"].Success ? p.Mois[e.Groups["mois"].Value] : "", e.Groups["a"].Value)
+                + (e.Groups["h"].Success ? p.AvantHeure + e.Groups["h"].Value : "");
         }
         return null;
     }

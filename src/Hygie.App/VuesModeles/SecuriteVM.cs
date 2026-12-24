@@ -167,12 +167,13 @@ public sealed class ReglageDefenderVM(ReglageDefender reglage, bool enPlace, boo
     public override string ToString() => Nom;
 
     private bool _enPlace = enPlace, _occupe;
-    private string _etat = estAdmin ? "" : "Administrateur";
+    private readonly bool _impose = Entreprise.Impose(reglage.Id, []);
+    private string _etat = Entreprise.Impose(reglage.Id, []) ? Entreprise.Mention : estAdmin ? "" : "Administrateur";
 
     public string Nom => reglage.Nom;
     public string Description => reglage.Description;
     public bool ADescription => true;
-    public bool Modifiable => estAdmin && !_occupe;
+    public bool Modifiable => estAdmin && !_impose && !_occupe;
     public string Etat { get => _etat; private set => Changer(ref _etat, value); }
 
     public bool EstApplique

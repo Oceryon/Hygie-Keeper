@@ -1,6 +1,35 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.40 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.41 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.41.0 (24/12/2026)
+
+Hygie cherche un fichier perdu partout à la fois, prépare la prochaine version de Windows, aide un proche à distance sans prendre la main, garde les factures du PC, et parle espagnol.
+
+### Ajouté
+
+- « Ça ne marche pas », onglet « Un fichier perdu » : une seule recherche dans tes dossiers, la Corbeille, tes sauvegardes, les anciennes versions que Windows garde et ce que Word, Excel ou ton éditeur de texte ont mis de côté. Rendre un fichier le recopie et n'écrase rien.
+- Mises à jour, onglet « Version de Windows » : jusqu'à quand la tienne est corrigée, ce qui ferait échouer la suivante et, après, ce qu'elle a changé, avec un bouton pour remettre tes réglages. Tant que revenir en arrière est possible, la date limite est écrite.
+- Sauvegarde, onglet « Famille » : un proche dit d'un choix ce qui ne va pas, tu lui proposes jusqu'à six gestes, il les trouve en gros boutons. Personne ne prend la main sur le PC de l'autre. Un dossier partagé en ligne convient aussi.
+- Sauvegarde, onglet « Papiers » : factures, garanties et licences, un dossier par appareil dans Documents. Hygie prévient quarante-cinq jours avant la fin d'une garantie.
+- Nettoyage, onglet « Développement » : modules téléchargés et sorties de compilation des projets délaissés, à envoyer à la Corbeille ; ce qui n'existe que sur ce PC est écrit à côté. Les arbres de travail de git y sont aussi, et les disques de Linux et de Docker se resserrent.
+- Sur un PC d'entreprise ou d'école, Hygie marque ce que l'organisation a réglé et ne propose plus de le changer.
+- L'interface en espagnol, installateur compris. Personne dont c'est la langue ne l'a encore relue : [signale](https://github.com/Oceryon/Hygie-Keeper/issues) ce qui sonne faux.
+
+### Changé
+
+- « Retrouver un fichier », dans l'affichage simple, ouvre la nouvelle recherche au lieu de la seule sauvegarde.
+- Quand la fenêtre d'Hygie a mis du temps à répondre, le suivi détaillé dit quelle étape en est la cause.
+
+### Corrigé
+
+- La demande d'aide traduite gardait quelques lignes en français quand elle était longue.
+
+### Pour qui lit le code
+
+- Une langue de plus, c'est un fichier dans `Langues` et ses nombres, dates et mots de liaison dans `Parler.cs`. Un essai vérifie que toutes connaissent les mêmes phrases.
+- `EtatGit` n'interroge pas un dépôt dont la configuration nomme des commandes à lancer, et jamais en administrateur.
+- `AideFamille` : les gestes sont écrits dans le code, le dossier partagé n'en porte que le nom.
 
 ## 1.40.0 (24/12/2026)
 

@@ -17,13 +17,14 @@ public sealed class ReglageVM(Reglage reglage, GestionnaireReglages gestionnaire
     public override string ToString() => Nom;
 
     private string _etat = "";
+    private bool _impose;
 
     public string Groupe => reglage.Groupe;
     public string Nom => reglage.Nom;
     public string Description => string.Join(" ", new[] { reglage.Description, reglage.Effet }.Where(t => t.Length > 0));
     public bool ADescription => Description.Length > 0;
     /// <summary>Une protection déjà en place avant Hygie ne se retire pas ici : la décocher affaiblirait le PC.</summary>
-    public bool Modifiable => (estAdmin || !reglage.NecessiteAdmin) && !(reglage.Groupe == CatalogueReglages.Securite && EstApplique && !gestionnaire.EstMemorise(reglage));
+    public bool Modifiable => !_impose && (estAdmin || !reglage.NecessiteAdmin) && !(reglage.Groupe == CatalogueReglages.Securite && EstApplique && !gestionnaire.EstMemorise(reglage));
 
     public string Etat
     {
@@ -58,6 +59,10 @@ public sealed class ReglageVM(Reglage reglage, GestionnaireReglages gestionnaire
             : EstApplique ? "Déjà en place" : "";
         if (!estAdmin && reglage.NecessiteAdmin && !(reglage.Groupe == CatalogueReglages.Securite && EstApplique))
             Etat = "Administrateur";
+        // Ce qu'Hygie a réglé elle-même peut toujours se défaire.
+        _impose = !gestionnaire.EstMemorise(reglage) && Entreprise.Impose(reglage.Id, reglage.Valeurs);
+        if (_impose)
+            Etat = Entreprise.Mention;
         Signaler(nameof(Modifiable));
         Signaler(nameof(EstApplique));
     }

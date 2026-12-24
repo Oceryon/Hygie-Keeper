@@ -37,6 +37,9 @@ public sealed class CleVM : ObservableObject
     private bool _occupe;
 
     public IReadOnlyList<DisqueACleVM> Disques { get => _disques; private set => Changer(ref _disques, value); }
+    /// <summary>Vide sur un PC personnel.</summary>
+    public string MentionEntreprise => Entreprise.Gere ? $"Ce PC est géré par {Entreprise.Nom}, qui garde en principe cette clé : demande-la-lui le jour venu, et ne la copie pas sans son accord." : "";
+
     public string Message { get => _message; private set => Changer(ref _message, value); }
     public bool Occupe { get => _occupe; private set => Changer(ref _occupe, value); }
 

@@ -22,6 +22,10 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,26,32,24" MaxWidth="1180" HorizontalAlignment="Stretch">
 
+            <Border Style="{StaticResource CadrePlein}" Padding="14,10" Margin="0,0,0,14" Visibility="{Binding MentionEntreprise, Mode=OneWay, Converter={StaticResource SiTexte}}">
+                <TextBlock Text="{app:Lu MentionEntreprise, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
+            </Border>
+
             <!-- L'état du PC, d'après la dernière vérification -->
             <Border Style="{StaticResource Cadre}" Padding="22,20" CornerRadius="16">
                 <StackPanel>

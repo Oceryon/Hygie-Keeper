@@ -26,12 +26,16 @@ internal sealed record Antivirus(string Nom, long Etat)
 /// </summary>
 public static class ProtectionsWindows
 {
+    internal const string Restauration = "Points de restauration";
     private const string SecuriteWindows = "windowsdefender://", WindowsUpdate = "ms-settings:windowsupdate";
 
     public static IReadOnlyList<PointSecurite> Examiner(DateTime maintenant)
     {
-        var sources = SourcesRegistre.Systeme();
-        return
+        var points = Tous(SourcesRegistre.Systeme(), maintenant);
+        return Systeme.Entreprise.Gere ? [.. points.Select(p => Systeme.Entreprise.Adapter(p, id => Systeme.Entreprise.Impose(id, CatalogueReglages.Tous.First(r => r.Id == id).Valeurs)))] : points;
+    }
+
+    private static IReadOnlyList<PointSecurite> Tous(SourcesRegistre sources, DateTime maintenant) =>
         [
             Lire("Antivirus", () => Juger(LireAntivirus())),
             .. DefenderVeille() ? [Lire(Falsifications, () => Inviolable(ReglagesDefender.EstInviolable()))] : Array.Empty<PointSecurite>(),
@@ -46,7 +50,6 @@ public static class ProtectionsWindows
                 ? new("Protection de la mémoire (DEP)", Niveau.Alerte, "Coupée : un programme piégé exécute ce qu'il veut. Dans un terminal administrateur : bcdedit /set nx OptIn, puis redémarre.")
                 : new("Protection de la mémoire (DEP)", Niveau.Bon, "En place.")),
         ];
-    }
 
     /// <summary>Un service de Windows arrêté n'empêche pas de lire les autres points.</summary>
     private static PointSecurite Lire(string nom, Func<PointSecurite> lire)
@@ -188,7 +191,7 @@ public static class ProtectionsWindows
     /// </summary>
     internal static PointSecurite? PointsDeRestauration(object? intervalle, object? coupee, object? interdite)
     {
-        const string Nom = "Points de restauration";
+        const string Nom = Restauration;
         var outil = Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe");
         if (interdite is 1)
             return new(Nom, Niveau.Alerte, "Interdits par une stratégie : Windows ne peut plus revenir en arrière après une installation qui tourne mal. Une règle d'entreprise, ou un outil de « débridage ».");

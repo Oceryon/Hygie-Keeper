@@ -36,7 +36,7 @@ public static class ExamenMateriel
         {
             var lectures = new Lectures("examen");
             var releve = new ReleveExamen(batteries, lectures.Essayer("les disques", SanteDisques.Lire, []), lectures.Essayer<bool?>("la licence de Windows", () => EstActive(), null),
-                lectures.Essayer("le lien avec une organisation", () => Organisation(Registry.LocalMachine) is { Length: > 0 } lien ? lien : Domaine(), ""), lectures.Essayer("les appareils en erreur", PilotesMateriel.EnPanne, []),
+                lectures.Essayer("le lien avec une organisation", () => Entreprise.Lire(Registry.LocalMachine, Entreprise.Domaine), ""), lectures.Essayer("les appareils en erreur", PilotesMateriel.EnPanne, []),
                 lectures.Essayer("les journaux de Windows", () => Entretien.Plantages.Lire(DateTime.Now.AddDays(-Jours)), []), lectures.Essayer<DateTime?>("la date d'installation", () => InstalleLe(), null));
             return (releve, lectures.Manquees);
         }, jeton);
@@ -56,43 +56,6 @@ public static class ExamenMateriel
     {
         using var cle = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
         return cle?.GetValue("InstallDate") is int secondes && secondes > 0 ? DateTimeOffset.FromUnixTimeSeconds(secondes).LocalDateTime : null;
-    }
-
-    /// <summary>
-    /// Un PC d'entreprise ou d'école revendu sans avoir été libéré se reverrouille à la réinstallation. Trois traces : le
-    /// déploiement automatique (Autopilot), l'inscription à une gestion à distance, le compte de l'organisation.
-    /// </summary>
-    internal static string Organisation(RegistryKey machine)
-    {
-        using (var autopilot = machine.OpenSubKey(@"SOFTWARE\Microsoft\Provisioning\Diagnostics\Autopilot"))
-            if (autopilot?.GetValue("CloudAssignedTenantDomain") is string { Length: > 0 } domaine)
-                return domaine;
-        using (var inscriptions = machine.OpenSubKey(@"SOFTWARE\Microsoft\Enrollments"))
-            foreach (var nom in inscriptions?.GetSubKeyNames() ?? [])
-            {
-                using var i = inscriptions!.OpenSubKey(nom);
-                if (i?.GetValue("ProviderID") is "MS DM Server" && i.GetValue("EnrollmentState") is 1)
-                    return i.GetValue("UPN") is string { Length: > 0 } compte && compte.Contains('@') ? compte[(compte.IndexOf('@') + 1)..] : "une organisation";
-            }
-        using (var liens = machine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\CloudDomainJoin\JoinInfo"))
-            foreach (var nom in liens?.GetSubKeyNames() ?? [])
-            {
-                using var l = liens!.OpenSubKey(nom);
-                if (l?.GetValue("UserEmail") is string compte && compte.Contains('@'))
-                    return compte[(compte.IndexOf('@') + 1)..];
-            }
-        return "";
-    }
-
-    /// <summary>Le réseau d'entreprise à l'ancienne ; vide pour un PC personnel.</summary>
-    private static string Domaine()
-    {
-        using var recherche = new ManagementObjectSearcher("SELECT PartOfDomain, Domain FROM Win32_ComputerSystem");
-        foreach (ManagementObject o in recherche.Get())
-            using (o)
-                if (o["PartOfDomain"] is true)
-                    return o["Domain"] as string ?? "un domaine";
-        return "";
     }
 
     public static IReadOnlyList<Constat> Juger(ReleveExamen r, DateTime maintenant)

@@ -1,7 +1,7 @@
-﻿# Relève tout ce qu'Hygie peut écrire à l'écran, et dit ce que l'anglais ne connaît pas encore. PowerShell 7.
+﻿# Relève tout ce qu'Hygie peut écrire à l'écran, et dit ce que les traductions ne connaissent pas encore. PowerShell 7.
 #   pwsh -NoProfile -File outils\textes.ps1            les textes sans traduction, avec leur fichier
 #   pwsh -NoProfile -File outils\textes.ps1 -Noter     les range parmi les textes techniques, qui ne se traduisent pas
-# Un texte à traduire s'ajoute à la main dans src\Hygie.Coeur\Langues\en.json : « français » : « anglais ». Le relevé suit
+# Un texte à traduire s'ajoute à la main dans chaque fichier de src\Hygie.Coeur\Langues : « français » : « traduction ». Le relevé suit
 # le code et non son exécution : il voit donc aussi des clés et des noms de réglages, d'où textes-techniques.txt.
 param([switch]$Noter)
 $ErrorActionPreference = 'Stop'
@@ -34,13 +34,17 @@ foreach ($f in $fichiers) {
     }
 }
 
-$anglais = [Text.Json.JsonSerializer]::Deserialize([IO.File]::ReadAllText("$racine\src\Hygie.Coeur\Langues\en.json"), [Collections.Generic.Dictionary[string, string]])
 $carnet = "$PSScriptRoot\textes-techniques.txt"
 $techniques = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 if (Test-Path $carnet) { foreach ($l in [IO.File]::ReadAllLines($carnet)) { [void]$techniques.Add($l) } }
 function Format-Ligne($texte) { $texte.Replace("`r", '\r').Replace("`n", '\n').Replace("`t", '\t') }
-$connus = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-foreach ($c in $anglais.Keys) { [void]$connus.Add($c.Trim()) }
+# Un texte est connu quand toutes les langues le connaissent.
+$connus = $null
+foreach ($langue in Get-ChildItem "$racine\src\Hygie.Coeur\Langues\*.json") {
+    $textes = [Text.Json.JsonSerializer]::Deserialize([IO.File]::ReadAllText($langue.FullName), [Collections.Generic.Dictionary[string, string]])
+    $siens = [Collections.Generic.HashSet[string]]::new([string[]]@($textes.Keys | ForEach-Object { $_.Trim() }), [StringComparer]::Ordinal)
+    if ($connus) { $connus.IntersectWith($siens) } else { $connus = $siens }
+}
 $manque = @($releve.GetEnumerator() | Where-Object { -not $connus.Contains($_.Key.Trim()) -and -not $techniques.Contains((Format-Ligne $_.Key)) })
 
 if ($Noter) {

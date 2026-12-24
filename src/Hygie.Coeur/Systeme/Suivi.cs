@@ -60,7 +60,7 @@ public static class Suivi
             return;
         AppDomain.CurrentDomain.FirstChanceException += PremiereChance;
         var version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        Noter("session", $"{Produit.Nom} {version} ; {mode} ; {(Privileges.EstAdministrateur() ? "administrateur" : "sans droits d'administrateur")}");
+        Noter("session", $"{Produit.Nom} {version} ; {mode} ; {(Privileges.EstAdministrateur() ? "administrateur" : "sans droits d'administrateur")}{(Entreprise.Gere ? " ; PC géré par une organisation" : "")}");
         Noter("session", $"{RuntimeInformation.OSDescription} ; {RuntimeInformation.FrameworkDescription} ; {Environment.ProcessorCount} processeurs ; données dans {Produit.Donnees}");
     }
 

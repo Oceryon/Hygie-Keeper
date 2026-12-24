@@ -32,7 +32,7 @@ Toutes les pages en PNG, avec un rapport des erreurs de liaison :
 .\src\Hygie.App\bin\Release\net10.0-windows10.0.19041.0\Hygie.exe --captures "$env:TEMP\captures" --sombre
 ```
 
-Options : `--clair`, `--pages "Accueil,Programmes"`, `--taille 900x560`, `--verifier`, et `--demo` pour un PC inventé. Les images de la documentation viennent toujours de `--demo`, et seulement des pages qu'il remplit (Accueil, Espace disque, Programmes, Mises à jour, Supervision, Sauvegarde, Sécurité, Vie privée, Historique) : les autres montrent le vrai PC. `--pages` accepte aussi le nom d'un onglet (« Démarrage »). `--contraste` montre les couleurs d'un contraste élevé, `--zoom 200` les grandes tailles, `--langue en` montre l'anglais et écrit dans `manquants.txt` ce qui lui échappe. `--acces` parcourt chaque page comme un lecteur d'écran et comme la touche Tab, et écrit les manques dans le rapport. `outils/page/dessiner.py` refait d'un coup les images du guide et de la page d'accueil du dépôt, en français et en anglais.
+Options : `--clair`, `--pages "Accueil,Programmes"`, `--taille 900x560`, `--verifier`, et `--demo` pour un PC inventé. Les images de la documentation viennent toujours de `--demo`, et seulement des pages qu'il remplit (Accueil, Espace disque, Programmes, Mises à jour, Supervision, Sauvegarde, Sécurité, Vie privée, Historique) : les autres montrent le vrai PC. `--pages` accepte aussi le nom d'un onglet (« Démarrage »). `--contraste` montre les couleurs d'un contraste élevé, `--zoom 200` les grandes tailles, `--langue en` montre l'anglais et écrit dans `manquants.txt` ce qui lui échappe. `--acces` parcourt chaque page comme un lecteur d'écran et comme la touche Tab, et écrit les manques dans le rapport. `outils/page/dessiner.py` refait d'un coup les images du guide et de la page d'accueil du dépôt, en français et en anglais ; `--langue es` montre l'espagnol.
 
 De vrais clics, dans une fenêtre hors de l'écran et avec des données d'essai (trois minutes et demie) :
 
@@ -56,11 +56,11 @@ pwsh -NoProfile -File outils\lire-suivi.ps1
 
 ## Conventions
 
-- Le code, les commentaires et l'interface sont écrits en français, accents compris. Pas de tiret long. L'anglais vient de `src/Hygie.Coeur/Langues/en.json`.
+- Le code, les commentaires et l'interface sont écrits en français, accents compris. Pas de tiret long. Les traductions viennent de `src/Hygie.Coeur/Langues` : une phrase ajoutée l'est dans chaque fichier.
 - L'interface tutoie, dit ce qu'elle fait et ce qu'elle ne sait pas. Pas de superlatif, pas de chiffre inquiétant.
 - Un nombre affiché s'accorde : `Mots.Nombre(n, "fichier")`.
 - Une couleur vient de `Theme.cs`, une apparence de `Styles.xaml`.
-- Un texte de page s'écrit `{app:T '…'}`, une valeur affichée `{app:Lu …}` et non `{Binding …}`, une liste déroulante porte `app:Choix.Par`. Dans le code, écris la phrase française entière, sans t'occuper de la langue ; [l'architecture](docs/architecture.md#français-et-anglais) dit pourquoi.
+- Un texte de page s'écrit `{app:T '…'}`, une valeur affichée `{app:Lu …}` et non `{Binding …}`, une liste déroulante porte `app:Choix.Par`. Dans le code, écris la phrase française entière, sans t'occuper de la langue ; [l'architecture](docs/architecture.md#les-langues) dit pourquoi.
 - Une phrase nouvelle s'ajoute à `en.json` ; `pwsh -NoProfile -File outils\textes.ps1` dit celles qui manquent.
 - Un bouton réduit à une icône porte un nom pour les lecteurs d'écran et une infobulle.
 - Un commentaire dit pourquoi, pas quoi.
