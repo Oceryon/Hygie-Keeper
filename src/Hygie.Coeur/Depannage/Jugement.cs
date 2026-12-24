@@ -72,7 +72,8 @@ internal static class Jugement
     {
         var c = new List<Controle> { Service("Service de son de Windows", Constats.ServiceSon, service) };
         c.AddRange(Defauts(defauts));
-        c.Add(Droit("micro", droit, "ms-settings:privacy-microphone"));
+        c.Add(Droit(droit, "ms-settings:privacy-microphone", "L'accès au micro est coupé pour tout le PC.",
+            "L'accès au micro est coupé pour les programmes de bureau, dont les navigateurs et la plupart des logiciels d'appel."));
         if (micro.ParDefaut is not { } p)
             c.Add(Alerte("Micro choisi", "Windows ne voit aucun micro.", new(GenreGeste.Ouvrir, "Réglages du son", Constats.PageSon)));
         else
@@ -88,20 +89,16 @@ internal static class Jugement
             "Le logiciel d'appel lui-même : son bouton muet et le micro choisi dans ses réglages."]);
     }
 
-    private static Controle Droit(string capteur, EtatCapteur e, string page) =>
-        !e.PourTous ? Alerte("Permission de Windows", $"L'accès au {capteur} est coupé pour tout le PC.", new(GenreGeste.Ouvrir, "Permissions", page))
-        : !e.PourLeBureau ? Alerte("Permission de Windows", $"L'accès au {capteur} est coupé pour les programmes de bureau, dont les navigateurs et la plupart des logiciels d'appel.", new(GenreGeste.Ouvrir, "Permissions", page))
-        : Bon("Permission de Windows", "Accordée.");
+    private static Controle Droit(EtatCapteur e, string page, string pourPersonne, string pasPourLeBureau) =>
+        e is { PourTous: true, PourLeBureau: true } ? Bon("Permission de Windows", "Accordée.")
+            : Alerte("Permission de Windows", e.PourTous ? pasPourLeBureau : pourPersonne, new(GenreGeste.Ouvrir, "Permissions", page));
 
     public static Verdict Camera(IReadOnlyList<string> cameras, EtatCapteur droit, IReadOnlyList<EnDefaut> defauts)
     {
         var c = Defauts(defauts).ToList();
         c.Add(cameras.Count > 0 ? Bon("Caméra", $"{string.Join(", ", cameras)}.")
             : Alerte("Caméra", "Windows n'en voit aucune. Sur un portable, une touche ou un cache peut la couper entièrement.", new(GenreGeste.Ouvrir, "Réglages des caméras", "ms-settings:camera")));
-        // « L'accès au caméra » n'existe pas : la phrase est écrite pour elle.
-        c.Add(!droit.PourTous ? Alerte("Permission de Windows", "L'accès à la caméra est coupé pour tout le PC.", new(GenreGeste.Ouvrir, "Permissions", "ms-settings:privacy-webcam"))
-            : !droit.PourLeBureau ? Alerte("Permission de Windows", "L'accès à la caméra est coupé pour les programmes de bureau, dont les navigateurs.", new(GenreGeste.Ouvrir, "Permissions", "ms-settings:privacy-webcam"))
-            : Bon("Permission de Windows", "Accordée."));
+        c.Add(Droit(droit, "ms-settings:privacy-webcam", "L'accès à la caméra est coupé pour tout le PC.", "L'accès à la caméra est coupé pour les programmes de bureau, dont les navigateurs."));
         if (droit.Occupants.Count > 0)
             c.Add(new("Déjà prise", Niveau.Information, $"{string.Join(", ", droit.Occupants)} s'en sert en ce moment. Un second programme n'obtient alors souvent qu'une image noire."));
         return new(Symptome.Camera, c, ["Le cache coulissant devant l'objectif.", "La touche du clavier marquée d'une caméra.", "Le navigateur : une icône de caméra barrée, à gauche de l'adresse, dit que le site n'y a pas droit."]);

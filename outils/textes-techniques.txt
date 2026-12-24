@@ -27,14 +27,24 @@ $env:PSModulePath = $PSHOME + '\Modules'; $dernier = { (Get-ComputerRestorePoint
 AMD Chipset Software
 AMD Software {0}
 ASP.NET Core
+Ableton
+Ableton Live
 Accent
 Acer
 Add
+Adobe
 Adobe PDF
+Affinity
+Antidote
 Asus
+Audible
+Audiosrv
+Autodesk
 Bochs
 Brave
 Cache
+Camera
+Capture One
 Carnet du PC.json
 Carnet {0}.json
 Champ
@@ -50,6 +60,7 @@ Code Cache
 Contour
 Cookies
 Cookies-journal
+Cubase
 Data
 Default string
 Delete
@@ -65,6 +76,7 @@ Enabled
 English
 Environment
 Epic
+FL Studio
 Fax
 Firefox
 Folder
@@ -83,17 +95,21 @@ Hygie Cleaner
 Hygie.Langues.demonstration-{0}.json
 Hygie.Langues.{0}.json
 Icone
+Image
 Intel
 IsInstalled=0 and IsHidden=0 and Type='Driver'
 IsInstalled=0 and IsHidden=0 and Type='Software'
 Khronos
+Kobo
 La démonstration exige la variable {0} : rien n'a été produit.\n
 Lenovo
 Lisez-moi Hygie.txt
+Loopback
 MMMM yyyy
 Manufacturer
 Microsoft
 Microsoft Edge
+Microsoft Office
 Microsoft Print to PDF
 Microsoft XPS Document Writer
 Microsoft-Windows-Windows Defender/Operational
@@ -101,6 +117,8 @@ Mise à jour, par winget, des logiciels choisis dans Hygie.
 Mozilla
 NVIDIA Corporation
 Name
+Native Instruments
+Net
 Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).
 Network Action Predictor
 Network Action Predictor-journal
@@ -116,6 +134,7 @@ Partner
 Path
 Policies
 Preferences
+Printer
 Process Name
 Realtek
 Remove
@@ -133,12 +152,14 @@ Shell
 Shortcuts
 Shortcuts-journal
 Software
+Spooler
 Spotify
 Start
 Steam
 System
 System Product Name
 System manufacturer
+Tailscale
 Tcpip
 Thorium
 To be filled
@@ -147,14 +168,18 @@ Top Sites-journal
 Ubisoft
 Update
 Userinit
+VMware Workstation
 Version {0}, d
+Virtual
 Virtual Machine
 Visited Links
 Visual Studio Code
 Vivaldi
+Volume
 Windows Registry Editor Version 5.00\r\n
 Windows Registry Editor Version 5.00\r\n\r\n
 Windows {0} {1}
+Wintun
 Xen
 \GPU Engine(*)\Utilization Percentage
 \PhysicalDisk(*)\% Idle Time
@@ -213,12 +238,14 @@ artifex:ghostscript
 attendu
 auto
 automatisme
+autres
 beta
 bit
 bits
 blockcontentexecutionfrominternet
 brave
 brave://extensions/?id={0}
+bthserv
 bureau
 cache
 calibre-ebook:calibre
@@ -235,10 +262,13 @@ code {0}
 colo
 commande
 commande {0}
+compte
 comptes
+config {0} start= {1}
 connexions
 construite et affichée
 contacts
+copie
 corbeille
 coupures
 croissance
@@ -253,17 +283,20 @@ dddd d MMMM
 dddd d à HH:mm
 defaut
 defender
+demand
 demarrage
 demarrage-{0}
 desinstaller
 dev
 digest
 discord
+disque
 distance
 dns {0}
 docker:desktop
 docker:docker_desktop
 dossiers
+double
 download --id "{0}" --exact --download-directory "{1}" --accept-package-agreements {2}
 echecs
 ecoute
@@ -272,7 +305,9 @@ edge
 edge://extensions/?id={0}
 editeur
 effacement
+effacer
 effacé\t0\t{0}\{1}\{2}
+en ligne
 envoi
 epic
 erreur
@@ -338,6 +373,8 @@ lancements
 latest
 lent
 les
+licences
+ligne
 list --id "{0}" --exact --source winget --upgrade-available --include-unknown {1}
 list --id "{0}" --exact {1}
 list {0}
@@ -347,6 +384,7 @@ logiciels
 manifest
 marche
 memoire
+micro
 microphone
 microsoft:.net
 microsoft:asp.net_core
@@ -359,6 +397,7 @@ microsoft:windows_{0}_{1}
 miniatures
 misesajour
 modified
+mots
 mozilla:firefox
 mozilla:firefox_esr
 mozilla:thunderbird
@@ -375,6 +414,7 @@ node
 nom de code lu à voix haute : {0} « {1} »
 notepad-plus-plus:notepad++
 notifications
+nouveau chemin
 npm
 nuget
 nvidia:gpu_display_driver
@@ -394,6 +434,8 @@ ouverture
 passager {0}
 path
 pdf-xchange:pdf-xchange_editor
+peripheriques
+photo_{0}
 pip
 place
 plantages
@@ -452,6 +494,7 @@ source
 spotify
 stable
 start Spooler
+start {0}
 steam
 steamwebhelper
 stockage
@@ -475,6 +518,7 @@ tigris:tortoisesvn
 torproject:tor_browser
 trailers
 tspkg
+téléphone
 ubisoft
 uninstall --id "{0}" --exact --silent {1}
 upc
@@ -529,6 +573,7 @@ zoom:zoom
 {0}.json.gz
 {0}.pfx
 {0}.tmp
+{0}.txt
 {0}.verrou
 {0}/chipsets/am4/{1}.html
 {0}/chipsets/am5/{1}.html

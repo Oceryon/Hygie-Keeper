@@ -1,0 +1,46 @@
+<UserControl x:Class="Hygie.App.Vues.EpreuveDisqueVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Certaines clés USB et cartes vendues à bas prix annoncent dix fois leur vraie taille : elles acceptent tout, puis perdent les fichiers sans un mot. Et un vieux disque peut avoir oublié ce qu\'on lui a confié. Un essai le dit.'}" />
+            <DockPanel Margin="0,0,0,10" HorizontalAlignment="Left">
+                <Button DockPanel.Dock="Right" Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="8,0,0,0" Command="{Binding ActualiserCommande}" />
+                <ComboBox ItemsSource="{Binding Lecteurs}" SelectedItem="{Binding Lecteur}" MinWidth="420" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Disque à vérifier'}" />
+            </DockPanel>
+            <vues:TravailVue />
+            <TextBox Text="{Binding Illisibles, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="220" Margin="0,0,0,10" AutomationProperties.Name="{app:T 'Fichiers qui ne se lisent plus'}" Visibility="{Binding Illisibles, Converter={StaticResource SiTexte}}" />
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Mesurer'}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding MesurerCommande}" AutomationProperties.Name="{app:T 'Mesurer la vitesse'}" />
+                    <StackPanel>
+                        <TextBlock Text="{app:T 'Sa vitesse'}" Style="{StaticResource TitreCarte}" />
+                        <TextBlock Text="{app:T 'Un gigaoctet écrit, puis relu. Quelques secondes à quelques minutes.'}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Vérifier…'}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding RemplirCommande}" AutomationProperties.Name="{app:T 'Vérifier la vraie taille'}" />
+                    <StackPanel>
+                        <TextBlock Text="{app:T 'Sa vraie taille'}" Style="{StaticResource TitreCarte}" />
+                        <TextBlock Text="{app:T 'La place libre est remplie, relue, puis rendue. À faire sur une clé neuve, encore vide. C\'est long : compte une à plusieurs heures. Inutile de recommencer souvent, chaque écriture use un peu une clé.'}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                        <TextBlock Text="{app:Lu Refus, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" Visibility="{Binding Refus, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource CadrePlein}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Relire'}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding RelireCommande}" AutomationProperties.Name="{app:T 'Relire les fichiers'}" />
+                    <StackPanel>
+                        <TextBlock Text="{app:T 'Ce qu\'il contient'}" Style="{StaticResource TitreCarte}" />
+                        <TextBlock Text="{app:T 'Chaque fichier est lu jusqu\'au bout, sans rien changer. Pour un vieux disque, ou une clé restée des années dans un tiroir : on sait alors ce qui se lit encore.'}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,34 @@
+<UserControl x:Class="Hygie.App.Vues.EnLigneVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'OneDrive et ses semblables ne laissent parfois sur le PC que le nom d\'un fichier : l\'icône montre un nuage. La sauvegarde ne peut pas les copier. Si ton compte est perdu ou vidé par erreur, il n\'en resterait rien. Fais revenir ceux qui comptent : la sauvegarde suivante les prendra, et tu pourras ensuite les libérer de nouveau.'}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Faire revenir ce qui est coché'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Margin="0,0,8,8" Command="{Binding RevenirCommande}" />
+                <Button Content="{app:T 'Chercher de nouveau'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,8" Command="{Binding ChercherCommande}" />
+            </WrapPanel>
+            <vues:TravailVue />
+            <ItemsControl ItemsSource="{Binding Groupes}" Focusable="False" IsEnabled="{Binding Libre}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8" Padding="14,10">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{app:Lu Resume, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
+                                    <CheckBox IsChecked="{Binding EstCoche}" Content="{app:Lu Nom, Mode=OneWay, Propre=True}" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Expander Header="{app:T 'Voir les fichiers'}" Margin="0,6,0,0">
+                                    <TextBox Text="{app:Lu Noms, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="260" Margin="0,8,0,0" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay, Propre=True}" />
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

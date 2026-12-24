@@ -72,7 +72,12 @@ public sealed class Textes : CSharpSyntaxWalker
     public override void VisitBinaryExpression(BinaryExpressionSyntax node)
     {
         if (node.IsKind(SyntaxKind.EqualsExpression) || node.IsKind(SyntaxKind.NotEqualsExpression))
+        {
+            // Un texte comparé ne s'affiche pas ; la question d'une boîte, dont on compare la réponse, si.
+            foreach (var cote in new[] { node.Left, node.Right }.OfType<InvocationExpressionSyntax>().Where(i => i.Expression.ToString().EndsWith("MessageBox.Show")))
+                Visit(cote);
             return;
+        }
         if (node.IsKind(SyntaxKind.AddExpression) && EstTexte(node))
             Phrase(node);
         else

@@ -303,6 +303,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Sections =
         [
             new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
+            new DepannageVM(),
             Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM())),
             new EspaceVM { Groupe = "Ménage" },
             Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), DeSoi(programmes, "Avant / après"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
@@ -314,7 +315,8 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new SauvegardeFichiersVM { Groupe = "Le PC" },
             new SecuriteVM { Groupe = "Protection" },
             new PageReunie("Vie privée", "\uE72E", new Volet("Qui regarde, qui écoute", new QuiRegardeVM(), 0, "caméra micro position"), new Volet("Traces", traces, 0, "historique cookies navigateur"),
-                new Volet("Broyeur", new BroyeurVM(), 0, "détruire effacer définitivement"), new Volet("Dossiers protégés", new ProtectionVM(), 0, "mot de passe cacher")) { Groupe = "Protection", Entete = "Vie privée" },
+                new Volet("Broyeur", new BroyeurVM(), 0, "détruire effacer définitivement"), new Volet("Dossiers protégés", new ProtectionVM(), 0, "mot de passe cacher"),
+                new Volet("Céder ce PC", new CessionVM(), 0, "donner vendre jeter effacer réinitialiser")) { Groupe = "Protection", Entete = "Vie privée" },
             new HistoriqueVM { Groupe = "Hygie" },
             new ReglagesVM { Groupe = "Hygie" },
         ];

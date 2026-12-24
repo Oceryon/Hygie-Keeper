@@ -85,7 +85,8 @@ public static class Lancement
                 // Surtout pas avec ses propres droits : ce qui ouvre ce fichier se choisit dans le registre de l'utilisateur.
                 throw new InvalidOperationException($"L'Explorateur de Windows ne répond pas : {cible} n'a pas pu être ouvert.", e);
             }
-        Process.Start(new ProcessStartInfo(cible, arguments) { UseShellExecute = true })?.Dispose();
+        // Un navigateur qui se réveille a tenu la fenêtre deux secondes : il s'ouvre donc à part, lui aussi.
+        SansGeler(() => Process.Start(new ProcessStartInfo(cible, arguments) { UseShellExecute = true })?.Dispose());
     }
 
     /// <summary>

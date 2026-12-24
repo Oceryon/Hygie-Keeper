@@ -67,6 +67,13 @@ internal sealed class ElementShell : IElement
         return new(e);
     }
 
+    /// <summary>Le nom d'un dossier comme l'Explorateur l'écrit : « Images » pour Pictures.</summary>
+    public static string NomAffiche(string dossier)
+    {
+        try { return Ouvrir(dossier).Affiche(0) is { Length: > 0 } nom ? nom : dossier; }
+        catch (Exception e) when (Systeme.ErreurWindows.Est(e)) { return Path.GetFileName(dossier) is { Length: > 0 } nom ? nom : dossier; }
+    }
+
     /// <summary>Ce que montre « Ce PC », téléphones compris.</summary>
     public static IEnumerable<ElementShell> DeCePc()
     {

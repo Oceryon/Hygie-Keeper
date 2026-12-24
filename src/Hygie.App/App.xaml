@@ -10,6 +10,8 @@
             </ResourceDictionary.MergedDictionaries>
 
             <DataTemplate DataType="{x:Type vm:PageReunie}"><vues:PageReunieVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DepannageVM}"><vues:DepannageVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CessionVM}"><vues:CessionVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:QuiRegardeVM}"><vues:QuiRegardeVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:NettoyageVM}"><vues:NettoyageVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DemarrageVM}"><vues:DemarrageVue /></DataTemplate>

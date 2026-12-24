@@ -16,6 +16,16 @@ public sealed class PhotoAPrendre
 {
     internal PhotoAPrendre(IElement element, DateTime date) => (Element, Nom, Taille, Date) = (element, element.Nom, element.Taille, date);
 
+    /// <summary>Pour la démonstration : elle ne se copie pas.</summary>
+    public static PhotoAPrendre Exemple(string nom, long taille, DateTime date) => new(new Rien(nom, taille, date), date);
+
+    private sealed record Rien(string Nom, long Taille, DateTime? Date) : IElement
+    {
+        public bool EstDossier => false;
+        public IEnumerable<IElement> Enfants() => [];
+        public long Lire(Action<byte[], int> recevoir, CancellationToken jeton) => 0;
+    }
+
     internal IElement Element { get; }
     public string Nom { get; }
     public long Taille { get; }

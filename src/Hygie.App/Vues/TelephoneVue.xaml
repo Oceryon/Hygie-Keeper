@@ -1,0 +1,41 @@
+<UserControl x:Class="Hygie.App.Vues.TelephoneVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Branche ton téléphone, ou la carte de ton appareil photo : Hygie copie ce qui n\'est pas encore sur ce PC, rangé par mois. Rien n\'est retiré du téléphone. Une photo que tu jettes ensuite sur le PC ne revient pas.'}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Chercher les nouvelles photos'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,8,8" Command="{Binding ChercherCommande}" />
+                <Button Content="{app:T 'Copier ce qui est coché'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Margin="0,0,8,8" Command="{Binding CopierCommande}" />
+                <Button Content="{app:T 'Je viens de le brancher'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,8" Command="{Binding BranchesCommande}" />
+            </WrapPanel>
+            <DockPanel Margin="0,0,0,8" HorizontalAlignment="Left" Visibility="{Binding APlusieurs, Converter={StaticResource SiVrai}}">
+                <TextBlock Text="{app:T 'Appareil'}" VerticalAlignment="Center" Margin="2,0,10,0" Foreground="{DynamicResource Texte}" />
+                <ComboBox ItemsSource="{Binding Appareils}" SelectedItem="{Binding Appareil}" app:Choix.Par="Nom" MinWidth="240" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Appareil'}" />
+            </DockPanel>
+            <DockPanel Margin="0,0,0,8">
+                <WrapPanel DockPanel.Dock="Right">
+                    <Button Content="{app:T 'Changer…'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding ChoisirCommande}" AutomationProperties.Name="{app:T 'Changer le dossier des photos'}" />
+                    <Button Content="{app:T 'Ouvrir'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding OuvrirCommande}" AutomationProperties.Name="{app:T 'Ouvrir le dossier des photos'}" />
+                </WrapPanel>
+                <TextBlock VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}"><Run Text="{app:T 'Dossier :'}" /> <Run Text="{Binding Dossier, Mode=OneWay}" /></TextBlock>
+            </DockPanel>
+            <vues:TravailVue />
+            <ItemsControl ItemsSource="{Binding Mois}" Focusable="False" IsEnabled="{Binding Libre}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{app:Lu Resume, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
+                                <CheckBox IsChecked="{Binding EstCoche}" Content="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" />
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

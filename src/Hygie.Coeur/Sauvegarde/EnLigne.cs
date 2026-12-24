@@ -28,7 +28,7 @@ public static class EnLigne
     internal static string Groupe(string dossier, string fichier)
     {
         var racine = Path.TrimEndingDirectorySeparator(dossier);
-        var nom = Path.GetFileName(racine) is { Length: > 0 } n ? n : racine;
+        var nom = Telephone.ElementShell.NomAffiche(racine);
         var parties = Path.GetRelativePath(racine, fichier).Split(Path.DirectorySeparatorChar);
         return parties.Length > 1 ? $"{nom} › {parties[0]}" : nom;
     }

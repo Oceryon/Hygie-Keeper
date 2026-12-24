@@ -41,9 +41,9 @@ public sealed class SauvegardeFichiersVM : Section
 
     public override string Titre => "Sauvegarde";
     public override string Icone => "\uE8F1";
-    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "PC neuf", "Famille"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "En ligne", "Téléphone", "Clé du disque", "PC neuf", "Famille"];
 
-    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletPcNeuf = 3, OngletFamille = 4;
+    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletEnLigne = 3, OngletTelephone = 4, OngletCle = 5, OngletPcNeuf = 6, OngletFamille = 7;
 
     public RetrouverVM Retrouver { get; } = new();
     public EssaiVM Essai { get; } = new();
@@ -102,6 +102,12 @@ public sealed class SauvegardeFichiersVM : Section
             Retrouver.Ouvrir();
         else if (Onglet == OngletEssayer)
             Essai.Relire();
+        else if (Onglet == OngletEnLigne)
+            EnLigne.Ouvrir();
+        else if (Onglet == OngletTelephone)
+            Telephone.Ouvrir();
+        else if (Onglet == OngletCle)
+            Cle.Ouvrir();
         else if (Onglet == OngletPcNeuf)
             PcNeuf.Ouvrir();
         else if (Onglet == OngletFamille)
@@ -109,9 +115,15 @@ public sealed class SauvegardeFichiersVM : Section
     }
 
     public FamilleVM Famille { get; } = new();
+    public EnLigneVM EnLigne { get; } = new();
+    public TelephoneVM Telephone { get; } = new();
+    public CleVM Cle { get; } = new();
 
     public override IEnumerable<(string, string, Action)> Contenu =>
-        [("PC de la famille", "maison réseau partagé résumé autre ordinateur parents enfants plusieurs", () => Onglet = OngletFamille)];
+        [("PC de la famille", "maison réseau partagé résumé autre ordinateur parents enfants plusieurs", () => Onglet = OngletFamille),
+            ("Photos du téléphone", "iphone android appareil photo carte importer copier images", () => Onglet = OngletTelephone),
+            ("Clé de récupération BitLocker", "chiffrement secours 48 chiffres écran bleu disque", () => Onglet = OngletCle),
+            ("Fichiers restés en ligne", "onedrive nuage cloud dropbox google drive télécharger", () => Onglet = OngletEnLigne)];
 
     public override void Desactiver() => Retrouver.Fermer();
 

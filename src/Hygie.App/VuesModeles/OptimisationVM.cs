@@ -84,7 +84,7 @@ public sealed class ProgrammeSessionVM(string chemin)
 
 public sealed class OptimisationVM : Section
 {
-    private const int OngletWindows = 2, OngletJeux = 3;
+    private const int OngletWindows = 2, OngletJeux = 3, OngletDisques = 6;
 
     private readonly GestionnaireReglages _gestionnaire = new(SourcesRegistre.Systeme());
     private readonly SessionDeJeu _session = new(SourcesRegistre.Systeme());
@@ -102,8 +102,9 @@ public sealed class OptimisationVM : Section
     public override string Titre => "Optimisation";
     public override string Icone => "\uE9F5";
     public override ICommand Rafraichir => ExaminerCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Diagnostic", "Fiche du PC", "Windows", "Jeux", "Imprimantes", "Veille"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Diagnostic", "Fiche du PC", "Windows", "Jeux", "Imprimantes", "Veille", "Disques et clés"];
     public VeilleVM Veilles { get; } = new();
+    public EpreuveDisqueVM Epreuve { get; } = new();
     public ImprimantesVM Imprimantes { get; } = new();
 
     /// <summary>Les batteries d'un portable ; vide sur un PC fixe, et la carte reste cachée.</summary>
@@ -117,6 +118,7 @@ public sealed class OptimisationVM : Section
     public override IEnumerable<(string, string, Action)> Contenu =>
         _reglages.Select(r => (r.Nom, $"{r.Groupe} {r.Description}", new Action(() => Onglet = r.Groupe == CatalogueReglages.Jeux ? OngletJeux : OngletWindows)))
             .Append(("Mode d'alimentation", "haute performance batterie énergie", () => Onglet = 0))
+            .Append(("Vérifier une clé USB ou un disque", "fausse capacité vitesse carte sd vieux abîmé", () => Onglet = OngletDisques))
             .Append(("Session de jeu", "fermer programmes pause", () => Onglet = OngletJeux));
 
     public bool EstAdmin { get; } = Privileges.EstAdministrateur();
@@ -237,8 +239,26 @@ public sealed class OptimisationVM : Section
         });
     }
 
+    public override int Onglet
+    {
+        get => base.Onglet;
+        set
+        {
+            base.Onglet = value;
+            OuvrirDisques();
+        }
+    }
+
+    /// <summary>Une clé vient souvent d'être branchée : la liste se relit à chaque passage.</summary>
+    private void OuvrirDisques()
+    {
+        if (Onglet == OngletDisques)
+            Epreuve.Ouvrir();
+    }
+
     public override void Activer()
     {
+        OuvrirDisques();
         foreach (var r in _reglages)
             r.Rafraichir();
         Modes.Clear();
