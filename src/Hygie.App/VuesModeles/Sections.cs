@@ -232,7 +232,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             Reponses.Clear();
             if (value.Trim().Length > 0)
                 foreach (var d in Destinations
-                    .Select((d, i) => (Destination: d, Ordre: i, Rang: RechercheTexte.Rang(d.Texte, d.Alentour, value)))
+                    .Select((d, i) => (Destination: d, Ordre: i, Rang: RechercheTexte.Rang(Langue.T(d.Texte), Langue.Active ? $"{d.Texte} {Langue.T(d.Alentour)}" : d.Alentour, value)))
                     .Where(x => x.Rang is not null).OrderBy(x => x.Rang).ThenBy(x => x.Ordre).Take(ReponsesMontrees))
                     Reponses.Add(d.Destination);
             Choisie = Reponses.FirstOrDefault();

@@ -204,7 +204,7 @@ public sealed class EspaceVM : Section
         Evolution = new EvolutionVM(Examiner);
         ParcourirCommande = new Commande(() =>
         {
-            var dialogue = new OpenFolderDialog { Title = "Dossier ou lecteur à analyser", InitialDirectory = _racineExiste ? Chemins.Saisi(Racine) : "" };
+            var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier ou lecteur à analyser"), InitialDirectory = _racineExiste ? Chemins.Saisi(Racine) : "" };
             if (dialogue.ShowDialog() == true)
                 Racine = dialogue.FolderName;
         }, () => !EnCours);

@@ -28,8 +28,8 @@
                          AutomationProperties.Name="{app:T 'Filtrer par nom ou éditeur'}" />
                 <Border />
             </DockPanel>
-            <TextBlock Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-            <TextBlock Text="{Binding Duree}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource TexteDiscret}"
+            <TextBlock Text="{app:Lu Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+            <TextBlock Text="{app:Lu Duree}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource TexteDiscret}"
                        Visibility="{Binding Duree, Converter={StaticResource SiTexte}}" />
         </StackPanel>
 
@@ -47,7 +47,7 @@
                                     <Button DockPanel.Dock="Right" Content="{app:T 'Supprimer'}" Style="{StaticResource BoutonPetit}" Margin="16,0,0,0" VerticalAlignment="Top"
                                             Command="{Binding SupprimerCommande}" ToolTip="{app:T 'Retire ce reste, après sauvegarde. Un service ou un pilote demande les droits d\'administrateur.'}" />
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{app:Lu Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
                                         <TextBlock Text="{Binding Fichier, Mode=OneWay}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                                                    FontFamily="{StaticResource ChasseFixe}" Foreground="{DynamicResource TexteDiscret}" ToolTip="{Binding Fichier, Mode=OneWay}" />
                                     </StackPanel>
@@ -61,7 +61,7 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TitreGroupe}" />
+                                    <TextBlock Text="{app:Lu Name}" Style="{StaticResource TitreGroupe}" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
@@ -74,23 +74,23 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding EstActif}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top" Margin="0,3,0,0"
+                                <CheckBox IsChecked="{Binding EstActif}" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay, Propre=True}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top" Margin="0,3,0,0"
                                           ToolTip="{app:T 'Coché : lancé au démarrage. Décoché : désactivé.'}" />
                                 <StackPanel Grid.Column="1">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                        <TextBlock Text="{Binding Editeur, StringFormat='  ·  {0}'}" Foreground="{DynamicResource TexteDiscret}" />
+                                        <TextBlock Text="{app:Lu Nom, Propre=True}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{app:Lu Editeur, StringFormat='  ·  {0}'}" Foreground="{DynamicResource TexteDiscret}" />
                                     </StackPanel>
                                     <TextBlock Text="{Binding Commande}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                                                FontFamily="{StaticResource ChasseFixe}" Foreground="{DynamicResource TexteDiscret}"
                                                ToolTip="{Binding Commande}" />
-                                    <TextBlock Text="{Binding Emplacement}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
-                                    <TextBlock Text="{Binding Impact, Mode=OneWay}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
+                                    <TextBlock Text="{app:Lu Emplacement}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
+                                    <TextBlock Text="{app:Lu Impact, Mode=OneWay}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding Impact, Mode=OneWay, Converter={StaticResource SiTexte}}" />
                                     <TextBlock Text="{app:T 'Le fichier lancé n\'existe plus : entrée orpheline, sans doute laissée par une désinstallation.'}"
                                                FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding CibleIntrouvable, Converter={StaticResource SiVrai}}" />
-                                    <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
+                                    <TextBlock Text="{app:Lu Note}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding Note, Converter={StaticResource SiTexte}}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Top">
@@ -117,13 +117,13 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding NomAffiche}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                    <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
-                                    <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                    <TextBlock Text="{app:Lu NomAffiche, Propre=True}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Details}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
+                                    <TextBlock Text="{app:Lu Description}" FontSize="12" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                                                MaxHeight="34" Foreground="{DynamicResource TexteDiscret}" />
                                 </StackPanel>
                                 <ComboBox Grid.Column="1" Width="190" Margin="16,0,0,0" VerticalAlignment="Top"
-                                          ItemsSource="{Binding Source={x:Static vm:ServiceVM.Choix}}" DisplayMemberPath="Libelle"
+                                          ItemsSource="{Binding Source={x:Static vm:ServiceVM.Choix}}" app:Choix.Par="Libelle"
                                           SelectedItem="{Binding Demarrage}" IsEnabled="{Binding PeutModifier}" />
                             </Grid>
                         </DataTemplate>

@@ -361,7 +361,7 @@ public sealed class SauvegardeFichiersVM : Section
 
     private void ChoisirReseau()
     {
-        var dialogue = new OpenFolderDialog { Title = "Dossier du réseau où copier" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier du réseau où copier") };
         if (dialogue.ShowDialog() != true)
             return;
         if (Volumes.CheminReseau(dialogue.FolderName) is not { } dossier)
@@ -387,7 +387,7 @@ public sealed class SauvegardeFichiersVM : Section
 
     private void AjouterDossier()
     {
-        var dialogue = new OpenFolderDialog { Title = "Dossier à sauvegarder" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier à sauvegarder") };
         if (dialogue.ShowDialog() != true)
             return;
         var choisi = dialogue.FolderName;

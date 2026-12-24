@@ -68,6 +68,24 @@ public sealed class ReglagesVM : Section
         }
     }
 
+    public IReadOnlyList<ChoixTexteVM> Langues { get; } = [new("Comme Windows", ""), .. Langue.Offertes.Select(l => new ChoixTexteVM(l.Nom, l.Code))];
+
+    public ChoixTexteVM LangueChoisie
+    {
+        get => Langues.FirstOrDefault(l => l.Valeur == _preferences.Langue) ?? Langues[0];
+        set
+        {
+            if (value is null || value.Valeur == _preferences.Langue)
+                return;
+            Regler(p => p.Langue = value.Valeur);
+            Signaler(nameof(LangueAttend));
+        }
+    }
+
+    /// <summary>Les textes des pages se lisent à l'ouverture : la nouvelle langue attend la prochaine.</summary>
+    public bool LangueAttend => Langue.CodePour(_preferences.Langue) != Langue.Code;
+    public ICommand RouvrirCommande { get; } = new Commande(Elevation.Rouvrir);
+
     public ChoixVM Theme
     {
         get => Themes.First(t => t.Valeur == (int)_preferences.Theme);

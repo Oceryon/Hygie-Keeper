@@ -6,13 +6,13 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <Button DockPanel.Dock="Left" Content="{app:T 'Comparer'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8AB;" Margin="0,0,10,0" Command="{Binding ComparerCommande}"
                     Visibility="{Binding EstNote, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Relire le PC et le comparer à l\'état noté'}" />
-            <Button DockPanel.Dock="Left" Content="{Binding BoutonNoter}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE722;" Command="{Binding NoterCommande}"
+            <Button DockPanel.Dock="Left" Content="{app:Lu BoutonNoter}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE722;" Command="{Binding NoterCommande}"
                     ToolTip="{app:T 'À faire juste avant une installation'}" />
             <Button DockPanel.Dock="Right" Content="{app:T 'Relancer en administrateur'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7EF;" Command="{Binding RelancerAdminCommande}"
                     ToolTip="{app:T 'Pour couper un service ou ce qui concerne tous les comptes'}" Visibility="{Binding PasAdmin, Converter={StaticResource SiVrai}}" />
-            <TextBlock Text="{Binding Depuis}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0" Foreground="{DynamicResource TexteDiscret}" />
+            <TextBlock Text="{app:Lu Depuis}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0" Foreground="{DynamicResource TexteDiscret}" />
         </DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite"
+        <TextBlock DockPanel.Dock="Top" Text="{app:Lu Resume}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite"
                    Visibility="{Binding Resume, Converter={StaticResource SiTexte}}" />
         <Border DockPanel.Dock="Top" Style="{StaticResource CadrePlein}" Visibility="{Binding EstNote, Converter={StaticResource SiFaux}}">
             <StackPanel>
@@ -32,15 +32,15 @@
                     <DataTemplate>
                         <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:Lu Titre}" Style="{StaticResource TitreCarte}" />
                                 <ItemsControl ItemsSource="{Binding Lignes}" Focusable="False" Margin="0,4,0,0">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel Margin="0,8,0,0">
-                                                <Button DockPanel.Dock="Right" Content="{Binding Geste}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" MinWidth="86" Margin="12,0,0,0" Command="{Binding GesteCommande}"
-                                                        ToolTip="{Binding Aide}" ToolTipService.IsEnabled="{Binding AGeste}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding Titre, StringFormat=Agir sur : {0}}"
+                                                <Button DockPanel.Dock="Right" Content="{app:Lu Geste}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" MinWidth="86" Margin="12,0,0,0" Command="{Binding GesteCommande}"
+                                                        ToolTip="{app:Lu Aide}" ToolTipService.IsEnabled="{Binding AGeste}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{app:Lu Titre, StringFormat=Agir sur : {0}}"
                                                         Visibility="{Binding AGeste, Converter={StaticResource SiVrai}}" />
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" VerticalAlignment="Top" Margin="12,4,0,0" Style="{StaticResource Petit}" />
+                                                <TextBlock DockPanel.Dock="Right" Text="{app:Lu Etat}" VerticalAlignment="Top" Margin="12,4,0,0" Style="{StaticResource Petit}" />
                                                 <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" Margin="0,2,0,0" VerticalAlignment="Top">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
@@ -59,8 +59,8 @@
                                                     </TextBlock.Style>
                                                 </TextBlock>
                                                 <StackPanel>
-                                                    <TextBlock Text="{Binding Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Style="{StaticResource Petit}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                                                    <TextBlock Text="{app:Lu Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                    <TextBlock Text="{app:Lu Detail}" TextWrapping="Wrap" Style="{StaticResource Petit}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
                                                 </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>

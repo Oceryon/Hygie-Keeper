@@ -66,7 +66,7 @@ public sealed class BroyeurVM : Section
 
     private void AjouterFichiers()
     {
-        var dialogue = new OpenFileDialog { Multiselect = true, Title = "Fichiers à broyer" };
+        var dialogue = new OpenFileDialog { Multiselect = true, Title = Langue.T("Fichiers à broyer") };
         if (dialogue.ShowDialog() == true)
             foreach (var f in dialogue.FileNames)
                 Ajouter(f);
@@ -74,7 +74,7 @@ public sealed class BroyeurVM : Section
 
     private void AjouterDossier()
     {
-        var dialogue = new OpenFolderDialog { Title = "Dossier à broyer (avec tout son contenu)" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier à broyer (avec tout son contenu)") };
         if (dialogue.ShowDialog() == true)
             Ajouter(dialogue.FolderName);
     }

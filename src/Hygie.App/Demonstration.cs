@@ -449,7 +449,7 @@ internal static class Demonstration
 
     public static IReadOnlyList<CoupurePassee> Coupures()
     {
-        const string Obstacle = "obstacle devant l'antenne", Satellite = "pas de satellite en vue";
+        const string Obstacle = "obstacle devant l'antenne", Satellite = "aucun satellite en vue";
         CoupurePassee Une(int jours, double heure, int secondes, string cause = "", string relais = "", string lieu = Hygie.Coeur.Surveillance.LieuPanne.Ligne)
         {
             var debut = DateTime.Today.AddDays(-jours).AddHours(heure);

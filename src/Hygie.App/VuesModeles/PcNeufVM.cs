@@ -249,7 +249,7 @@ public sealed class PcNeufVM : ObservableObject
 
     private async Task OuvrirAsync()
     {
-        var dialogue = new OpenFileDialog { Title = "Ouvrir un carnet", Filter = FiltreCarnet };
+        var dialogue = new OpenFileDialog { Title = Langue.T("Ouvrir un carnet"), Filter = Langue.T(FiltreCarnet) };
         if (dialogue.ShowDialog() != true)
             return;
         if (await Task.Run(() => CarnetPc.Lire(dialogue.FileName)) is not { } carnet)
@@ -266,7 +266,7 @@ public sealed class PcNeufVM : ObservableObject
     /// <summary>Sans disque de sauvegarde : un seul fichier, à emporter sur une clé ou à garder dans ses documents.</summary>
     private async Task EcrireAsync()
     {
-        var dialogue = new SaveFileDialog { Title = "Enregistrer le carnet de ce PC", Filter = FiltreCarnet, FileName = $"Carnet {Environment.MachineName}.json" };
+        var dialogue = new SaveFileDialog { Title = Langue.T("Enregistrer le carnet de ce PC"), Filter = Langue.T(FiltreCarnet), FileName = $"Carnet {Environment.MachineName}.json" };
         if (dialogue.ShowDialog() != true)
             return;
         Occupe = true;

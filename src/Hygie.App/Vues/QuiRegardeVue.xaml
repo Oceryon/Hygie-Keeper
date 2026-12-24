@@ -25,7 +25,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBlock Text="{Binding Verdict}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Text="{app:Lu Verdict}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
                 </DockPanel>
             </Border>
 
@@ -36,10 +36,10 @@
                             <StackPanel>
                                 <DockPanel>
                                     <Button DockPanel.Dock="Right" Content="{app:T 'Régler dans Windows'}" Style="{StaticResource BoutonPetit}" Margin="16,0,0,0" VerticalAlignment="Top" Command="{Binding RegleCommande}"
-                                            AutomationProperties.Name="{Binding LibelleRegler, Mode=OneWay}" />
+                                            AutomationProperties.Name="{app:Lu LibelleRegler, Mode=OneWay}" />
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Nom, Mode=OneWay}" Style="{StaticResource TitreCarte}" />
-                                        <TextBlock Text="{Binding Etat, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay}" Style="{StaticResource TitreCarte}" />
+                                        <TextBlock Text="{app:Lu Etat, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,2,0,0" />
                                     </StackPanel>
                                 </DockPanel>
                                 <ItemsControl ItemsSource="{Binding Acces}" Focusable="False">
@@ -47,7 +47,7 @@
                                         <DataTemplate>
                                             <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,1,0,0" Margin="0,9,0,0" Padding="0,8,0,0">
                                                 <DockPanel>
-                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Quand, Mode=OneWay}" Margin="16,0,0,0" MaxWidth="300" TextWrapping="Wrap" TextAlignment="Right">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{app:Lu Quand, Mode=OneWay}" Margin="16,0,0,0" MaxWidth="300" TextWrapping="Wrap" TextAlignment="Right">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Setter Property="Foreground" Value="{DynamicResource TexteDiscret}" />
@@ -61,15 +61,15 @@
                                                         </TextBlock.Style>
                                                     </TextBlock>
                                                     <StackPanel>
-                                                        <TextBlock Text="{Binding Nom, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                                                        <TextBlock Text="{Binding Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                        <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
                                                     </StackPanel>
                                                 </DockPanel>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Button Content="{Binding LibelleAutres}" Style="{StaticResource BoutonNu}" HorizontalAlignment="Left" Margin="-10,6,0,0" Command="{Binding BasculerCommande}"
+                                <Button Content="{app:Lu LibelleAutres}" Style="{StaticResource BoutonNu}" HorizontalAlignment="Left" Margin="-10,6,0,0" Command="{Binding BasculerCommande}"
                                         Visibility="{Binding ADesAutres, Converter={StaticResource SiVrai}}" />
                             </StackPanel>
                         </Border>
@@ -78,7 +78,7 @@
             </ItemsControl>
 
             <TextBlock Text="{app:T 'Extensions qui voient tout'}" Style="{StaticResource TitreSection}" Margin="0,10,0,6" />
-            <TextBlock Text="{Binding ResumeExtensions}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource Texte}" />
+            <TextBlock Text="{app:Lu ResumeExtensions}" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="{DynamicResource Texte}" />
             <ItemsControl ItemsSource="{Binding Extensions}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -99,10 +99,10 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <Button DockPanel.Dock="Right" Content="{app:T 'Voir'}" Style="{StaticResource BoutonPetit}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding VoirCommande}"
-                                        AutomationProperties.Name="{Binding Nom, StringFormat=Voir {0}, Mode=OneWay}" ToolTip="{app:T 'Ouvre la liste des extensions, d\'où elle se retire'}" />
+                                        AutomationProperties.Name="{app:Lu Nom, StringFormat=Voir {0}, Mode=OneWay}" ToolTip="{app:T 'Ouvre la liste des extensions, d\'où elle se retire'}" />
                                 <StackPanel>
-                                    <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                                    <TextBlock Text="{Binding Detail, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
+                                    <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>

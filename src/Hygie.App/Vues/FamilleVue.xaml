@@ -14,7 +14,7 @@
                 <Button Content="{app:T 'Ne plus participer'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding QuitterCommande}" ToolTip="{app:T 'Retire du dossier le résumé de ce PC'}"
                         Visibility="{Binding Participe, Converter={StaticResource SiVrai}}" />
             </WrapPanel>
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
             <ItemsControl ItemsSource="{Binding Pcs}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -34,13 +34,13 @@
                                 </TextBlock>
                                 <StackPanel>
                                     <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Date, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding Nom, Mode=OneWay}" Style="{StaticResource TitreCarte}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{app:Lu Date, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{app:Lu Nom, Mode=OneWay, Propre=True}" Style="{StaticResource TitreCarte}" />
                                     </DockPanel>
                                     <ItemsControl ItemsSource="{Binding Avis}" Focusable="False" Margin="0,4,0,2">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding Texte, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0">
+                                                <TextBlock Text="{app:Lu Texte, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Foreground" Value="{DynamicResource Texte}" />
@@ -56,7 +56,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Text="{Binding Place, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource Petit}" />
+                                    <TextBlock Text="{app:Lu Place, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource Petit}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>

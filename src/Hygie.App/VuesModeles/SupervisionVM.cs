@@ -142,7 +142,7 @@ public sealed class VeilleurVM : ObservableObject
 
     private static string Il_y_a(TimeSpan d) => d.TotalSeconds < 60 ? "à l'instant" : d.TotalMinutes < 60 ? $"il y a {d.TotalMinutes:N0} min" : $"il y a {d.TotalHours:N0} h";
 
-    public bool Contient(string texte) => RechercheTexte.Contient($"{Nom} {Description} {Groupe}", texte);
+    public bool Contient(string texte) => RechercheTexte.ContientLu(texte, Nom, Description, Groupe);
 
     public override string ToString() => Nom;
 }
@@ -173,6 +173,11 @@ public sealed class ThemeVM(string nom, IReadOnlyList<VeilleurVM> veilleurs, Act
     public void Chercher(string texte) => Montres = _tous.Where(v => v.Contient(texte)).ToList();
 
     public override string ToString() => nom;
+}
+
+public sealed record ChoixTexteVM(string Nom, string Valeur)
+{
+    public override string ToString() => Nom;
 }
 
 public sealed record ChoixVM(string Nom, int Valeur)
@@ -417,7 +422,7 @@ public sealed class SupervisionVM : Section
                 var noms = CatalogueSupervision.Tous.ToDictionary(v => v.Id);
                 var retenus = lus.Select(e => new EvenementVM(e, noms.GetValueOrDefault(e.Veilleur), e.Date > (_vus ?? DateTime.MinValue), AllerRegler))
                     .Where(e => (int)e.Evenement.Gravite >= GraviteMinimale.Valeur && (Theme == Themes[0] || e.Groupe == Theme)
-                        && RechercheTexte.Contient($"{e.Titre} {e.Detail} {e.NomVeilleur}", Recherche)).ToList();
+                        && RechercheTexte.ContientLu(Recherche, e.Titre, e.Detail, e.NomVeilleur)).ToList();
                 EvenementsParJour = ParJour(retenus.Take(Maximum).ToList());
                 Resume = Resumer(retenus, lus.Count);
                 _aMarquer = lecture;
@@ -486,7 +491,7 @@ public sealed class SupervisionVM : Section
 
     private void AjouterDossier()
     {
-        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = "Dossier dont tu veux voir tout ce qui bouge" };
+        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = Langue.T("Dossier dont tu veux voir tout ce qui bouge") };
         if (dialogue.ShowDialog() != true || _preferences.DossiersSurveilles.Any(d => Chemins.Egaux(d, dialogue.FolderName)))
             return;
         Regler(p => p.DossiersSurveilles.Add(dialogue.FolderName));

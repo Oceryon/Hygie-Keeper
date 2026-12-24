@@ -32,7 +32,7 @@
                     </TextBox.InputBindings>
                 </TextBox>
             </DockPanel>
-            <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{DynamicResource Texte}" />
+            <TextBlock Text="{app:Lu Resume}" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{DynamicResource Texte}" />
             <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{app:T 'Analyse en cours'}" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         </StackPanel>
 
@@ -99,10 +99,10 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <TextBlock Grid.Column="1" Text="{Binding Nom}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="1" Text="{app:Lu Nom, Propre=True}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                                 <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" AutomationProperties.Name="{app:T 'Part du total'}" Margin="12,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
+                                <TextBlock Grid.Column="3" Text="{app:Lu Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="4" Text="{app:Lu Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
                                 <Button Grid.Column="5" Content="&#xE838;" Style="{StaticResource BoutonIcone}" Margin="10,0,0,0" Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}"
                                         ToolTip="{app:T 'Montrer dans l\'Explorateur'}" AutomationProperties.Name="{app:T 'Montrer dans l\'Explorateur'}" />
                             </Grid>
@@ -115,7 +115,7 @@
                 <ListBox ItemsSource="{Binding Types}" Style="{StaticResource Liste}" app:Habillage.Invite="{app:T 'L\'analyse range aussi les fichiers par nature : vidéos, images, archives…'}" AutomationProperties.Name="{app:T 'Types'}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Background="Transparent" ToolTip="{Binding Detail}">
+                            <Grid Background="Transparent" ToolTip="{app:Lu Detail}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="210" />
                                     <ColumnDefinition Width="*" />
@@ -123,11 +123,11 @@
                                     <ColumnDefinition Width="84" />
                                     <ColumnDefinition Width="130" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Nom}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="1" Text="{Binding Detail}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
+                                <TextBlock Text="{app:Lu Nom}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="1" Text="{app:Lu Detail}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TexteDiscret}" />
                                 <ProgressBar Grid.Column="2" Value="{Binding Part, Mode=OneWay}" AutomationProperties.Name="{app:T 'Part du total'}" Margin="12,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="3" Text="{Binding Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="4" Text="{Binding Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
+                                <TextBlock Grid.Column="3" Text="{app:Lu Taille}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="4" Text="{app:Lu Fichiers}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource TexteDiscret}" />
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -153,8 +153,8 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTextColumn Header="{app:T 'Fichier'}" Binding="{Binding Chemin}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
-                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{Binding Taille}" SortMemberPath="TailleOctets" Width="90" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
-                            <DataGridTextColumn Header="{app:T 'Modifié le'}" Binding="{Binding Modification, StringFormat=dd/MM/yyyy}" Width="104" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
+                            <DataGridTextColumn Header="{app:T 'Taille'}" Binding="{app:Lu Taille}" SortMemberPath="TailleOctets" Width="90" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                            <DataGridTextColumn Header="{app:T 'Modifié le'}" Binding="{app:Lu Modification, StringFormat=dd/MM/yyyy}" Width="106" IsReadOnly="True" ElementStyle="{StaticResource CelluleTexte}" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -174,7 +174,7 @@
                             <DataTemplate>
                                 <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,8,8">
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Margin="0,0,0,4" Foreground="{DynamicResource Texte}" />
+                                        <TextBlock Text="{app:Lu Entete}" FontWeight="SemiBold" Margin="0,0,0,4" Foreground="{DynamicResource Texte}" />
                                         <ItemsControl ItemsSource="{Binding Fichiers}" Focusable="False">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
@@ -209,7 +209,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="4,4,4,12">
-                                    <TextBlock Text="{Binding Entete}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Entete}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
                                     <ItemsControl ItemsSource="{Binding Fichiers}" Focusable="False">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -222,10 +222,10 @@
                                                                 Command="{Binding DataContext.MontrerCommande, ElementName=Racine}" CommandParameter="{Binding}">
                                                             <Image Source="{Binding Vignette, IsAsync=True}" Stretch="Uniform" Height="130" />
                                                         </Button>
-                                                        <CheckBox IsChecked="{Binding EstCoche}" Margin="0,6,0,0" AutomationProperties.Name="{Binding Nom, Mode=OneWay}">
-                                                            <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
+                                                        <CheckBox IsChecked="{Binding EstCoche}" Margin="0,6,0,0" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay, Propre=True}">
+                                                            <TextBlock Text="{app:Lu Nom, Propre=True}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Texte}" />
                                                         </CheckBox>
-                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Petit}" />
+                                                        <TextBlock Text="{app:Lu Detail}" Style="{StaticResource Petit}" />
                                                         <TextBlock Text="{Binding Dossier}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
                                                 </Border>

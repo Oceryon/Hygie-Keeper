@@ -20,7 +20,7 @@
                     </DockPanel>
                     <StackPanel Margin="0,12,0,0" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}">
                         <ProgressBar Value="{Binding Seconde, Mode=OneWay}" Maximum="{Binding Duree, Mode=OneWay}" AutomationProperties.Name="{app:T 'Avancement de l\'observation'}" />
-                        <TextBlock Text="{Binding Reste}" Style="{StaticResource Petit}" Margin="0,5,0,0" />
+                        <TextBlock Text="{app:Lu Reste}" Style="{StaticResource Petit}" Margin="0,5,0,0" />
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding Causes}" Focusable="False">
                         <ItemsControl.ItemTemplate>
@@ -42,15 +42,15 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
-                                            <Button Content="{Binding NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}" ToolTip="{app:T 'Ouvrir la page où agir'}"
+                                            <Button Content="{app:Lu NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" Command="{Binding AllerCommande}" ToolTip="{app:T 'Ouvrir la page où agir'}"
                                                     Visibility="{Binding AUnePage, Converter={StaticResource SiVrai}}" />
                                             <Button Content="&#xE838;" Style="{StaticResource BoutonIcone}" Command="{Binding MontrerCommande}" ToolTip="{app:T 'Montrer dans l\'Explorateur'}" AutomationProperties.Name="{app:T 'Montrer ce programme dans l\'Explorateur'}"
                                                     Visibility="{Binding AUnChemin, Converter={StaticResource SiVrai}}" />
                                         </StackPanel>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Titre}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,2,0,0" />
-                                            <TextBlock Text="{Binding Conseil}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
+                                            <TextBlock Text="{app:Lu Titre}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                            <TextBlock Text="{app:Lu Detail}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            <TextBlock Text="{app:Lu Conseil}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -59,7 +59,7 @@
                     </ItemsControl>
                     <DockPanel Margin="0,12,0,0" Visibility="{Binding AUnVerdict, Converter={StaticResource SiVrai}}">
                         <Button DockPanel.Dock="Right" Content="{app:T 'Gestionnaire des tâches'}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding GestionnaireCommande}" />
-                        <TextBlock Text="{Binding Verdict}" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource Discret}" />
+                        <TextBlock Text="{app:Lu Verdict}" TextWrapping="Wrap" VerticalAlignment="Center" Style="{StaticResource Discret}" />
                     </DockPanel>
                 </StackPanel>
             </Border>
@@ -67,7 +67,7 @@
                 <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                     <StackPanel>
                         <TextBlock Text="{app:T 'Processeur'}" Style="{StaticResource Discret}" />
-                        <TextBlock Text="{Binding CpuTexte}" Style="{StaticResource ChiffreTuile}" Margin="0,2,0,8" />
+                        <TextBlock Text="{app:Lu CpuTexte}" Style="{StaticResource ChiffreTuile}" Margin="0,2,0,8" />
                         <dessins:Courbe Valeurs="{Binding CpuPasse}" Maximum="100" Height="84" AutomationProperties.Name="{app:T 'Processeur sur trois minutes'}" />
                         <TextBlock Text="{app:T 'Température : non lisible sans pilote dédié ; Hygie n\'en installe pas.'}" Margin="0,8,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}" />
                     </StackPanel>
@@ -75,7 +75,7 @@
                 <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                     <StackPanel>
                         <TextBlock Text="{app:T 'Mémoire'}" Style="{StaticResource Discret}" />
-                        <TextBlock Text="{Binding MemoireTexte}" Style="{StaticResource ChiffreTuile}" app:Habillage.BulleSiCoupe="True" Margin="0,2,0,8" />
+                        <TextBlock Text="{app:Lu MemoireTexte}" Style="{StaticResource ChiffreTuile}" app:Habillage.BulleSiCoupe="True" Margin="0,2,0,8" />
                         <dessins:Courbe Valeurs="{Binding MemoirePasse}" Maximum="100" Height="84" AutomationProperties.Name="{app:T 'Mémoire sur trois minutes'}" />
                         <TextBlock Text="{app:T 'Une mémoire bien remplie est normale : Windows la rend dès qu\'un programme en a besoin.'}" Margin="0,8,0,0" TextWrapping="Wrap" Style="{StaticResource Petit}" />
                     </StackPanel>
@@ -83,9 +83,9 @@
                 <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="6">
                     <StackPanel>
                         <TextBlock Text="{app:T 'Réseau, réception'}" Style="{StaticResource Discret}" />
-                        <TextBlock Text="{Binding ReseauTexte}" Style="{StaticResource ChiffreTuile}" Margin="0,2,0,8" />
+                        <TextBlock Text="{app:Lu ReseauTexte}" Style="{StaticResource ChiffreTuile}" Margin="0,2,0,8" />
                         <dessins:Courbe Valeurs="{Binding RecuPasse}" EnOctets="True" Height="84" AutomationProperties.Name="{app:T 'Réception réseau sur trois minutes'}" />
-                        <TextBlock Text="{Binding ReseauEnvoi}" Margin="0,8,0,0" Style="{StaticResource Petit}" />
+                        <TextBlock Text="{app:Lu ReseauEnvoi}" Margin="0,8,0,0" Style="{StaticResource Petit}" />
                     </StackPanel>
                 </Border>
             </UniformGrid>
@@ -104,11 +104,11 @@
                                     <ColumnDefinition Width="40" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Texte}">
-                                    <Run Text="{Binding Nom, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Processus, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
+                                    <Run Text="{app:Lu Nom, Mode=OneWay, Propre=True}" /><Run Text="  " /><Run Text="{app:Lu Processus, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TexteDiscret}" />
                                 </TextBlock>
-                                <TextBlock Grid.Column="1" Text="{Binding Cpu}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="2" Text="{Binding Memoire}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
-                                <TextBlock Grid.Column="3" Text="{Binding Instances}" TextAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Discret}" />
+                                <TextBlock Grid.Column="1" Text="{app:Lu Cpu}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="2" Text="{app:Lu Memoire}" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Grid.Column="3" Text="{app:Lu Instances}" TextAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Discret}" />
                                 <Button Grid.Column="4" Content="&#xE838;" Style="{StaticResource BoutonIcone}" HorizontalAlignment="Right" Command="{Binding MontrerCommande}"
                                         ToolTip="{Binding Chemin}" AutomationProperties.Name="{app:T 'Montrer dans l\'Explorateur'}" />
                             </Grid>
@@ -127,7 +127,7 @@
                     <DataTemplate>
                         <Border Style="{StaticResource Cadre}" Padding="16,12" Margin="0,0,0,8">
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding Sante}" FontWeight="SemiBold" VerticalAlignment="Center">
+                                <TextBlock DockPanel.Dock="Right" Text="{app:Lu Sante}" FontWeight="SemiBold" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{DynamicResource Reussite}" />
@@ -140,9 +140,9 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Discret}" />
-                                    <TextBlock Text="{Binding Compteurs}" TextWrapping="Wrap" Style="{StaticResource Petit}" Margin="0,2,0,0"
+                                    <TextBlock Text="{app:Lu Nom, Propre=True}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Detail}" Style="{StaticResource Discret}" />
+                                    <TextBlock Text="{app:Lu Compteurs}" TextWrapping="Wrap" Style="{StaticResource Petit}" Margin="0,2,0,0"
                                                Visibility="{Binding Compteurs, Converter={StaticResource SiTexte}}" />
                                 </StackPanel>
                             </DockPanel>

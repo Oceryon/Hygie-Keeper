@@ -5,8 +5,8 @@
     <DockPanel Margin="32,26,32,20">
 
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="{Binding Entete}" Style="{StaticResource TitrePage}" />
-            <TextBlock Text="{Binding SousTitre}" TextWrapping="Wrap"
+            <TextBlock Text="{app:Lu Entete}" Style="{StaticResource TitrePage}" />
+            <TextBlock Text="{app:Lu SousTitre}" TextWrapping="Wrap"
                        Style="{StaticResource SousTitrePage}" />
 
             <Border Style="{StaticResource Bandeau}"
@@ -35,7 +35,7 @@
                         ToolTip="{app:T 'Recoche ce qu\'Hygie propose par défaut'}" Visibility="{Binding CasesChangees, Converter={StaticResource SiVrai}}" />
                 <Border />
             </DockPanel>
-            <TextBlock Text="{Binding Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+            <TextBlock Text="{app:Lu Resume}" Margin="2,0,0,10" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
 
             <ProgressBar Value="{Binding Progression, Mode=OneWay}" AutomationProperties.Name="{app:T 'Avancement'}" Margin="0,0,0,12"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
@@ -48,7 +48,7 @@
                         <GroupStyle>
                             <GroupStyle.HeaderTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource TitreGroupe}" />
+                                    <TextBlock Text="{app:Lu Name}" Style="{StaticResource TitreGroupe}" />
                                 </DataTemplate>
                             </GroupStyle.HeaderTemplate>
                         </GroupStyle>
@@ -60,19 +60,19 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding EstCochee}" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" VerticalContentAlignment="Top">
+                                <CheckBox IsChecked="{Binding EstCochee}" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay}" VerticalContentAlignment="Top">
                                 <StackPanel Margin="4,0,0,0">
-                                    <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                                    <TextBlock Text="{Binding Description}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"
+                                    <TextBlock Text="{app:Lu Nom}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Description}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,0"
                                                Foreground="{DynamicResource TexteDiscret}" />
-                                    <TextBlock Text="{Binding Note}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
+                                    <TextBlock Text="{app:Lu Note}" FontSize="12.5" Foreground="{DynamicResource Alerte}"
                                                Visibility="{Binding Note, Converter={StaticResource SiTexte}}" />
                                 </StackPanel>
                                 </CheckBox>
                                 <StackPanel Grid.Column="1" Margin="16,0,0,0" MinWidth="170" HorizontalAlignment="Right">
-                                    <TextBlock Text="{Binding Volume}" HorizontalAlignment="Right" FontWeight="SemiBold"
+                                    <TextBlock Text="{app:Lu Volume}" HorizontalAlignment="Right" FontWeight="SemiBold"
                                                Foreground="{DynamicResource Texte}" />
-                                    <TextBlock Text="{Binding Statut}" HorizontalAlignment="Right" FontSize="12.5" TextWrapping="Wrap"
+                                    <TextBlock Text="{app:Lu Statut}" HorizontalAlignment="Right" FontSize="12.5" TextWrapping="Wrap"
                                                MaxWidth="260" TextAlignment="Right" Foreground="{DynamicResource TexteDiscret}" />
                                 </StackPanel>
                             </Grid>

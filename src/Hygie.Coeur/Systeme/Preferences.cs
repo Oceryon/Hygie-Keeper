@@ -18,6 +18,9 @@ public sealed class Preferences
     /// <summary>Clair, sombre, ou comme Windows.</summary>
     public ChoixTheme Theme { get; set; }
 
+    /// <summary>« fr », « en » ; vide, celle de Windows.</summary>
+    public string Langue { get; set; } = "";
+
     /// <summary>Taille de l'affichage, en pour cent ; 0 suit la taille de texte de Windows.</summary>
     public int Taille { get; set; }
 

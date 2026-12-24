@@ -13,17 +13,17 @@
                 <Button DockPanel.Dock="Right" Content="{app:T 'Tout reproposer'}" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" Command="{Binding ToutReproposerCommande}"
                         Visibility="{Binding ADesEcartees, Converter={StaticResource SiVrai}}"
                         ToolTip="{app:T 'Oublie les réponses « Dans un mois », « Ne plus proposer » et « Garder »'}" />
-                <TextBlock Text="{Binding Resume}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
+                <TextBlock Text="{app:Lu Resume}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" Foreground="{DynamicResource Texte}" />
             </DockPanel>
             <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{app:T 'Examen en cours'}" Margin="0,0,0,14"
                          Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
-            <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" Margin="0,0,0,14" Foreground="{DynamicResource Alerte}"
+            <TextBlock Text="{app:Lu Erreur}" TextWrapping="Wrap" Margin="0,0,0,14" Foreground="{DynamicResource Alerte}"
                        Visibility="{Binding Erreur, Converter={StaticResource SiTexte}}" />
 
             <Border Style="{StaticResource Cadre}" Background="{DynamicResource Piste}" Padding="16,8" Margin="0,0,0,12" Visibility="{Binding Reponse, Converter={StaticResource SiTexte}}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="{app:T 'Annuler'}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0" Command="{Binding AnnulerCommande}" AutomationProperties.Name="{app:T 'Annuler cette réponse'}" />
-                    <TextBlock Text="{Binding Reponse}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Text="{app:Lu Reponse}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
                 </DockPanel>
             </Border>
 
@@ -33,10 +33,10 @@
                         <Border Style="{StaticResource Cadre}" Padding="16,14" Margin="0,0,0,12" Loaded="Carte_Loaded">
                             <StackPanel>
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Compte}" FontSize="15" FontWeight="SemiBold" Margin="12,0,0,0" Foreground="{DynamicResource Accent}" />
-                                    <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreCarte}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{app:Lu Compte}" FontSize="15" FontWeight="SemiBold" Margin="12,0,0,0" Foreground="{DynamicResource Accent}" />
+                                    <TextBlock Text="{app:Lu Titre}" Style="{StaticResource TitreCarte}" />
                                 </DockPanel>
-                                <TextBlock Text="{Binding Raison}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource TexteDiscret}" />
+                                <TextBlock Text="{app:Lu Raison}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource TexteDiscret}" />
 
                                 <StackPanel Margin="0,0,0,10" Visibility="{Binding EstOuverte, Converter={StaticResource SiVrai}}">
                                     <ItemsControl ItemsSource="{Binding Elements}">
@@ -45,16 +45,16 @@
                                                 <Border BorderBrush="{DynamicResource Bordure}" BorderThickness="0,1,0,0" Padding="0,6">
                                                     <DockPanel>
                                                         <CheckBox DockPanel.Dock="Left" IsChecked="{Binding EstCoche}" VerticalAlignment="Center" Margin="0,0,10,0"
-                                                                  AutomationProperties.Name="{Binding Nom}" Visibility="{Binding EstJetable, Converter={StaticResource SiVrai}}" />
+                                                                  AutomationProperties.Name="{app:Lu Nom}" Visibility="{Binding EstJetable, Converter={StaticResource SiVrai}}" />
                                                         <Button DockPanel.Dock="Right" Content="{app:T 'Garder'}" Style="{StaticResource BoutonPetit}" Margin="8,0,0,0"
                                                                 Command="{Binding GarderCommande}" Visibility="{Binding PeutGarder, Converter={StaticResource SiVrai}}"
                                                                 ToolTip="{app:T 'Ne plus proposer celui-ci ; les autres restent'}" />
-                                                        <Button DockPanel.Dock="Right" Content="{Binding Libelle}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0"
+                                                        <Button DockPanel.Dock="Right" Content="{app:Lu Libelle}" Style="{StaticResource BoutonPetit}" Margin="12,0,0,0"
                                                                 Command="{Binding ActionCommande}" Visibility="{Binding Libelle, Converter={StaticResource SiTexte}}" />
-                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Taille}" Width="80" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                                                        <TextBlock DockPanel.Dock="Right" Text="{app:Lu Taille}" Width="80" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
                                                         <StackPanel VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nom}" Foreground="{DynamicResource Texte}" />
-                                                            <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
+                                                            <TextBlock Text="{app:Lu Nom}" TextTrimming="CharacterEllipsis" ToolTip="{app:Lu Nom}" Foreground="{DynamicResource Texte}" />
+                                                            <TextBlock Text="{app:Lu Detail}" TextTrimming="CharacterEllipsis" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
                                                         </StackPanel>
                                                     </DockPanel>
                                                 </Border>
@@ -66,9 +66,9 @@
                                 </StackPanel>
 
                                 <WrapPanel>
-                                    <Button Content="{Binding LibelleListe}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding BasculerCommande}"
+                                    <Button Content="{app:Lu LibelleListe}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding BasculerCommande}"
                                             Visibility="{Binding ADesElements, Converter={StaticResource SiVrai}}" />
-                                    <Button Content="{Binding LibelleSuite}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding AgirCommande}"
+                                    <Button Content="{app:Lu LibelleSuite}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding AgirCommande}"
                                             Visibility="{Binding LibelleSuite, Converter={StaticResource SiTexte}}" />
                                     <Button Content="{app:T 'Dans un mois'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding PlusTardCommande}" />
                                     <Button Content="{app:T 'Ne plus proposer'}" Style="{StaticResource BoutonBase}" Command="{Binding JamaisCommande}" />
@@ -83,8 +83,8 @@
                     Visibility="{Binding ConseilTitre, Converter={StaticResource SiTexte}}">
                 <StackPanel>
                     <TextBlock Text="{app:T 'Un conseil'}" FontSize="12.5" Foreground="{DynamicResource TexteDiscret}" />
-                    <TextBlock Text="{Binding ConseilTitre}" Style="{StaticResource TitreCarte}" Margin="0,2,0,0" />
-                    <TextBlock Text="{Binding ConseilRaison}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource Texte}" />
+                    <TextBlock Text="{app:Lu ConseilTitre}" Style="{StaticResource TitreCarte}" Margin="0,2,0,0" />
+                    <TextBlock Text="{app:Lu ConseilRaison}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource Texte}" />
                     <WrapPanel>
                         <Button Content="{app:T 'Un autre'}" Style="{StaticResource BoutonBase}" Margin="0,0,10,0" Command="{Binding ConseilSuivantCommande}" />
                         <Button Content="{app:T 'Compris'}" Style="{StaticResource BoutonBase}" Command="{Binding ConseilComprisCommande}" ToolTip="{app:T 'Ce conseil ne reviendra pas'}" />
@@ -92,7 +92,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Text="{Binding Notes}" TextWrapping="Wrap" FontSize="12.5" Margin="0,18,0,0" Foreground="{DynamicResource TexteDiscret}"
+            <TextBlock Text="{app:Lu Notes}" TextWrapping="Wrap" FontSize="12.5" Margin="0,18,0,0" Foreground="{DynamicResource TexteDiscret}"
                        Visibility="{Binding Notes, Converter={StaticResource SiTexte}}" />
         </StackPanel>
     </ScrollViewer>

@@ -15,14 +15,14 @@ internal sealed class ZoneNotification : IDisposable
     private readonly Formulaires.NotifyIcon _icone;
     private readonly Formulaires.ToolStripMenuItem _dernier = new() { Enabled = false };
     private readonly Formulaires.ToolStripMenuItem _prochain = new() { Enabled = false };
-    private readonly Formulaires.ToolStripMenuItem _nettoyer = new("Lancer le nettoyage");
+    private readonly Formulaires.ToolStripMenuItem _nettoyer = new(Langue.T("Lancer le nettoyage"));
     private readonly Formulaires.ToolStripMenuItem _evenements = new();
     private readonly Formulaires.ToolStripMenuItem _pause = new();
     private readonly Formulaires.ToolStripMenuItem _version = new();
 
     public ZoneNotification(Action<string?> ouvrir, Action quitter)
     {
-        var ouvrirMenu = new Formulaires.ToolStripMenuItem("Ouvrir " + Produit.Nom, null, (_, _) => ouvrir(null));
+        var ouvrirMenu = new Formulaires.ToolStripMenuItem(Langue.T($"Ouvrir {Produit.Nom}"), null, (_, _) => ouvrir(null));
         ouvrirMenu.Font = new System.Drawing.Font(System.Drawing.SystemFonts.MenuFont ?? System.Drawing.SystemFonts.DefaultFont, System.Drawing.FontStyle.Bold);
         _evenements.Click += (_, _) => ouvrir(Ronde.Page);
         _pause.Click += (_, _) => Ronde.Regler(p => p.SupervisionActive = !p.SupervisionActive);
@@ -30,7 +30,7 @@ internal sealed class ZoneNotification : IDisposable
         _nettoyer.Click += async (_, _) => await NettoyerAsync();
         var menu = new Formulaires.ContextMenuStrip();
         menu.Items.AddRange([ouvrirMenu, _nettoyer, new Formulaires.ToolStripSeparator(), _evenements, _pause, new Formulaires.ToolStripSeparator(), _dernier, _prochain,
-            new Formulaires.ToolStripSeparator(), _version, new Formulaires.ToolStripMenuItem("Quitter", null, (_, _) => quitter())]);
+            new Formulaires.ToolStripSeparator(), _version, new Formulaires.ToolStripMenuItem(Langue.T("Quitter"), null, (_, _) => quitter())]);
         menu.Opening += (_, _) => Rafraichir();
         menu.ItemClicked += (_, e) => Suivi.Noter("clic", $"zone de notification : « {e.ClickedItem?.Text} »");
 
@@ -56,11 +56,11 @@ internal sealed class ZoneNotification : IDisposable
     private void Rafraichir()
     {
         _nettoyer.Enabled = !PassageAutomatique.EnCours;
-        _dernier.Text = PassageAutomatique.Dernier();
-        _prochain.Text = PassageAutomatique.Prochain();
-        _evenements.Text = Nouveaux() is > 0 and var n ? $"Voir ce qui s'est passé ({n} à regarder)" : "Voir ce qui s'est passé";
-        _version.Text = VeilleVersion.Disponible is { } v ? $"Installer Hygie Keeper {v.Version}…" : "Mise à jour d'Hygie Keeper…";
-        _pause.Text = Preferences.Lire().SupervisionActive ? "Mettre la supervision en pause" : "Reprendre la supervision";
+        _dernier.Text = Langue.T(PassageAutomatique.Dernier());
+        _prochain.Text = Langue.T(PassageAutomatique.Prochain());
+        _evenements.Text = Langue.T(Nouveaux() is > 0 and var n ? $"Voir ce qui s'est passé ({n} à regarder)" : "Voir ce qui s'est passé");
+        _version.Text = Langue.T(VeilleVersion.Disponible is { } v ? $"Installer Hygie Keeper {v.Version}…" : "Mise à jour d'Hygie Keeper…");
+        _pause.Text = Langue.T(Preferences.Lire().SupervisionActive ? "Mettre la supervision en pause" : "Reprendre la supervision");
     }
 
     private static async Task NettoyerAsync()
@@ -80,8 +80,8 @@ internal sealed class ZoneNotification : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return 0; }
     }
 
-    private void Compter() => _icone.Text = !Preferences.Lire().SupervisionActive ? $"{Produit.Nom} : supervision en pause"
-        : Nouveaux() is > 0 and var n ? $"{Produit.Nom} : {Mots.Nombre(n, "événement")} à regarder" : Produit.Nom;
+    private void Compter() => _icone.Text = Langue.T(!Preferences.Lire().SupervisionActive ? $"{Produit.Nom} : supervision en pause"
+        : Nouveaux() is > 0 and var n ? $"{Produit.Nom} : {Mots.Nombre(n, "événement")} à regarder" : Produit.Nom);
 
     public void Dispose()
     {

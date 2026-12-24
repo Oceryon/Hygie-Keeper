@@ -7,25 +7,25 @@
             <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
                        Text="{app:T 'Les fichiers qui traînent sont triés par genre dans un seul dossier, « Rangé », au même endroit. Rien n\'est effacé, rien ne part sans toi, et un clic défait tout.'}" />
             <WrapPanel>
-                <ComboBox ItemsSource="{Binding Endroits}" SelectedItem="{Binding Endroit}" Width="180" Margin="0,0,8,8" AutomationProperties.Name="{app:T 'Dossier à ranger'}" />
-                <ComboBox ItemsSource="{Binding Ages}" SelectedItem="{Binding Age}" Width="230" Margin="0,0,8,8" AutomationProperties.Name="{app:T 'Fichiers à ranger'}" />
+                <ComboBox app:Choix.Par="." ItemsSource="{Binding Endroits}" SelectedItem="{Binding Endroit}" Width="180" Margin="0,0,8,8" AutomationProperties.Name="{app:T 'Dossier à ranger'}" />
+                <ComboBox app:Choix.Par="." ItemsSource="{Binding Ages}" SelectedItem="{Binding Age}" Width="230" Margin="0,0,8,8" AutomationProperties.Name="{app:T 'Fichiers à ranger'}" />
                 <Button Content="{app:T 'Ouvrir le dossier'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="0,0,8,8" Command="{Binding OuvrirCommande}" />
                 <Button Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,8" Command="{Binding ActualiserCommande}" />
             </WrapPanel>
             <CheckBox Content="{app:T 'Un dossier par année sous chaque genre'}" IsChecked="{Binding ParAnnee}" Style="{StaticResource Interrupteur}" Margin="0,2,0,8" />
-            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="2,2,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,2,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
             <ItemsControl ItemsSource="{Binding Genres}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8" Padding="14,10">
                             <StackPanel>
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Resume, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
-                                    <CheckBox IsChecked="{Binding EstCoche}" Content="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{app:Lu Resume, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" />
+                                    <CheckBox IsChecked="{Binding EstCoche}" Content="{app:Lu Nom, Mode=OneWay}" FontWeight="SemiBold" />
                                 </DockPanel>
-                                <TextBlock Text="{Binding Avertissement, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="26,2,0,0" Visibility="{Binding Avertissement, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                <TextBlock Text="{app:Lu Avertissement, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="26,2,0,0" Visibility="{Binding Avertissement, Mode=OneWay, Converter={StaticResource SiTexte}}" />
                                 <Expander Header="{app:T 'Voir les fichiers'}" Margin="0,6,0,0">
-                                    <TextBox Text="{Binding Noms, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="260" Margin="0,8,0,0" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" />
+                                    <TextBox Text="{app:Lu Noms, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="260" Margin="0,8,0,0" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay}" />
                                 </Expander>
                             </StackPanel>
                         </Border>
@@ -34,7 +34,7 @@
             </ItemsControl>
             <WrapPanel Margin="0,4,0,0">
                 <Button Content="{app:T 'Ranger ce qui est coché'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8F7;" Margin="0,0,8,8" Command="{Binding RangerCommande}" />
-                <Button Content="{Binding Defaire}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7A7;" Margin="0,0,8,8" Command="{Binding DefaireCommande}" Visibility="{Binding PeutDefaire, Converter={StaticResource SiVrai}}" />
+                <Button Content="{app:Lu Defaire}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7A7;" Margin="0,0,8,8" Command="{Binding DefaireCommande}" Visibility="{Binding PeutDefaire, Converter={StaticResource SiVrai}}" />
             </WrapPanel>
         </StackPanel>
     </ScrollViewer>

@@ -25,6 +25,12 @@ public partial class App : Application
         var arguments = OuvertureAdministrateur.Recevoir(e.Args, out bool parTache);
         bool Demande(string argument) => arguments.Contains(argument, StringComparer.OrdinalIgnoreCase);
 
+        // Les phrases se font en français, nombres et dates compris, quel que soit Windows : la traduction part de là.
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+        int langue = Array.IndexOf(arguments, Captures.ArgumentLangue);
+        Langue.ChoisirCode(langue >= 0 && langue + 1 < arguments.Length ? arguments[langue + 1] : Demande(Captures.Argument) ? "fr" : Preferences.Lire().Langue,
+            Demonstration.Active ? code => System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream($"Hygie.Langues.demonstration-{code}.json") : null);
+
         // Dessiner par la carte graphique charge son pilote pour de bon : 60 Mo et mille descripteurs de plus, gardés même
         // fenêtre fermée. Ces pages ne bougent pas : le processeur les dessine aussi vite (mesuré le 16/12/2026).
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;

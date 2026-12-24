@@ -14,20 +14,20 @@
                     </StackPanel>
                 </DockPanel>
                 <DockPanel DataContext="{Binding AFaire}" Visibility="{Binding DataContext.RienAFaire, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource SiFaux}}">
-                    <Button DockPanel.Dock="Right" Content="{Binding NomPage, Mode=OneWay}" Style="{StaticResource BoutonPrincipal}" VerticalAlignment="Center" Margin="14,0,0,0" Command="{Binding AllerCommande}"
+                    <Button DockPanel.Dock="Right" Content="{app:Lu NomPage, Mode=OneWay}" Style="{StaticResource BoutonPrincipal}" VerticalAlignment="Center" Margin="14,0,0,0" Command="{Binding AllerCommande}"
                             ToolTip="{app:T 'Ouvrir la page où agir'}" />
                     <TextBlock DockPanel.Dock="Left" Text="&#xE7C1;" FontFamily="{StaticResource Icones}" FontSize="22" Width="38" VerticalAlignment="Center" Foreground="{DynamicResource Alerte}" />
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{app:T 'La seule chose à faire'}" Style="{StaticResource Discret}" />
-                        <TextBlock Text="{Binding Titre}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
-                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Style="{StaticResource Petit}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                        <TextBlock Text="{app:Lu Titre}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                        <TextBlock Text="{app:Lu Detail}" TextWrapping="Wrap" Style="{StaticResource Petit}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
                     </StackPanel>
                 </DockPanel>
             </Grid>
         </Border>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,10,14,0">
             <Button DockPanel.Dock="Right" Content="{app:T 'Copier le rapport'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8C8;" Command="{Binding CopierCommande}" />
-            <TextBlock DockPanel.Dock="Right" Text="{Binding Message}" VerticalAlignment="Center" Margin="14,0" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock DockPanel.Dock="Right" Text="{app:Lu Message}" VerticalAlignment="Center" Margin="14,0" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" />
             <CheckBox IsChecked="{Binding Annoncer}" Style="{StaticResource Interrupteur}" Content="{app:T 'Me prévenir au début du mois quand le rapport est prêt'}" />
         </DockPanel>
         <vues:BilanVue />

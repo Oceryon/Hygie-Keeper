@@ -415,7 +415,7 @@ public sealed class RefonteTests : IDisposable
         var mots = Sources("*.cs").SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"\w+").Select(m => m.Value)).ToHashSet();
         int vues = 0;
         foreach (var vue in Sources("*.xaml"))
-            foreach (System.Text.RegularExpressions.Match liaison in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vue), @"\{Binding ([^}]*)"))
+            foreach (System.Text.RegularExpressions.Match liaison in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vue), @"\{(?:Binding|app:Lu) ([^}]*)"))
             {
                 var corps = liaison.Groups[1].Value;
                 var chemin = System.Text.RegularExpressions.Regex.Match(corps, @"^(?:Path=)?([A-Za-z_]\w*(?:\.\w+)*)(?![\w=.])");

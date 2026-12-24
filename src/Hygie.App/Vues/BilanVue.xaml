@@ -4,11 +4,11 @@
              xmlns:app="clr-namespace:Hygie.App">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-            <Button DockPanel.Dock="Left" Content="&#xE76B;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding PrecedenteCommande}" ToolTip="{Binding Avant}" AutomationProperties.Name="{Binding Avant}" />
-            <Button DockPanel.Dock="Right" Content="&#xE76C;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding SuivanteCommande}" ToolTip="{Binding Apres}" AutomationProperties.Name="{Binding Apres}" />
-            <TextBlock Text="{Binding Nom}" Style="{StaticResource TitreSection}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" AutomationProperties.LiveSetting="Polite" />
+            <Button DockPanel.Dock="Left" Content="&#xE76B;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding PrecedenteCommande}" ToolTip="{app:Lu Avant}" AutomationProperties.Name="{app:Lu Avant}" />
+            <Button DockPanel.Dock="Right" Content="&#xE76C;" Style="{StaticResource BoutonIcone}" FontSize="14" Command="{Binding SuivanteCommande}" ToolTip="{app:Lu Apres}" AutomationProperties.Name="{app:Lu Apres}" />
+            <TextBlock Text="{app:Lu Nom}" Style="{StaticResource TitreSection}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0" AutomationProperties.LiveSetting="Polite" />
         </DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Resume}" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,2,0,6" Foreground="{DynamicResource TexteDiscret}"
+        <TextBlock DockPanel.Dock="Top" Text="{app:Lu Resume}" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,2,0,6" Foreground="{DynamicResource TexteDiscret}"
                    Visibility="{Binding Resume, Converter={StaticResource SiTexte}}" />
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Parties}" Focusable="False" Margin="0,0,14,0">
@@ -16,12 +16,12 @@
                     <DataTemplate>
                         <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="{Binding Titre}" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:Lu Titre}" Style="{StaticResource TitreCarte}" />
                                 <ItemsControl ItemsSource="{Binding Lignes}" Focusable="False" Margin="0,4,0,0">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel Margin="0,6,0,0">
-                                                <Button DockPanel.Dock="Right" Content="{Binding NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding AllerCommande}"
+                                                <Button DockPanel.Dock="Right" Content="{app:Lu NomPage, Mode=OneWay}" Style="{StaticResource BoutonPetit}" VerticalAlignment="Top" Margin="12,0,0,0" Command="{Binding AllerCommande}"
                                                         ToolTip="{app:T 'Ouvrir la page où agir'}" Visibility="{Binding AUnePage, Converter={StaticResource SiVrai}}" />
                                                 <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icones}" FontSize="15" Width="28" Margin="0,2,0,0" VerticalAlignment="Top">
                                                     <TextBlock.Style>
@@ -42,8 +42,8 @@
                                                     </TextBlock.Style>
                                                 </TextBlock>
                                                 <StackPanel>
-                                                    <TextBlock Text="{Binding Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
-                                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Style="{StaticResource Petit}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
+                                                    <TextBlock Text="{app:Lu Titre}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                                    <TextBlock Text="{app:Lu Detail}" TextWrapping="Wrap" Style="{StaticResource Petit}" Visibility="{Binding Detail, Converter={StaticResource SiTexte}}" />
                                                 </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>

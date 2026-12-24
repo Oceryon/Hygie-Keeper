@@ -1,3 +1,4 @@
+using Hygie.Coeur.Systeme;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation.Peers;
@@ -108,10 +109,10 @@ public sealed class CarteDisque : FrameworkElement
                 continue;
             var encre = Luminance(teinte) > 0.36 ? Brushes.Black : Brushes.White;
             d.PushClip(new RectangleGeometry(cadre));
-            var nom = Ecrire(e.Nom, 13, FontWeights.SemiBold, encre, cadre.Width - 16, points);
+            var nom = Ecrire(Langue.Nom(e.Nom), 13, FontWeights.SemiBold, encre, cadre.Width - 16, points);
             d.DrawText(nom, new Point(cadre.X + 8, cadre.Y + 5));
             if (cadre.Height >= 44)
-                d.DrawText(Ecrire(e.Taille, 12, FontWeights.Normal, encre, cadre.Width - 16, points), new Point(cadre.X + 8, cadre.Y + 23));
+                d.DrawText(Ecrire(Langue.T(e.Taille), 12, FontWeights.Normal, encre, cadre.Width - 16, points), new Point(cadre.X + 8, cadre.Y + 23));
             d.Pop();
         }
     }
@@ -137,6 +138,6 @@ public sealed class CarteDisque : FrameworkElement
     private sealed class Lecteur(CarteDisque carte) : FrameworkElementAutomationPeer(carte)
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
-        protected override string GetNameCore() => "Carte des dossiers. " + string.Join(" ; ", carte.Elements.Take(10));
+        protected override string GetNameCore() => Langue.T("Carte des dossiers. " + string.Join(" ; ", carte.Elements.Take(10)));
     }
 }

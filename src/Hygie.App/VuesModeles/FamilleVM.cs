@@ -100,7 +100,7 @@ public sealed class FamilleVM : ObservableObject
 
     private async Task ChoisirAsync()
     {
-        var dialogue = new OpenFolderDialog { Title = "Dossier partagé par les PC de la maison" };
+        var dialogue = new OpenFolderDialog { Title = Langue.T("Dossier partagé par les PC de la maison") };
         if (dialogue.ShowDialog() != true)
             return;
         // La lettre d'un dossier réseau est à la session : son vrai chemin marche aussi en administrateur.

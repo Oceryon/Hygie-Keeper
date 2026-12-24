@@ -249,7 +249,7 @@ public sealed class ProgrammesVM : Section
     {
         var dialogue = new Microsoft.Win32.SaveFileDialog
         {
-            Title = "Enregistrer la liste des programmes", Filter = "Tableau (*.csv)|*.csv", FileName = $"programmes-{DateTime.Now:yyyy-MM-dd}.csv",
+            Title = Langue.T("Enregistrer la liste des programmes"), Filter = Langue.T("Tableau (*.csv)|*.csv"), FileName = $"programmes-{DateTime.Now:yyyy-MM-dd}.csv",
         };
         if (dialogue.ShowDialog() != true)
             return;
@@ -481,7 +481,7 @@ public sealed class ProgrammesVM : Section
     /// <summary>Un programme que Windows ne connaît pas, ou dont le désinstallateur a disparu : on part de son dossier.</summary>
     private async Task RetirerDossierAsync()
     {
-        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = "Choisis le dossier du programme à retirer" };
+        var dialogue = new Microsoft.Win32.OpenFolderDialog { Title = Langue.T("Choisis le dossier du programme à retirer") };
         if (dialogue.ShowDialog() != true)
             return;
         Occupe = true;

@@ -10,19 +10,19 @@
         </TabControl.ItemContainerStyle>
         <TabControl.ItemTemplate>
             <DataTemplate>
-                <TextBlock Text="{Binding Titre, Mode=OneWay}" />
+                <TextBlock Text="{app:Lu Titre, Mode=OneWay}" />
             </DataTemplate>
         </TabControl.ItemTemplate>
         <TabControl.ContentTemplate>
             <DataTemplate>
                 <!-- La vue de la partie : la même tant qu'on reste chez elle, quel que soit l'onglet. -->
-                <ContentControl Content="{Binding Partie, Mode=OneWay}" Focusable="False" app:Habillage.DansPage="True" />
+                <ContentControl Content="{app:Lu Partie, Mode=OneWay}" Focusable="False" app:Habillage.DansPage="True" />
             </DataTemplate>
         </TabControl.ContentTemplate>
         <TabControl.Template>
             <ControlTemplate TargetType="TabControl">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding Entete, Mode=OneWay}" Style="{StaticResource TitrePage}" Margin="32,26,32,6" Visibility="{Binding Entete, Converter={StaticResource SiTexte}}" />
+                    <TextBlock DockPanel.Dock="Top" Text="{app:Lu Entete, Mode=OneWay}" Style="{StaticResource TitrePage}" Margin="32,26,32,6" Visibility="{Binding Entete, Converter={StaticResource SiTexte}}" />
                     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Margin="32,8,32,0">
                         <WrapPanel IsItemsHost="True" Margin="0,0,0,-1" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle" />
                     </Border>

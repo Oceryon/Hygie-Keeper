@@ -16,6 +16,7 @@ namespace Hygie.App;
 internal static class Captures
 {
     public const string Argument = "--captures";
+    public const string ArgumentLangue = "--langue";
 
     public static async Task ProduireAsync(Application application, string dossier, string[] arguments)
     {
@@ -50,6 +51,7 @@ internal static class Captures
         TailleTexte.Imposee = z >= 0 && int.TryParse(arguments[z + 1], out var zoom) ? zoom : 100;
         // Chaque texte prêt à être traduit s'affiche entre crochets.
         Langue.Essai = arguments.Contains("--langue-essai");
+        Langue.Manquants = new();
         FenetrePrincipale fenetre;
         try
         {
@@ -107,6 +109,8 @@ internal static class Captures
             rapport.WriteLine($"page {page}");
         }
         rapport.WriteLine($"{numero} pages, erreurs : {erreurs}");
+        if (Langue.Code != "fr")
+            File.WriteAllLines(Path.Combine(dossier, "manquants.txt"), Langue.Manquants.Keys.Where(m => m.Any(char.IsLetter)).Order(StringComparer.Ordinal).Select(m => m.Replace("\n", "\\n")));
         application.Shutdown(erreurs == 0 ? 0 : 1);
 
         async Task PreparerAsync(Section partie)
