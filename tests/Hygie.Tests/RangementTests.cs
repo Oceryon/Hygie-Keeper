@@ -117,6 +117,23 @@ public sealed class RangementTests : IDisposable
 
     /// <summary>Le carnet se modifie sans droits : il ne doit pas faire déplacer à Hygie administrateur ce qu'elle n'a pas rangé.</summary>
     [Fact]
+    public void DefaireSeReprend_QuandUnFichierEtaitOuvert()
+    {
+        Poser("facture.pdf");
+        Poser("plage.jpg");
+        Rangement.Ranger(_dossier, Rangement.Prevoir(_dossier, 7, Midi), parAnnee: false, Midi);
+        using (new FileStream(Path.Combine(Range, @"Images\plage.jpg"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var bilan = Rangement.Defaire(Rangement.Dernier(_dossier)!);
+            Assert.Equal((1, "plage.jpg"), (bilan.Faits, Assert.Single(bilan.Laisses)));
+        }
+        Assert.Equal("plage.jpg", Assert.Single(Rangement.Dernier(_dossier)!.Deplacements).Ancien);
+        Assert.Equal(1, Rangement.Defaire(Rangement.Dernier(_dossier)!).Faits);
+        Assert.Equal(["facture.pdf", "plage.jpg"], Restes());
+        Assert.Null(Rangement.Dernier(_dossier));
+    }
+
+    [Fact]
     public void UnCarnetFabrique_NeFaitRienSortir()
     {
         var ailleurs = Directory.CreateTempSubdirectory("hygie-ailleurs-").FullName;

@@ -74,7 +74,7 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Supervision/RapportMois.cs` : une fonction pure, des relevés du mois vers une page. Une seule chose à faire, jamais une liste.
 - `Supervision/AvantApres.cs` : neuf lecteurs, chacun une clé et une valeur par chose. Un lecteur que Windows refuse ne se compare pas, au lieu de faire croire que tout a disparu.
 - `Sauvegarde/PcDeLaFamille.cs` : le résumé d'un PC dans un dossier partagé. Ce qui s'y lit a pu être écrit par n'importe qui : sujets connus seulement, tailles bornées, et c'est ce PC-ci qui juge.
-- `Espace/Rangement.cs` : le carnet du dernier rangement est écrit avant le premier déplacement. En défaisant, il n'est pas cru : rien ne sort des dossiers qu'Hygie range.
+- `Espace/Rangement.cs` : le carnet s'écrit une première fois avant tout déplacement, pour qu'un disque plein se découvre là, puis au fil du rangement. En défaisant, il n'est pas cru : rien ne sort des dossiers qu'Hygie range.
 - `Surveillance/LieuPanne.cs` : la box n'est mise en cause que si elle a déjà répondu un jour où tout allait bien.
 
 ### Français et anglais

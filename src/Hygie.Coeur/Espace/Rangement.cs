@@ -97,6 +97,9 @@ public static class Rangement
                     faits.Add(new(nom, Path.Combine(sous, libre)));
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { laisses.Add(nom); }
+                // Une coupure de courant en plein rangement ne doit pas faire perdre de quoi revenir en arrière.
+                if (faits.Count % 25 == 24)
+                    Ecrire([new(maintenant, dossier, faits), .. carnet]);
             }
         }
         finally
@@ -117,6 +120,7 @@ public static class Rangement
         Exiger(rangement.Dossier);
         int faits = 0;
         var laisses = new List<string>();
+        var aReprendre = new List<Deplacement>();
         var ranges = Path.Combine(rangement.Dossier, SousDossier);
         using (var tenus = new DossiersTenus())
         {
@@ -134,11 +138,18 @@ public static class Rangement
                     File.Move(source, Path.Combine(rangement.Dossier, d.Ancien));
                     faits++;
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { laisses.Add(d.Ancien); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    laisses.Add(d.Ancien);
+                    // Ouvert dans un programme : il suffira de le fermer et de recommencer.
+                    if (!Path.Exists(Path.Combine(rangement.Dossier, d.Ancien)))
+                        aReprendre.Add(d);
+                }
         }
         foreach (var sous in rangement.Deplacements.Where(EstDuDossier).Select(d => Path.GetDirectoryName(d.Nouveau)!).SelectMany(d => new[] { d, Path.GetDirectoryName(d) ?? "" }).Append("").Distinct().OrderByDescending(d => d.Length))
             RetirerSiVide(Path.Combine(ranges, sous));
-        Ecrire(Lire().Where(r => r.Date != rangement.Date || !Chemins.Egaux(r.Dossier, rangement.Dossier)));
+        var autres = Lire().Where(r => r.Date != rangement.Date || !Chemins.Egaux(r.Dossier, rangement.Dossier));
+        Ecrire(aReprendre.Count > 0 ? [rangement with { Deplacements = aReprendre }, .. autres] : autres);
         Suivi.Noter("rangement", $"défait : {faits} remis, {laisses.Count} laissés");
         return new(faits, laisses);
     }
