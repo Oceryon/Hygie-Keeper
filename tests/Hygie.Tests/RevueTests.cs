@@ -48,7 +48,14 @@ public sealed class RevueTests : IDisposable
         foreach (var d in Directory.GetDirectories(_bac))
             if (GestionnaireProtection.EstVerrouille(d))
                 GestionnaireProtection.Verrouiller(d, false);
-        Directory.Delete(_bac, recursive: true);
+        // Windows et l'antivirus gardent un instant le fichier d'un programme qui vient de s'arrêter.
+        for (int essai = 1; ; essai++)
+            try
+            {
+                Directory.Delete(_bac, recursive: true);
+                return;
+            }
+            catch (Exception e) when (essai < 30 && e is (IOException or UnauthorizedAccessException)) { Thread.Sleep(100); }
     }
 
     private string Dossier(string relatif) => Directory.CreateDirectory(Path.Combine(_bac, relatif)).FullName;

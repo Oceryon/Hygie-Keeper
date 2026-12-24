@@ -65,6 +65,13 @@ public sealed partial class LangueTests : IDisposable
     [InlineData("12 rue", null)]
     public void Dates_nombres_et_tailles(string francais, string? anglais) => Assert.Equal(anglais, Traducteur.Valeur(francais));
 
+    [Fact]
+    public void Deux_mots_reconnus_ne_font_pas_une_traduction()
+    {
+        Assert.Equal("Le fichier des comptes de la ville est parti, rien à faire", En("Le fichier des comptes de la ville est parti, rien à faire", ("Rien à faire", "Nothing to do")));
+        Assert.Equal("Zorglub, nothing to do", En("Zorglub, rien à faire", ("Rien à faire", "Nothing to do")));
+    }
+
     private static string EnAnglais(string francais)
     {
         Langue.ChoisirCode("en");

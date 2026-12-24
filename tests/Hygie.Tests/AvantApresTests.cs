@@ -85,6 +85,9 @@ public sealed class AvantApresTests : IDisposable
         Assert.Contains("Demandé", AvantApres.Lire()!.Parties[GenreAjout.Programme].Keys);
         AvantApres.GarderAvantMiseAJour(automatique with { Date = Midi.AddDays(8) });
         Assert.Contains("Automatique", AvantApres.Lire()!.Parties[GenreAjout.Programme].Keys);
+        // Entre deux mises à jour, la plus récente dit mieux ce que la prochaine aura changé.
+        AvantApres.GarderAvantMiseAJour(automatique with { Date = Midi.AddDays(9) });
+        Assert.Equal(Midi.AddDays(9), AvantApres.Lire()!.Date);
     }
 
     [Theory]
