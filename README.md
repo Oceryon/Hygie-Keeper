@@ -132,13 +132,13 @@ Et pour un parent ou un enfant, l'affichage simple : quatre gros boutons à la p
 | Page | À quoi elle sert |
 |---|---|
 | Accueil | « Tout vérifier » en un clic, sans rien modifier ; et les suggestions, ce que toi seul peux trancher : vieux téléchargements, programmes délaissés, dossiers qui grossissent |
-| Ça ne marche pas | Son, micro, caméra, Internet, Bluetooth, imprimante, clé USB : la cause trouvée dans Windows, et le geste qui la corrige ; un fichier perdu, cherché partout à la fois ; quoi faire après une arnaque ; essai du matériel d'un PC d'occasion ; un texte à donner à qui t'aide |
+| Ça ne marche pas | Son, micro, caméra, Internet, Bluetooth, imprimante, clé USB : la cause trouvée dans Windows, et le geste qui la corrige ; ce qui a changé juste avant que le souci commence ; un fichier perdu, cherché partout à la fois ; photos et documents abîmés, avec leur bonne copie ; quoi faire après une arnaque ; essai du matériel d'un PC d'occasion ; un texte à donner à qui t'aide |
 | Nettoyage | Fichiers temporaires et caches de Windows, des navigateurs, des jeux, des outils de développement ; entrées de registre qui pointent vers un programme disparu ; ce qui se refait tout seul dans les projets de code délaissés |
-| Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi ; Téléchargements et Bureau rangés par genre, avec retour en arrière |
-| Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qu'une installation a ajouté sans le dire ; ce qui se lance avec Windows ; applications du Microsoft Store, extensions de navigateur, sites autorisés à envoyer des notifications, menu du clic droit |
+| Espace disque | Carte du disque, gros fichiers, doublons, photos presque identiques, dossiers vides, ce qui a grossi ; Téléchargements et Bureau rangés par genre, avec retour en arrière ; jeux et logiciels compressés, gros dossiers mis de côté sur un autre disque |
+| Programmes | Dernière ouverture, suggestion de désinstallation et sa raison, retrait des restes ; ce qu'une installation a ajouté sans le dire ; ce qui se lance avec Windows, et depuis quand il s'allume moins vite ; applications du Microsoft Store, extensions de navigateur, sites autorisés à envoyer des notifications, menu du clic droit |
 | Mises à jour | Logiciels par winget, à la demande, chaque semaine ou chaque jour ; pilotes par leur fabricant ou Windows Update ; échecs de Windows Update expliqués ; avant et après un changement de version de Windows |
 | Optimisation | Ce qui bride le PC, fiche du matériel, réglages de Windows réversibles, session de jeu, imprimantes, réveils ; vitesse, vraie taille et relecture d'une clé ou d'un disque |
-| Supervision | Près de cinquante veilleurs, bilan de la semaine, rapport du mois, « Pourquoi c'est lent, là ? », coupures d'Internet et endroit de la panne, test de débit, consommation par programme, plantages |
+| Supervision | Près de cinquante veilleurs, bilan de la semaine, rapport du mois, « Pourquoi c'est lent, là ? », coupures d'Internet et endroit de la panne, test de débit, consommation par programme, appareils branchés à la maison, plantages |
 | Sauvegarde | Copie des dossiers personnels sur un ou deux disques ou sur le réseau, parties de jeux et courriels rangés ailleurs, anciennes versions, essai de restauration, fichiers restés en ligne, photos du téléphone, clé de secours du disque, reprise sur un PC neuf, état des PC de la famille, aide à un proche, factures et garanties |
 | Sécurité | Failles connues des logiciels installés et leur correctif, protections de Windows, points faibles, programmes lancés sans signature, attaques bloquées |
 | Vie privée | Qui se sert de la caméra, du micro et de ta position ; traces d'utilisation, jamais les mots de passe ; destruction de fichiers ; dossiers masqués et verrouillés ; se séparer d'un PC sans rien y laisser |
@@ -193,7 +193,7 @@ Elle se désinstalle depuis « Applications installées » de Windows.
 <br>
 
 ```powershell
-.\Installer-Hygie-Keeper-1.41.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
+.\Installer-Hygie-Keeper-1.42.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
 ```
 
 Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. Depuis une console sans droits d'administrateur, Windows demande quand même son accord.

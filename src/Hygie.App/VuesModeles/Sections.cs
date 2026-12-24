@@ -363,7 +363,8 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Sections =
         [
             new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
-            new PageReunie(depannage.Titre, depannage.Icone, new Volet("Un problème", depannage, 0, "panne dépannage"), new Volet("Un fichier perdu", new FichierPerduVM(), 0, "effacé supprimé récupérer disparu corbeille"), new Volet("Une arnaque", new ArnaqueVM(), 0, "piraté escroquerie virus faux technicien avoir hameçonnage"),
+            new PageReunie(depannage.Titre, depannage.Icone, new Volet("Un problème", depannage, 0, "panne dépannage"), new Volet("Depuis quand ?", new DepuisQuandVM(), 0, "hier avant changement mise à jour pilote date"), new Volet("Un fichier perdu", new FichierPerduVM(), 0, "effacé supprimé récupérer disparu corbeille"), new Volet("Fichiers abîmés", new FichiersAbimesVM(), 0, "corrompu illisible photo document ouvrir vérifier"),
+                new Volet("Une arnaque", new ArnaqueVM(), 0, "piraté escroquerie virus faux technicien avoir hameçonnage"),
                 new Volet("Essayer le matériel", new ExamenVM(), 0, "occasion acheter pixels clavier haut-parleurs"), new Volet("Demander de l'aide", new AideVM(), 0, "forum dépanneur résumé")) { Entete = depannage.Titre },
             Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM()),
                 new Volet("Développement", new DeveloppementVM(), 0, "programmation projets code node_modules git docker linux wsl")),
@@ -373,7 +374,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
             Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "Mois"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
-                new Volet("Internet", new InternetVM(), 0, "débit test vitesse consommation données"), DeSoi(supervision, "Veilleurs"), DeSoi(supervision, "Plantages")),
+                new Volet("Internet", new InternetVM(), 0, "débit test vitesse consommation données"), new Volet("Appareils", new AppareilsVM(), 0, "réseau maison wifi box connecté inconnu voisin"), DeSoi(supervision, "Veilleurs"), DeSoi(supervision, "Plantages")),
             new SauvegardeFichiersVM { Groupe = "Le PC" },
             new SecuriteVM { Groupe = "Protection" },
             new PageReunie("Vie privée", "\uE72E", new Volet("Qui regarde, qui écoute", new QuiRegardeVM(), 0, "caméra micro position"), new Volet("Traces", traces, 0, "historique cookies navigateur"),

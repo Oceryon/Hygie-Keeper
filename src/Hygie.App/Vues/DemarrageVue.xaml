@@ -36,6 +36,15 @@
         <Border Style="{StaticResource Cadre}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
               <StackPanel>
+                <StackPanel Visibility="{Binding Tendance, Mode=OneWay, Converter={StaticResource SiTexte}}" Margin="10,4,10,12">
+                    <TextBlock Text="{app:T 'Les derniers allumages'}" Style="{StaticResource TitreSection}" Margin="0,0,0,2" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Ce qui a changé ce jour-là'}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding DepuisQuandCommande}"
+                                Visibility="{Binding AChange, Mode=OneWay, Converter={StaticResource SiVrai}}" />
+                        <TextBlock Text="{app:Lu Tendance, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Texte}" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Barres, Mode=OneWay}" Style="{StaticResource Histogramme}" Margin="0,8,0,0" />
+                </StackPanel>
                 <StackPanel Visibility="{Binding ADesDisparus, Converter={StaticResource SiVrai}}">
                     <TextBlock Text="{app:T 'Restes de programmes désinstallés'}" Style="{StaticResource TitreGroupe}" />
                     <TextBlock Margin="10,2,10,4" FontSize="12.5" TextWrapping="Wrap" Foreground="{DynamicResource TexteDiscret}"

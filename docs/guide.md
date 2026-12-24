@@ -48,6 +48,14 @@ Pas de son, un micro que personne n'entend, une caméra noire, plus d'Internet, 
 
 En bas, « Ce que Hygie ne voit pas » : le bouton muet du casque, le cache de la caméra, un câble qui ne fait que charger. Quand Windows n'a rien d'anormal, c'est souvent là.
 
+#### Depuis quand ?
+
+![Ce qui a changé avant que le son ne marche plus](images/depuis-quand.png)
+
+« Ça marchait hier. » Dis quand le souci a commencé et ce qui ne va pas : Hygie montre ce qui a changé dans les quatre jours d'avant, d'après les notes de Windows, qu'elle ait tourné ou non. Pilotes, mises à jour, logiciels posés ou retirés, services, et ce qu'elle a fait elle-même. Ce qui touche au souci vient en premier, avec le moyen d'essayer sans.
+
+Deux dates voisines ne prouvent rien. Défais une seule chose, regarde si ça change, puis passe à la suivante. Certains logiciels ne notent que le jour de leur installation, pas l'heure.
+
 #### Un fichier perdu
 
 ![Un fichier cherché partout à la fois](images/fichier-perdu.png)
@@ -55,6 +63,16 @@ En bas, « Ce que Hygie ne voit pas » : le bouton muet du casque, le cache de l
 Effacé, déplacé, ou jamais enregistré : tape un mot de son nom. Hygie cherche d'un coup dans tes dossiers, la Corbeille, tes sauvegardes, l'Historique des fichiers de Windows et ce que Word, Excel ou ton éditeur de texte gardent de leur côté ; en administrateur, dans les anciennes versions du disque que Windows prend de temps en temps. Sans rien taper, elle montre ce qui a été jeté ou mis de côté récemment.
 
 « Rendre » recopie le fichier à sa place, ou à côté si un autre y est déjà. « Ailleurs… » choisit un dossier. La copie trouvée reste où elle est. Pour un fichier qui vivait dans OneDrive, regarde aussi sa corbeille en ligne : elle garde trente jours ce qui a été effacé depuis un autre appareil.
+
+#### Fichiers abîmés
+
+![Des fichiers qui ne s'ouvriront plus](images/fichiers-abimes.png)
+
+Une coupure de courant, une copie interrompue, un disque qui fatigue : une photo peut s'abîmer sans que rien ne le dise, puis remplacer la bonne dans ta sauvegarde. « Vérifier mes dossiers » lit tes photos, vidéos et documents et montre ceux qui sont vides, coupés ou altérés. « Vérifier un dossier… » fait de même pour un disque externe.
+
+« Rendre la bonne copie » apparaît si ta sauvegarde, branchée, en a une version saine : elle se pose à côté de l'autre. Ouvre-la avant de jeter quoi que ce soit.
+
+Hygie vérifie la structure des fichiers, pas ce qu'ils montrent : un défaut discret peut lui échapper. Un fichier protégé par un mot de passe n'est pas compté comme abîmé. Si beaucoup deviennent méconnaissables d'un coup, la page le dit à part, car un logiciel qui prend les fichiers en otage laisse cette trace.
 
 #### Une arnaque
 
@@ -118,6 +136,14 @@ Choisis un lecteur ou un dossier, puis « Analyser ». Neuf onglets :
 
 « Ranger » ne supprime rien. L'aperçu montre chaque fichier et sa destination avant de le déplacer ; les dossiers, les raccourcis et ce qu'Hygie ne reconnaît pas restent en place, comme ce qui vient d'arriver, selon l'âge choisi. Les programmes sont décochés d'origine : un raccourci qui mène à l'un d'eux ne le trouverait plus. « Défaire » remet chaque fichier où il était, sauf ceux que tu as déplacés entre-temps.
 
+#### Sans rien jeter
+
+![Compresser un jeu, mettre un dossier de côté](images/sans-rien-jeter.png)
+
+**Compresser un jeu ou un logiciel.** Windows sait ranger ses fichiers plus serrés ; ils restent à leur place et s'ouvrent comme avant. « Peser les logiciels installés » estime d'abord ce que chacun rendrait, à partir de quelques morceaux : un jeu déjà compressé à sa façon n'y gagne presque rien. Une mise à jour réécrit les fichiers sans compression, il suffit de recommencer. Pour un jeu récent qui charge ses données directement depuis le SSD (DirectStorage), mieux vaut s'en passer. « Rendre comme avant » défait tout. Il faut les droits d'administrateur pour les logiciels de Program Files.
+
+**Mettre un gros dossier de côté.** Hygie le copie sur un autre disque, relit chaque fichier et le compare, puis te propose d'envoyer l'original à la Corbeille ; la place se libère quand tu la vides. « Ramener » le recopie à sa place. Il n'en reste alors qu'un exemplaire, sur ce disque : ce n'est pas une sauvegarde. Et s'il était dans ta sauvegarde, il en disparaîtra au bout du délai que tu as réglé ; Hygie te le rappelle avant.
+
 Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
 
 ### Programmes
@@ -149,6 +175,8 @@ L'onglet **Clic droit** montre ce que les programmes ajoutent au menu du clic dr
 #### Démarrage
 
 Décocher désactive sans supprimer, comme le Gestionnaire des tâches ; recocher suffit pour revenir en arrière. Pour un service, « Manuel » est le réglage sûr : il se lance quand un programme en a besoin. En administrateur, l'onglet donne aussi la durée du dernier démarrage et les programmes que Windows a notés comme lents.
+
+« Les derniers allumages » dit si le PC s'allume moins vite qu'avant, et depuis quel jour. Hygie compare plusieurs allumages de chaque côté : un seul qui traîne, après une mise à jour, ne compte pas. « Ce qui a changé ce jour-là » ouvre « Depuis quand ? » à cette date.
 
 « Restes de programmes désinstallés » montre les services, pilotes et tâches que Windows garde alors que leur programme n'est plus là. « Supprimer » en prend d'abord une copie, rangée dans le dossier des sauvegardes : un double-clic sur le fichier .reg remet un service au redémarrage suivant, et le Planificateur de tâches importe le fichier .xml.
 
@@ -263,6 +291,14 @@ L'onglet Connexion remonte plus loin qu'Hygie : Windows garde plus d'un an de pa
 - **Antenne Starlink** : la part du ciel vue masquée, la latence et les pertes, quand Hygie la connaît.
 
 Pas d'« accélérateur » : les réglages de TCP, de Nagle ou de la « bande passante réservée » ne font rien gagner sur une connexion actuelle.
+
+#### Appareils
+
+![Les appareils de la maison](images/appareils.png)
+
+Qui est branché sur ton réseau, par câble ou en Wi-Fi. « Regarder qui est là » appelle chaque adresse du réseau et montre ce qui répond ; un appareil éteint ou en veille n'apparaît pas. Le nom affiché vient de ta box, quand elle le connaît. Donne le tien à chacun : la fois suivante, un inconnu porte « Nouveau ».
+
+Les téléphones récents changent d'adresse exprès d'un réseau à l'autre, et parfois sur le même : l'un d'eux peut donc revenir comme nouveau. Si un appareil n'est à personne, change le mot de passe du Wi-Fi dans la page de ta box. Fais-le chez toi seulement ; sur un PC de travail, Hygie refuse.
 
 ### Sauvegarde
 
@@ -385,6 +421,8 @@ Thème, langue (français, anglais ou espagnol), taille de l'affichage, affichag
 **Hygie ne parle pas ma langue ?** Elle prend celle de Windows si c'est le français ou l'espagnol, l'anglais sinon. Réglages, onglet Application, « Langue » en choisit une. L'espagnol n'a pas encore été relu par quelqu'un dont c'est la langue. Quelques textes restent en français dans tous les cas : ceux que Windows donne lui-même, et les journaux.
 
 **Des alertes de virus surgissent en bas de l'écran.** Si elles portent le nom d'un site, elles viennent de lui, pas de ton antivirus. Programmes, onglet Notifications : retire-lui ce droit.
+
+**Un logiciel marchait hier, et plus aujourd'hui.** « Ça ne marche pas », onglet « Depuis quand ? » : ce qui a changé entre-temps y est, avec le moyen d'essayer sans.
 
 **Un fichier a disparu.** « Ça ne marche pas », onglet « Un fichier perdu », le cherche partout. Est-ce Hygie ? Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
 

@@ -163,6 +163,32 @@ public sealed class DemarrageVM : Section
         private set => Changer(ref _duree, value);
     }
 
+    /// <summary>S'il s'allume moins vite ou plus vite qu'avant, et depuis quand ; vide sans assez d'allumages pour le dire.</summary>
+    public string Tendance => _tendance?.Texte ?? "";
+    public bool AChange => _tendance?.Depuis is not null;
+    public IReadOnlyList<BarreVM> Barres { get; private set; } = [];
+    public ICommand DepuisQuandCommande { get; }
+
+    private const int BarresMontrees = 20;
+    private TendanceAllumages? _tendance;
+
+    private void MontrerDurees(IReadOnlyList<DureeDemarrage> durees)
+    {
+        _tendance = Allumages.Juger(durees);
+        var montrees = durees.Take(BarresMontrees).Reverse().ToList();
+        var plusLong = montrees.Count == 0 ? TimeSpan.Zero : montrees.Max(d => d.Total);
+        bool ecrit = false;
+        // Moins de quatre barres ne montrent aucune allure.
+        Barres = montrees.Count < 4 ? [] : montrees.Select(d =>
+        {
+            bool premier = !ecrit && d.Total == plusLong;
+            ecrit |= premier;
+            return new BarreVM($"{d.Date:dd/MM}", $"{d.Date:dd/MM à HH:mm} : {d.Total.TotalSeconds:N0} s", d.Total / plusLong, premier ? $"{d.Total.TotalSeconds:N0} s" : "");
+        }).ToList();
+        foreach (var nom in (string[])[nameof(Tendance), nameof(AChange), nameof(Barres)])
+            Signaler(nom);
+    }
+
     /// <summary>Retard noté par Windows pour cet exécutable, ou vide.</summary>
     public string Impact(string? executable)
     {
@@ -173,6 +199,12 @@ public sealed class DemarrageVM : Section
 
     private async Task MesurerAsync()
     {
+        if (Demonstration.Active)
+        {
+            MontrerDurees(Demonstration.Allumages());
+            Duree = Demonstration.DernierAllumage;
+            return;
+        }
         if (!EstAdmin)
         {
             Duree = "Durée du démarrage et programmes lents : Windows ne les livre qu'en administrateur.";
@@ -182,6 +214,7 @@ public sealed class DemarrageVM : Section
         {
             var bilan = await Task.Run(() => ImpactDemarrage.Lire());
             _ralentissements = bilan.Ralentissements;
+            MontrerDurees(bilan.Durees);
             if (bilan.Durees.Count == 0)
             {
                 Duree = "Windows n'a enregistré aucune durée de démarrage.";
@@ -253,6 +286,13 @@ public sealed class DemarrageVM : Section
         VueServices.Filter = o => o is ServiceVM s && RechercheTexte.ContientLu(_filtre, s.NomAffiche, s.Details);
         ActualiserCommande = new CommandeAsynchrone(ChargerAsync, () => !Chargement);
         RelancerEnAdminCommande = new Commande(Elevation.Relancer, () => !EstAdmin);
+        DepuisQuandCommande = new Commande(() =>
+        {
+            if (_tendance?.Depuis is not { } jour || FenetrePrincipaleVM.Courante is not { } fenetre)
+                return;
+            fenetre.Aller(Hygie.Coeur.Depannage.DepuisQuand.Page);
+            fenetre.Partie<DepuisQuandVM>().Enquete.Le(jour, Hygie.Coeur.Depannage.Souci.Lenteur);
+        }, () => AChange);
     }
 
     private readonly Fraicheur _lecture = new();

@@ -25,7 +25,7 @@ public static class ImpactDemarrage
     private const string Journal = "Microsoft-Windows-Diagnostics-Performance/Operational";
 
     /// <summary>Lève UnauthorizedAccessException sans droits administrateur.</summary>
-    public static BilanDemarrage Lire(int demarrages = 20)
+    public static BilanDemarrage Lire(int demarrages = Allumages.Lus)
     {
         var requete = new EventLogQuery(Journal, PathType.LogName, "*[System[(EventID=100 or EventID=101)]]") { ReverseDirection = true };
         using var lecteur = new EventLogReader(requete);

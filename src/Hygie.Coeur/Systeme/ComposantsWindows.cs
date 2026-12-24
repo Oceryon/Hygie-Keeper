@@ -25,5 +25,8 @@ internal static class ComposantsWindows
 
     public static dynamic PareFeu() => Creer("e2b3c97f-6ae1-41ac-817a-f6f92166d7dd");
 
+    /// <summary>Les réseaux où ce PC est branché, avec le genre que Windows leur donne.</summary>
+    public static dynamic Reseaux() => Creer("dcb00c01-570f-4a9b-8d69-199fdba5723b");
+
     private static dynamic Creer(string identifiant) => Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid(identifiant))!)!;
 }

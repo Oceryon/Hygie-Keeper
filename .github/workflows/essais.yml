@@ -29,7 +29,15 @@ jobs:
           dotnet-version: 10.0.x
       - name: Compiler, sans aucun avertissement
         run: dotnet build -c Release --nologo -warnaserror
+      - name: Un second disque, pour y mettre un dossier de côté
+        shell: pwsh
+        run: |
+          $f = Join-Path $env:RUNNER_TEMP 'disque.txt'
+          Set-Content $f "create vdisk file=`"$env:RUNNER_TEMP\second.vhdx`" maximum=6144 type=expandable", "select vdisk file=`"$env:RUNNER_TEMP\second.vhdx`"", 'attach vdisk', 'create partition primary', 'format fs=ntfs label=HygieEssai quick', 'assign'
+          diskpart /s $f
       - name: Essayer
+        env:
+          HYGIE_ESSAI_ADMIN: 1
         run: dotnet test tests/Hygie.Tests -c Release --no-build --nologo --logger "console;verbosity=normal"
 
   jetable:
