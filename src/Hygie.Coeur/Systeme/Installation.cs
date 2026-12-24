@@ -50,7 +50,7 @@ public static class Installation
     public static void PoserRaccourci(string executable, string? menu = null)
     {
         menu ??= Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-        dynamic lien = ((dynamic)Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!).CreateShortcut(Path.Combine(menu, Produit.Nom + ".lnk"));
+        dynamic lien = ComposantsWindows.Raccourcis().CreateShortcut(Path.Combine(menu, Produit.Nom + ".lnk"));
         lien.TargetPath = executable;
         lien.WorkingDirectory = Path.GetDirectoryName(executable);
         lien.Description = "Nettoyage et entretien du PC";

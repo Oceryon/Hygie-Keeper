@@ -17,7 +17,7 @@ public static class Lancement
 
     private static void Ordinaire(string executable, string arguments, bool visible)
     {
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
+        dynamic shell = ComposantsWindows.Explorateur();
         int fenetre = 0;
         dynamic bureau = shell.Windows().FindWindowSW(0, Type.Missing, Bureau, ref fenetre, AvecObjet)
             ?? throw new InvalidOperationException("Le Bureau de Windows ne répond pas.");
@@ -52,8 +52,8 @@ public static class Lancement
         }
         finally
         {
-            try { Directory.Delete(dossier, recursive: true); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Suivi.NoterErreur("lancement ordinaire", e); }
+            if (!Nettoyage.ExplorateurFichiers.SupprimerDossier(dossier))
+                Suivi.Noter("lancement ordinaire", $"{dossier} n'a pas pu être retiré");
         }
     }
 

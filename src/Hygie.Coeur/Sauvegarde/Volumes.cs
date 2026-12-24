@@ -79,7 +79,7 @@ public static class Volumes
     {
         try
         {
-            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
+            dynamic shell = ComposantsWindows.Explorateur();
             object? etat = shell.NameSpace(racine).Self.ExtendedProperty("System.Volume.BitLockerProtection");
             // 1 chiffré, 3 en train de l'être, 5 protection suspendue, 6 verrouillé.
             return etat is null ? null : Convert.ToInt32(etat, System.Globalization.CultureInfo.InvariantCulture) is 1 or 3 or 5 or 6;

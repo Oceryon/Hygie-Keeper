@@ -165,6 +165,8 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
     {
         var client = reseau is null ? new HttpClient() : new HttpClient(reseau, disposeHandler: false);
         client.Timeout = limite;
+        // L'annonce et sa signature tiennent en quelques lignes ; l'installateur se reçoit par morceaux, à la taille signée.
+        client.MaxResponseContentBufferSize = 1 << 20;
         // Ni version, ni système, ni identifiant : GitHub n'apprend rien de plus qu'à l'ouverture d'une page.
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Hygie", null));
         return client;

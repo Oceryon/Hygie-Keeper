@@ -72,7 +72,7 @@ public sealed class InternetTests : IDisposable
         Assert.True(r.Montee > 0);
         Assert.Equal("MXP", r.Serveur);
         Assert.True(r.Octets > 0);
-        Assert.All(faux.Agents, a => Assert.StartsWith("Hygie/", a));
+        Assert.All(faux.Agents, a => Assert.Equal("Hygie", a));
         Assert.All(faux.Adresses, a => Assert.StartsWith(TestDebit.Hote, a));
     }
 

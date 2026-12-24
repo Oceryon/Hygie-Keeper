@@ -364,17 +364,8 @@ public static class CopieSauvegarde
             return 0;
         int retires = 0;
         foreach (var d in Directory.EnumerateDirectories(versions))
-            if (Passage(Path.GetFileName(d)) is { } date && maintenant - date > TimeSpan.FromDays(jours))
-                try
-                {
-                    // Un fichier en lecture seule sur le PC l'est aussi dans sa copie, et Windows refuse alors de l'effacer.
-                    foreach (var f in new DirectoryInfo(d).EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }))
-                        if (f.IsReadOnly)
-                            f.IsReadOnly = false;
-                    Directory.Delete(d, recursive: true);
-                    retires++;
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            if (Passage(Path.GetFileName(d)) is { } date && maintenant - date > TimeSpan.FromDays(jours) && ExplorateurFichiers.SupprimerDossier(d))
+                retires++;
         return retires;
     }
 

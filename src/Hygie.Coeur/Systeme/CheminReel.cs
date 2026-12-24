@@ -39,7 +39,12 @@ public static class CheminReel
     /// </summary>
     public static bool EstDirect(SafeFileHandle poignee, string chemin)
     {
-        if (De(poignee) is not { } reel)
+        // Un lien ouvert sans être suivi est bien à sa place ; c'est ce qu'on ferait ensuite de son chemin qui irait ailleurs.
+        // Les fichiers en nuage ou compressés portent aussi une étiquette, mais sans ce bit : ils ne mènent nulle part.
+        const uint MeneAilleurs = 0x20000000;
+        if (!GetFileInformationByHandleEx(poignee, AttributsEtEtiquette, out var infos, 8)
+            || ((FileAttributes)infos.Attributs).HasFlag(FileAttributes.ReparsePoint) && (infos.Etiquette & MeneAilleurs) != 0
+            || De(poignee) is not { } reel)
             return false;
         var attendu = Long(Path.GetFullPath(chemin));
         if (Chemins.Egaux(reel, attendu))
@@ -84,6 +89,9 @@ public static class CheminReel
             return true;
         if (Marshal.GetLastWin32Error() is not (1 or 50 or 87))  // pas NTFS : clé USB, partage
             return false;
+        // Ces disques refusent un fichier en lecture seule : l'attribut s'enlève d'abord. Les dates à zéro restent comme elles sont.
+        var ordinaire = new FILE_BASIC_INFO { Attributs = 0x80 };
+        SetFileInformationByHandle(poignee, AttributsSeuls, ref ordinaire, (uint)Marshal.SizeOf<FILE_BASIC_INFO>());
         uint oui = 1;
         return SetFileInformationByHandle(poignee, Disposition, ref oui, 1);
     }
@@ -137,7 +145,13 @@ public static class CheminReel
     }
 
     private const int Renommage = 10;  // FileRenameInformation, numérotation de ntdll
-    private const int Disposition = 4, AttributsEtEtiquette = 9, DispositionEtendue = 21;
+    private const int AttributsSeuls = 0, Disposition = 4, AttributsEtEtiquette = 9, DispositionEtendue = 21;
+
+    private struct FILE_BASIC_INFO
+    {
+        public long Creation, Acces, Ecriture, Changement;
+        public uint Attributs;
+    }
 
     private struct FILE_ATTRIBUTE_TAG_INFO
     {
@@ -160,6 +174,10 @@ public static class CheminReel
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetFileInformationByHandle(SafeFileHandle fichier, int genre, ref uint infos, uint taille);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle fichier, int genre, ref FILE_BASIC_INFO infos, uint taille);
 
     [DllImport("ntdll.dll")]
     private static extern int NtSetInformationFile(SafeFileHandle fichier, out IO_STATUS_BLOCK etat, byte[] infos, uint taille, int genre);

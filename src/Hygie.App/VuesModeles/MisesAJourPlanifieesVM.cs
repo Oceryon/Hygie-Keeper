@@ -176,10 +176,7 @@ public sealed class MisesAJourPlanifieesVM : ObservableObject
     {
         try
         {
-            NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure, NettoyagePlanifie.NomMisesAJour,
-                NettoyagePlanifie.ArgumentMisesAJour, "Mise à jour, par winget, des logiciels choisis dans Hygie.",
-                // Quatre heures d'attente au plus, puis plusieurs gros installateurs à la suite : en couper un abîmerait le logiciel.
-                limite: "PT10H", eleve: OuvertureAdministrateur.Accordee, quotidien: Jour.Tous);
+            NettoyagePlanifie.Enregistrer(Environment.ProcessPath!, Jour.Jour, Heure, NettoyagePlanifie.NomMisesAJour, OuvertureAdministrateur.Accordee, Jour.Tous);
         }
         catch (Exception e) when (ErreurWindows.Est(e)) { Refus(e); }
         Lire();

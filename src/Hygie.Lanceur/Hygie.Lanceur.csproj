@@ -15,7 +15,14 @@
     <StackTraceSupport>false</StackTraceSupport>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <DebugType>none</DebugType>
+    <!-- Ses seuls paquets sont ceux du SDK de .NET, dans la version que le SDK choisit : les figer casserait à chaque correctif. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Même les bibliothèques que Windows charge avant la première ligne de code se prennent dans System32, jamais à côté. -->
+    <LinkerArg Include="/DEPENDENTLOADFLAG:0x800" />
+  </ItemGroup>
 
   <ItemGroup>
     <Compile Include="..\Hygie.Coeur\Systeme\VariablesPiegees.cs" Link="VariablesPiegees.cs" />

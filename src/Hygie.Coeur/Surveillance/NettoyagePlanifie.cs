@@ -30,6 +30,14 @@ public static class NettoyagePlanifie
     public const string NomMisesAJour = "Hygie - mises à jour planifiées";
     public const string ArgumentMisesAJour = "--mises-a-jour-auto";
 
+    /// <summary>Ce que lance chaque passage : la seule chose qu'une tâche d'Hygie ait le droit de faire en administrateur.</summary>
+    private static readonly (string Nom, string Argument, string Description, string Limite)[] Passages =
+    [
+        (NomParDefaut, Argument, "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).", "PT1H"),
+        // Quatre heures d'attente au plus, puis plusieurs gros installateurs à la suite : en couper un abîmerait le logiciel.
+        (NomMisesAJour, ArgumentMisesAJour, "Mise à jour, par winget, des logiciels choisis dans Hygie.", "PT10H"),
+    ];
+
     private const int TousLesJours = 0b111_1111;
     private const int TriggerHebdomadaire = 3;
     private const int ActionExecutable = 0;
@@ -84,13 +92,26 @@ public static class NettoyagePlanifie
             : null;
     }
 
-    /// <param name="limite">Durée maximale, au format ISO 8601. Windows tue le passage qui la dépasse.</param>
+    /// <param name="nom">Un des deux passages d'Hygie ; pour les essais, un autre nom fait un nettoyage.</param>
     /// <param name="eleve">Passage en administrateur : à ne demander que pour un exécutable que rien ne peut remplacer.</param>
-    public static void Enregistrer(string executable, DayOfWeek jour, int heure, string nom = NomParDefaut,
-        string argument = Argument, string description = "Nettoyage hebdomadaire des fichiers temporaires et caches (catégories cochées par défaut).",
-        string limite = "PT1H", bool eleve = false, bool quotidien = false)
+    public static void Enregistrer(string executable, DayOfWeek jour, int heure, string nom = NomParDefaut, bool eleve = false, bool quotidien = false)
     {
         dynamic service = Service();
+        dynamic definition = Definir(service, executable, jour, heure, nom, eleve, quotidien);
+        Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {(quotidien ? "chaque jour" : jour)} à {heure} h, {executable} {(string)definition.Actions.Item(1).Arguments}");
+        try
+        {
+            if (eleve)
+                Recreer(Dossier(service), nom, definition, Systeme.OuvertureAdministrateur.Verrou());
+            else
+                Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
+        }
+        catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
+    }
+
+    private static dynamic Definir(dynamic service, string executable, DayOfWeek jour, int heure, string nom, bool eleve, bool quotidien)
+    {
+        var (_, argument, description, limite) = Passages.FirstOrDefault(p => p.Nom == nom, Passages[0]);
         dynamic definition = service.NewTask(0);
         definition.RegistrationInfo.Author = "Hygie";
         definition.RegistrationInfo.Description = description;
@@ -111,16 +132,7 @@ public static class NettoyagePlanifie
         dynamic action = definition.Actions.Create(ActionExecutable);
         action.Path = eleve ? Systeme.OuvertureAdministrateur.Lanceur(executable) : executable;
         action.Arguments = argument;
-
-        Systeme.Suivi.Noter("planificateur", $"enregistre « {nom} » : {(quotidien ? "chaque jour" : jour)} à {heure} h, {executable} {argument}");
-        try
-        {
-            if (eleve)
-                Recreer(Dossier(service), nom, definition, Systeme.OuvertureAdministrateur.Verrou());
-            else
-                Dossier(service).RegisterTaskDefinition(nom, definition, CreerOuMettreAJour, null, null, JetonInteractif, null);
-        }
-        catch (UnauthorizedAccessException e) { throw Refus(nom, e); }
+        return definition;
     }
 
     private const int TriggerQuotidien = 2;
@@ -190,29 +202,66 @@ public static class NettoyagePlanifie
     }
 
     /// <summary>
-    /// Donne aux passages déjà planifiés les droits d'administrateur, ou les leur retire, sans toucher au créneau.
+    /// Donne aux passages déjà planifiés les droits d'administrateur, ou les leur retire, au même jour et à la même heure.
     /// À appeler en administrateur.
     /// </summary>
     public static void Accorder(string executable, bool eleve)
     {
-        foreach (var nom in new[] { NomParDefaut, NomMisesAJour })
+        foreach (var (nom, argument, _, _) in Passages)
             try
             {
-                dynamic dossier = Dossier();
-                dynamic definition = dossier.GetTask(nom).Definition;
-                int niveau = eleve ? 1 : 0;
+                dynamic service = Service();
+                dynamic dossier = Dossier(service);
+                dynamic ancienne = dossier.GetTask(nom).Definition;
                 var voulu = eleve ? Systeme.OuvertureAdministrateur.Lanceur(executable) : executable;
-                if ((int)definition.Actions.Count != 1 || !Systeme.OuvertureAdministrateur.Vise((string)definition.Actions.Item(1).Path, executable)
-                    || (int)definition.Principal.RunLevel == niveau && string.Equals((string)definition.Actions.Item(1).Path, voulu, StringComparison.OrdinalIgnoreCase))
+                if (!Vise(ancienne, executable) || (int)ancienne.Principal.RunLevel == (eleve ? 1 : 0) && Lance(ancienne, voulu, argument))
                     continue;
-                definition.Principal.RunLevel = niveau;
-                definition.Actions.Item(1).Path = voulu;
-                definition.RegistrationInfo.SecurityDescriptor = null;  // sinon l'ancien l'emporte
+                dynamic? definition = ARefaire(service, ancienne, executable, nom, eleve);
+                if (definition is null && eleve)
+                {
+                    Systeme.Suivi.Noter("planificateur", $"« {nom} » garde ses droits ordinaires : son horaire a été changé à la main");
+                    continue;
+                }
+                if (definition is null)
+                {
+                    // Rendre des droits ne se refuse jamais, même avec un horaire qu'Hygie ne sait pas écrire.
+                    definition = ancienne;
+                    definition.Principal.RunLevel = 0;
+                    definition.Actions.Item(1).Path = voulu;
+                    definition.Actions.Item(1).Arguments = argument;
+                    definition.RegistrationInfo.SecurityDescriptor = null;  // sinon l'ancien l'emporte
+                }
                 Recreer(dossier, nom, definition, Systeme.OuvertureAdministrateur.Verrou(modifiable: !eleve));
                 Systeme.Suivi.Noter("planificateur", $"« {nom} » passe {(eleve ? "en administrateur" : "avec des droits ordinaires")}");
             }
             catch (FileNotFoundException) { }
             catch (Exception e) when (e is COMException or IOException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("planificateur", e); }
+    }
+
+    /// <summary>
+    /// La même tâche, écrite à neuf. Créée sans administrateur, l'ancienne a pu être changée par n'importe quel programme :
+    /// avec ses arguments, elle ferait faire à Hygie administrateur autre chose qu'un passage. On n'en reprend donc que le
+    /// jour, l'heure et si elle est coupée ; nul s'ils ne se lisent pas.
+    /// </summary>
+    internal static object? ARefaire(dynamic service, dynamic ancienne, string executable, string nom, bool eleve)
+    {
+        if ((int)ancienne.Triggers.Count != 1)
+            return null;
+        dynamic declencheur = ancienne.Triggers.Item(1);
+        if ((int)declencheur.Type != TriggerHebdomadaire || Creneau((int)declencheur.DaysOfWeek, (string)declencheur.StartBoundary) is not { } creneau)
+            return null;
+        dynamic refaite = Definir(service, executable, creneau.Jour, creneau.Heure, nom, eleve, creneau.Quotidien);
+        refaite.Settings.Enabled = (bool)ancienne.Settings.Enabled;
+        return refaite;
+    }
+
+    private static bool Vise(dynamic definition, string executable) => (int)definition.Actions.Count == 1
+        && (int)definition.Actions.Item(1).Type == ActionExecutable && Systeme.OuvertureAdministrateur.Vise((string)definition.Actions.Item(1).Path, executable);
+
+    private static bool Lance(dynamic definition, string programme, string argument)
+    {
+        dynamic action = definition.Actions.Item(1);
+        return programme.Equals((string)action.Path, StringComparison.OrdinalIgnoreCase) && argument == (string?)action.Arguments && string.IsNullOrEmpty((string?)action.WorkingDirectory);
     }
 
     /// <summary>Une tâche enregistrée par Hygie lancé en administrateur ne se change ni ne se retire sans ces droits.</summary>
@@ -255,12 +304,7 @@ public static class NettoyagePlanifie
 
     private static DateTime? Date(DateTime d) => d.Year < 2000 ? null : d;
 
-    private static dynamic Service()
-    {
-        dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")!)!;
-        service.Connect();
-        return service;
-    }
+    private static dynamic Service() => Systeme.ComposantsWindows.Planificateur();
 
     private static dynamic Dossier(dynamic? service = null) => (service ?? Service()).GetFolder(@"\");
 }

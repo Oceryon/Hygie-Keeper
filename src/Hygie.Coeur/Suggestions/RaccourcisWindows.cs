@@ -18,8 +18,8 @@ public static class RaccourcisWindows
 
     internal static IReadOnlyList<RaccourciWindows> Lister(IEnumerable<string> dossiers, CancellationToken jeton)
     {
-        dynamic lecteur = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
-        dynamic coquille = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
+        dynamic lecteur = ComposantsWindows.Raccourcis();
+        dynamic coquille = ComposantsWindows.Explorateur();
         var liste = new List<RaccourciWindows>();
         foreach (var groupe in dossiers.Where(d => Path.IsPathFullyQualified(d) && Directory.Exists(d))
             .SelectMany(d => ExplorateurFichiers.Fichiers(new DirectoryInfo(d), "*.lnk", true, jeton)).GroupBy(f => f.DirectoryName!))

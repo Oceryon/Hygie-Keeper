@@ -104,6 +104,12 @@ public static class RelevesEspace
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return []; }
     }
 
+    /// <summary>Vrai si un relevé du jour existe déjà à ces droits : le suivant ne serait pas gardé, et le peser prend des minutes.</summary>
+    public static bool DejaPris(DateTime maintenant) => DejaPris(Lire(), maintenant, Privileges.EstAdministrateur());
+
+    internal static bool DejaPris(IReadOnlyList<Releve> releves, DateTime maintenant, bool eleve) =>
+        releves.Any(r => r.Eleve == eleve && r.Date <= maintenant && maintenant - r.Date < Quotidien);
+
     /// <summary>Pèse les dossiers et garde le relevé ; rend ceux d'avant, à droits égaux, et les tailles du moment.</summary>
     public static (IReadOnlyList<Releve> Avant, Dictionary<string, long> Tailles) Relever(DateTime maintenant, CancellationToken jeton)
     {

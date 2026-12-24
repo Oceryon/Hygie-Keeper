@@ -40,6 +40,9 @@ public sealed partial class BaseFailles(string? dossier = null, HttpMessageHandl
     /// <summary>Très au-dessus de la réalité (650 Mo par an, déplié) : arrête une réponse qui ne finirait pas.</summary>
     private const long DeplieMax = 4L << 30;
 
+    /// <summary>Le même garde-fou pour une seule faille, et pour la liste de la CISA : elles tiennent en mémoire d'un bloc.</summary>
+    internal const int ElementMax = 64 << 20;
+
     private readonly string _dossier = dossier ?? Path.Combine(Produit.Donnees, "securite");
 
     private string Failles => Path.Combine(_dossier, "failles.gz");
@@ -63,6 +66,7 @@ public sealed partial class BaseFailles(string? dossier = null, HttpMessageHandl
         {
             using var client = reseau is null ? new HttpClient() : new HttpClient(reseau, disposeHandler: false);
             client.Timeout = TimeSpan.FromMinutes(30);
+            client.MaxResponseContentBufferSize = ElementMax;
             client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Hygie", null));
 
             bool tout = ToutReprendre(maintenant);
@@ -175,6 +179,8 @@ public sealed partial class BaseFailles(string? dossier = null, HttpMessageHandl
             tampon.AsSpan(consommes, plein - consommes).CopyTo(tampon);
             plein -= consommes;
             // Un seul élément plus grand que le tampon.
+            if (plein == tampon.Length && plein >= ElementMax)
+                throw new InvalidDataException("Un élément sans fin.");
             if (plein == tampon.Length)
                 Array.Resize(ref tampon, tampon.Length * 2);
         }

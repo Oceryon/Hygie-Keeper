@@ -25,17 +25,19 @@ jobs:
     env:
       ETIQUETTE: ${{ github.event.release.tag_name || inputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Écrire et vérifier la fiche
         shell: pwsh
         run: |
           if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-            Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
+            Install-Module Microsoft.WinGet.Client -RequiredVersion 1.30.320 -Force -Scope CurrentUser
             Repair-WinGetPackageManager -AllUsers
           }
           $fiche = outils/winget.ps1 -Version $env:ETIQUETTE.TrimStart('v') -Sortie fiche | Select-Object -Last 1
           "FICHE=$fiche" >> $env:GITHUB_ENV
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: fiche-winget
           path: fiche
@@ -59,6 +61,8 @@ jobs:
           $version = $env:ETIQUETTE.TrimStart('v')
           $installateur = Join-Path $env:RUNNER_TEMP 'installateur-hygie.exe'
           Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$version/Installer-Hygie-Keeper-$version.exe" -OutFile $installateur
+          $annonce = Invoke-RestMethod "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$version/hygie.json"
+          if ((Get-FileHash $installateur).Hash -ne $annonce.sha256) { throw "L'installateur en ligne n'a pas l'empreinte annoncée." }
           $p = Start-Process $installateur -ArgumentList '--silencieux', '--journal', "$env:RUNNER_TEMP\installation.log" -PassThru
           $null = $p.Handle
           if (-not $p.WaitForExit(240000)) { $p.Kill($true); throw "L'installateur ne finit pas." }

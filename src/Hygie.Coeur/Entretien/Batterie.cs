@@ -37,23 +37,20 @@ public static class Batterie
 
     public static async Task<IReadOnlyList<EtatBatterie>> LireAsync(CancellationToken jeton = default)
     {
-        var fichier = Path.Combine(Path.GetTempPath(), $"hygie-batterie-{Guid.NewGuid():N}.xml");
+        var dossier = DossierReserve.Creer("hygie-batterie-");
+        var fichier = Path.Combine(dossier, "batterie.xml");
         try
         {
             var (code, _) = await OutilsWindows.ExecuterAsync("powercfg.exe", $"/batteryreport /xml /output \"{fichier}\"", TimeSpan.FromMinutes(1), jeton);
             return code == 0 && File.Exists(fichier) ? Lire(await File.ReadAllTextAsync(fichier, jeton)) : [];
         }
-        finally
-        {
-            try { File.Delete(fichier); }
-            catch (IOException) { }
-        }
+        finally { Nettoyage.ExplorateurFichiers.SupprimerDossier(dossier); }
     }
 
     /// <summary>Le rapport complet, lisible, que Windows ouvre dans le navigateur.</summary>
     public static async Task<string?> RapportAsync(CancellationToken jeton = default)
     {
-        var fichier = Path.Combine(Path.GetTempPath(), "hygie-rapport-batterie.html");
+        var fichier = Path.Combine(DossierReserve.Creer("hygie-rapport-"), "batterie.html");
         var (code, _) = await OutilsWindows.ExecuterAsync("powercfg.exe", $"/batteryreport /output \"{fichier}\"", TimeSpan.FromMinutes(1), jeton);
         return code == 0 && File.Exists(fichier) ? fichier : null;
     }

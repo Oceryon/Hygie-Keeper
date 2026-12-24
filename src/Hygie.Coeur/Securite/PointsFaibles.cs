@@ -172,7 +172,7 @@ public static class PointsFaibles
     // --- Variables ---
 
     /// <summary>Seules celles qui désignent un fichier à charger : les autres DOTNET_ sont de simples réglages de confort.</summary>
-    private static readonly string[] Chargent = ["PROFILER_PATH", "STARTUP_HOOKS", "ADDITIONAL_DEPS", "SHARED_STORE"];
+    private static readonly string[] Chargent = ["PROFILER_PATH", "STARTUP_HOOKS", "ADDITIONAL_DEPS", "SHARED_STORE", "APPDOMAIN_MANAGER"];
 
     internal static IEnumerable<PointFaible> Variables(RegistryKey utilisateur)
     {

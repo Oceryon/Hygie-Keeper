@@ -65,14 +65,19 @@ public static partial class Restauration
             switch (Path.GetExtension(chemin).ToLowerInvariant())
             {
                 case ".reg":
-                    var cles = Cles(Texte(octets)).ToList();
+                    var texte = Texte(octets);
+                    var cles = Cles(texte).ToList();
                     if (cles.Count == 0)
                         return null;
+                    // reg.exe n'y lirait pas la même chose qu'Hygie : ce qu'elle montre ne serait pas tout ce qui s'écrirait.
+                    bool cachee = texte.Contains('\0');
+                    if (cachee)
+                        cles.Add("et des caractères cachés, qu'Hygie n'écrit jamais");
                     return new FichierSauvegarde(chemin, court, date, TypeSauvegarde.Registre,
                         cles.Count == 1 ? cles[0] : $"{cles[0]} et {Mots.Nombre(cles.Count - 1, "autre clé")}",
-                        cles.Any(c => !EstALUtilisateur(c))) { Scellee = sceau.Scellee, Empreinte = sceau.Empreinte, Detail = cles };
+                        cachee || cles.Any(c => !EstALUtilisateur(c))) { Scellee = sceau.Scellee, Empreinte = sceau.Empreinte, Detail = cles };
                 case ".xml":
-                    return new FichierSauvegarde(chemin, court, date, TypeSauvegarde.Tache, CheminTache(chemin, court), false)
+                    return new FichierSauvegarde(chemin, court, date, TypeSauvegarde.Tache, CheminTache(Texte(octets), court), false)
                         { Scellee = sceau.Scellee, Empreinte = sceau.Empreinte, Detail = Lancements(Texte(octets)) };
                 default:
                     return null;
@@ -86,13 +91,16 @@ public static partial class Restauration
 
     private static string Texte(byte[] octets)
     {
+        // .NET prendrait « FF FE 00 00 » pour un autre codage que Windows, et ne verrait plus les mêmes lignes.
+        if (octets is [0xFF, 0xFE, ..])
+            return System.Text.Encoding.Unicode.GetString(octets, 2, octets.Length - 2);
         using var lecteur = new StreamReader(new MemoryStream(octets), detectEncodingFromByteOrderMarks: true);
         return lecteur.ReadToEnd();
     }
 
     /// <summary>Tout ce qui ressemble à une clé, même mal écrit : reg.exe est plus tolérant qu'Hygie.</summary>
     private static IEnumerable<string> Cles(string texte) =>
-        texte.Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith('[')).Select(l => l.EndsWith(']') ? l[1..^1] : l[1..]);
+        texte.Split('\n', '\r').Select(l => l.Trim().Trim('\0', ' ', '\t', '\uFEFF')).Where(l => l.StartsWith('[')).Select(l => l.EndsWith(']') ? l[1..^1] : l[1..]);
 
     /// <summary>Faux aussi pour les stratégies : elles sont rangées chez l'utilisateur, mais réservées à l'administrateur.</summary>
     private static bool EstALUtilisateur(string cle) =>
@@ -152,16 +160,14 @@ public static partial class Restauration
 
     private static void RestaurerTache(string chemin, string xml)
     {
-        dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")!)!;
-        service.Connect();
-        dynamic racine = service.GetFolder(@"\");
+        dynamic racine = ComposantsWindows.Planificateur().GetFolder(@"\");
         racine.RegisterTask(chemin, xml, CreerOuMettreAJour, null, null, JetonInteractif, null);
     }
 
     /// <summary>Chemin d'origine, que Windows écrit dans le XML (RegistrationInfo/URI) ; à défaut, le nom du fichier.</summary>
-    internal static string CheminTache(string fichier, string nomCourt)
+    internal static string CheminTache(string xml, string nomCourt)
     {
-        var uri = XDocument.Parse(File.ReadAllText(fichier)).Descendants().FirstOrDefault(e => e.Name.LocalName == "URI")?.Value.Trim();
+        var uri = XDocument.Parse(xml).Descendants().FirstOrDefault(e => e.Name.LocalName == "URI")?.Value.Trim();
         return string.IsNullOrEmpty(uri)
             ? @"\" + (nomCourt.StartsWith("tache-", StringComparison.Ordinal) ? nomCourt["tache-".Length..] : nomCourt)
             : uri;

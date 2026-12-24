@@ -147,7 +147,7 @@ public sealed class InstallationTests : IDisposable
     public void Une_tache_planifiee_suit_l_application()
     {
         var nom = "Hygie - essai " + Guid.NewGuid().ToString("N")[..8];
-        NettoyagePlanifie.Enregistrer(Path.Combine(_bac, "Hygie.exe"), DayOfWeek.Friday, 4, nom, "--mises-a-jour-auto", limite: "PT6H");
+        NettoyagePlanifie.Enregistrer(Path.Combine(_bac, "Hygie.exe"), DayOfWeek.Friday, 4, nom);
         try
         {
             var nouveau = Path.Combine(_bac, "ailleurs", "Hygie.exe");

@@ -1,6 +1,33 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.36 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.37 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.37.0 (24/12/2026)
+
+Tout le code relu avec l'œil d'un programme malveillant sans droits, qui voudrait se servir d'Hygie administrateur. Rien ne dit que l'un de ces défauts ait servi.
+
+### Sécurité
+
+- Installation : Windows te demande désormais d'autoriser le petit lanceur d'Hygie, qui vérifie l'installateur avant de le démarrer depuis Program Files. Un fichier déposé d'avance dans Téléchargements ne peut plus être chargé avec lui.
+- Nettoyage et mises à jour planifiés : en recevant les droits d'administrateur, la tâche est réécrite à neuf. Avant, une tâche modifiée par un autre programme gardait ses arguments. Si tu as changé son horaire à la main dans le Planificateur, elle garde ses droits ordinaires ; règle-la depuis Hygie pour les lui donner.
+- Dossiers protégés : verrouiller, masquer ou chiffrer un dossier échangé contre un lien est refusé. Un fichier de protection trafiqué est dit abîmé, au lieu d'arrêter la page.
+- Rapport de batterie : écrit dans un dossier réservé aux administrateurs, et non plus dans le dossier temporaire sous un nom connu d'avance.
+- Les dossiers de travail et les anciennes versions de la sauvegarde s'effacent sans suivre un lien qu'on y aurait glissé.
+- Restauration : une clé de registre cachée par un retour à la ligne inhabituel ou un caractère nul est montrée, et demande l'administrateur.
+- Davantage de variables d'environnement sont retirées de ce que lance Hygie administrateur (Java, Python, Node, Perl, Ruby, Qt, OpenSSL), et les dossiers de Windows y reprennent leur vraie valeur.
+- winget n'est lancé en administrateur que s'il est installé par Windows, pas enregistré en mode développeur.
+- Les réponses venues d'Internet ont une taille maximale. Le test de débit n'envoie plus la version d'Hygie.
+- Un carnet du PC ou des réglages auxquels il manque un morceau se lisent quand même.
+- Les fichiers publiés ne contiennent plus le chemin du PC qui les a compilés.
+
+### Changé
+
+- Le nettoyage planifié ne pèse plus les dossiers du disque quand un relevé du jour existe déjà : jusqu'à dix minutes de travail en moins.
+
+### Pour qui lit le code
+
+- Actions de GitHub figées par leur empreinte, paquets par `packages.lock.json`, CodeQL et Dependabot : voir « Fabrication » dans SECURITY.md.
+- `NettoyagePlanifie.Enregistrer` ne prend plus d'arguments ni de description : chaque passage a les siens.
 
 ## 1.36.0 (24/12/2026)
 

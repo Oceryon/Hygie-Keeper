@@ -3,7 +3,8 @@
 # restauration, tâches planifiées, changement de version, désinstallation. Tout ce qu'un essai sur un vrai PC n'ose pas.
 # Refuse de tourner ailleurs que sur une machine jetable : celles que GitHub prête, ou le Bac à sable de Windows.
 # Usage : pwsh -NoProfile -File outils\essai-jetable.ps1 -Installateur <Installer-Hygie-Keeper-x.y.z.exe>
-param([Parameter(Mandatory)][string]$Installateur)
+# -Rapide : un relevé du jour est posé d'avance, et le nettoyage ne pèse pas tout le disque. Neuf minutes de moins chez GitHub.
+param([Parameter(Mandatory)][string]$Installateur, [switch]$Rapide)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $github = $env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted'
@@ -52,6 +53,34 @@ Test-Partie 'Installation silencieuse' {
     Write-Verdict "Rien n'est planifié sans qu'on le demande" (-not (Get-ScheduledTask -TaskName 'Hygie*' -ErrorAction SilentlyContinue))
 }
 if (-not (Test-Path $hygie)) { throw "Hygie n'est pas installée : la suite n'aurait pas de sens." }
+$lanceurNeuf = Join-Path (Split-Path $Installateur) 'application\Hygie.Lanceur.exe'
+if (Test-Path $lanceurNeuf) {
+    # Ce que Windows ouvre après ton accord : le lanceur, tiré de l'installateur dans un dossier où d'autres peuvent écrire.
+    Test-Partie "Accord de Windows : l'installateur passe par le lanceur" {
+        $atelier = (New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) "hygie-relais-$([guid]::NewGuid().ToString('N'))")).FullName
+        $lanceur = Join-Path $atelier 'Hygie.Lanceur.exe'; $copie = Join-Path $atelier 'Installer-Hygie-Keeper.exe'
+        Copy-Item $lanceurNeuf $lanceur; Copy-Item $Installateur $copie
+        # Pris à côté du lanceur, un de ces faux fichiers l'empêcherait de démarrer ; de même pour les réglages de .NET.
+        foreach ($nom in 'bcrypt.dll', 'crypt32.dll', 'advapi32.dll', 'ole32.dll', 'version.dll') { [IO.File]::WriteAllText((Join-Path $atelier $nom), 'faux') }
+        [IO.File]::WriteAllText("$copie.config", '<configuration><runtime><appDomainManagerType value="Piege" /><appDomainManagerAssembly value="Piege, Version=1.0.0.0" /></runtime></configuration>')
+        $restes = { @(Get-ChildItem $env:ProgramFiles -Directory -Filter 'Hygie.installation-*').Count }
+        $empreinte = (Get-FileHash $copie).Hash
+        $code = Invoke-Programme $lanceur @('--installer', "`"$copie`"", ('0' * 64), '--silencieux')
+        Write-Verdict "Un installateur qui n'a pas l'empreinte annoncée n'est pas lancé (code $code)" ($code -ne 0 -and (& $restes) -eq 0)
+        $code = Invoke-Programme (Join-Path (Split-Path $hygie) 'Hygie.Lanceur.exe') @('--installer', "`"$copie`"", $empreinte, '--silencieux')
+        Write-Verdict "Le lanceur installé, qui s'ouvre sans question, refuse ce rôle (code $code)" ($code -ne 0)
+        $env:COMPLUS_Version = 'v9.9.9'; $env:COR_ENABLE_PROFILING = '1'; $env:COR_PROFILER = '{11111111-2222-3333-4444-555555555555}'; $env:COR_PROFILER_PATH = $copie
+        Remove-Item $journal -ErrorAction SilentlyContinue
+        try { $code = Invoke-Programme $lanceur @('--installer', "`"$copie`"", $empreinte, '--silencieux', '--journal', "`"$journal`"") }
+        finally { Remove-Item Env:COMPLUS_Version, Env:COR_ENABLE_PROFILING, Env:COR_PROFILER, Env:COR_PROFILER_PATH }
+        if (Test-Path $journal) { Get-Content $journal | Write-Host }
+        Write-Verdict "Avec la bonne empreinte, il l'installe, malgré les pièges posés à côté (code $code)" ($code -eq 0 -and (Get-Content -Raw $journal) -like 'Hygie Keeper * installée*')
+        Write-Verdict "Il ne reste rien de l'installation dans Program Files" (Wait-Que { (& $restes) -eq 0 })
+        Start-Sleep 5
+    }
+} else { Write-Host "`\nSAUTÉ   pas de lanceur à côté de cet installateur" }
+
+# Chargée ici, elle reste ouverte jusqu'à la fin : Hygie ne se réinstalle plus qu'une fois dans cette session.
 Add-Type -Path (Join-Path (Split-Path $hygie) 'Hygie.Coeur.dll')
 $aucun = [Threading.CancellationToken]::None
 
@@ -65,6 +94,11 @@ Test-Partie 'Nettoyage réel' {
     New-Item -ItemType Junction -Path $lien -Target $dehors | Out-Null
     $chrono = [Diagnostics.Stopwatch]::StartNew()
     # Ces machines portent des millions de petits fichiers : la pesée des dossiers, à la fin, va jusqu'à sa limite de dix minutes.
+    if ($Rapide) {
+        New-Item -ItemType Directory -Force $donnees | Out-Null
+        Set-Content (Join-Path $donnees 'releves.json') ('[{"Date":"' + (Get-Date).AddMinutes(-5).ToString('s') + '","Tailles":{},"Administrateur":true}]')
+        Write-Verdict 'Hygie voit le relevé du jour posé pour cet essai' ([Hygie.Coeur.Suggestions.RelevesEspace]::DejaPris((Get-Date)))
+    }
     $code = Invoke-Programme $hygie @('--nettoyage-auto') 720
     Write-Verdict "Le passage se termine bien, en $([int]$chrono.Elapsed.TotalSeconds) s (code $code)" ($code -eq 0)
     Write-Verdict 'Le vieux fichier temporaire est parti' (-not (Test-Path $vieux))

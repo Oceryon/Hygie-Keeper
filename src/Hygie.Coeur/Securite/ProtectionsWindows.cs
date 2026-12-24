@@ -110,7 +110,7 @@ public static class ProtectionsWindows
     private static PointSecurite PareFeu()
     {
         const string Nom = "Pare-feu";
-        dynamic politique = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2")!)!;
+        dynamic politique = Hygie.Coeur.Systeme.ComposantsWindows.PareFeu();
         var coupes = new (int Numero, string Nom)[] { (1, "domaine"), (2, "réseau privé"), (4, "réseau public") }.Where(p => !(bool)politique.FirewallEnabled[p.Numero]).Select(p => p.Nom).ToList();
         if (coupes.Count == 0)
             return new(Nom, Niveau.Bon, "Celui de Windows est actif sur tous les réseaux.");

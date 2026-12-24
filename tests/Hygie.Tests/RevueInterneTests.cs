@@ -126,7 +126,7 @@ public sealed class RevueInterneTests
     public void Une_tache_modifiee_a_la_main_se_lit_sans_erreur()
     {
         var nom = "Hygie - essai " + Guid.NewGuid().ToString("N")[..8];
-        NettoyagePlanifie.Enregistrer(Path.Combine(Environment.SystemDirectory, "whoami.exe"), DayOfWeek.Friday, 4, nom, limite: "PT6H");
+        NettoyagePlanifie.Enregistrer(Path.Combine(Environment.SystemDirectory, "whoami.exe"), DayOfWeek.Friday, 4, nom);
         try
         {
             var lue = NettoyagePlanifie.Lire(nom)!;
@@ -136,7 +136,7 @@ public sealed class RevueInterneTests
             service.Connect();
             dynamic dossier = service.GetFolder(@"\");
             dynamic definition = dossier.GetTask(nom).Definition;
-            Assert.Equal("PT6H", (string)definition.Settings.ExecutionTimeLimit);
+            Assert.Equal("PT1H", (string)definition.Settings.ExecutionTimeLimit);
             Assert.False((bool)definition.Settings.StopIfGoingOnBatteries);
             definition.Settings.Enabled = false;
 

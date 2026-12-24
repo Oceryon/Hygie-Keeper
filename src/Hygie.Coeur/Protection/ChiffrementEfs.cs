@@ -44,10 +44,13 @@ public sealed class ChiffrementEfs(Action<string>? chiffrer = null, Action<strin
     {
         if (Chercher() is { } existant)
             return existant;
-        var essai = Path.Combine(Path.GetTempPath(), $"hygie-efs-{Guid.NewGuid():N}.tmp");
-        File.WriteAllText(essai, "");
-        try { File.Encrypt(essai); }
-        finally { File.Delete(essai); }
+        using (var tenu = DossierTenu.Creer(Path.GetTempPath()))
+        {
+            var essai = Path.Combine(Path.GetTempPath(), $"hygie-efs-{Guid.NewGuid():N}.tmp");
+            new FileStream(essai, FileMode.CreateNew).Dispose();
+            try { File.Encrypt(essai); }
+            finally { Nettoyage.ExplorateurFichiers.SupprimerFichier(essai); }
+        }
         return Chercher() ?? throw new InvalidOperationException("Windows n'a pas créé de certificat de chiffrement.");
 
         static X509Certificate2? Chercher()
@@ -78,7 +81,7 @@ public sealed class ChiffrementEfs(Action<string>? chiffrer = null, Action<strin
         byte[] contenu;
         try { contenu = certificat.Export(X509ContentType.Pfx, motDePasse); }
         catch (CryptographicException e) { throw new InvalidOperationException($"La clé de ce certificat ne peut pas être exportée : {e.Message.Trim()}", e); }
-        File.WriteAllBytes(fichier, contenu);
+        DossierDonnees.Ecrire(fichier, contenu);
         using var relu = X509CertificateLoader.LoadPkcs12(File.ReadAllBytes(fichier), motDePasse, X509KeyStorageFlags.EphemeralKeySet);
         if (!relu.HasPrivateKey || relu.Thumbprint != certificat.Thumbprint)
             throw new InvalidOperationException("La sauvegarde relue ne contient pas la clé : rien n'a été chiffré.");
@@ -131,6 +134,12 @@ public sealed class ChiffrementEfs(Action<string>? chiffrer = null, Action<strin
         {
             if (_estChiffre(element) == chiffrer)
                 return false;
+            // Échangé contre un lien depuis la liste : chiffrer un fichier de Windows avec la clé de l'utilisateur le perdrait.
+            if (CheminReel.Exige && !CheminReel.EstDirect(element.FullName))
+            {
+                laisses.Add(element.FullName);
+                return false;
+            }
             try
             {
                 (chiffrer ? _chiffrer : _dechiffrer)(element.FullName);
