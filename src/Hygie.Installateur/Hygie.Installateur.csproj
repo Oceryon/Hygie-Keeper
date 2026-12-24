@@ -15,9 +15,12 @@
     <DebugType>embedded</DebugType>
     <!-- Archive zip de l'application publiée, donnée par outils/construire.ps1 (-p:Charge=...). Sans elle, il compile mais n'installe rien. -->
     <Charge></Charge>
+    <!-- Sinon le SDK ajoute ce paquet ou non selon le PC, et packages.lock.json ne vaudrait que sur l'un des deux. -->
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Compile Include="..\Hygie.Coeur\Systeme\VariablesPiegees.cs" Link="VariablesPiegees.cs" />
