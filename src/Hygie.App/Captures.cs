@@ -9,7 +9,7 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.App;
 
 /// <summary>
-/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair|--contraste] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo] [--acces] [--zoom 150] [--langue-essai]</c>
+/// Outil de développement : <c>Hygie.exe --captures dossier [--sombre|--clair|--contraste] [--attente secondes] [--pages titre,titre] [--taille 900x560] [--espace dossier] [--photos] [--vides] [--verifier] [--demo] [--acces] [--zoom 150] [--langue-essai] [--simple]</c>
 /// affiche chaque page hors de l'écran, l'enregistre en PNG et rend 1 si l'une d'elles a levé une erreur.
 /// À lancer avec la variable HYGIE_DONNEES pour ne pas lire les vraies données.
 /// </summary>
@@ -71,13 +71,35 @@ internal static class Captures
         var modele = (FenetrePrincipaleVM)fenetre.DataContext;
         int numero = 0;
         foreach (var lieu in VerificationGenerale.Toutes().Select(v => v.Page).Concat(Hygie.Coeur.Supervision.CatalogueSupervision.Tous.Select(v => v.Page))
-            .Append(VeilleVersion.Page).Append(Ronde.Page).Append(Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page).Where(l => l.Length > 0 && !modele.Existe(l)).Distinct())
+            .Append(VeilleVersion.Page).Append(Ronde.Page).Append(Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page).Append(Hygie.Coeur.Securite.Arnaque.Page).Append(Hygie.Coeur.Depannage.DossierAide.Page)
+            .Concat(Enumerable.Range(1, 31).SelectMany(c => Hygie.Coeur.Securite.Arnaque.Gestes((Hygie.Coeur.Securite.CasArnaque)c, ["X"])).Concat(Hygie.Coeur.Entretien.Cession.Etapes(Demonstration.Cession(), DateTime.Now))
+                .Select(g => g.Lien).Where(l => l.Contains(" › ", StringComparison.Ordinal)))
+            .Concat(Demonstration.Arnaque().Traces.Select(t => t.Lien).Where(l => l.Contains(" › ", StringComparison.Ordinal))).Where(l => l.Length > 0 && !modele.Existe(l)).Distinct())
         {
             erreurs++;
             rapport.WriteLine($"ERREUR lien : « {lieu} » ne mène nulle part");
         }
         int f = Array.IndexOf(arguments, "--pages");
         var filtre = f >= 0 && f + 1 < arguments.Length ? arguments[f + 1].Split(',') : null;
+        if (arguments.Contains("--simple"))
+        {
+            // Les gros boutons, puis ce que montre le premier.
+            page = "Affichage simple";
+            modele.Simplifier(true);
+            for (int etape = 1; etape <= 2; etape++)
+            {
+                await Task.Delay(attente);
+                Enregistrer(fenetre, Path.Combine(dossier, $"00 {page} {etape}.png"));
+                if (arguments.Contains("--acces"))
+                    foreach (var defaut in ControleAcces.Examiner(fenetre, fenetre.Contenu))
+                    {
+                        erreurs++;
+                        rapport.WriteLine($"ERREUR accès {page} {etape} : {defaut}");
+                    }
+                modele.Simple.VerifierCommande.Execute(null);
+            }
+            modele.Simplifier(false);
+        }
         foreach (var section in modele.Sections)
         {
             // Une partie se demande aussi par son propre nom : ses onglets seuls sont alors montrés.

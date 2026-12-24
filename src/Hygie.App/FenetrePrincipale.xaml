@@ -16,7 +16,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <DockPanel Background="{DynamicResource Menu}">
+        <DockPanel x:Name="CadreMenu" Background="{DynamicResource Menu}">
             <Button x:Name="Loupe" DockPanel.Dock="Top" Content="&#xE721;" FontFamily="{StaticResource Icones}" FontSize="16" Style="{StaticResource BoutonMenu}" Margin="10,14,10,6" Padding="0,8" Visibility="Collapsed"
                     HorizontalContentAlignment="Center" ToolTip="{app:T 'Chercher (Ctrl+K)'}" AutomationProperties.Name="{app:T 'Chercher et montrer le menu entier'}" Click="OuvrirRecherche" />
             <DockPanel x:Name="Enseigne" DockPanel.Dock="Top" Margin="18,16,14,14">
@@ -141,6 +141,12 @@
             </ListBox>
         </DockPanel>
 
-        <ContentControl x:Name="Contenu" Grid.Column="1" Content="{Binding SectionCourante}" Focusable="False" />
+        <DockPanel Grid.Column="1">
+            <!-- Affichage simple : le seul repère à garder est le chemin du retour. -->
+            <Border DockPanel.Dock="Top" Background="{DynamicResource Carte}" BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1" Padding="24,10" Visibility="{Binding PeutRevenir, Converter={StaticResource SiVrai}}">
+                <Button Content="{app:T 'Revenir au début'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE72B;" FontSize="16" HorizontalAlignment="Left" Command="{Binding RevenirCommande}" />
+            </Border>
+            <ContentControl x:Name="Contenu" Content="{Binding ContenuCourant}" Focusable="False" />
+        </DockPanel>
     </Grid>
 </Window>

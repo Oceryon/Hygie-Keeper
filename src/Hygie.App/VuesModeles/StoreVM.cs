@@ -113,7 +113,7 @@ public sealed class StoreVM : ObservableObject
             {
                 var ouvertures = DernierUsage.OuverturesStore(Microsoft.Win32.Registry.CurrentUser);
                 var contexte = ContexteAvis.Lire([]);
-                return ApplicationsStore.Lister().Select(a =>
+                return ApplicationsStore.Lister().Where(a => !a.HorsDuStore).Select(a =>
                 {
                     DateTime? ouverture = ouvertures.TryGetValue(a.Famille, out var vue) ? vue : null;
                     return new ApplicationStoreVM(a, ouverture, AvisProgrammes.Donner(a, ouverture, contexte), tailles.TryGetValue(a.NomComplet, out var t) ? t : null);

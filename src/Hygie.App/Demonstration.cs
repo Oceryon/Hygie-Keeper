@@ -83,7 +83,13 @@ internal static class Demonstration
 
     public static (string, bool) Epreuve() => Hygie.Coeur.Entretien.EpreuveDisque.Phrase(new Hygie.Coeur.Entretien.Capacite(1310 * Go, 1310 * Go, false, new(128e6, 141e6)));
 
-    public static Hygie.Coeur.Entretien.EtatCession Cession() => new(DateTime.Today.AddDays(-3).AddHours(8.8), false, 473, ["Adobe", "Antidote"], false, ["D:"]);
+    public static Hygie.Coeur.Entretien.EtatCession Cession() => new(DateTime.Today.AddDays(-3).AddHours(8.8), false, 473, ["Adobe", "Antidote"], false, ["D:"]) { Oublies = Oublies().Select(o => o.Nom).ToList() };
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.DossierOublie> Oublies() =>
+    [
+        new(Hygie.Coeur.Sauvegarde.GenreOublie.Courriel, "Thunderbird", @"C:\Users\moi\AppData\Roaming\Thunderbird\Profiles", 1_840 * Mo, DateTime.Today.AddHours(8), "Les mots de passe que ce logiciel retient s'y trouvent aussi : préfère un disque chiffré."),
+        new(Hygie.Coeur.Sauvegarde.GenreOublie.Jeu, "Jeu des Îles", @"C:\Users\moi\AppData\Local\JeuDesIles\Saved\SaveGames", 46 * Mo, DateTime.Today.AddDays(-4)),
+    ];
 
     public static ObservationLenteur PcLent() => new()
     {
@@ -349,6 +355,9 @@ internal static class Demonstration
         ]);
     }
 
+    public static IReadOnlyList<Constat> ExamenDuPc() => Hygie.Coeur.Entretien.ExamenMateriel.Juger(new([new("Batterie Exemple", 52_000, 38_400, 412)],
+        [new("SSD Exemple 512", "SSD", 512 * Go, "Bon", false, 38, 7, 4_210, null)], true, "", [], [], DateTime.Today.AddDays(-3)), DateTime.Now);
+
     public static IReadOnlyList<ThemeFiche> Fiche() =>
     [
         new("Processeur", [new("Modèle", "Processeur Exemple 8 cœurs"), new("Cœurs", "8 cœurs, 16 fils")]),
@@ -557,6 +566,32 @@ internal static class Demonstration
             Une("Traduction rapide", "Navigateur Libre", 120, "Aucune page"), Une("Cours en vidéo", "Second navigateur", 260, "cours.exemple et 2 autres sites", active: false),
         ];
     }
+
+    public static IReadOnlyList<SiteNotifiant> SitesNotifiants() =>
+    [
+        new("Navigateur Libre", "Default", "gros-lot.exemple", DateTime.Today.AddDays(-2)), new("Navigateur Libre", "Default", "alerte-pc.exemple", DateTime.Today.AddDays(-2)),
+        new("Navigateur Libre", "Default", "messagerie.exemple", DateTime.Today.AddDays(-210)), new("Second navigateur", "Default", "agenda.exemple", DateTime.Today.AddDays(-388)),
+    ];
+
+    public static Hygie.Coeur.Securite.BilanArnaque Arnaque()
+    {
+        var hier = DateTime.Today.AddDays(-1);
+        return new(Hygie.Coeur.Securite.Arnaque.Rediger(new()
+        {
+            Outils = [new("Assistance Exemple", true, hier, true, true)],
+            Programmes = [("Assistance Exemple", hier), ("Navigateur Libre", hier)],
+            Fichiers = [(@"C:\Users\moi\Downloads\assistance.exe", hier.AddHours(15.4), "aide-securite.exemple")],
+            Sites = SitesNotifiants(),
+        }, hier.AddDays(-2)), [], ["Assistance Exemple"]);
+    }
+
+    public static Hygie.Coeur.Depannage.RelevesAide Aide() => new()
+    {
+        Fiche = Fiche(),
+        Plantages = [new("jeu-des-iles.exe", Hygie.Coeur.Entretien.NaturePlantage.Plantage, 4, DateTime.Today.AddHours(-3), "pilote-graphique.dll", null, "")],
+        Programmes = [("Panneau Exemple 24.3", DateTime.Today.AddDays(-1)), ("Navigateur Libre 129.1", DateTime.Today.AddDays(-6))],
+        Journal = [new(DateTime.Today.AddDays(-1), "demarrage", Gravite.Information, "Panneau Exemple se lance maintenant au démarrage")],
+    };
 
     public static IReadOnlyList<Hygie.Coeur.Securite.CapteurWindows> Capteurs()
     {

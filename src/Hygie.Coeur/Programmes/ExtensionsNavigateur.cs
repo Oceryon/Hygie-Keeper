@@ -165,14 +165,18 @@ public static class ExtensionsNavigateur
     }
 
     /// <summary>Programme du navigateur et page où l'extension se retire.</summary>
-    public static (string Executable, string Page) PageDeGestion(ExtensionNavigateur e) => e.Navigateur switch
+    public static (string Executable, string Page) PageDeGestion(ExtensionNavigateur e) =>
+        Programme(e.Navigateur) is var (executable, prefixe) && e.Navigateur == "Firefox" ? (executable, "about:addons") : (executable, $"{prefixe}://extensions/?id={e.Id}");
+
+    /// <summary>Son programme, et ce par quoi commencent ses propres pages.</summary>
+    internal static (string Executable, string Prefixe) Programme(string navigateur) => navigateur switch
     {
-        "Firefox" => ("firefox.exe", "about:addons"),
-        "Edge" => ("msedge.exe", $"edge://extensions/?id={e.Id}"),
-        "Opera" => ("opera.exe", $"opera://extensions/?id={e.Id}"),
-        "Brave" => ("brave.exe", $"brave://extensions/?id={e.Id}"),
-        "Vivaldi" => ("vivaldi.exe", $"vivaldi://extensions/?id={e.Id}"),
-        "Thorium" => ("thorium.exe", $"chrome://extensions/?id={e.Id}"),
-        _ => ("chrome.exe", $"chrome://extensions/?id={e.Id}"),
+        "Firefox" => ("firefox.exe", "about"),
+        "Edge" => ("msedge.exe", "edge"),
+        "Opera" => ("opera.exe", "opera"),
+        "Brave" => ("brave.exe", "brave"),
+        "Vivaldi" => ("vivaldi.exe", "vivaldi"),
+        "Thorium" => ("thorium.exe", "chrome"),
+        _ => ("chrome.exe", "chrome"),
     };
 }

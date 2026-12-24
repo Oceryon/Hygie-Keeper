@@ -28,6 +28,8 @@ public partial class FenetrePrincipale : Window
         Closed += (_, _) => TailleTexte.Change -= AjusterTaille;
         ((FenetrePrincipaleVM)DataContext).PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(FenetrePrincipaleVM.EstSimple))
+                MontrerMenu();
             // La recherche finie, le menu qu'elle avait déplié se replie.
             if (e.PropertyName == nameof(FenetrePrincipaleVM.RechercheOuverte) && !Modele.RechercheOuverte)
                 DeplierMenu(false);
@@ -88,7 +90,8 @@ public partial class FenetrePrincipale : Window
     private void MontrerMenu()
     {
         bool reduit = _reduit && !_deplie;
-        ColonneMenu.Width = new GridLength(reduit ? 64 : 232);
+        ColonneMenu.Width = new GridLength(Modele.EstSimple ? 0 : reduit ? 64 : 232);
+        CadreMenu.Visibility = Modele.EstSimple ? Visibility.Collapsed : Visibility.Visible;
         Menu.Tag = reduit ? "reduit" : null;
         Loupe.Visibility = reduit ? Visibility.Visible : Visibility.Collapsed;
         Enseigne.Visibility = ZoneRecherche.Visibility = BoutonVersion.Visibility = reduit ? Visibility.Collapsed : Visibility.Visible;
@@ -148,7 +151,7 @@ public partial class FenetrePrincipale : Window
         var touche = e.Key == Key.System ? e.SystemKey : e.Key;
         switch (Keyboard.Modifiers, touche)
         {
-            case (ModifierKeys.Control, Key.K):
+            case (ModifierKeys.Control, Key.K) when !Modele.EstSimple:
                 Chercher();
                 break;
             case (ModifierKeys.Control, Key.OemPlus or Key.Add) or (ModifierKeys.Control | ModifierKeys.Shift, Key.OemPlus):

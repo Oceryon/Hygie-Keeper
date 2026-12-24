@@ -61,6 +61,8 @@ public sealed class SauvegardeFichiersVM : Section
     public ICommand ChiffrerCommande { get; }
     public ICommand AjouterDossierCommande { get; }
     public ICommand RetirerDossierCommande { get; }
+    public ICommand AjouterOublieCommande { get; }
+    public ICommand MontrerOublieCommande { get; }
     public ICommand EnregistrerCommande { get; }
     public ICommand SauvegarderCommande { get; }
     public ICommand ArreterCommande { get; }
@@ -77,6 +79,8 @@ public sealed class SauvegardeFichiersVM : Section
         ReseauCommande = new Commande(ChoisirReseau, () => !EnCours);
         ChiffrerCommande = new Commande(() => Lancement.Ouvrir(OutilsWindows.Chemin("control.exe"), "/name Microsoft.BitLockerDriveEncryption"));
         AjouterDossierCommande = new Commande(AjouterDossier, () => !EnCours);
+        AjouterOublieCommande = new Commande(o => AjouterOublie((DossierOublie)o!), () => !EnCours);
+        MontrerOublieCommande = new Commande(o => { if (!Demonstration.Active) Lancement.Ouvrir(((DossierOublie)o!).Chemin); });
         RetirerDossierCommande = new Commande(d => { Dossiers.Remove((string)d!); Toucher(); }, () => !EnCours);
         EnregistrerCommande = new CommandeAsynchrone(EnregistrerAsync, () => !EnCours && (_modifie || !EstChoisie) && Refus is null);
         SauvegarderCommande = new CommandeAsynchrone(SauvegarderAsync, () => !EnCours && EstChoisie && !_modifie && Presents.Any());
@@ -94,6 +98,8 @@ public sealed class SauvegardeFichiersVM : Section
         if (!EnCours)
             Charger();
         OuvrirOnglet();
+        if (_oubliesLus.EstPerimee)
+            _ = ChercherOubliesAsync();
     }
 
     private void OuvrirOnglet()
@@ -395,6 +401,32 @@ public sealed class SauvegardeFichiersVM : Section
             RemplirSeconds();
             Second = ajoute;
         }
+    }
+
+    // --- Ce qui n'est dans aucun de ces dossiers ---
+
+    private readonly Fraicheur _oubliesLus = new();
+    private IReadOnlyList<DossierOublie> _oublies = [];
+
+    /// <summary>Parties de jeux, courriels : ce qui compte et que la liste ne prend pas.</summary>
+    public IReadOnlyList<DossierOublie> Oublies { get => _oublies; private set { Changer(ref _oublies, value); base.Signaler(nameof(ADesOublies)); } }
+    public bool ADesOublies => Oublies.Count > 0;
+
+    private async Task ChercherOubliesAsync()
+    {
+        _oubliesLus.Noter();
+        var copies = Dossiers.ToList();
+        try { Oublies = Demonstration.Active ? Demonstration.Oublies() : await Task.Run(() => HorsDesDossiers.Chercher(copies, CancellationToken.None)); }
+        catch (Exception e) when (ErreurWindows.Est(e)) { Suivi.NoterErreur("hors des dossiers", e); }
+    }
+
+    private void AjouterOublie(DossierOublie oublie)
+    {
+        if (!Dossiers.Any(d => Chemins.EstDans(oublie.Chemin, d)))
+            Dossiers.Add(oublie.Chemin);
+        Oublies = Oublies.Where(o => o != oublie).ToList();
+        Message = EstChoisie ? $"{oublie.Nom} sera copié dès que tu auras choisi « Enregistrer les changements »." : "";
+        Toucher();
     }
 
     private void AjouterDossier()

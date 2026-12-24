@@ -41,6 +41,8 @@ public sealed partial class LangueTests : IDisposable
         Assert.Equal("All good. 12 GB is still free.\nNothing to do here", En("Tout va bien. 12 Go reste libre.\nRien à faire ici", textes));
         Assert.Equal("8 files, 2 of them to review", En("8 fichiers, dont 2 à revoir", textes));
         Assert.Equal("nothing to do here", En("rien à faire ici", textes));
+        // Un texte à copier : un titre, puis des lignes à tiret.
+        Assert.Equal("All good.\r\n- Nothing to do here: 8 files\r\n", En("Tout va bien.\r\n- Rien à faire ici : 8 fichiers\r\n", textes));
     }
 
     /// <summary>Le nom d'un fichier ou d'un programme n'est pas une phrase d'Hygie.</summary>
@@ -88,6 +90,9 @@ public sealed partial class LangueTests : IDisposable
     [InlineData("Causes données par l'antenne : obstacle devant l'antenne (5), aucun satellite en vue (2).", "Causes given by the dish: obstacle in front of the dish (5), no satellite in view (2).")]
     [InlineData("Pas utilisé depuis 12/2024 : il peut être oublié.", "Not used since 12/2024: it can be forgotten.")]
     [InlineData("le samedi", "on Saturday")]
+    [InlineData("Pannes des 30 derniers jours", "Failures in the last 30 days")]
+    [InlineData("- 23/12/2026 : Panneau 24.3, installé ou mis à jour", "- 23 Dec 2026: Panneau 24.3, installed or updated")]
+    [InlineData("- jeu.exe : se ferme tout seul, 4 fois, la dernière le 23/12/2026 à 21:00 (x.dll)", "- jeu.exe: closes by itself, 4 times, most recently on 23 Dec 2026, 21:00 (x.dll)")]
     [InlineData("0 fichier", "0 files")]
     [InlineData("1 fois", "1 time")]
     [InlineData("Un service de Lecteur Photo a cessé de surprendre", "Un service de Lecteur Photo a cessé de surprendre")]

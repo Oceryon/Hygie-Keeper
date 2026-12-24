@@ -1,6 +1,6 @@
 # Guide d'utilisation
 
-*[English overview](../README.en.md). Hygie also speaks English: this guide does not, yet.*
+*[This guide in English](guide.en.md).*
 
 Le principe, partout le même : Hygie regarde, montre, puis attend ta décision. Analyser ne modifie jamais rien.
 
@@ -13,6 +13,12 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 - **Agrandir** ou réduire l'affichage : Ctrl + Plus, Ctrl + Moins ; Ctrl + 0 reprend la taille du texte de Windows. Quand la place manque, le menu se réduit à ses icônes : survole-les pour lire leur nom.
 - Le nombre à côté de Mises à jour dit combien de logiciels ont une version plus récente, Hygie comprise ; celui de l'Accueil, les suggestions qui attendent une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
 - Les droits d'Hygie s'affichent sous son nom. Avec des droits ordinaires, ce qui touche tout le PC est grisé, et « Relancer en administrateur » le débloque.
+
+### Affichage simple
+
+![Quatre gros boutons à la place du menu](images/simple.png)
+
+Pour un parent, un enfant, ou les jours pressés. Réglages, onglet Application, « Affichage simple » : le menu laisse la place à quatre boutons. « Tout va bien ? » regarde l'état du PC, « Ça ne marche pas » et « Je me suis peut-être fait avoir » ouvrent la page du même sujet, « Retrouver un fichier » mène à la sauvegarde, ou à la Corbeille s'il n'y en a pas. « Revenir au début » reste en haut de chaque page ; « Tout afficher » rend le menu. Rien n'est interdit, seulement rangé.
 
 ## Par où commencer
 
@@ -41,6 +47,26 @@ Cinq au plus, la plus utile en haut. Hygie propose, elle ne coche rien à ta pla
 Pas de son, un micro que personne n'entend, une caméra noire, plus d'Internet, le Bluetooth, l'imprimante, une clé USB que le PC ignore. Choisis ce qui ne marche pas : Hygie regarde dans l'ordre ce qui peut l'empêcher, et nomme la première cause trouvée. Le bouton à côté la corrige (remettre le son, relancer un service, allumer le Bluetooth) ou ouvre la bonne page de Windows. Regarder ne change rien ; corriger attend ton clic.
 
 En bas, « Ce que Hygie ne voit pas » : le bouton muet du casque, le cache de la caméra, un câble qui ne fait que charger. Quand Windows n'a rien d'anormal, c'est souvent là.
+
+#### Une arnaque
+
+![Ce qui s'est passé, puis les gestes dans l'ordre](images/arnaque.png)
+
+Un faux technicien, une fausse alerte de virus, un virement : cela arrive à tout le monde, et cela se répare d'autant mieux qu'on s'y prend tôt. Coche ce qui s'est passé. Hygie met les gestes utiles dans l'ordre, la banque d'abord si de l'argent est en jeu, et garde tes coches. Une simple page qui fait peur n'en demande que trois.
+
+En dessous, « Ce qui est arrivé sur ce PC » depuis le jour choisi : logiciels de prise en main à distance, programmes, fichiers téléchargés, extensions, sites autorisés à t'alerter. Hygie ne sait pas ce que tu as voulu : c'est à toi de reconnaître chaque ligne. Une liste vide ne prouve pas que tout va bien.
+
+#### Essayer le matériel
+
+![Un PC d'occasion, avant de le payer](images/materiel.png)
+
+Avant d'acheter un PC d'occasion, ou tant qu'un neuf peut encore être rendu. « Regarder ce PC » dit si Windows est activé, ce que valent la batterie et les disques, quels appareils sont en erreur, et si le PC appartient encore à une entreprise ou une école, qui pourrait le verrouiller à la prochaine réinstallation. En administrateur, l'usure des disques s'ajoute.
+
+Le reste se voit et s'entend : des pages d'une seule couleur pour trouver un pixel mort, chaque touche du clavier, une note à gauche puis à droite, ta voix réentendue. Note « Marche » ou « Défaut », ajoute tes remarques, et garde la fiche : elle dit dans quel état était le PC ce jour-là.
+
+#### Demander de l'aide
+
+Qui t'aide pose toujours les mêmes questions. Décris le problème avec tes mots, « Préparer le texte » : Hygie y ajoute la fiche du PC, les pannes du mois et ce qui a changé. Les noms de personne, de PC et de réseau en sont retirés quand elle les reconnaît. Relis-le, corrige-le, puis copie-le ou enregistre-le : Hygie ne l'envoie à personne.
 
 ### Nettoyage
 
@@ -85,6 +111,8 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 - « Désinstaller » lance le désinstallateur du programme, puis propose de retirer ce qu'il laisse. Coche plusieurs lignes pour les enchaîner : chacun ouvre sa fenêtre, et le suivant attend que le précédent ait fini.
 - « Programme absent de la liste… » retire un programme copié à la main ou dont le désinstallateur a disparu. Choisis son dossier : Hygie montre ce qui va avec (raccourcis, réglages), et ce qu'elle n'a reconnu qu'au nom reste décoché. Elle refuse si le programme est ouvert, s'il a son propre désinstallateur, ou si le dossier en contient un autre. Dossiers et raccourcis partent à la Corbeille.
 - « Ouvert le » vide veut dire que Windows n'en sait rien, pas que le programme ne sert pas.
+- « Ce qu'il occupe » additionne le programme et tout ce qu'il range ailleurs, avec un bouton pour ouvrir chaque dossier. Hygie montre, sans rien effacer : ces dossiers portent aussi des réglages et du travail. Pour Claude, le détail va jusqu'aux conversations et aux arbres de travail de Claude Code.
+- Les applications que leur éditeur distribue lui-même, comme Claude, sont dans la liste ; celles du Microsoft Store ont leur onglet, et la recherche le dit quand ce que tu cherches s'y trouve.
 - L'icône de disquette exporte la liste affichée pour un tableur.
 
 #### Avant / après
@@ -94,6 +122,8 @@ La colonne « Suggestion » dit quels programmes méritent un regard, et le surv
 Un installateur annonce rarement tout ce qu'il pose. Avant d'installer quelque chose, clique sur « Noter l'état du PC » ; après, sur « Comparer ». Hygie montre d'abord ce qui se lance maintenant tout seul (démarrage, tâches, services), puis les programmes, les extensions de navigateur et les réglages de Windows qui ont changé. « Couper » se défait d'un clic et ne désinstalle rien. Avant une mise à jour de logiciels, Hygie note l'état toute seule.
 
 L'onglet **Extensions** réunit celles de tes navigateurs : qui les a posées, et quelles pages elles peuvent lire. « Toutes les pages » comprend ce que tu tapes ; c'est normal pour un bloqueur de publicités, moins pour un jeu. Le retrait se fait dans le navigateur, seul à pouvoir les enlever proprement : « Gérer dans le navigateur » l'ouvre et copie l'adresse de la bonne page.
+
+L'onglet **Notifications** montre les sites qui ont reçu, un jour, le droit d'afficher des messages en bas de l'écran, même quand tu n'y es pas. Une messagerie s'en sert bien ; une fausse alerte de virus aussi. Le droit se retire dans le navigateur : « Retirer dans le navigateur » l'ouvre et copie l'adresse de la bonne page.
 
 L'onglet **Clic droit** montre ce que les programmes ajoutent au menu du clic droit de l'Explorateur. Une entrée dont le fichier a disparu ralentit l'ouverture du menu : masque-la. « Masquer » ne désinstalle rien et ne demande aucun droit ; l'Explorateur en tient compte à sa prochaine ouverture, et « Remettre » la rétablit. Sous Windows 11, la plupart ne se voient qu'après « Afficher plus d'options ».
 
@@ -218,6 +248,7 @@ Tes dossiers personnels copiés sur un autre disque, puis tenus à jour tout seu
 - **Disque externe.** Il est reconnu même s'il change de lettre. Branche-le de temps en temps : la copie reprend dans l'heure. Au-delà d'une semaine sans lui, Hygie le rappelle.
 - **Chiffrement.** La page dit si le disque est protégé par BitLocker. S'il ne l'est pas, qui l'emporte lit tes fichiers : un bouton ouvre la page de Windows où choisir un mot de passe. Verrouillé, il se signale au lieu de passer pour absent.
 - **Même disque.** Un lecteur qui partage le disque de tes fichiers protège d'une fausse manœuvre, pas d'une panne : la page le dit.
+- **Trouvé ailleurs.** Beaucoup de programmes rangent leurs fichiers hors de tes dossiers : parties de jeux, courriels de Thunderbird, archives d'Outlook, pense-bêtes, sauvegardes d'iPhone. La page montre ceux qu'elle connaît et qui ne sont pas copiés ; « Ajouter » les prend. À la reprise sur un autre PC, ils arrivent dans Documents, « Repris de … » ; le Lisez-moi du disque dit d'où vient chacun, pour le remettre à sa place.
 - **Récupérer un fichier.** Onglet « Retrouver » : tape une partie de son nom, choisis la version, « Rendre au PC ». Il revient dans son dossier ; si un fichier du même nom y est encore, l'ancienne version se pose à côté avec sa date dans son nom. « Ailleurs… » choisit un autre dossier. Sans recherche, la page montre d'abord ce qui n'est plus sur le PC.
 - **Sans Hygie.** « Ouvrir la sauvegarde » : ce sont des fichiers ordinaires, à copier à la main depuis n'importe quel PC.
 - **Contrôle.** Une fois par mois, après une copie, Hygie relit une part des fichiers au hasard et les compare aux originaux qui n'ont pas changé. Une copie illisible ou différente se dit, avec son nom.
@@ -298,7 +329,7 @@ Le mot de passe n'est pas retrouvable : note-le. En dernier recours, la page don
 
 ![Dix étapes, dans l'ordre](images/ceder.png)
 
-Avant de donner, vendre ou jeter un PC : d'abord ce qui se perdrait (fichiers, fichiers en ligne, sauvegardes de jeux, codes de connexion, licences qui se comptent par ordinateur), puis l'effacement, et enfin ton compte Microsoft. Les coches restent d'une fois à l'autre. Hygie n'efface rien : elle ouvre la page de Windows, et dit quelle option choisir pour que rien ne se retrouve ensuite avec un logiciel ordinaire.
+Avant de donner, vendre ou jeter un PC : d'abord ce qui se perdrait (fichiers, fichiers en ligne, parties de jeux et courriels que la sauvegarde n'a pas, codes de connexion, licences qui se comptent par ordinateur), puis l'effacement, et enfin ton compte Microsoft. Les coches restent d'une fois à l'autre. Hygie n'efface rien : elle ouvre la page de Windows, et dit quelle option choisir pour que rien ne se retrouve ensuite avec un logiciel ordinaire.
 
 ### Historique
 
@@ -308,11 +339,13 @@ Tout ce qu'Hygie a supprimé, fichier par fichier, avec une recherche ; le bilan
 
 ### Réglages
 
-Thème, langue (français ou anglais), taille de l'affichage, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
+Thème, langue (français ou anglais), taille de l'affichage, affichage simple, icône près de l'horloge, démarrage avec Windows, ouverture en administrateur, nettoyage planifié, exclusions, suivi détaillé, désinstallation.
 
 ## Questions fréquentes
 
 **Hygie est en anglais, ou l'inverse ?** Elle prend la langue de Windows : français, sinon anglais. Réglages, onglet Application, « Langue » en choisit une. Quelques textes restent en français dans les deux cas : ceux que Windows donne lui-même, et les journaux.
+
+**Des alertes de virus surgissent en bas de l'écran.** Si elles portent le nom d'un site, elles viennent de lui, pas de ton antivirus. Programmes, onglet Notifications : retire-lui ce droit.
 
 **Un fichier a disparu, est-ce Hygie ?** Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
 

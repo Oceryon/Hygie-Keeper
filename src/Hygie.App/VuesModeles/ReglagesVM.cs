@@ -22,6 +22,7 @@ public sealed class ReglagesVM : Section
     [
         ("Thème clair ou sombre", "apparence couleur nuit", () => Onglet = 0),
         ("Taille de l'affichage", "texte grand gros zoom lire vue accessibilité police", () => Onglet = 0),
+        ("Affichage simple", "gros boutons facile parent enfant senior débutant menu caché", () => Onglet = 0),
         ("Icône près de l'horloge", "zone de notification croix fenêtre", () => Onglet = 0),
         ("Démarrer avec Windows", "ouverture de session", () => Onglet = 0),
         ("Toujours ouvrir en administrateur", "droits UAC", () => Onglet = 0),
@@ -107,6 +108,17 @@ public sealed class ReglagesVM : Section
             if (!value)
                 LancerAvecWindows = false;
             ((App)Application.Current).AppliquerZone();
+        }
+    }
+
+    /// <summary>Quatre gros boutons à la place du menu ; s'applique tout de suite.</summary>
+    public bool AffichageSimple
+    {
+        get => _preferences.AffichageSimple;
+        set
+        {
+            Regler(p => p.AffichageSimple = value);
+            FenetrePrincipaleVM.Courante?.Simplifier(value);
         }
     }
 

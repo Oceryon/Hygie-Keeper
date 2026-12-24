@@ -65,6 +65,12 @@ Pendant une coupure d'Internet, et une fois de temps en temps quand tout va bien
 
 « Ça ne marche pas », seulement quand tu choisis « Pas d'Internet », demande à la box si elle répond et au DNS de ta connexion l'adresse de `www.msftconnecttest.com`, le site que Windows interroge déjà lui-même pour savoir s'il est en ligne. Aucune page n'est chargée. Pour le micro et la caméra, Hygie lit les réglages de Windows : elle n'ouvre aucun des deux.
 
+« Essayer le matériel » est le seul endroit où Hygie écoute : quatre secondes, quand tu cliques « Parler », pour te les faire réentendre. Rien ne va sur le disque. La caméra s'essaie dans l'application de Windows. L'essai du clavier ne voit que les touches frappées dans sa fenêtre, et n'en retient que lesquelles marchent.
+
+« Demander de l'aide » écrit un texte et te le montre ; Hygie ne l'envoie nulle part. Elle en retire ce qu'elle reconnaît : ton nom, celui du PC, tes réseaux, les adresses, les comptes, les clés de licence. Les noms de tes programmes y restent, et un nom qu'elle ne connaît pas aussi : relis avant de le donner.
+
+« Une arnaque » garde sur ce PC ce que tu as coché, rien d'autre. Les sites autorisés à t'envoyer des notifications se lisent dans les réglages de tes navigateurs, sans toucher à l'historique.
+
 La clé de récupération d'un disque n'est ni affichée, ni gardée, ni notée dans un journal. Hygie la demande à Windows quand tu cliques « Écrire la clé », l'écrit où tu dis, et n'en retient que l'identifiant et la date. Ce fichier ouvre le disque : c'est à toi de le ranger loin du PC.
 
 `telephone.txt` retient la taille, la date et le nom des photos déjà copiées, pour ne pas les reprendre. Il reste sur ce PC.

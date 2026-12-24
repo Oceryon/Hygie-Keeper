@@ -49,7 +49,7 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 
 ### Désinstaller
 
-`InventaireProgrammes.DesinstallerAsync` suit le désinstallateur et ceux qu'il lance (`SuiteDeProcessus`), puis croit la liste de Windows, pas le code de sortie. `RechercheRestes` trouve ce qui reste, services et tâches compris (`LanceursDisparus`) ; `RetraitDossier` part d'un dossier choisi à la main, avec les mêmes garde-fous. `ExtensionsNavigateur` lit les réglages des profils et n'y écrit jamais : le navigateur les signe.
+`InventaireProgrammes.DesinstallerAsync` suit le désinstallateur et ceux qu'il lance (`SuiteDeProcessus`), puis croit la liste de Windows, pas le code de sortie. `RechercheRestes` trouve ce qui reste, services et tâches compris (`LanceursDisparus`) ; `RetraitDossier` part d'un dossier choisi à la main, avec les mêmes garde-fous. `ExtensionsNavigateur` lit les réglages des profils et n'y écrit jamais : le navigateur les signe. `ProgrammesAPart` ajoute à la page, et à elle seule, les paquets que leur éditeur signe lui-même ; `Occupation` pèse un programme, chaque fichier compté dans le dossier nommé le plus profond.
 
 ### Sécurité
 
@@ -85,6 +85,15 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Sauvegarde/CleDeSecours.cs` : la clé ne vit que le temps d'aller de Windows au fichier choisi. Seul son identifiant se garde, jamais elle.
 - `Sauvegarde/EnLigne.cs` : un fichier resté en ligne se reconnaît à ses attributs, sans l'ouvrir : l'ouvrir le ferait revenir.
 - `Entretien/Cession.cs` : une fonction pure, de l'état du PC vers les étapes.
+
+### Arnaque, matériel d'occasion, demande d'aide, affichage simple
+
+- `Securite/Arnaque.cs` : `Gestes` met les gestes dans l'ordre d'après ce qui est coché, `Examiner` lit ce qui est arrivé depuis une date, `Rediger` le dit. L'ordre est essayé : la banque d'abord, couper avant de nettoyer, nettoyer avant de changer les mots de passe.
+- `Programmes/NotificationsSites.cs` : lit les réglages des navigateurs, jamais leur historique. Le droit se retire dans le navigateur, qui réécrirait son fichier.
+- `Sauvegarde/HorsDesDossiers.cs` : la liste des lieux connus, à compléter là. À la restitution, un dossier venu d'AppData va dans Documents, « Repris de … » : réécrire dans AppData ouvrirait la porte à un disque trafiqué. Le Lisez-moi du disque dit d'où vient chaque dossier.
+- `Entretien/ExamenMateriel.cs`, `ClavierEssai.cs`, `SonsEssai.cs` : les touches se suivent par leur code physique, donc dans toutes les langues de clavier.
+- `Depannage/DossierAide.cs` : `Nettoyer` passe après la traduction, sur le texte que l'utilisateur verra.
+- `SimpleVM` ne remplace aucune page : il se pose devant l'Accueil, qui continue de vérifier et de se tenir à jour.
 
 ### Français et anglais
 

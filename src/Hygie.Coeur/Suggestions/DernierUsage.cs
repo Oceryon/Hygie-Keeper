@@ -182,11 +182,12 @@ public static partial class DernierUsage
             using (p)
                 if (Processus.Chemin(p) is { } c)
                     ouvertures[c] = DateTime.Now;
+        var paquets = OuverturesStore(utilisateur);
         var jeux = JeuxSteam(utilisateur);
         foreach (var p in programmes)
         {
             var jeu = Jeu(p, jeux);
-            yield return (p, new UsageProgramme(Derniere(p, ouvertures, jeu), Taille(p, jeu, jeton)));
+            yield return (p, new UsageProgramme(p.Paquet is not null && paquets.TryGetValue(p.CleRegistre, out var note) ? new[] { note, Derniere(p, ouvertures, jeu) }.Max() : Derniere(p, ouvertures, jeu), Taille(p, jeu, jeton)));
         }
     }
 

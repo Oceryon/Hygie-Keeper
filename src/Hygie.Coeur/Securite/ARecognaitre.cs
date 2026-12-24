@@ -36,18 +36,22 @@ public static partial class ARecognaitre
     private const string Cherche = "Si le nom ne te dit rien, cherche-le sur Internet avant de le garder.";
 
     /// <summary>Une partie illisible n'empêche pas de montrer les autres, et se dit.</summary>
-    public static Reconnaissance Examiner()
+    public static Reconnaissance Examiner() => EnCours.LireAsync().GetAwaiter().GetResult();
+
+    private static readonly LecturePartagee<Reconnaissance> EnCours = new(() => Task.FromResult(ToutLire()));
+
+    private static Reconnaissance ToutLire()
     {
         var lectures = new Lectures("à reconnaître");
         var vus = new List<Inconnu>();
-        Chercher("les signatures des programmes", () => Programmes(Lances(lectures), Signatures.Lire));
+        Chercher("les signatures des programmes", () => Programmes(Lances(lectures), Signatures.LireRecente));
         Chercher("les accroches de Windows", () => Accroches(Releves.Accroches(), AppInitActif()));
         Chercher("le programme de la carte mère", () => CarteMere(Path.Combine(Environment.SystemDirectory, "wpbbin.exe"), Registry.LocalMachine, Signatures.Lire));
         Chercher("les commandes lancées sur un événement (WMI)", AbonnementsWmi);
         Chercher("le fichier hosts", () => Hosts(LireHosts()));
         Chercher("le proxy", () => Proxys(Registry.CurrentUser));
         Chercher("les serveurs DNS", () => ServeursDns(Registry.LocalMachine));
-        Chercher("les autorités de confiance", () => Racines(Releves.Racines(), Connues(), Origine));
+        Chercher("les autorités de confiance", () => Racines(Releves.Racines().Where(r => !NeVautQueIci(r.Key)).ToDictionary(), Connues(), new Provenance().De));
         Chercher("les exclusions de Microsoft Defender", () => Exclusions(LireExclusions()));
         return new([.. vus.OrderByDescending(i => i.Niveau == Niveau.Alerte)], lectures.Manquees);
 
@@ -113,22 +117,18 @@ public static partial class ARecognaitre
 
     private static readonly string[] Scripts = [".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".hta", ".py", ".pyw"];
 
+    /// <summary>Quatre à la fois : l'attente vient du disque et de l'antivirus, pas du calcul.</summary>
     internal static IEnumerable<Inconnu> Programmes(IEnumerable<LanceSeul> lances, Func<string, Signature> signer)
     {
-        foreach (var groupe in lances.Where(l => l.Programme is not null).GroupBy(l => l.Programme!, StringComparer.OrdinalIgnoreCase))
-        {
-            if (EstHygie(groupe.Key))
-                continue;
-            if (EstInterprete(groupe.Key))
-            {
-                foreach (var l in groupe)
-                    if (Interpreter(l, signer) is { } vu)
-                        yield return vu;
-                continue;
-            }
-            if (Juger(groupe.Key, groupe.ToList(), signer(groupe.Key)) is { } inconnu)
-                yield return inconnu;
-        }
+        var groupes = lances.Where(l => l.Programme is not null).GroupBy(l => l.Programme!, StringComparer.OrdinalIgnoreCase).Where(g => !EstHygie(g.Key)).ToList();
+        var vus = new IEnumerable<Inconnu>[groupes.Count];
+        try { Parallel.For(0, groupes.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4) }, i => vus[i] = Un(groupes[i])); }
+        catch (AggregateException e) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(e.InnerException!); }
+        return vus.SelectMany(v => v);
+
+        List<Inconnu> Un(IGrouping<string, LanceSeul> groupe) => EstInterprete(groupe.Key)
+            ? groupe.Select(l => Interpreter(l, signer)).OfType<Inconnu>().ToList()
+            : Juger(groupe.Key, groupe.ToList(), signer(groupe.Key)) is { } inconnu ? [inconnu] : [];
     }
 
     private static Inconnu? Juger(string programme, IReadOnlyList<LanceSeul> lances, Signature signature)
@@ -362,8 +362,24 @@ public static partial class ARecognaitre
                 cleIci ? Niveau.Alerte : Niveau.Information);
         });
 
-    /// <summary>Le programme qui l'a sans doute posée : il en garde une copie, ou s'est installé dans la même heure qu'elle.</summary>
-    private static string Origine(string empreinte)
+    /// <summary>
+    /// Le certificat de développement que posent .NET, Visual Studio ou IIS Express : il ne vaut que pour « localhost »,
+    /// c'est-à-dire ce PC, et n'a pas le droit d'en signer d'autres. Personne ne peut s'en servir pour imiter un site.
+    /// </summary>
+    private static bool NeVautQueIci(string empreinte) => DansLesRacines(empreinte, NeVautQueIci, false);
+
+    internal static bool NeVautQueIci(X509Certificate2 c)
+    {
+        if (c.Subject != c.Issuer || c.GetNameInfo(X509NameType.SimpleName, false) != "localhost")
+            return false;
+        // Le droit d'en signer d'autres se refuse noir sur blanc : sans un mot là-dessus, Windows pourrait l'accorder.
+        bool refuse = c.Extensions.OfType<X509BasicConstraintsExtension>().FirstOrDefault() is { } contrainte ? !contrainte.CertificateAuthority
+            : c.Extensions.OfType<X509KeyUsageExtension>().FirstOrDefault() is { } usage && !usage.KeyUsages.HasFlag(X509KeyUsageFlags.KeyCertSign);
+        return refuse && c.Extensions.OfType<X509SubjectAlternativeNameExtension>().SelectMany(n => n.EnumerateDnsNames())
+            .All(n => EstLocal(n) || n.StartsWith("*.dev.", StringComparison.OrdinalIgnoreCase) && EstLocal(n[2..]));
+    }
+
+    private static T DansLesRacines<T>(string empreinte, Func<X509Certificate2, T> lire, T absente)
     {
         foreach (var lieu in new[] { StoreLocation.LocalMachine, StoreLocation.CurrentUser })
         {
@@ -373,10 +389,22 @@ public static partial class ARecognaitre
             foreach (var c in magasin.Certificates)
                 using (c)
                     if (c.Thumbprint.Equals(empreinte, StringComparison.OrdinalIgnoreCase))
-                        return PoseePar(new InventaireProgrammes(SourcesProgrammes.Systeme()).ListerTout()
-                            .SelectMany(p => DossiersDe(p).Select(d => (p.Nom, d))), empreinte, c.NotBefore);
+                        return lire(c);
         }
-        return "";
+        return absente;
+    }
+
+    /// <summary>
+    /// Le programme qui a sans doute posé une autorité : il en garde une copie, ou s'est installé dans la même heure qu'elle.
+    /// Les dossiers ne se fouillent qu'une fois : à cinq secondes par certificat, une demi-minute y passait (24/12/2026).
+    /// </summary>
+    private sealed class Provenance
+    {
+        private readonly Lazy<List<(string Nom, string Dossier)>> _programmes = new(() => new InventaireProgrammes(SourcesProgrammes.Systeme()).ListerTout()
+            .SelectMany(p => DossiersDe(p).Select(d => (p.Nom, d))).ToList());
+        private Dictionary<string, string>? _copies;
+
+        public string De(string empreinte) => DansLesRacines(empreinte, c => PoseePar(_programmes.Value, empreinte, c.NotBefore, _copies ??= Copies(_programmes.Value)), "");
     }
 
     private static IEnumerable<string> DossiersDe(ProgrammeInstalle p)
@@ -389,32 +417,47 @@ public static partial class ARecognaitre
             .Distinct(StringComparer.OrdinalIgnoreCase);
     }
 
-    internal static string PoseePar(IEnumerable<(string Nom, string Dossier)> programmes, string empreinte, DateTime creee)
+    /// <summary>Les certificats que des programmes gardent dans leur dossier : empreinte, puis nom du premier qui l'a.</summary>
+    internal static Dictionary<string, string> Copies(IEnumerable<(string Nom, string Dossier)> programmes)
     {
         var chercheur = Stopwatch.StartNew();
-        var proches = new List<string>();
+        var copies = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var options = new System.IO.EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true, MaxRecursionDepth = 3 };
         foreach (var (nom, dossier) in programmes.Where(p => Directory.Exists(p.Dossier)))
         {
+            foreach (var f in Directory.EnumerateFiles(dossier, "*.crt", options).Concat(Directory.EnumerateFiles(dossier, "*.cer", options)))
+                if (Empreinte(f) is { } empreinte)
+                    copies.TryAdd(empreinte, nom);
             // Des centaines de programmes sur un disque lent : la date de leur dossier suffit alors.
-            if (chercheur.Elapsed < TimeSpan.FromSeconds(5) && Directory.EnumerateFiles(dossier, "*.crt", options).Concat(Directory.EnumerateFiles(dossier, "*.cer", options)).Any(f => EstCertificat(f, empreinte)))
-                return $"Posée par {nom}, qui en garde une copie dans son dossier. ";
+            if (chercheur.Elapsed > TimeSpan.FromSeconds(5))
+                break;
+        }
+        return copies;
+    }
+
+    internal static string PoseePar(IReadOnlyList<(string Nom, string Dossier)> programmes, string empreinte, DateTime creee, IReadOnlyDictionary<string, string> copies)
+    {
+        if (copies.TryGetValue(empreinte, out var proprietaire))
+            return $"Posée par {proprietaire}, qui en garde une copie dans son dossier. ";
+        var proches = new List<string>();
+        foreach (var (nom, dossier) in programmes.Where(p => Directory.Exists(p.Dossier)))
+        {
             if ((Directory.GetCreationTime(dossier) - creee).Duration() <= TimeSpan.FromHours(1) && !proches.Contains(nom))
                 proches.Add(nom);
         }
         return proches.Count is 1 or 2 ? $"Sans doute posée par {string.Join(" ou ", proches)}, installé dans la même heure, le {creee:dd/MM/yyyy}. " : "";
     }
 
-    private static bool EstCertificat(string fichier, string empreinte)
+    private static string? Empreinte(string fichier)
     {
         try
         {
             if (new FileInfo(fichier).Length > 64 << 10)
-                return false;
+                return null;
             using var c = X509CertificateLoader.LoadCertificateFromFile(fichier);
-            return c.Thumbprint.Equals(empreinte, StringComparison.OrdinalIgnoreCase);
+            return c.Thumbprint;
         }
-        catch (Exception e) when (e is System.Security.Cryptography.CryptographicException or IOException or UnauthorizedAccessException) { return false; }
+        catch (Exception e) when (e is System.Security.Cryptography.CryptographicException or IOException or UnauthorizedAccessException) { return null; }
     }
 
     private static bool CleSurCePc(string empreinte)

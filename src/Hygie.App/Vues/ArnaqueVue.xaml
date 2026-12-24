@@ -1,0 +1,65 @@
+<UserControl x:Class="Hygie.App.Vues.ArnaqueVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="{app:T 'Une arnaque ?'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="{app:T 'Cela arrive à tout le monde, et cela se répare d\'autant mieux qu\'on s\'y prend tôt. Coche ce qui s\'est passé : Hygie met les gestes utiles dans l\'ordre. Rien n\'est envoyé, rien n\'est effacé.'}" />
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,14">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Recommencer'}" Style="{StaticResource BoutonNu}" Command="{Binding RecommencerCommande}" ToolTip="{app:T 'Décoche tout, pour repartir d\'une liste vierge'}" />
+                        <TextBlock Text="{app:T 'Que s\'est-il passé ?'}" Style="{StaticResource TitreCarte}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding LesCas}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding Coche}" Margin="0,5" AutomationProperties.Name="{app:Lu Nom, Mode=OneWay}">
+                                    <TextBlock Text="{app:Lu Nom, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <StackPanel Visibility="{Binding ADesGestes, Converter={StaticResource SiVrai}}" Margin="0,0,0,10">
+                <TextBlock Text="{app:T 'Quoi faire, dans l\'ordre'}" Style="{StaticResource TitreSection}" />
+                <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,0,0,10" Style="{StaticResource Petit}" AutomationProperties.LiveSetting="Polite" />
+                <vues:EtapesVue />
+            </StackPanel>
+            <TextBlock Text="{app:T 'Ce qui est arrivé sur ce PC'}" Style="{StaticResource TitreSection}" />
+            <WrapPanel Margin="0,0,0,10">
+                <TextBlock Text="{app:T 'C\'était quand ?'}" VerticalAlignment="Center" Margin="2,0,10,0" Foreground="{DynamicResource Texte}" />
+                <ComboBox app:Choix.Par="Nom" ItemsSource="{Binding Durees}" SelectedItem="{Binding Depuis}" Width="190" AutomationProperties.Name="{app:T 'Depuis quand'}" />
+                <Button Content="{app:T 'Regarder ce PC'}" Style="{StaticResource BoutonPrincipal}" Margin="10,0,0,0" Command="{Binding RegarderCommande}" />
+            </WrapPanel>
+            <TextBlock Text="{app:Lu Bilan}" TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Bilan, Converter={StaticResource SiTexte}}" />
+            <ItemsControl ItemsSource="{Binding Traces}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Cadre}" Padding="14,10" Margin="0,0,0,8">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource IconeNiveau}" Margin="0,2,14,0" VerticalAlignment="Top" />
+                                <Button DockPanel.Dock="Right" Content="{app:Lu Bouton, Mode=OneWay}" Style="{StaticResource BoutonBase}" Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding AllerCommande}" Visibility="{Binding Bouton, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                <StackPanel>
+                                    <TextBlock Text="{app:Lu Titre, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" TextWrapping="Wrap" Margin="0,2,0,0" Foreground="{DynamicResource TexteDiscret}" />
+                                    <ItemsControl ItemsSource="{Binding Lignes, Mode=OneWay}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{app:Lu}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

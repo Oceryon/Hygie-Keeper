@@ -48,7 +48,7 @@ public sealed record MiseAJour(string Nom, string Id, string Version, string Dis
         : programme.Equals(Nom, StringComparison.OrdinalIgnoreCase);
 }
 
-public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
+public sealed partial record ResultatMiseAJour(bool Reussi, int Code, string Message)
 {
     /// <summary>winget ou l'installateur refuse de travailler en administrateur.</summary>
     public bool RefuseAdministrateur => (uint)Code is
@@ -61,14 +61,32 @@ public sealed record ResultatMiseAJour(bool Reussi, int Code, string Message)
     /// <summary>Recommencer n'y changera rien : il faut désinstaller, puis installer.</summary>
     public bool AReinstaller => (uint)Code == ChangeInstallateur;
 
+    internal static ResultatMiseAJour DeLaSortie(int code, string sortie) => Lire(code, (uint)code == InstallateurEnEchec ? sortie : MisesAJour.DerniereLigne(sortie));
+
     internal static ResultatMiseAJour Lire(int code, string message) => (uint)code switch
     {
         0x8A150109 or 0x8A15010B => new(true, code, "Fait, redémarre le PC pour finir"),  // REBOOT_REQUIRED_TO_FINISH, REBOOT_INITIATED
         ChangeInstallateur => new(false, code, "La nouvelle version s'installe autrement : l'ancienne doit d'abord être désinstallée."),
         // winget ne rend que « Application not found », sans dire laquelle.
         ProgrammeAbsent => new(false, code, "Windows n'a pas trouvé un programme que winget devait lancer, en général le désinstallateur de la version en place. Installe la nouvelle depuis le site de l'éditeur."),
+        InstallateurEnEchec => new(false, code, EchecInstallateur(message)),
         _ => new(code == 0, code, message),
     };
+
+    private const uint InstallateurEnEchec = 0x8A150006;  // SHELLEXEC_INSTALL_FAILED
+
+    /// <summary>winget finit par l'adresse de son journal ; ce qui compte, le code de l'installateur, est la ligne d'avant.</summary>
+    private static string EchecInstallateur(string sortie) => CodeDeSortie().Match(sortie) is not { Success: true } m ? MisesAJour.DerniereLigne(sortie) : m.Groups[1].Value switch
+    {
+        "1603" => "Son installateur s'est arrêté en route (code 1603). Ferme le logiciel et réessaie ; s'il échoue encore, installe la nouvelle version depuis le site de l'éditeur.",
+        "1602" => "L'installation a été annulée dans la fenêtre de l'installateur.",
+        "1618" => "Une autre installation est en cours : laisse-la finir, puis réessaie.",
+        var autre => $"Son installateur s'est arrêté en route (code {autre}).",
+    };
+
+    /// <summary>« … code de sortie : 1603 », « … exit code: 1603 » : la seule ligne qui finit par un nombre après deux-points.</summary>
+    [GeneratedRegex(@":\s*(-?\d+|0x[0-9a-fA-F]+)\s*$", RegexOptions.Multiline)]
+    private static partial Regex CodeDeSortie();
 }
 
 /// <summary>
@@ -114,9 +132,13 @@ public static partial class MisesAJour
     }
 
     /// <summary>Les mêmes, sans les logiciels que l'utilisateur ne veut plus voir, ni ceux dont on sait qu'ils sont à jour.</summary>
-    public static async Task<IReadOnlyList<MiseAJour>> ListerProposeesAsync(CancellationToken jeton = default)
+    public static Task<IReadOnlyList<MiseAJour>> ListerProposeesAsync(CancellationToken jeton = default) => EnCours.LireAsync(jeton);
+
+    private static readonly Systeme.LecturePartagee<IReadOnlyList<MiseAJour>> EnCours = new(LireProposeesAsync);
+
+    private static async Task<IReadOnlyList<MiseAJour>> LireProposeesAsync()
     {
-        var liste = await ListerAsync(jeton);
+        var liste = await ListerAsync();
         var preferences = Systeme.Preferences.Lire();
         var proposees = liste.Where(p => AProposer(p, preferences)).ToList();
         Lecture.Noter();
@@ -200,7 +222,7 @@ public static partial class MisesAJour
         if (source is not ("winget" or "msstore"))
             throw new InvalidOperationException($"« {source} » n'est pas une source de winget.");
         var (code, sortie) = await LancerAsync($"install --id \"{Verifie(id)}\" --exact --source {source} --silent --accept-package-agreements {Commune}", jeton);
-        return ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
+        return ResultatMiseAJour.DeLaSortie(code, sortie);
     }
 
     /// <summary>Met à jour un paquet sans question (l'installateur peut tout de même demander l'élévation).</summary>
@@ -208,7 +230,7 @@ public static partial class MisesAJour
     {
         // Sans --include-unknown, winget liste un logiciel de version inconnue mais refuse de le mettre à jour.
         var (code, sortie) = await LancerAsync($"upgrade --id \"{Verifie(id)}\" --exact --include-unknown --silent --accept-package-agreements {Commune}", jeton);
-        return ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
+        return ResultatMiseAJour.DeLaSortie(code, sortie);
     }
 
     /// <summary>
@@ -249,7 +271,7 @@ public static partial class MisesAJour
 
             etape?.Invoke("Installation de la nouvelle version…");
             (code, sortie) = await lancer($"install --id \"{id}\" --exact --silent --accept-package-agreements {Commune}");
-            var resultat = ResultatMiseAJour.Lire(code, DerniereLigne(sortie));
+            var resultat = ResultatMiseAJour.DeLaSortie(code, sortie);
             return resultat.Reussi ? resultat
                 : resultat with { Message = $"L'ancienne version est désinstallée, mais la nouvelle n'a pas pu être posée. À installer à la main (identifiant {id}) : {resultat.Message}" };
         }
@@ -340,7 +362,7 @@ public static partial class MisesAJour
         return ligne[debut..fin].Trim();
     }
 
-    private static string DerniereLigne(string sortie) =>
+    internal static string DerniereLigne(string sortie) =>
         sortie.Replace("\r\n", "\n").Split('\n')
             .Select(l => l[(l.LastIndexOf('\r') + 1)..].Trim())
             .LastOrDefault(l => l.Length > 1 && !l.All(c => "-\\|/█▒ ".Contains(c))) ?? "";
