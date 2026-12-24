@@ -157,7 +157,7 @@ Elle se désinstalle depuis « Applications installées » de Windows.
 <br>
 
 ```powershell
-.\Installer-Hygie-Keeper-1.36.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
+.\Installer-Hygie-Keeper-1.37.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
 ```
 
 Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. Depuis une console sans droits d'administrateur, Windows demande quand même son accord.

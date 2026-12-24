@@ -307,7 +307,7 @@ public static class Examen
 
     internal static List<(FileInfo Fichier, string Cible)> LireRaccourcis(IEnumerable<string> dossiers, CancellationToken jeton)
     {
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
+        dynamic shell = ComposantsWindows.Raccourcis();
         var liste = new List<(FileInfo, string)>();
         foreach (var f in dossiers.SelectMany(d => ExplorateurFichiers.Fichiers(new DirectoryInfo(d), "*.lnk", true, jeton)))
         {

@@ -65,6 +65,27 @@ public static class ExplorateurFichiers
     }
 
     /// <summary>
+    /// Efface un dossier de travail d'Hygie avec ce qu'il contient, chaque élément par sa poignée. Un lien posé dedans, ou un
+    /// dossier échangé entre-temps, est laissé : l'effacement de .NET, lui, irait vider l'endroit où il mène. Rend faux s'il
+    /// reste quelque chose.
+    /// </summary>
+    public static bool SupprimerDossier(string dossier)
+    {
+        try
+        {
+            var racine = new DirectoryInfo(dossier);
+            if (!racine.Exists)
+                return true;
+            if (EstPointAnalyse(racine.Attributes))
+                return false;
+            foreach (var element in racine.GetFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0 }))
+                _ = element is DirectoryInfo ? SupprimerDossier(element.FullName) : SupprimerFichier(element.FullName);
+            return Systeme.CheminReel.Supprimer(dossier, dossier: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
+    /// <summary>
     /// Retire les sous-dossiers devenus vides, du plus profond au moins profond. La racine elle-même
     /// est toujours conservée : des logiciels comptent sur l'existence de leur dossier de cache. Un dossier
     /// exclu, ou créé depuis moins que l'âge minimal (une installation vient de le préparer), reste aussi.

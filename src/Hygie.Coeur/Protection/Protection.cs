@@ -20,6 +20,15 @@ public static class MotDePasse
 {
     public const int Iterations = 600_000;
 
+    /// <summary>Au-delà, un fichier trafiqué ferait calculer Hygie pendant des heures.</summary>
+    internal const int IterationsMaximales = 20_000_000;
+
+    internal static bool EstLisible(string sel, string empreinte)
+    {
+        Span<byte> octets = stackalloc byte[64];
+        return Convert.TryFromBase64String(sel, octets, out var n) && n >= 8 && Convert.TryFromBase64String(empreinte, octets, out n) && n == 32;
+    }
+
     public static (string Sel, string Empreinte) Hacher(string motDePasse, int iterations = Iterations)
     {
         var sel = RandomNumberGenerator.GetBytes(16);
@@ -92,7 +101,8 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
     {
         if (!File.Exists(fichier))
             return null;
-        try { return JsonSerializer.Deserialize<EtatProtection>(File.ReadAllText(fichier)) is { Sel: not null, Empreinte: not null, Dossiers: not null } e ? e : null; }
+        try { return JsonSerializer.Deserialize<EtatProtection>(File.ReadAllText(fichier)) is { Sel: not null, Empreinte: not null, Dossiers: not null, Iterations: > 0 and <= MotDePasse.IterationsMaximales } e
+            && MotDePasse.EstLisible(e.Sel, e.Empreinte) && e.Dossiers.TrueForAll(d => d is { Chemin.Length: > 0 } && Path.IsPathFullyQualified(d.Chemin)) ? e : null; }
         catch (JsonException) { return null; }
     }
 
@@ -149,6 +159,7 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
             throw new DirectoryNotFoundException(chemin);
         if (!Broyeur.EstAutorise(chemin) || EstSensible(chemin))
             throw new InvalidOperationException($"{chemin} : dossier système, dossier personnel racine ou dossier d'Hygie, protection refusée.");
+        ExigerDirect(chemin);
         if (etat.Dossiers.Any(d => string.Equals(d.Chemin, chemin, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"{chemin} est déjà protégé.");
 
@@ -234,6 +245,7 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
         // La liste est dans le profil : un programme a pu y ajouter un dossier de Windows.
         if (!Broyeur.EstAutorise(dossier.Chemin))
             throw new InvalidOperationException($"{dossier.Chemin} : Hygie ne change pas les droits de ce dossier.");
+        ExigerDirect(dossier.Chemin);
         Laisses = [];
         Exception? refus = null;
         if (dossier.Chiffre && proteger)
@@ -256,6 +268,13 @@ public sealed class GestionnaireProtection(string fichierEtat, ChiffrementEfs? e
         if (refus is not null)
             throw new InvalidOperationException((dossier.Masque || dossier.Verrouille ? "Le dossier est refermé, mais ce qui y a été ajouté n'est pas chiffré : " : "")
                 + refus.Message, refus);
+    }
+
+    /// <summary>Verrouiller un dossier échangé contre un lien vers C:\Windows rendrait le PC inutilisable.</summary>
+    private static void ExigerDirect(string chemin)
+    {
+        if (CheminReel.Exige && !CheminReel.EstDirect(chemin))
+            throw new InvalidOperationException($"{chemin} mène ailleurs (jonction ou lien) : Hygie n'en change pas les droits en administrateur.");
     }
 
     public static bool EstVerrouille(string chemin) =>

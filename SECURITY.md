@@ -28,12 +28,24 @@ Hygie administrateur ne doit pas devenir l'escabeau d'un programme qui, lui, n'a
 - Avant de supprimer ou d'écrire, elle demande à Windows où mène vraiment le fichier qu'elle tient ouvert. Un dossier échangé contre une jonction entre l'analyse et le nettoyage ne la détourne pas ; un fichier à plusieurs noms (lien physique) n'est jamais réécrit.
 - En administrateur, elle tient ses dossiers de données ouverts : on ne peut ni les renommer ni les remplacer. S'ils mènent déjà ailleurs, elle refuse de s'ouvrir.
 - Chaque sauvegarde prise en administrateur a son empreinte dans une partie du registre réservée aux administrateurs. Une sauvegarde sans ce sceau montre son contenu avant d'être restaurée, et « Annuler » est la réponse par défaut.
-- L'ouverture en administrateur passe par `Hygie.Lanceur.exe`, un programme natif : il retire les variables qui feraient charger un fichier étranger au moteur .NET, avant que celui-ci démarre. L'installateur les retire aussi avant d'appeler Hygie ; comme il tourne lui-même sur .NET Framework, il reste exposé à celles que ce moteur lit au démarrage.
+- L'ouverture en administrateur passe par `Hygie.Lanceur.exe`, un programme natif : il retire les variables qui feraient charger un fichier étranger au moteur .NET, avant que celui-ci démarre. L'installateur, qui tourne sur .NET Framework, passe par lui aussi : c'est le lanceur que Windows te demande d'autoriser. Il vérifie l'empreinte de l'installateur, le recopie dans Program Files et l'y démarre. Un fichier posé d'avance dans Téléchargements n'est donc pas chargé.
+- Un passage planifié qui reçoit les droits d'administrateur est réécrit à neuf : seuls le jour et l'heure sont repris de l'ancien.
+- Ce qu'un outil de Windows écrit pour Hygie administrateur, comme le rapport de batterie, va dans un dossier que seul un administrateur peut changer.
+- Verrouiller, masquer ou chiffrer un dossier protégé est refusé si un lien a pris sa place.
+- Les composants de Windows sont demandés par leur identifiant : leur nom se détourne dans le registre de l'utilisateur.
 - Les outils de Windows se lancent par leur chemin complet, jamais par leur seul nom ; les bibliothèques se prennent dans System32 ou le dossier d'Hygie.
 - Un carnet de PC est un fichier ordinaire, que n'importe quel programme peut réécrire. Rien n'en est appliqué sans une liste à relire et un clic : un logiciel ne s'installe que par son identifiant winget, un réglage de Windows que s'il est dans le catalogue d'Hygie, et les fichiers ne reviennent que dans ton dossier personnel ou sur un autre disque que celui de Windows.
 - Un identifiant winget ou une adresse ne part dans une commande qu'après contrôle de sa forme.
 
-Les essais de `AttaquesTests.cs` jouent le rôle de ce programme.
+Les essais d'`AttaquesTests.cs` et d'`EscaladeTests.cs` jouent le rôle de ce programme ; `outils/essai-jetable.ps1` pose les mêmes pièges à l'installateur, sur un vrai Windows.
+
+## Fabrication
+
+Ce qui compile Hygie peut la piéger autant que son code.
+
+- Les actions de GitHub sont figées par leur empreinte, et les paquets par `packages.lock.json` : un contenu changé sous le même nom arrête la compilation.
+- CodeQL relit le code à chaque demande de fusion et chaque semaine ; une dépendance connue pour une faille fait échouer la compilation.
+- Aucun fichier publié ne contient de chemin du PC qui l'a compilé : `outils/construire.ps1` le vérifie.
 
 ## Vie privée
 
@@ -77,6 +89,7 @@ Cette signature ne remplace pas celle que Windows attend. Au premier télécharg
 
 ## Limites à connaître
 
+- L'installateur n'est pas signé par un certificat que Windows reconnaît : la fenêtre d'accord dit « Éditeur inconnu ».
 - La page Sécurité n'est pas un antivirus non plus. Elle ne connaît que les failles publiées, pour les logiciels que la base du NIST nomme clairement ; dans le doute, Hygie préfère ne pas rapprocher deux noms plutôt qu'alerter à tort.
 - « Points faibles » vérifie les droits sur les programmes, pas ce qu'ils contiennent : un fichier déjà remplacé le reste.
 - La supervision n'est pas un antivirus : elle signale, elle ne bloque rien, et elle ne voit que pendant qu'Hygie tourne.

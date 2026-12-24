@@ -233,6 +233,8 @@ public static partial class PilotesMateriel
     {
         var client = reseau is null ? new HttpClient() : new HttpClient(reseau, disposeHandler: false);
         client.Timeout = TimeSpan.FromSeconds(25);
+        // Une page ou une liste ; un pilote, lui, se reçoit par morceaux, avec son propre plafond.
+        client.MaxResponseContentBufferSize = 16 << 20;
         client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Hygie", null));
         return client;
     }
@@ -368,7 +370,7 @@ public static partial class PilotesMateriel
             return null;
         DateTime? date = info.TryGetProperty("ReleaseDateTime", out var d) && DateTime.TryParseExact(d.GetString(), "ddd MMM dd, yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var jour) ? jour : null;
         var page = info.TryGetProperty("DetailsURL", out var u) && Uri.TryCreate(u.GetString(), UriKind.Absolute, out var adresse)
-            && adresse.Scheme == Uri.UriSchemeHttps && adresse.Host.EndsWith("nvidia.com", StringComparison.OrdinalIgnoreCase) ? adresse.ToString() : null;
+            && adresse.Scheme == Uri.UriSchemeHttps && $".{adresse.Host}".EndsWith(".nvidia.com", StringComparison.OrdinalIgnoreCase) ? adresse.ToString() : null;
         return (texte, date, page);
     }
 

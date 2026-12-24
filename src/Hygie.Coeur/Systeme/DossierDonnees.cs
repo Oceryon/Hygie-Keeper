@@ -52,7 +52,7 @@ public static class DossierDonnees
         flux.Write(Utf8.GetBytes(texte));
     }
 
-    private static void Ecrire(string fichier, byte[] octets)
+    internal static void Ecrire(string fichier, byte[] octets)
     {
         using var flux = Ouvrir(fichier);
         flux.SetLength(0);

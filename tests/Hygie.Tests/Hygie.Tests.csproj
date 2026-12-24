@@ -18,6 +18,7 @@
   <ItemGroup>
     <!-- L'installateur est en .NET Framework : seule sa partie sans fenêtre se compile ici. -->
     <Compile Include="..\..\src\Hygie.Installateur\Pose.cs" Link="Pose.cs" />
+    <Compile Include="..\..\src\Hygie.Installateur\Relais.cs" Link="Relais.cs" />
   </ItemGroup>
 
   <ItemGroup>

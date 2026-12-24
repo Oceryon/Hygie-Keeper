@@ -1,0 +1,17 @@
+# Une demande de fusion quand un paquet ou une action de GitHub a une version plus récente ; rien ne se fusionne seul.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      paquets:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

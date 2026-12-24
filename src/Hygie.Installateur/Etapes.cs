@@ -111,11 +111,14 @@ namespace Hygie.Installateur
             else
             {
                 var moi = Assembly.GetExecutingAssembly().Location;
+                var demande = ArgumentCopier + " " + compte + (administrateur ? " " + ArgumentAdministrateur : "");
                 try
                 {
+                    using (var archive = Archive())
                     // Tenu ouvert : personne ne peut prendre sa place entre la question de Windows et ta réponse.
                     using (new FileStream(moi, FileMode.Open, FileAccess.Read, FileShare.Read))
-                        code = Attendre(moi, ArgumentCopier + " " + compte + (administrateur ? " " + ArgumentAdministrateur : ""), elever: true);
+                    using (var relais = Relais.Preparer(archive, File.ReadAllBytes(moi), Path.GetTempPath()))
+                        code = relais is null ? Attendre(moi, demande, elever: true) : Attendre(relais.Lanceur, relais.Arguments + " " + demande, elever: true);
                 }
                 catch (Win32Exception e) when (e.NativeErrorCode == Refuse)
                 {

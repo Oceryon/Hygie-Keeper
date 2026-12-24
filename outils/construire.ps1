@@ -22,4 +22,11 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 dotnet build (Join-Path $depot 'src\Hygie.Installateur') -c Release -o (Join-Path $sortie 'installateur') --nologo -v quiet --no-incremental "-p:Version=$Version" "-p:Charge=$archive" | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Échec de la compilation de l'installateur (code $LASTEXITCODE)." }
 Copy-Item (Join-Path $sortie 'installateur\Installer-Hygie-Keeper.exe') $installateur
+# Un chemin de ce PC dans un fichier publié donnerait à tout le monde le nom de session de qui l'a compilé.
+$bavards = Get-ChildItem $application, $lanceur, $installateur -Recurse -File | Where-Object {
+    # Une lettre sur deux octets devient une lettre sur un seul : une recherche suffit pour les deux écritures.
+    $texte = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($_.FullName)) -replace "`0"
+    $_.Extension -in '.dll', '.exe', '.pdb', '.json' -and $texte -match "Users[\\/]+$([regex]::Escape((Split-Path -Leaf $env:USERPROFILE)))[\\/]"
+}
+if ($bavards) { throw "Ces fichiers citent $env:USERPROFILE : $($bavards.Name -join ', ')" }
 $installateur

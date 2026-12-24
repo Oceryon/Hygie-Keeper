@@ -6,7 +6,7 @@ namespace Hygie.Coeur.Systeme;
 public static class ExportCsv
 {
     public static void Ecrire(string fichier, IReadOnlyList<string> entetes, IEnumerable<IReadOnlyList<string>> lignes) =>
-        File.WriteAllText(fichier, Texte(entetes, lignes), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        DossierDonnees.Ecrire(fichier, Texte(entetes, lignes), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
     internal static string Texte(IReadOnlyList<string> entetes, IEnumerable<IReadOnlyList<string>> lignes)
     {

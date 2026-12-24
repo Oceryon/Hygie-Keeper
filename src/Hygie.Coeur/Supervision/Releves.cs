@@ -287,7 +287,7 @@ internal static partial class Releves
                 }
         if (noms.Count > 0)
             liste["Antivirus"] = antivirus ? Actif : Coupe;
-        dynamic pareFeu = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2")!)!;
+        dynamic pareFeu = Hygie.Coeur.Systeme.ComposantsWindows.PareFeu();
         foreach (var (profil, nom) in new[] { (1, "domaine"), (2, "réseau privé"), (4, "réseau public") })
             liste[$"Pare-feu, {nom}"] = (bool)pareFeu.FirewallEnabled[profil] ? Actif : Coupe;
         return liste;

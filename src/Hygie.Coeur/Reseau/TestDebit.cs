@@ -46,7 +46,7 @@ public static class TestDebit
             ? new HttpClient(new SocketsHttpHandler { MaxConnectionsPerServer = Flux + 2, AutomaticDecompression = DecompressionMethods.None })
             : new HttpClient(gestionnaire, disposeHandler: false);
         client.Timeout = TimeSpan.FromSeconds(30);
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Hygie", Produit.Version));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Hygie", null));
         long octets = 0;
 
         // Latence au repos. La première question ouvre la connexion chiffrée : elle ne compte pas.

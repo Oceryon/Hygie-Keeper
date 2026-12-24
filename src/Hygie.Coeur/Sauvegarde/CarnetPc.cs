@@ -148,9 +148,19 @@ public static class CarnetPc
         {
             if (new FileInfo(fichier) is not { Exists: true, Length: <= TailleMaximale })
                 return null;
-            return JsonSerializer.Deserialize<Carnet>(File.ReadAllText(fichier), Options) is { Machine.Length: > 0, Logiciels: not null, Reglages: not null, Dossiers: not null, Exclusions: not null } c ? c : null;
+            return JsonSerializer.Deserialize<Carnet>(File.ReadAllText(fichier), Options) is { Machine.Length: > 0, Logiciels: not null, Reglages: not null, Dossiers: not null, Exclusions: not null } c ? Propre(c) : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
+    /// <summary>Une ligne à laquelle il manque un morceau ne doit pas faire perdre les autres, ni arrêter la page.</summary>
+    private static Carnet Propre(Carnet c)
+    {
+        c.Logiciels = [.. c.Logiciels.Where(l => l?.Nom is not null).Select(l => new LogicielCarnet(l.Nom, l.Id ?? "", l.Version ?? "", l.Source ?? ""))];
+        c.Dossiers.RemoveAll(d => d?.Nom is null || d.Chemin is null);
+        c.Reglages.RemoveAll(r => r is null);
+        c.Exclusions.RemoveAll(e => e is null);
+        return c;
     }
 
     /// <summary>Les sauvegardes d'Hygie de ces endroits, celles des autres PC d'abord : c'est d'elles qu'un PC neuf a besoin.</summary>

@@ -123,7 +123,25 @@ public sealed class Preferences
 
     internal static System.Text.Json.Nodes.JsonObject EnJson(Preferences p) => JsonSerializer.SerializeToNode(p, Options)!.AsObject();
 
-    internal static Preferences DepuisJson(System.Text.Json.Nodes.JsonObject json) => json.Deserialize<Preferences>(Options) ?? new();
+    internal static Preferences DepuisJson(System.Text.Json.Nodes.JsonObject json) => Propres(json.Deserialize<Preferences>(Options));
+
+    private static readonly System.Reflection.PropertyInfo[] Listes = [.. typeof(Preferences).GetProperties()
+        .Where(p => p.CanWrite && p.PropertyType.IsAssignableTo(typeof(System.Collections.ICollection)))];
+
+    /// <summary>Un « null » écrit à la place d'une liste, ou dedans, empêcherait toutes les pages de s'ouvrir.</summary>
+    private static Preferences Propres(Preferences? lues)
+    {
+        if (lues is null)
+            return new();
+        foreach (var liste in Listes)
+            if (liste.GetValue(lues) is null)
+                liste.SetValue(lues, Activator.CreateInstance(liste.PropertyType));
+            else if (liste.GetValue(lues) is List<string> textes)
+                textes.RemoveAll(t => t is null);
+        foreach (var s in lues.Sauvegardes)
+            (s.Dossiers, s.Volume) = ([.. (s.Dossiers ?? []).Where(d => d is not null)], s.Volume ?? "");
+        return lues;
+    }
 
     public static string Fichier { get; set; } = Path.Combine(Produit.Donnees, "preferences.json");
 
@@ -150,7 +168,7 @@ public sealed class Preferences
             return new();
         // Partage complet : être lu n'empêche pas une autre Hygie de remplacer le fichier.
         using var flux = new FileStream(Fichier, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        return JsonSerializer.Deserialize<Preferences>(flux, Options) ?? new();
+        return Propres(JsonSerializer.Deserialize<Preferences>(flux, Options));
     }
 
     /// <summary>Recommence tant que le fichier est pris par un autre, le temps qu'il le rende.</summary>

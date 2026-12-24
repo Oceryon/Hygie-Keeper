@@ -158,12 +158,7 @@ public static class OuvertureAdministrateur
         return parTache ? Trier(arguments) : arguments;
     }
 
-    private static dynamic Service()
-    {
-        dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")!)!;
-        service.Connect();
-        return service;
-    }
+    private static dynamic Service() => ComposantsWindows.Planificateur();
 
     private static dynamic Dossier(dynamic? service = null) => (service ?? Service()).GetFolder(@"\");
 }

@@ -35,7 +35,7 @@ public static partial class WindowsUpdate
     /// <summary>Les installations récentes, de la plus récente à la plus ancienne. Les signatures de l'antivirus sont écartées.</summary>
     public static IReadOnlyList<MiseAJourWindows> Historique(int nombre = 300)
     {
-        dynamic session = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session")!)!;
+        dynamic session = Hygie.Coeur.Systeme.ComposantsWindows.SessionWindowsUpdate();
         dynamic chercheur = session.CreateUpdateSearcher();
         int total = chercheur.GetTotalHistoryCount();
         var liste = new List<MiseAJourWindows>();
@@ -60,7 +60,7 @@ public static partial class WindowsUpdate
     /// <summary>Les mises à jour proposées et pas installées. Windows Update peut mettre une minute à répondre.</summary>
     public static IReadOnlyList<AttenteWindowsUpdate> EnAttente()
     {
-        dynamic session = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session")!)!;
+        dynamic session = Hygie.Coeur.Systeme.ComposantsWindows.SessionWindowsUpdate();
         dynamic chercheur = session.CreateUpdateSearcher();
         dynamic resultat = chercheur.Search("IsInstalled=0 and IsHidden=0 and Type='Software'");
         var liste = new List<AttenteWindowsUpdate>();

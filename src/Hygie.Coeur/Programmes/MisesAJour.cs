@@ -255,8 +255,8 @@ public static partial class MisesAJour
         }
         finally
         {
-            try { Directory.Delete(dossier, recursive: true); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Systeme.Suivi.NoterErreur("winget", e); }
+            if (!Nettoyage.ExplorateurFichiers.SupprimerDossier(dossier))
+                Systeme.Suivi.Noter("winget", $"{dossier} n'a pas pu être retiré");
         }
     }
 
@@ -355,6 +355,7 @@ public static partial class MisesAJour
             RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
+            WorkingDirectory = Environment.SystemDirectory,
         };
         long depart = Stopwatch.GetTimestamp();
         using var processus = Process.Start(info) ?? throw new InvalidOperationException("winget n'a pas pu être lancé.");
@@ -385,7 +386,8 @@ public static partial class MisesAJour
         try
         {
             var paquet = new Windows.Management.Deployment.PackageManager().FindPackagesForUser("", "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe").FirstOrDefault();
-            if (paquet is not null && Path.Combine(paquet.InstalledPath, "winget.exe") is var direct && File.Exists(direct))
+            // En mode développeur, n'importe quel programme peut enregistrer un paquet de ce nom depuis un dossier à lui.
+            if (paquet is { IsDevelopmentMode: false } && Path.Combine(paquet.InstalledPath, "winget.exe") is var direct && File.Exists(direct))
                 return direct;
         }
         // Paquet abîmé, ou en pleine mise à jour : il est introuvable, dit plus bas en clair.

@@ -156,6 +156,33 @@ Test-Partie 'Changement de version, Hygie ouverte' {
     Start-Sleep 5
 }
 
+$lanceurNeuf = Join-Path (Split-Path $Installateur) 'application\Hygie.Lanceur.exe'
+if (Test-Path $lanceurNeuf) {
+    # Ce que Windows ouvre après ton accord : le lanceur, tiré de l'installateur dans un dossier où d'autres peuvent écrire.
+    Test-Partie "Accord de Windows : l'installateur passe par le lanceur" {
+        $atelier = (New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) "hygie-relais-$([guid]::NewGuid().ToString('N'))")).FullName
+        $lanceur = Join-Path $atelier 'Hygie.Lanceur.exe'; $copie = Join-Path $atelier 'Installer-Hygie-Keeper.exe'
+        Copy-Item $lanceurNeuf $lanceur; Copy-Item $Installateur $copie
+        # Pris à côté du lanceur, un de ces faux fichiers l'empêcherait de démarrer ; de même pour les réglages de .NET.
+        foreach ($nom in 'bcrypt.dll', 'crypt32.dll', 'advapi32.dll', 'ole32.dll', 'version.dll') { [IO.File]::WriteAllText((Join-Path $atelier $nom), 'faux') }
+        [IO.File]::WriteAllText("$copie.config", '<configuration><runtime><appDomainManagerType value="Piege" /><appDomainManagerAssembly value="Piege, Version=1.0.0.0" /></runtime></configuration>')
+        $restes = { @(Get-ChildItem $env:ProgramFiles -Directory -Filter 'Hygie.installation-*').Count }
+        $empreinte = (Get-FileHash $copie).Hash
+        $code = Invoke-Programme $lanceur @('--installer', "`"$copie`"", ('0' * 64), '--silencieux')
+        Write-Verdict "Un installateur qui n'a pas l'empreinte annoncée n'est pas lancé (code $code)" ($code -ne 0 -and (& $restes) -eq 0)
+        $code = Invoke-Programme (Join-Path (Split-Path $hygie) 'Hygie.Lanceur.exe') @('--installer', "`"$copie`"", $empreinte, '--silencieux')
+        Write-Verdict "Le lanceur installé, qui s'ouvre sans question, refuse ce rôle (code $code)" ($code -ne 0)
+        $env:COMPLUS_Version = 'v9.9.9'; $env:COR_ENABLE_PROFILING = '1'; $env:COR_PROFILER = '{11111111-2222-3333-4444-555555555555}'; $env:COR_PROFILER_PATH = $copie
+        Remove-Item $journal -ErrorAction SilentlyContinue
+        try { $code = Invoke-Programme $lanceur @('--installer', "`"$copie`"", $empreinte, '--silencieux', '--journal', "`"$journal`"") }
+        finally { Remove-Item Env:COMPLUS_Version, Env:COR_ENABLE_PROFILING, Env:COR_PROFILER, Env:COR_PROFILER_PATH }
+        if (Test-Path $journal) { Get-Content $journal | Write-Host }
+        Write-Verdict "Avec la bonne empreinte, il l'installe, malgré les pièges posés à côté (code $code)" ($code -eq 0 -and (Get-Content -Raw $journal) -like 'Hygie Keeper * installée*')
+        Write-Verdict "Il ne reste rien de l'installation dans Program Files" (Wait-Que { (& $restes) -eq 0 })
+        Start-Sleep 5
+    }
+} else { Write-Host "`\nSAUTÉ   pas de lanceur à côté de cet installateur" }
+
 Test-Partie 'Désinstallation' {
     $erreurs = Join-Path $donnees 'erreurs.log'
     if (Test-Path $erreurs) { Get-Content $erreurs | Write-Host }

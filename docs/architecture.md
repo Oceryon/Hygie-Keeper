@@ -6,7 +6,7 @@
 |---|---|
 | `src/Hygie.Coeur` | Toute la logique, sans interface ; se teste seule |
 | `src/Hygie.App` | Fenêtre WPF, modèles de vues, zone de notification, modes sans fenêtre |
-| `src/Hygie.Lanceur` | Petit programme natif qui ouvre Hygie en administrateur, sans variables piégées |
+| `src/Hygie.Lanceur` | Petit programme natif qui ouvre Hygie en administrateur, sans variables piégées ; à l'installation, c'est lui que Windows autorise, puis il vérifie et lance l'installateur (`Relais.cs`) |
 | `src/Hygie.Installateur` | L'installateur à télécharger |
 | `tests/Hygie.Tests` | Essais xUnit du cœur, et contrôles des fichiers de vues |
 | `outils` | Installation, essais par clics et sur un Windows jetable, fiche winget, publication, lecture du suivi, relevé des textes à traduire, dessin de l'icône et de la page GitHub |

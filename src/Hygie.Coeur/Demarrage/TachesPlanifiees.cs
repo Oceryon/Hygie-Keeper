@@ -88,15 +88,7 @@ public static class TachesPlanifiees
             Parcourir(service.GetFolder("\\"), new Action<object>(t => recevoir(t)));
     }
 
-    private static dynamic? Connecter()
-    {
-        var type = Type.GetTypeFromProgID("Schedule.Service");
-        if (type is null)
-            return null;
-        dynamic service = Activator.CreateInstance(type)!;
-        service.Connect();
-        return service;
-    }
+    private static dynamic? Connecter() => Hygie.Coeur.Systeme.ComposantsWindows.Planificateur();
 
     /// <summary>Une tâche que Windows ne sait plus lire est passée, et les suivantes sont lues quand même.</summary>
     internal static void Parcourir(dynamic dossier, Action<object> recevoir, ICollection<string>? illisibles = null)

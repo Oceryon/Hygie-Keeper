@@ -75,12 +75,7 @@ public sealed class RestaurationTests : IDisposable
     [Theory]
     [InlineData("<Task><RegistrationInfo><URI>\\Editeur\\Maj</URI></RegistrationInfo></Task>", @"\Editeur\Maj")]
     [InlineData("<Task><RegistrationInfo /></Task>", @"\Ma tâche")]
-    public void Retrouve_l_emplacement_d_une_tache(string xml, string attendu)
-    {
-        var fichier = Path.Combine(_bac, "t.xml");
-        File.WriteAllText(fichier, xml, System.Text.Encoding.Unicode);
-        Assert.Equal(attendu, Restauration.CheminTache(fichier, "tache-Ma tâche"));
-    }
+    public void Retrouve_l_emplacement_d_une_tache(string xml, string attendu) => Assert.Equal(attendu, Restauration.CheminTache(xml, "tache-Ma tâche"));
 
     [Fact]
     public void Relit_les_journaux_et_y_cherche_un_fichier()

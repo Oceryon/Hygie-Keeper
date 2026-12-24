@@ -145,11 +145,7 @@ internal static class Raccourci
             return null;
         try
         {
-            var type = Type.GetTypeFromProgID("WScript.Shell");
-            if (type is null)
-                return null;
-            dynamic shell = Activator.CreateInstance(type)!;
-            dynamic raccourci = shell.CreateShortcut(chemin);
+            dynamic raccourci = Hygie.Coeur.Systeme.ComposantsWindows.Raccourcis().CreateShortcut(chemin);
             string cible = raccourci.TargetPath;
             string arguments = raccourci.Arguments;
             if (string.IsNullOrEmpty(cible))

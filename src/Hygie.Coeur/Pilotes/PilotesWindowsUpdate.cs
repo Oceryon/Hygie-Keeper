@@ -58,7 +58,7 @@ public static class PilotesWindowsUpdate
             {
                 if (!(bool)pilote.EulaAccepted)
                     pilote.AcceptEula();
-                dynamic lot = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.UpdateColl")!)!;
+                dynamic lot = ComposantsWindows.LotWindowsUpdate();
                 lot.Add(pilote);
 
                 progression?.Report($"Téléchargement : {titre}…");
@@ -88,8 +88,7 @@ public static class PilotesWindowsUpdate
 
     private static dynamic Session()
     {
-        dynamic session = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session")
-            ?? throw new InvalidOperationException("L'agent Windows Update est introuvable."))!;
+        dynamic session = ComposantsWindows.SessionWindowsUpdate();
         session.ClientApplicationID = "Hygie";
         return session;
     }
