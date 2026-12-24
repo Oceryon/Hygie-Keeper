@@ -1,0 +1,52 @@
+<UserControl x:Class="Hygie.App.Vues.CleVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Windows chiffre souvent le disque d\'un PC récent sans le dire bien fort. Après un changement de carte mère ou de BIOS, il réclame alors une clé de 48 chiffres. Sans elle, ce que contient le disque est perdu, sauf ta sauvegarde. Hygie ne montre pas cette clé et ne la garde pas : elle vérifie que toi, tu l\'as.'}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,8" Command="{Binding ActualiserCommande}" />
+                <Button Content="{app:T 'Ouvrir Hygie en administrateur'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE7EF;" Margin="0,0,8,8" Command="{Binding RelancerEnAdminCommande}" Visibility="{Binding ManqueAdmin, Converter={StaticResource SiVrai}}" />
+                <Button Content="{app:T 'Chiffrement dans Windows'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding WindowsCommande}" ToolTip="{app:T 'Ouvre la page de Windows où le chiffrement s\'allume et s\'éteint'}" />
+                <Button Content="{app:T 'Mes clés chez Microsoft'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding MicrosoftCommande}" ToolTip="{app:T 'Ouvre la page de ton compte Microsoft où Windows a peut-être déjà rangé la clé'}" />
+            </WrapPanel>
+            <TextBlock Text="{app:Lu Message}" TextWrapping="Wrap" Margin="2,0,0,8" Foreground="{DynamicResource Texte}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding Message, Converter={StaticResource SiTexte}}" />
+            <ItemsControl ItemsSource="{Binding Disques}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="{app:Lu Titre, Mode=OneWay}" Style="{StaticResource TitreCarte}" />
+                                <TextBlock Text="{app:Lu Texte, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EstAlerte}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <StackPanel Visibility="{Binding AUneCle, Mode=OneWay, Converter={StaticResource SiVrai}}">
+                                    <TextBlock Text="{app:Lu Identifiants, Mode=OneWay}" Style="{StaticResource Petit}" Margin="0,6,0,0" />
+                                    <Button Content="{app:T 'Écrire la clé dans un fichier…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE74E;" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding CopierCommande}"
+                                            ToolTip="{app:T 'Sur une clé USB, un autre disque ou un dossier du réseau, jamais sur ce disque-ci'}" />
+                                    <TextBlock Text="{app:T 'Tu as déjà une copie, sur papier ou chez Microsoft ? Tape les huit premiers caractères de son identifiant : Hygie dira si c\'est la bonne.'}" TextWrapping="Wrap" Style="{StaticResource Petit}" Margin="0,12,0,0" />
+                                    <DockPanel Margin="0,6,0,0" HorizontalAlignment="Left">
+                                        <Button DockPanel.Dock="Right" Content="{app:T 'Vérifier'}" Style="{StaticResource BoutonBase}" Margin="8,0,0,0" Command="{Binding VerifierCommande}" />
+                                        <TextBox Text="{Binding Saisi, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="40" FontFamily="{StaticResource ChasseFixe}" CharacterCasing="Upper"
+                                                 app:Habillage.Invite="{app:T 'Par exemple 4F2A91C7'}" AutomationProperties.Name="{app:T 'Début de l\'identifiant lu sur ta copie'}" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
