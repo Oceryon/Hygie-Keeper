@@ -1,0 +1,59 @@
+<UserControl x:Class="Hygie.App.Vues.AvantDEnvoyerVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues"
+             AllowDrop="True" Background="Transparent" DragOver="Survoler" Drop="Deposer">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left" DataContext="{Binding Envoi}">
+            <TextBlock Text="{app:T 'Avant d\'envoyer'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="{app:T 'Une photo garde souvent l\'endroit où elle a été prise, un document le nom de qui l\'a écrit. Choisis tes fichiers, ou glisse-les ici : Hygie montre ce qu\'ils disent, et en fait une copie qui ne le dit plus. L\'original ne change pas, et rien ne quitte ce PC.'}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Choisir les fichiers…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8E5;" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" />
+                <Button Content="{app:T 'Faire les copies à envoyer'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8C8;" Margin="0,0,8,8" Command="{Binding CopierCommande}" ToolTip="{app:T 'À côté de l\'original, avec « (à envoyer) » à la fin du nom'}" />
+            </WrapPanel>
+            <vues:TravailVue />
+            <ItemsControl ItemsSource="{Binding Fichiers}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8" Padding="14,10" MinWidth="560">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Text="{app:Lu Etat, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Visibility="{Binding Etat, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                <ItemsControl ItemsSource="{Binding Infos}" Focusable="False" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,2">
+                                                <TextBlock TextWrapping="Wrap">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding EstAlerte, Mode=OneWay}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                    <Run Text="{app:Lu Quoi, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="{Binding DeuxPoints, Mode=OneWay}" /><Run Text="{app:Lu Valeur, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{app:Lu Reste, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Visibility="{Binding Reste, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <DockPanel Margin="0,8,0,0" LastChildFill="False" Visibility="{Binding Copie, Converter={StaticResource SiTexte}}">
+                                    <Button Content="{app:T 'Montrer la copie'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Command="{Binding MontrerCommande, Mode=OneWay}" AutomationProperties.HelpText="{Binding Copie}" />
+                                    <TextBlock Text="{Binding Copie}" VerticalAlignment="Center" Margin="12,0,0,0" MaxWidth="560" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Style="{StaticResource Petit}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,10,0,0"
+                       Text="{app:T 'Hygie sait nettoyer les JPEG, PNG, HEIC, MP4 et MOV, et les documents Word, Excel, PowerPoint et LibreOffice ; elle lit les PDF sans les changer. Ce que l\'image ou le texte montre reste visible : un visage, une plaque, une adresse. Une vidéo garde sa date.'}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

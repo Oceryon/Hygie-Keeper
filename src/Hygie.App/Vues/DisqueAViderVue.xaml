@@ -1,0 +1,48 @@
+<UserControl x:Class="Hygie.App.Vues.DisqueAViderVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Un vieux disque ou une clé à effacer, à donner, à jeter ? Hygie compare chacun de ses fichiers avec ceux de ce PC et de ta sauvegarde si elle est branchée, puis montre ceux qui n\'existent que là. Elle compare le contenu, pas le nom, et n\'efface rien.'}" />
+            <WrapPanel>
+                <ComboBox app:Choix.Par="." Width="400" Margin="0,0,8,8" ItemsSource="{Binding Lecteurs}" SelectedItem="{Binding Lecteur}" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Disque à vider'}" app:Habillage.Invite="{app:T 'Aucun autre disque branché'}" />
+                <Button Content="{app:T 'Comparer'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE721;" Margin="0,0,8,8" Command="{Binding ComparerCommande}" />
+                <Button Content="{app:T 'Un dossier seulement…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" />
+            </WrapPanel>
+            <CheckBox IsChecked="{Binding Entier}" IsEnabled="{Binding Libre}" Margin="2,0,0,10" Content="{app:T 'Comparer chaque octet des gros fichiers (bien plus long)'}"
+                      ToolTip="{app:T 'Sans cela, au-delà de 4 Mo, deux fichiers de même taille et de même date se comparent sur huit morceaux, du début à la fin'}" />
+            <vues:TravailVue />
+            <TextBlock Text="{app:Lu Notes}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,0,0,10" Visibility="{Binding Notes, Converter={StaticResource SiTexte}}" />
+            <StackPanel Visibility="{Binding ASeuls, Converter={StaticResource SiVrai}}">
+                <DockPanel Margin="0,4,0,8">
+                    <Button DockPanel.Dock="Right" Content="{app:T 'Récupérer les cochés'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE896;" Command="{Binding RecupererCommande}"
+                            ToolTip="{app:T 'Les copie dans un dossier neuf sous Documents, rangés comme sur le disque, et relit chaque copie'}" />
+                    <TextBlock Text="{app:T 'Ils n\'existent que là'}" Style="{StaticResource TitreSection}" VerticalAlignment="Center" Margin="0" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Dossiers}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="{app:T 'Montrer'}" Style="{StaticResource BoutonBase}" VerticalAlignment="Center" Margin="16,0,0,0" Command="{Binding MontrerCommande}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                    <CheckBox IsChecked="{Binding EstCoche}" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{Binding Nom, Mode=OneWay}" AutomationProperties.HelpText="{app:Lu Detail, Mode=OneWay}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                                            <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Noms, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,10,0,0"
+                       Text="{app:T 'Avant de donner un disque, formate-le dans l\'Explorateur en décochant « Formatage rapide » : sans cela, ce qu\'il contenait se retrouve facilement.'}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -12,7 +12,7 @@
                        Text="{app:T 'Les logiciels par winget, le gestionnaire de paquets de Windows ; les pilotes de ton matériel, chez leur fabricant ou par Windows Update ; Hygie elle-même, sur GitHub.'}" />
         </StackPanel>
 
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsRepliables SelectedIndex="{Binding Onglet}">
             <TabItem Header="{app:T 'Logiciels'}" app:Habillage.Nombre="{Binding Comptes[0]}">
                 <DockPanel x:Name="Logiciels">
                     <DockPanel DockPanel.Dock="Top">
@@ -392,6 +392,6 @@
             <TabItem Header="{app:T 'Version de Windows'}">
                 <vues:VersionWindowsVue DataContext="{Binding VersionWindows}" />
             </TabItem>
-        </TabControl>
+        </app:OngletsRepliables>
     </DockPanel>
 </UserControl>

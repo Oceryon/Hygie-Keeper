@@ -4,7 +4,8 @@
              xmlns:app="clr-namespace:Hygie.App"
              xmlns:vues="clr-namespace:Hygie.App.Vues">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left" DataContext="{Binding Recherche}">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel DataContext="{Binding Recherche}">
             <TextBlock Text="{app:T 'Un fichier perdu'}" Style="{StaticResource TitrePage}" />
             <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="{app:T 'Effacé, déplacé ou jamais enregistré : Hygie cherche d\'un coup dans tes dossiers, la Corbeille, tes sauvegardes, les anciennes versions de Windows et ce que tes logiciels gardent. Elle lit seulement, et n\'écrase rien en le rendant.'}" />
@@ -50,6 +51,11 @@
                 <Button DockPanel.Dock="Right" Content="{app:T 'Ouvrir OneDrive en ligne'}" Style="{StaticResource BoutonBase}" Margin="12,0,0,0" VerticalAlignment="Center" Command="{Binding OneDriveCommande}" />
                 <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{app:T 'S\'il était dans OneDrive, cherche aussi dans sa corbeille en ligne : elle garde les fichiers trente jours, même effacés depuis un autre appareil.'}" />
             </DockPanel>
+            </StackPanel>
+            <TextBlock Text="{app:T 'Tu te rappelles ce qu\'il dit ?'}" Style="{StaticResource TitreSection}" Margin="0,18,0,2" />
+            <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="{app:T 'Hygie cherche ce mot dans les documents, les scans et les captures d\'écran de Documents, du Bureau et des Téléchargements. C\'est Windows qui lit les images, sur ce PC. La première recherche peut durer ; les suivantes vont vite tant qu\'Hygie reste ouverte, et rien de ce qui a été lu n\'est écrit.'}" />
+            <vues:EcritsVue DataContext="{Binding Ecrits}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

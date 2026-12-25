@@ -36,7 +36,7 @@
             <ProgressBar IsIndeterminate="True" AutomationProperties.Name="{app:T 'Analyse en cours'}" Margin="0,0,0,6" Visibility="{Binding EnCours, Converter={StaticResource SiVrai}}" />
         </StackPanel>
 
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsRepliables SelectedIndex="{Binding Onglet}">
             <TabItem Header="{app:T 'Carte'}">
                 <Border Style="{StaticResource Cadre}" Padding="6">
                     <Grid>
@@ -274,6 +274,10 @@
             <TabItem Header="{app:T 'Sans rien jeter'}">
                 <vues:SansJeterVue DataContext="{Binding SansJeter}" />
             </TabItem>
-        </TabControl>
+
+            <TabItem Header="{app:T 'Disque à vider'}">
+                <vues:DisqueAViderVue DataContext="{Binding DisqueAVider}" />
+            </TabItem>
+        </app:OngletsRepliables>
     </DockPanel>
 </UserControl>

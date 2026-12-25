@@ -40,11 +40,20 @@ public sealed class FichierPerduVM : Section
     public override string Icone => "\uE8E5";
     public override ICommand Rafraichir => Recherche.ChercherCommande;
     public override IEnumerable<(string, string, Action)> Contenu =>
-        [("Retrouver un fichier perdu", "effacé supprimé corbeille récupérer document disparu ancienne version word excel non enregistré", () => { })];
+        [("Retrouver un fichier perdu", "effacé supprimé corbeille récupérer document disparu ancienne version word excel non enregistré", () => { }),
+         ("Chercher un mot écrit dans un document ou un scan", "texte contenu ocr reconnaissance image facture capture d'écran lire photo", () => { })];
 
     public RecherchePerduVM Recherche { get; } = new();
 
-    public override void Activer() => Recherche.Ouvrir();
+    /// <summary>Quand on se rappelle ce qu'il disait, et pas comment il s'appelait.</summary>
+    public EcritsVM Ecrits { get; } = new(TexteEcrit.DossiersDOrigine);
+
+    public override void Activer()
+    {
+        Recherche.Ouvrir();
+        if (Demonstration.Active)
+            Ecrits.Ouvrir(Demonstration.Ecrits(), "chaudière");
+    }
 }
 
 public sealed class RecherchePerduVM : TravailVM

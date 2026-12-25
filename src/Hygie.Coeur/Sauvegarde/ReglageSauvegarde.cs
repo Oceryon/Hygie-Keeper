@@ -51,6 +51,9 @@ public sealed class ReglageSauvegarde
     /// <summary>Faux tant que la sauvegarde est en pause.</summary>
     public bool Active { get; set; } = true;
 
+    /// <summary>Les favoris des navigateurs partent avec les copies.</summary>
+    public bool Favoris { get; set; } = true;
+
     /// <summary>Dernier essai de restauration mené jusqu'au bout.</summary>
     public DateTime? DernierEssai { get; set; }
 

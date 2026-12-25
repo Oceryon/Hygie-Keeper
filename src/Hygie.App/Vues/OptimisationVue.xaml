@@ -32,7 +32,7 @@
                        Text="{app:T 'Ce qui bride le PC sans prévenir, et des réglages de Windows. Décocher un réglage remet l\'état d\'avant ; s\'il était « Déjà en place » sans Hygie, Windows reprend sa valeur d\'origine.'}" />
         </StackPanel>
 
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsRepliables SelectedIndex="{Binding Onglet}">
             <TabItem Header="{app:T 'Diagnostic'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,14,0">
@@ -275,6 +275,6 @@
             <TabItem Header="{app:T 'Disques et clés'}">
                 <vues:EpreuveDisqueVue DataContext="{Binding Epreuve}" />
             </TabItem>
-        </TabControl>
+        </app:OngletsRepliables>
     </DockPanel>
 </UserControl>

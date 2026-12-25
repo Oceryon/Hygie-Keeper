@@ -97,6 +97,9 @@ public sealed class PapiersVM : ObservableObject
 
     public IReadOnlyList<ObjetVM> Objets { get => _objets; private set => Changer(ref _objets, value); }
     public string Message { get => _message; private set => Changer(ref _message, value); }
+
+    /// <summary>Un numéro de série ou un magasin écrit sur une facture photographiée.</summary>
+    public EcritsVM Ecrits { get; } = new(() => [PapiersPc.Racine]);
     public string Ou => Demonstration.Active || PapiersPc.EstSauvegarde(PapiersPc.Racine, Preferences.Lire().Sauvegardes)
         ? "Ils sont dans « Papiers du PC », sous Documents, et partent avec ta sauvegarde." : "Ils sont dans « Papiers du PC », sous Documents. Aucune sauvegarde d'Hygie ne prend ce dossier pour l'instant : ajoute-le dans « Copier ».";
 

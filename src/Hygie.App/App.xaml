@@ -19,6 +19,8 @@
             <DataTemplate DataType="{x:Type vm:FichierPerduVM}"><vues:FichierPerduVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DepuisQuandVM}"><vues:DepuisQuandVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:FichiersAbimesVM}"><vues:FichiersAbimesVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:FichierQuiResisteVM}"><vues:FichierQuiResisteVue /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AvantDEnvoyerVM}"><vues:AvantDEnvoyerVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:AppareilsVM}"><vues:AppareilsVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:CessionVM}"><vues:CessionVue /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:QuiRegardeVM}"><vues:QuiRegardeVue /></DataTemplate>

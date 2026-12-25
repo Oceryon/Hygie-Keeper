@@ -53,6 +53,9 @@ public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, i
 public static class CopieSauvegarde
 {
     public const string DossierVersions = "Anciennes versions";
+
+    /// <summary>Un dossier qu'Hygie tient dans la sauvegarde : aucun dossier du PC ne porte ce nom, il ne se compare ni ne se rend.</summary>
+    internal static bool EstAHygie(string nom) => nom.Equals(DossierVersions, StringComparison.OrdinalIgnoreCase) || nom.Equals(Favoris.Dossier, StringComparison.OrdinalIgnoreCase);
     private const string Partiel = DossierTenu.Partiel;
     internal const string FormatPassage = "yyyy-MM-dd HH'h'mm";
     internal const string LisezMoi = "Lisez-moi Hygie.txt";
@@ -63,7 +66,7 @@ public static class CopieSauvegarde
     /// <summary>Le nom de chaque dossier dans la sauvegarde : le sien, suivi d'un numéro si deux portent le même.</summary>
     public static IReadOnlyList<(string Source, string Nom)> Noms(IReadOnlyList<string> dossiers)
     {
-        var pris = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { DossierVersions };
+        var pris = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { DossierVersions, Favoris.Dossier };
         return dossiers.Select(d =>
         {
             var nom = Path.GetFileName(Path.TrimEndingDirectorySeparator(d));
@@ -386,6 +389,7 @@ public static class CopieSauvegarde
                 $"Sauvegarde du PC {Environment.MachineName} par Hygie Keeper. Dernier passage : {maintenant:dd/MM/yyyy à HH:mm}.\r\n\r\n"
                 + "Pour récupérer un fichier : dans Hygie, page Sauvegarde, onglet « Retrouver ». Sans Hygie, copie-le simplement vers le PC : chaque dossier est une copie ordinaire.\r\n"
                 + $"« {DossierVersions} » garde, par date de passage, ce qui a été modifié ou effacé sur le PC, pendant {jours} jours.\r\n"
+                + $"« {Favoris.Dossier} », s'il y est, garde un fichier par navigateur : dans le navigateur, menu des favoris, « Importer », puis « Fichier HTML ».\r\n"
                 // « saves » ne dit pas de quel jeu il vient, ni où le remettre.
                 + (dossiers.Count == 0 ? "" : $"\r\nD'où vient chaque dossier :\r\n{string.Concat(dossiers.Select(d => $"- {d.Nom} : {d.Source}\r\n"))}"));
         }

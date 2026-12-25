@@ -14,6 +14,8 @@ A few names stay in French whatever the language: the folders Hygie creates on y
 - **Go back** to the previous page: Alt + Left. **Move** to the next tab: Ctrl + Tab.
 - **Enlarge** or shrink the display: Ctrl + Plus, Ctrl + Minus; Ctrl + 0 goes back to the Windows text size. When room runs out, the menu shrinks to its icons: hover over them to read their names.
 - The number next to Updates says how many pieces of software have a newer version, Hygie included; the one next to Home, the suggestions waiting for an answer; the one next to Monitoring, what you have not seen yet.
+- **Pin**: the pin at the top right of a page keeps it at the top of the menu.
+- **More**: in a long row, a tab you have never opened in a month goes under "More". A right-click on a tab puts it away or keeps it; Settings, "Always show every tab", brings them all back.
 - Hygie's rights are shown under its name. With ordinary rights, whatever affects the whole PC is grayed out, and "Restart as administrator" unlocks it.
 
 ### Simple display
@@ -66,6 +68,8 @@ Deleted, moved, or never saved: type a word of its name. Hygie searches your fol
 
 "Give back" copies the file to its place, or next to it if another one is there. "Elsewhere…" chooses a folder. The copy that was found stays where it is. For a file that lived in OneDrive, also look in its online recycle bin: it keeps for thirty days what was deleted from another device.
 
+**You remember what it says, not its name?** "A word written inside" looks in the documents and pictures of Documents, the Desktop and Downloads, and in the screenshot and scan folders of Pictures. Windows reads the pictures itself, on this PC. The first search takes a few tens of seconds, the next ones are immediate as long as Hygie stays open. On a pale or tilted scan, a letter is sometimes misread: try a single word, or a shorter one.
+
 #### Damaged files
 
 ![Files that will no longer open](images/en/fichiers-abimes.png)
@@ -75,6 +79,14 @@ A power cut, an interrupted copy, a tired disk: a photo can get damaged with not
 "Give back the good copy" appears if your backup, plugged in, holds a healthy version: it is placed next to the other one. Open it before discarding anything.
 
 Hygie checks the structure of the files, not what they show: a subtle flaw can escape it. A password-protected file does not count as damaged. If many become unrecognizable at once, the page says so separately, because software that holds files to ransom leaves that trace.
+
+#### A stubborn file
+
+![A document held by a program, and bearing the wrong name](images/en/fichier-qui-resiste.png)
+
+It won't delete, rename or open. Choose it or drop it on the page: Hygie says which program is holding it, whether its name lies about its content, whether it is too long for Windows, whether it exists only online or is empty, and what opens it.
+
+"Ask it to close" does the same as clicking the program's cross: it offers to save your work. Hygie never forces it. If a document turns out to be a program in disguise, Hygie says so and does not offer to give it its real name back.
 
 #### A scam
 
@@ -125,7 +137,7 @@ Under each project, what exists only on this PC: changed files, commits not push
 
 ![Map of the disk](images/en/espace-disque.png)
 
-Choose a drive or a folder, then "Analyze". Nine tabs:
+Choose a drive or a folder, then "Analyze". Eleven tabs, the last two described further down:
 
 - **Map**: each folder takes the area of its weight. A click goes in, the arrow at the top comes out, a right-click opens it in File Explorer.
 - **Folders** and **Types**: the same thing as a list, and by kind of file.
@@ -149,6 +161,14 @@ Choose a drive or a folder, then "Analyze". Nine tabs:
 **Set a big folder aside.** Hygie copies it to another disk, reads every file back and compares it, then offers to send the original to the Recycle Bin; the space is freed when you empty it. "Bring back" copies it to its place. Only one copy is then left, on that disk: this is not a backup. And if it was in your backup, it will disappear from there after the delay you set; Hygie reminds you first.
 
 What does not fit in the Recycle Bin is not sent there: Windows would erase it for good.
+
+#### Disk to empty
+
+![What exists only on an old disk](images/en/disque-a-vider.png)
+
+Before erasing, giving away or throwing out an old disk or a USB stick. "Compare" reads its files and looks for them on this PC, and in your backup if it is plugged in, by their content: a renamed file is recognized. What exists only there is shown, folder by folder. "Recover the ticked ones" copies them to Documents and reads each copy again. The disk is not changed.
+
+Read the lines under the result before erasing: what could not be read, the Windows and software folders left aside, and the files that will have only one copy left. Above 4 MB, a file of the same size and date is compared on eight pieces; the "Compare every byte" box reads everything, much more slowly. Then format the disk without "Quick Format".
 
 ### Programs
 
@@ -378,6 +398,16 @@ The invoice you look for on the day something breaks. "Add a purchase" asks for 
 
 They are ordinary folders, in Documents, "Papiers du PC": they open without Hygie and go with your backup. Nothing leaves this PC.
 
+Below, "Search in these papers" finds a shop, an amount or a serial number, even on an invoice you photographed.
+
+#### Bookmarks
+
+![The bookmarks of each browser](images/en/favoris.png)
+
+The sites you have kept sit in a file nobody thinks of copying. Hygie puts those of Chrome, Edge, Brave, Vivaldi, Opera and Firefox in your backup when they have changed, and keeps the last twelve states of each. "Save them now…" writes them where you like.
+
+To take them back, in any browser: bookmarks menu, "Import", then "HTML file". Passwords and history are not in there, and Hygie never writes in a browser. Firefox makes its own copy once a day: a bookmark from this morning may wait until tomorrow.
+
 ### Privacy
 
 ![Who uses the camera and the microphone](images/en/vie-privee.png)
@@ -393,6 +423,14 @@ Spyware that has already taken over the PC can hide from this register: an empty
 #### Traces
 
 Recent documents, jump lists, histories and cookies. Cookies are unchecked, because they log you out of sites. Saved passwords are never offered.
+
+#### Before sending
+
+![What a photo and a document say beyond what they show](images/en/avant-d-envoyer.png)
+
+A photo often keeps the place it was taken, sometimes right outside your home; a document, the name of its author and their company. Choose the files or drop them on the page: Hygie shows what they say. "Make the copies to send" places next to each one a copy without that information, ending in "(to send)". The picture is not recompressed and the original does not change.
+
+Hygie cleans JPEG, PNG, HEIC, MP4 and MOV files, and Word, Excel, PowerPoint and LibreOffice documents; it reads PDFs but cannot rewrite them. Tracked changes and comments are part of the text: Hygie points them out, and it is up to you to accept or remove them. A face, a number plate or an address visible in the picture stays there.
 
 #### Shredder
 
@@ -422,7 +460,7 @@ Theme, language (French, English or Spanish), display size, simple display, icon
 
 ## Frequently asked questions
 
-**Hygie is in French, or the other way round?** It takes the language of Windows: French, otherwise English. Settings, Application tab, "Language" picks one. A few texts stay in French either way: the logs, and what Windows itself writes in French.
+**Hygie is in French, or the other way round?** It takes the language of Windows if that is French or Spanish, otherwise English. Settings, Application tab, "Language" picks one. A few texts stay in French either way: the logs, and what Windows itself writes in French.
 
 **Virus alerts pop up at the bottom of the screen.** If they bear the name of a site, they come from it, not from your antivirus. Programs, Notifications tab: take that right away from it.
 

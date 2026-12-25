@@ -40,7 +40,7 @@ public static class RetrouverSauvegarde
                 if (CopieSauvegarde.Passage(d.Name) is { } date)
                     Ajouter(d, date);
         if (Directory.Exists(racine))
-            foreach (var d in new DirectoryInfo(racine).GetDirectories().Where(d => !d.Name.Equals(CopieSauvegarde.DossierVersions, StringComparison.OrdinalIgnoreCase)))
+            foreach (var d in new DirectoryInfo(racine).GetDirectories().Where(d => !CopieSauvegarde.EstAHygie(d.Name)))
                 if (tout)
                     Ajouter(d, null, d.Name);
         // Sans recherche, la copie courante n'est lue que pour les fichiers qui ont déjà une ancienne version.

@@ -83,6 +83,10 @@ Faire revenir un fichier resté en ligne le demande à ton propre service (OneDr
 
 « Depuis quand ? » lit les journaux de Windows et « Fichiers abîmés » le contenu de tes documents, sans rien envoyer. Le suivi n'en garde que des nombres. `mis-de-cote.json` retient le chemin des dossiers que tu as mis de côté ; comme n'importe quel programme peut l'écrire, Hygie n'y lit que ce qui est dans son propre dossier de l'autre disque, et ne remet rien dans Windows, les programmes ou leurs données.
 
+« Avant d'envoyer », « Un fichier qui résiste », « Disque à vider » et la recherche dans le texte lisent tes fichiers sur ce PC et n'envoient rien ; la lecture des images est celle de Windows, elle aussi sur place. Rien de ce qui est lu n'est gardé : le suivi n'en retient que des nombres. « Avant d'envoyer » ne modifie jamais l'original, et ne voit que ce qu'il connaît : ce que l'image montre, ou une note qu'un logiciel cache à sa façon, y reste.
+
+« Favoris » lit les favoris des navigateurs, sans ouvrir leurs mots de passe ni leur historique, et n'écrit jamais dans un navigateur. La copie est un fichier ordinaire dans ta sauvegarde : qui ouvre ce disque peut le lire.
+
 « Papiers » écrit dans Documents, « Papiers du PC », et n'en fait rien sortir. « Développement » interroge git sans rien envoyer, jamais en administrateur, et laisse de côté un dépôt dont la configuration nomme des commandes à lancer.
 
 La supervision ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom de fichier, ni dans le journal ni dans le suivi.

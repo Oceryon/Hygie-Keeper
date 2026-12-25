@@ -1,6 +1,28 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.42 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.43 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.43.0 (25/12/2026)
+
+Hygie dit pourquoi un fichier refuse de s'ouvrir ou de s'effacer, compare un vieux disque avant qu'on l'efface, retire d'une photo ou d'un document ce qu'il dit en trop, lit les scans pour y chercher un mot, et met les favoris des navigateurs dans la sauvegarde.
+
+### Ajouté
+
+- « Ça ne marche pas », onglet « Un fichier qui résiste » : quel programme tient le fichier, s'il a une fausse extension, un nom trop long ou que Windows réserve, s'il n'existe qu'en ligne, et avec quoi l'ouvrir. Hygie demande au programme de se fermer comme un clic sur sa croix, et ne le force jamais.
+- Espace disque, onglet « Disque à vider » : un vieux disque ou une clé, comparé à ce PC et à ta sauvegarde par le contenu, pas par le nom. Ce qui n'existe que là se récupère d'un clic, relu après la copie. Le disque n'est jamais modifié.
+- Vie privée, onglet « Avant d'envoyer » : lieu, appareil, auteur, entreprise, modifications suivies que gardent les photos, vidéos et documents. Un bouton en fait une copie sans eux ; l'original ne change pas.
+- « Un fichier perdu » et « Papiers » cherchent aussi un mot écrit dans un document, un scan ou une capture d'écran. C'est Windows qui lit les images, sur ce PC.
+- Sauvegarde, onglet « Favoris » : ceux de Chrome, Edge, Brave, Vivaldi, Opera et Firefox partent avec la sauvegarde, dans un fichier que tout navigateur sait reprendre. Ni mots de passe, ni historique.
+- Une épingle, en haut à droite de chaque page, la garde en haut du menu.
+
+### Changé
+
+- Dans les longues rangées, un onglet que tu n'as jamais ouvert en un mois se range sous « Plus ». La recherche le trouve toujours, et Réglages, « Toujours montrer tous les onglets », les remet tous.
+
+### Pour qui lit le code
+
+- `CheminReel.Exact` ouvre les noms que Windows corrige en silence (« lettre. », « con.txt ») au lieu de toucher au fichier d'à côté.
+- `AvantDEnvoyer` relit chaque copie avant de la donner : si une information y est encore, la copie est effacée et la page le dit.
 
 ## 1.42.0 (24/12/2026)
 

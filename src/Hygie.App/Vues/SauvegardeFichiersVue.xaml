@@ -21,7 +21,7 @@
             <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="{app:T 'Tes dossiers personnels copiés sur un autre disque, tenus à jour tout seuls, et rendus quand tu en as besoin.'}" />
         </StackPanel>
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsRepliables SelectedIndex="{Binding Onglet}">
             <TabItem Header="{app:T 'Copier'}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
@@ -323,6 +323,9 @@
             <TabItem Header="{app:T 'Papiers'}">
                 <vues:PapiersVue DataContext="{Binding Papiers}" />
             </TabItem>
-        </TabControl>
+            <TabItem Header="{app:T 'Favoris'}">
+                <vues:FavorisVue DataContext="{Binding Favoris}" />
+            </TabItem>
+        </app:OngletsRepliables>
     </DockPanel>
 </UserControl>

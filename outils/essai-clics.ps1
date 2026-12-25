@@ -453,6 +453,42 @@ try {
     foreach ($onglet in @('Renforcer', 'Points faibles', 'Attaques')) { Select-Onglet $onglet; Write-Verdict "$onglet : $(@(Get-Textes $f).Count) textes" (-not $script:p.HasExited) }
     Stop-Essai
 
+    # --- Épingles : la page monte en haut du menu, puis en redescend ---
+    $f = Start-Page "Avant d'envoyer" 60
+    $lire = { @((Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).Epinglees) }
+    Invoke-Bouton (Find-Element $f 'Épingler cette page en haut du menu')
+    Write-Verdict "Épingles : la page est retenue ($(& $lire))" (@(& $lire) -contains "Vie privée › Avant d'envoyer" -and @(Get-Textes $f) -contains 'Épinglées')
+    Invoke-Bouton (Find-Element $f 'Ne plus épingler cette page')
+    Write-Verdict 'Épingles : le même bouton la retire' (@(& $lire).Count -eq 0 -and @(Get-Textes $f) -notcontains 'Épinglées')
+    Write-Verdict "Avant d'envoyer : rien à copier tant qu'aucun fichier n'est choisi" (-not (Find-Element $f 'Faire les copies à envoyer').Current.IsEnabled)
+    Stop-Essai
+
+    # --- Onglets repliés : ceux qu'on n'a pas ouverts en un mois passent sous « Plus », et en ressortent ---
+    $reglages = Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json
+    foreach ($o in 'Un fichier qui résiste', 'Une arnaque') { $reglages.OngletsVus | Add-Member -Force "Ça ne marche pas › $o" (Get-Date).AddDays(-40).ToString('s') }
+    [IO.File]::WriteAllText($prefs, ($reglages | ConvertTo-Json -Depth 20))
+    $f = Start-Page 'Ça ne marche pas' 60
+    $onglets = { $c = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::TabItem); @($f.FindAll('Descendants', $c) | Where-Object { -not $_.Current.IsOffscreen } | ForEach-Object { $_.Current.Name }) }
+    $plus = Find-Element $f 'Plus (2)' -secondes 15
+    Write-Verdict "Onglets : deux sont repliés ($((& $onglets).Count) à l'écran)" (@(& $onglets) -notcontains 'Un fichier qui résiste' -and @(& $onglets) -contains 'Un fichier perdu')
+    Invoke-Bouton $plus
+    # Le menu s'ouvre dans sa propre fenêtre.
+    $menu = $AE::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.AndCondition((New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)), (New-Object System.Windows.Automation.PropertyCondition($AE::ClassNameProperty, 'Popup')))))
+    if (-not $menu) { $menu = $f }
+    Invoke-Bouton (Find-Element $menu 'Un fichier qui résiste' ([System.Windows.Automation.ControlType]::MenuItem) 10)
+    Write-Verdict 'Onglets : « Plus » ouvre celui qu''on choisit, et le garde' ((Wait-Condition { @(& $onglets) -contains 'Un fichier qui résiste' } 10) -and $null -ne (Find-Element $f 'Plus (1)' -secondes 10) -and $null -eq (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).OngletsVus.'Ça ne marche pas › Un fichier qui résiste')
+    Stop-Essai
+
+    # --- Disque à vider et favoris : prêts, et rien d'écrit avant le clic ---
+    $f = Start-Page 'Espace disque' 60
+    Select-Onglet 'Disque à vider'
+    Write-Verdict 'Disque à vider : rien n''est lu avant le clic' ($null -ne (Find-Element $f 'Un dossier seulement…') -and -not (@(Get-Textes $f) -match "n'existent? que là \("))
+    Stop-Essai
+    $f = Start-Page 'Sauvegarde' 60
+    Select-Onglet 'Favoris'
+    Write-Verdict 'Favoris : la page se lit, sans rien poser' ($null -ne (Find-Element $f 'Les enregistrer maintenant…') -and -not (Get-ChildItem $donnees -Recurse -Filter '*.html'))
+    Stop-Essai
+
     # --- Suivi détaillé ---
     $f = Start-Page 'Réglages' 60
     Select-Onglet 'À propos'

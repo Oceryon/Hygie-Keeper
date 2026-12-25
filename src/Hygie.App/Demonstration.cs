@@ -132,6 +132,50 @@ internal static class Demonstration
         return (new(abimes, 12_480, 31), abimes.Take(2).ToDictionary(a => a.Chemin, a => new Hygie.Coeur.Sauvegarde.VersionSauvee(@"E:\exemple", a.Date.AddDays(-1), a.Taille, DateTime.Today.AddDays(-9))));
     }
 
+    public static Hygie.Coeur.Depannage.EtatResistance Resistance() => new(@"C:\Users\moi\Documents\Maison\devis cuisine.pdf",
+        [
+            new(Hygie.Coeur.Depannage.ObstacleFichier.Tenu, @"C:\Users\moi\Documents\Maison\devis cuisine.pdf", ""),
+            new(Hygie.Coeur.Depannage.ObstacleFichier.MauvaisNom, @"C:\Users\moi\Documents\Maison\devis cuisine.pdf", "Son nom finit par « .pdf », mais c'est un document Word. Avec la bonne fin de nom, il s'ouvrira.", "devis cuisine.docx"),
+        ],
+        [new(4120, DateTime.Today, "Lecteur Exemple", Hygie.Coeur.Depannage.GenreTeneur.Fenetre), new(2816, DateTime.Today, "Synchronisation Exemple", Hygie.Coeur.Depannage.GenreTeneur.SansFenetre)]);
+
+    public static Hygie.Coeur.Sauvegarde.Lecteur VieuxDisque { get; } = new(@"F:\", "Ancien PC", @"\\?\Volume{exemple}\", 120 * Go, 500 * Go, true, 2);
+
+    public static BilanDisque DisqueAVider()
+    {
+        FichierSeul Un(string relatif, int jours, long taille, bool enLigne = false) => new($@"F:\{relatif}", taille, DateTime.Today.AddDays(-jours), enLigne);
+        return new(@"F:\",
+            [
+                Un(@"Photos\2014 Bretagne\port.jpg", 4300, 4 * Mo), Un(@"Photos\2014 Bretagne\plage.jpg", 4300, 5 * Mo), Un(@"Photos\2014 Bretagne\phare.mp4", 4299, 380 * Mo),
+                Un(@"Documents\Mémoire\mémoire final.docx", 3900, 6 * Mo), Un(@"Documents\Mémoire\annexes.pdf", 3901, 18 * Mo, true), Un(@"Musique\Enregistrements\répétition.wav", 3500, 96 * Mo),
+            ], 18_240, 312, [], [@"F:\Windows", @"F:\Program Files"], AvecSauvegarde: true);
+    }
+
+    public static IReadOnlyList<Hygie.Coeur.Confidentialite.FichierAEnvoyer> AEnvoyer()
+    {
+        Hygie.Coeur.Confidentialite.InfoCachee I(Hygie.Coeur.Confidentialite.GenreCache genre, string quoi, string valeur, string reste = "") => new(genre, quoi, valeur, reste);
+        return
+        [
+            new(@"C:\Users\moi\Pictures\vélo à vendre.jpg",
+                [I(Hygie.Coeur.Confidentialite.GenreCache.Lieu, "Lieu de la photo", "48.8584, 2.2945, à quelques mètres près"), I(Hygie.Coeur.Confidentialite.GenreCache.Appareil, "Appareil", "Exemple Phone 12"), I(Hygie.Coeur.Confidentialite.GenreCache.Date, "Prise le", $"{DateTime.Today.AddDays(-3).AddHours(15.4):dd/MM/yyyy à HH:mm}")], true),
+            new(@"C:\Users\moi\Documents\candidature.docx",
+                [I(Hygie.Coeur.Confidentialite.GenreCache.Personne, "Auteur", "Camille Exemple"), I(Hygie.Coeur.Confidentialite.GenreCache.Travail, "Entreprise", "Société Exemple"), I(Hygie.Coeur.Confidentialite.GenreCache.Autre, "Modifications suivies", "le texte d'avant y est encore", "Dans Word, onglet Révision, accepte ou refuse toutes les modifications.")], true),
+            new(@"C:\Users\moi\Pictures\capture.png", [], false),
+        ];
+    }
+
+    public static Hygie.Coeur.Sauvegarde.BilanEcrits Ecrits() => new(
+        [
+            new(@"C:\Users\moi\Documents\Maison\scan0041.pdf", "… facture n° 2025-118 entretien annuel de la chaudière à gaz, remplacement du joint …", DateTime.Today.AddDays(-96), 1 * Mo),
+            new(@"C:\Users\moi\Pictures\Screenshots\Capture 12.png", "… rendez-vous chaudière mardi à 9 h, prévoir l'accès …", DateTime.Today.AddDays(-210), 420 * 1024),
+        ], 386, 2, 0, false);
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.FavorisNavigateur> FavorisDesNavigateurs()
+    {
+        IReadOnlyList<Hygie.Coeur.Sauvegarde.Favori> N(int n) => [new("Barre", null, Enumerable.Range(1, n).Select(i => new Hygie.Coeur.Sauvegarde.Favori($"Site {i}", $"https://exemple{i}.test/", [])).ToList())];
+        return [new("Chrome", "", DateTime.Today.AddDays(-1).AddHours(20.6), N(214)), new("Firefox", "", DateTime.Today.AddHours(8.2), N(63))];
+    }
+
     public const string DernierAllumage = "Dernier démarrage : 52 s, dont 21 s jusqu'au bureau ; 38 s en moyenne sur 20. Aucun programme signalé comme lent par Windows.";
 
     public static (IReadOnlyList<Hygie.Coeur.Reseau.AppareilReseau> Vus, IReadOnlyList<Hygie.Coeur.Reseau.AppareilConnu> Connus, string Nouveau) AppareilsMaison()
