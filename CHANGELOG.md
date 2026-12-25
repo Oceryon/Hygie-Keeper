@@ -2,6 +2,14 @@
 
 La plus récente en haut. Les versions 0.1 à 1.44 datent toutes de la même semaine : Hygie est jeune.
 
+## 1.44.1 (25/12/2026)
+
+« Mot de passe refusé » n'alerte plus sans raison quand Chrome est installé dans ton profil.
+
+### Corrigé
+
+- « Mot de passe refusé sur ce PC » alertait encore quand le navigateur qui ouvrait un profil neuf n'était pas dans Program Files : Chrome s'installe parfois dans le profil de l'utilisateur. Hygie le reconnaît maintenant à la signature de son éditeur. Un programme qui n'en a que le nom alerte toujours.
+
 ## 1.44.0 (25/12/2026)
 
 Hygie retient la sauvegarde quand trop de fichiers disparaissent d'un coup, prépare le jour où Windows ne démarrera plus, convertit et allège des photos, range les photos par date, déplace Documents ou Images sur un autre disque, et dit où le Wi-Fi faiblit dans la maison.

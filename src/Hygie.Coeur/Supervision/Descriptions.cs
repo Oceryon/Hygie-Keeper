@@ -1,6 +1,7 @@
 using System.Diagnostics.Eventing.Reader;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Hygie.Coeur.Securite;
 using Hygie.Coeur.Surveillance;
 using Hygie.Coeur.Systeme;
 
@@ -290,12 +291,13 @@ public static partial class CatalogueSupervision
     /// </summary>
     /// <param name="programme">Le programme qui a demandé, tel que Windows le note.</param>
     /// <param name="aLOuverture">Il venait de s'ouvrir, ou s'est refermé depuis.</param>
-    internal static Vu Refus(string compte, string raison, string genre, string origine, string programme = "", bool aLOuverture = false)
+    /// <param name="signature">Comment lire la signature d'un programme ; celle de Windows par défaut.</param>
+    internal static Vu Refus(string compte, string raison, string genre, string origine, string programme = "", bool aLOuverture = false, Func<string, Signature>? signature = null)
     {
         programme = CheminDuNoyau.Traduire(programme);
         // Edge, Chrome et leurs cousins essaient un mot de passe vide à l'ouverture d'un profil neuf, pour savoir si le compte
         // en a un. Un navigateur ouvert depuis longtemps, lui, a pu demander le mot de passe avant de montrer ceux qu'il garde.
-        if (genre == "2" && aLOuverture && EstUnNavigateur(programme))
+        if (genre == "2" && aLOuverture && EstUnNavigateur(programme, signature ?? Signatures.LireRecente))
             return new(Gravite.Information, $"{NomDuNavigateur(programme)} a vérifié que ton compte a un mot de passe",
                 "Il en essaie un vide en ouvrant un profil neuf, et Windows note un refus. Personne n'a cherché à entrer.", programme);
         var quoi = unchecked((uint)(long.TryParse(raison, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var code) ? code : 0)) switch
@@ -322,16 +324,22 @@ public static partial class CatalogueSupervision
         return new(Gravite.Attention, compte.Length > 1 ? $"{quoi} pour {compte}" : $"{quoi} sur ce PC", detail, programme.Length > 0 ? programme : null);
     }
 
-    private static readonly Dictionary<string, string> Navigateurs = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, (string Nom, string Signataire)> Navigateurs = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["msedge.exe"] = "Edge", ["chrome.exe"] = "Chrome", ["brave.exe"] = "Brave", ["vivaldi.exe"] = "Vivaldi", ["opera.exe"] = "Opera",
+        ["msedge.exe"] = ("Edge", "Microsoft Corporation"), ["chrome.exe"] = ("Chrome", "Google LLC"), ["brave.exe"] = ("Brave", "Brave Software, Inc."),
+        ["vivaldi.exe"] = ("Vivaldi", "Vivaldi Technologies AS"), ["opera.exe"] = ("Opera", "Opera Norway AS"),
     };
 
-    private static string NomDuNavigateur(string programme) => Navigateurs[Path.GetFileName(programme)];
+    private static string NomDuNavigateur(string programme) => Navigateurs[Path.GetFileName(programme)].Nom;
 
-    /// <summary>Ailleurs que dans Program Files, n'importe quel programme peut prendre ce nom.</summary>
-    private static bool EstUnNavigateur(string programme) => Navigateurs.ContainsKey(Path.GetFileName(programme)) && Path.IsPathFullyQualified(programme)
-        && new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }.Any(d => Chemins.EstDans(Path.GetFullPath(programme), Environment.GetFolderPath(d)));
+    /// <summary>
+    /// Ailleurs que dans Program Files, n'importe quel programme peut prendre ce nom : la signature de l'éditeur tranche.
+    /// Chrome s'installe dans le profil quand on refuse les droits d'administrateur, Vivaldi et Opera d'eux-mêmes.
+    /// </summary>
+    private static bool EstUnNavigateur(string programme, Func<string, Signature> signature) =>
+        Navigateurs.TryGetValue(Path.GetFileName(programme), out var navigateur) && Path.IsPathFullyQualified(programme)
+        && (new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }.Any(d => Chemins.EstDans(Path.GetFullPath(programme), Environment.GetFolderPath(d)))
+            || signature(programme) is { Etat: EtatSignature.Valide } s && s.Signataire == navigateur.Signataire);
 
     /// <summary>Windows note le numéro du programme « 0x3f2c ».</summary>
     internal static bool VientDOuvrir(string numero, DateTime quand)
