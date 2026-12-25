@@ -51,6 +51,7 @@ Audiosrv
 Autodesk
 Balatro
 Bochs
+Boot
 Bordure
 Brave
 Cache
@@ -88,6 +89,7 @@ Destination
 Directory
 Discord
 Docker
+Documents and Settings
 Drive
 Dropbox
 EA app
@@ -171,18 +173,23 @@ Parallels
 Parameters
 Partner
 Path
+Plus
 Policies
 Postbox
 Preferences
 Printer
 Process Name
+Program Files
+Program Files (x86)
 Programs
 Provider[@Name='MsiInstaller'] and (EventID=1033 or EventID=1034)
 Radmin
 Radmin Server
 Realtek
+Recovery
 Remote Utilities
 Remove
+Repris de {0} {1}
 Sauvegarde des dossiers personnels choisis dans Hygie. Passe toutes les heures et ne copie que lorsque c'est l'heure et que le disque est branché.
 ScreenConnect (ConnectWise)
 Secure Preferences
@@ -211,6 +218,7 @@ System Manufacturer
 System Product
 System Product Name
 System Serial
+System Volume Information
 System manufacturer
 Tailscale
 Tcpip
@@ -314,6 +322,7 @@ auto
 automatisme
 autre
 autres
+avant d'envoyer
 banque
 beta
 bit
@@ -330,6 +339,7 @@ canary
 capteurs
 captures
 carte mère {0}
+children
 chrome
 chromeremotedesktophost
 chute
@@ -374,6 +384,7 @@ dev
 digest
 discord
 disque
+disque à vider
 disques
 distance
 dns {0}
@@ -407,10 +418,12 @@ extensions
 failles
 famille
 faststone:image_viewer
+favoris
 fenetre
 fenêtre
 fermer
 fichier plein : la suite de la journée n'est pas notée
+fichier qui résiste
 fichiers
 fichiers abîmés
 filezilla-project:filezilla
@@ -497,6 +510,7 @@ microsoft:powertoys
 microsoft:visual_studio_${an}
 microsoft:visual_studio_code
 microsoft:windows_{0}_{1}
+mimetype
 miniatures
 mis de côté
 misesajour
@@ -649,8 +663,10 @@ teamviewer:teamviewer
 telechargements
 temperature
 temporaire:{0}:{1}
+texte écrit
 the
 tigris:tortoisesvn
+title
 torproject:tor_browser
 trailers
 tspkg
@@ -661,6 +677,7 @@ uninstall --id "{0}" --exact --silent {1}
 upc
 upgrade --id "{0}" --exact --include-unknown --silent --accept-package-agreements {1}
 upgrade --include-unknown {0}
+uri
 url
 usage
 user
@@ -712,6 +729,7 @@ zoom:zoom
 {0} bibliothèques chargées
 {0} de{1}
 {0} supprimés, {1} octets libérés, {2} laissés{3}
+{0} {1}.html
 {0} « {1} » dans {2}
 {0} éléments, {1} octets
 {0}.abime

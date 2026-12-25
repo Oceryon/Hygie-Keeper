@@ -113,6 +113,16 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Sauvegarde/FichiersAbimes.cs` : un lecteur de structure par format. Dans le doute, le fichier est réputé sain ; un contenu connu sous une mauvaise extension aussi.
 - `Reseau/Appareils.cs` : la box se reconnaît à l'adresse de sa carte, deux maisons ayant souvent les mêmes adresses IP. Pas de base de fabricants : elle vieillirait dans le code.
 
+### Fichier qui résiste, disque à vider, avant d'envoyer, texte écrit et favoris
+
+- `Depannage/FichierQuiResiste.cs` : le gestionnaire de redémarrage de Windows dit qui tient un fichier. Le genre du fichier se lit dans ses premiers octets. Fermer un programme, c'est lui envoyer la demande de sa croix, à lui seul : numéro et heure de départ doivent concorder.
+- `Systeme/CheminReel.cs` : `Exact` évite que Windows corrige un nom qui finit par un point ou un espace, ce qui mènerait à un autre fichier.
+- `Espace/DisqueAVider.cs` : taille d'abord, contenu ensuite. Au-delà de 4 Mo, huit morceaux suffisent si les dates concordent, sinon tout est lu. Ce qui ne se laisse pas lire est annoncé, jamais compté comme retrouvé.
+- `Confidentialite/AvantDEnvoyer.cs` : un lecteur par format, sans décompresser l'image, donc sans perte. La copie est relue ; dans une photo HEIC ou une vidéo, les informations sont effacées sur place pour ne déplacer aucune adresse.
+- `Sauvegarde/TexteEcrit.cs` : lecture de caractères de Windows (`Windows.Media.Ocr`), textes gardés en mémoire le temps de la page, jamais sur le disque.
+- `Sauvegarde/Favoris.cs` : le fichier `Bookmarks` des navigateurs Chromium, la copie quotidienne de Firefox. Douze états par navigateur, un nouveau seulement quand quelque chose a changé.
+- `Systeme/OngletsReplies.cs` : la règle ; `OngletsRepliables`, dans l'application, l'affichage. Le premier onglet et ceux qui portent un nombre ne se rangent jamais.
+
 ### Les langues
 
 Hygie pense, garde et journalise en français, et traduit au moment d'afficher. Le code écrit une phrase française finie, `$"{Mots.Nombre(n, "fichier")} dans {dossier}"` ; `Langue.T` retrouve dans `Langues/en.json` le modèle « {0} dans {1} », et traduit ce qui remplit les trous. Aucun code n'a donc à connaître la langue, et aucune clé, aucun lien, aucun fichier n'en dépend.

@@ -27,6 +27,18 @@ public sealed class Preferences
     /// <summary>Quatre gros boutons à la place du menu.</summary>
     public bool AffichageSimple { get; set; }
 
+    /// <summary>Pages épinglées en haut du menu, telles que les liens les nomment : « Sauvegarde › Retrouver ».</summary>
+    public List<string> Epinglees { get; set; } = [];
+
+    /// <summary>Le jour où chaque onglet est apparu ; nul dès qu'il a été ouvert une fois.</summary>
+    public Dictionary<string, DateTime?> OngletsVus { get; set; } = [];
+
+    /// <summary>Onglets que l'utilisateur a rangés lui-même sous « Plus ».</summary>
+    public List<string> OngletsRanges { get; set; } = [];
+
+    /// <summary>Ne rien ranger sous « Plus ».</summary>
+    public bool TousLesOnglets { get; set; }
+
     /// <summary>Place de la fenêtre à la dernière fermeture ; nulle, elle s'ouvre au milieu de l'écran.</summary>
     public PlaceFenetre? Fenetre { get; set; }
 
@@ -254,7 +266,8 @@ public sealed class Preferences
             });
             if (avant is not null)
                 foreach (var (nom, valeur) in JsonSerializer.SerializeToNode(p, Options)!.AsObject())
-                    if (valeur?.ToJsonString() != avant[nom]?.ToJsonString())
+                    // Une centaine d'onglets à chaque fois, et rien à y apprendre.
+                    if (nom != nameof(OngletsVus) && valeur?.ToJsonString() != avant[nom]?.ToJsonString())
                         Suivi.Noter("réglage", $"{nom} : {avant[nom]?.ToJsonString()} -> {valeur?.ToJsonString()}");
             return p;
         }

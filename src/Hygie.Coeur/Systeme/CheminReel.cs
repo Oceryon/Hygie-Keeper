@@ -21,6 +21,13 @@ public static class CheminReel
     private static readonly string Profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     private static readonly Dictionary<string, string?> Bases = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Où mène vraiment ce dossier, jonctions suivies ; lui-même si Windows ne le dit pas.</summary>
+    internal static string Destination(string dossier)
+    {
+        using var poignee = CreateFile(dossier, 0, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero);
+        return poignee.IsInvalid ? dossier : De(poignee) ?? dossier;
+    }
+
     /// <summary>Emplacement réel d'un fichier ou dossier ouvert, jonctions et liens suivis.</summary>
     public static string? De(SafeFileHandle poignee)
     {
@@ -46,7 +53,7 @@ public static class CheminReel
             || ((FileAttributes)infos.Attributs).HasFlag(FileAttributes.ReparsePoint) && (infos.Etiquette & MeneAilleurs) != 0
             || De(poignee) is not { } reel)
             return false;
-        var attendu = Long(Path.GetFullPath(chemin));
+        var attendu = Long(Exact(chemin));
         if (Chemins.Egaux(reel, attendu))
             return true;
         foreach (var depart in new[] { Profil, Path.GetPathRoot(attendu) ?? "" })
@@ -112,10 +119,23 @@ public static class CheminReel
             throw new IOException(new Win32Exception((int)RtlNtStatusToDosError(etat)).Message);
     }
 
+    /// <summary>
+    /// Le chemin entier, sans les corrections de Windows quand elles changeraient de fichier : il lit « lettre. » comme
+    /// « lettre », « dossier\... » comme « dossier », et « con.txt » comme la console. Agir sur ces noms toucherait le voisin.
+    /// </summary>
+    internal static string Exact(string chemin)
+    {
+        if (chemin.StartsWith(@"\\?\", StringComparison.Ordinal))
+            chemin = chemin.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase) ? @"\\" + chemin[8..] : chemin[4..];
+        var complet = Path.GetFullPath(chemin);
+        return Path.IsPathFullyQualified(chemin) && !chemin.Contains('/') && (complet.StartsWith(@"\\.\", StringComparison.Ordinal)
+            || chemin.Split('\\').Any(m => m.Length > 0 && m[^1] is '.' or ' ' && m is not ("." or ".."))) ? chemin : complet;
+    }
+
     /// <summary>Ouvre sans suivre un lien posé au bout du chemin, dossiers compris.</summary>
     internal static SafeFileHandle Ouvrir(string chemin, uint acces, uint partage = 7)
     {
-        var complet = Path.GetFullPath(chemin);
+        var complet = Exact(chemin);
         if (complet.Length > 2 && complet[1] == ':')
             complet = @"\\?\" + complet;
         return CreateFile(complet, acces, partage, IntPtr.Zero, 3, 0x02000000 | 0x00200000, IntPtr.Zero);

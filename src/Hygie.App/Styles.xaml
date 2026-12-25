@@ -560,7 +560,11 @@
                     <DockPanel>
                         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Bordure}" BorderThickness="0,0,0,1">
                             <!-- Pas TabPanel : sur deux rangées, il étire les onglets et les change de place à chaque clic. -->
-                            <WrapPanel IsItemsHost="True" Margin="0,0,0,-1" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            <DockPanel>
+                                <Button x:Name="PART_Plus" DockPanel.Dock="Right" Style="{StaticResource BoutonNu}" Content="{TemplateBinding app:Plus.Texte}" app:Habillage.Icone="&#xE70D;" VerticalAlignment="Bottom" Margin="8,0,0,4" Command="{x:Static app:Plus.Ouvrir}"
+                                        Visibility="{TemplateBinding app:Plus.Texte, Converter={StaticResource SiTexte}}" KeyboardNavigation.TabIndex="1" ToolTip="{app:T 'Les onglets que tu n\'ouvres pas. La recherche les trouve toujours'}" />
+                                <WrapPanel IsItemsHost="True" Margin="0,0,0,-1" KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            </DockPanel>
                         </Border>
                         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="0,16,0,0" KeyboardNavigation.TabIndex="2" />
                     </DockPanel>

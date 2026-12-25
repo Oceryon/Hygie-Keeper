@@ -122,6 +122,16 @@ public sealed class ReglagesVM : Section
         }
     }
 
+    public bool TousLesOnglets
+    {
+        get => _preferences.TousLesOnglets;
+        set
+        {
+            Regler(p => p.TousLesOnglets = value);
+            Plus.Relire();
+        }
+    }
+
     public bool CroixRange
     {
         get => _preferences.CroixRange;

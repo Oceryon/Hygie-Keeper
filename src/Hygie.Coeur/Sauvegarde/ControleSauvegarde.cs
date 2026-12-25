@@ -33,7 +33,7 @@ public static class ControleSauvegarde
         var copies = new List<(FileInfo Fichier, string Relatif)>();
         var debut = Chemins.Prefixe(Path.GetFullPath(racine));
         if (Directory.Exists(racine))
-            foreach (var d in new DirectoryInfo(racine).GetDirectories().Where(d => !d.Name.Equals(CopieSauvegarde.DossierVersions, StringComparison.OrdinalIgnoreCase)))
+            foreach (var d in new DirectoryInfo(racine).GetDirectories().Where(d => !CopieSauvegarde.EstAHygie(d.Name)))
                 foreach (var f in ExplorateurFichiers.Fichiers(d, "*", true, jeton))
                     if (!f.Name.EndsWith(DossierTenu.Partiel, StringComparison.OrdinalIgnoreCase))
                         copies.Add((f, f.FullName[debut.Length..]));

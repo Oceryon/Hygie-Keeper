@@ -8,7 +8,7 @@
             <TextBlock Style="{StaticResource SousTitrePage}" Text="{app:T 'Le comportement de l\'application, le nettoyage de chaque semaine et ce qu\'il ne touche jamais.'}" />
         </StackPanel>
 
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsRepliables SelectedIndex="{Binding Onglet}">
             <TabItem Header="{app:T 'Application'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,14,0">
@@ -48,6 +48,15 @@
                                 <CheckBox IsChecked="{Binding AffichageSimple}" Style="{StaticResource Interrupteur}" Content="{app:T 'Affichage simple'}" />
                                 <TextBlock TextWrapping="Wrap" Margin="52,6,0,0" Style="{StaticResource Discret}"
                                            Text="{app:T 'Pour un parent, un enfant, ou les jours pressés : quatre gros boutons à la place du menu. « Tout afficher », en bas, ramène ici.'}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{app:T 'Onglets et épingles'}" Style="{StaticResource TitreCarte}" Margin="0,0,0,12" />
+                                <CheckBox IsChecked="{Binding TousLesOnglets}" Style="{StaticResource Interrupteur}" Content="{app:T 'Toujours montrer tous les onglets'}" />
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource Discret}" Margin="0,10,0,0"
+                                           Text="{app:T 'Sinon, ceux que tu n\'as pas ouverts en un mois se rangent sous « Plus », et Ctrl+K les trouve toujours. L\'épingle, en haut à droite de chaque page, la met en haut du menu.'}" />
                             </StackPanel>
                         </Border>
 
@@ -178,6 +187,6 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-        </TabControl>
+        </app:OngletsRepliables>
     </DockPanel>
 </UserControl>

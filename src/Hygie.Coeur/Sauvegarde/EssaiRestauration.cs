@@ -27,7 +27,7 @@ public static class EssaiRestauration
     {
         if (!Directory.Exists(racine))
             return [];
-        var parGenre = new DirectoryInfo(racine).GetDirectories().Where(d => !d.Name.Equals(CopieSauvegarde.DossierVersions, StringComparison.OrdinalIgnoreCase))
+        var parGenre = new DirectoryInfo(racine).GetDirectories().Where(d => !CopieSauvegarde.EstAHygie(d.Name))
             .SelectMany(d => ExplorateurFichiers.Fichiers(d, "*", true, jeton)).Where(f => f.Length is >= Petit and <= Gros)
             .Select(f => (Fichier: f, Genre: Array.FindIndex(Genres, g => g.Contains(f.Extension, StringComparer.OrdinalIgnoreCase)))).Where(f => f.Genre >= 0)
             .GroupBy(f => f.Genre).Select(g => new Queue<FileInfo>(g.Select(f => f.Fichier).OrderBy(_ => hasard.Next()))).OrderBy(_ => hasard.Next()).ToList();

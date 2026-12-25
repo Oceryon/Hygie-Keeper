@@ -35,7 +35,11 @@ public static class PassageSauvegarde
             Noter(reglage.Volume, maintenant, fait);
             // Le carnet part avec les copies : le jour où le PC meurt, c'est là qu'on le cherchera.
             if (fait.Arret is null)
+            {
                 CarnetPc.TenirAJour(plan.Racine, reglage.Dossiers, maintenant, jeton);
+                if (reglage.Favoris)
+                    Favoris.TenirAJour(plan.Racine, maintenant);
+            }
             return fait;
         });
         return new(bilan, raison);

@@ -1,0 +1,33 @@
+<UserControl x:Class="Hygie.App.Vues.FavorisVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Les sites que tu as gardés au fil des ans tiennent dans un fichier que personne ne pense à copier. Hygie les met dans ta sauvegarde, sous une forme que tous les navigateurs savent reprendre. Ni mots de passe, ni historique ; et elle n\'écrit jamais dans le navigateur.'}" />
+            <CheckBox IsChecked="{Binding AvecLaSauvegarde}" Style="{StaticResource Interrupteur}" Margin="2,0,0,10" Visibility="{Binding Regle, Converter={StaticResource SiVrai}}" Content="{app:T 'Les copier à chaque passage de la sauvegarde, quand ils ont changé'}" />
+            <TextBlock Text="{app:T 'Règle d\'abord une sauvegarde dans « Copier » : les favoris partiront avec elle. Tu peux aussi les enregistrer toi-même.'}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,0,0,10" Visibility="{Binding Regle, Converter={StaticResource SiFaux}}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Les enregistrer maintenant…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE74E;" Margin="0,0,8,8" Command="{Binding EnregistrerCommande}" />
+                <Button Content="{app:T 'Reprendre ceux de la sauvegarde'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7A7;" Margin="0,0,8,8" Command="{Binding RendreCommande}" ToolTip="{app:T 'Les pose dans Documents ; tu les importes ensuite dans le navigateur de ton choix'}" />
+            </WrapPanel>
+            <TextBlock Text="{app:Lu Sauves}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="{Binding Sauves, Converter={StaticResource SiTexte}}" />
+            <vues:TravailVue />
+            <ItemsControl ItemsSource="{Binding Navigateurs}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9" MinWidth="560">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,10,0,0" Text="{app:T 'Ceux de Firefox viennent de la copie qu\'il en fait lui-même chaque jour : un favori ajouté ce matin peut attendre demain. La sauvegarde garde les douze derniers états de chaque navigateur.'}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

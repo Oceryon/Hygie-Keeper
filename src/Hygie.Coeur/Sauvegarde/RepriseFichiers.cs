@@ -34,7 +34,7 @@ public static class RepriseFichiers
     public static IReadOnlyList<DossierARendre> Dossiers(SauvegardeTrouvee sauvegarde) =>
         sauvegarde.Racine is not { } racine || !Directory.Exists(racine) ? []
         : new DirectoryInfo(racine).GetDirectories()
-            .Where(d => !d.Name.Equals(CopieSauvegarde.DossierVersions, StringComparison.OrdinalIgnoreCase) && (d.Attributes & FileAttributes.ReparsePoint) == 0)
+            .Where(d => !CopieSauvegarde.EstAHygie(d.Name) && (d.Attributes & FileAttributes.ReparsePoint) == 0)
             .Select(d => new DossierARendre(d.FullName, Place(sauvegarde, d.Name))).ToList();
 
     private static string Place(SauvegardeTrouvee sauvegarde, string nom)

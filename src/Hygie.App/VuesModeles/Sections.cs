@@ -75,6 +75,17 @@ public sealed record Destination(string Texte, string Lieu, string Icone, string
     public override string ToString() => Lieu.Length == 0 ? Texte : $"{Texte}, {Lieu}";
 }
 
+/// <summary>Une page épinglée en haut du menu.</summary>
+public sealed class EpingleVM(string lieu, string titre, string icone, FenetrePrincipaleVM fenetre)
+{
+    public string Lieu => lieu;
+    public string Titre => titre;
+    public string Icone => icone;
+    public ICommand AllerCommande { get; } = new Commande(() => fenetre.Aller(lieu));
+    public ICommand RetirerCommande { get; } = new Commande(() => fenetre.Epingler(lieu));
+    public override string ToString() => titre;
+}
+
 public sealed class FenetrePrincipaleVM : ObservableObject
 {
     private const int ReponsesMontrees = 8, PagesRetenues = 30;
@@ -181,6 +192,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
     {
         var avant = _lieu;
         _lieu = (_sectionCourante, _sectionCourante.Onglet);
+        NoterOnglet();
         if (PartieCourante == _partie)
             return;
         long depart = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -196,8 +208,8 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         ancienne.Desactiver();
         Partie<AccueilVM>().NoterVisite(ancienne.Titre);
         _silence?.Dispose();
-        // Ces deux pages manient des fichiers qu'on veut faire disparaître : leur nom n'entre pas dans le suivi.
-        _silence = _partie is BroyeurVM or ProtectionVM ? Suivi.Taire() : null;
+        // Ces pages manient des fichiers qu'on veut faire disparaître, ou rendre discrets : leur nom n'entre pas dans le suivi.
+        _silence = _partie is BroyeurVM or ProtectionVM or AvantDEnvoyerVM ? Suivi.Taire() : null;
         _partie.Activer();
         Suivi.NoterDuree("page", _partie.Titre, depart, 0.5);
     }
@@ -275,6 +287,69 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             SectionCourante = page;
         }
         finally { _recule = false; }
+    }
+
+    // --- Épingles et onglets rangés ---
+
+    /// <summary>Au-delà, le menu d'en dessous ne tiendrait plus.</summary>
+    private const int EpinglesMaximales = 8;
+
+    private IReadOnlyList<EpingleVM> _epingles = [];
+
+    public IReadOnlyList<EpingleVM> Epingles { get => _epingles; private set => Changer(ref _epingles, value); }
+    public bool ADesEpingles => Epingles.Count > 0;
+    public ICommand EpinglerCommande { get; }
+
+    /// <summary>L'endroit ouvert, tel que les liens le nomment.</summary>
+    internal string Lieu => _sectionCourante.Onglets.Count == 0 || _sectionCourante.Onglet == 0 ? _sectionCourante.Titre : OngletsReplies.Cle(_sectionCourante.Titre, _sectionCourante.Onglets[_sectionCourante.Onglet]);
+    public bool LieuEpingle => EstEpingle(Lieu);
+    public string InviteEpingle => LieuEpingle ? "Ne plus épingler cette page" : "Épingler cette page en haut du menu";
+
+    /// <summary>« Sauvegarde › Copier » et « Sauvegarde » sont le même endroit : le premier onglet de la page.</summary>
+    private string Court(string lieu) => lieu.Split(" › ") is [var page, var onglet] && Sections.FirstOrDefault(s => s.Titre == page)?.Onglets is [var premier, ..] && premier == onglet ? page : lieu;
+
+    internal bool EstEpingle(string lieu) => Epingles.Any(e => e.Lieu == Court(lieu));
+
+    internal void Epingler(string lieu)
+    {
+        lieu = Court(lieu);
+        var garde = Epingles.Select(e => e.Lieu).ToList();
+        if (!garde.Remove(lieu))
+            garde = [.. garde, lieu];
+        // La plus ancienne cède la place.
+        garde = garde.TakeLast(EpinglesMaximales).ToList();
+        if (!Demonstration.Active)
+            Plus.Regler(p => p.Epinglees = garde);
+        MontrerEpingles(garde);
+    }
+
+    private void RelireEpingles() => MontrerEpingles(Demonstration.Active ? [] : Preferences.Lire().Epinglees);
+
+    /// <summary>Une page renommée ou retirée par une nouvelle version s'en va d'elle-même.</summary>
+    private void MontrerEpingles(IReadOnlyList<string> lieux)
+    {
+        Epingles = lieux.Where(Existe).Distinct().Take(EpinglesMaximales).Select(l => new EpingleVM(l, l.Split(" › ")[^1], Sections.FirstOrDefault(s => s.Titre == l.Split(" › ")[0]) is { } s ? IconeDe(s, l) : "", this)).ToList();
+        Signaler(nameof(ADesEpingles));
+        SignalerLieu();
+    }
+
+    private static string IconeDe(Section page, string lieu) => page is PageReunie r && r.Volets.FirstOrDefault(v => lieu.EndsWith($" › {v.Titre}", StringComparison.Ordinal)) is { } volet ? volet.Partie.Icone : page.Icone;
+
+    private void SignalerLieu()
+    {
+        Signaler(nameof(LieuEpingle));
+        Signaler(nameof(InviteEpingle));
+    }
+
+    /// <summary>Un onglet ouvert une fois ne se rangera plus de lui-même.</summary>
+    private void NoterOnglet()
+    {
+        SignalerLieu();
+        if (Demonstration.Active || _sectionCourante.Onglets.Count == 0)
+            return;
+        var (page, onglet) = (_sectionCourante.Titre, _sectionCourante.Onglets[Math.Clamp(_sectionCourante.Onglet, 0, _sectionCourante.Onglets.Count - 1)]);
+        if (OngletsReplies.Ouvrir(Preferences.Lire(), page, onglet))
+            Plus.Regler(p => OngletsReplies.Ouvrir(p, page, onglet));
     }
 
     // --- Recherche ---
@@ -364,6 +439,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         [
             new PageReunie(accueil.Titre, accueil.Icone, new Volet("Vue d'ensemble", accueil), new Volet("Suggestions", suggestions, 0, "conseils place gagner")),
             new PageReunie(depannage.Titre, depannage.Icone, new Volet("Un problème", depannage, 0, "panne dépannage"), new Volet("Depuis quand ?", new DepuisQuandVM(), 0, "hier avant changement mise à jour pilote date"), new Volet("Un fichier perdu", new FichierPerduVM(), 0, "effacé supprimé récupérer disparu corbeille"), new Volet("Fichiers abîmés", new FichiersAbimesVM(), 0, "corrompu illisible photo document ouvrir vérifier"),
+                new Volet("Un fichier qui résiste", new FichierQuiResisteVM(), 0, "supprimer renommer ouvrir bloqué utilisé verrouillé extension"),
                 new Volet("Une arnaque", new ArnaqueVM(), 0, "piraté escroquerie virus faux technicien avoir hameçonnage"),
                 new Volet("Essayer le matériel", new ExamenVM(), 0, "occasion acheter pixels clavier haut-parleurs"), new Volet("Demander de l'aide", new AideVM(), 0, "forum dépanneur résumé")) { Entete = depannage.Titre },
             Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM()),
@@ -378,7 +454,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             new SauvegardeFichiersVM { Groupe = "Le PC" },
             new SecuriteVM { Groupe = "Protection" },
             new PageReunie("Vie privée", "\uE72E", new Volet("Qui regarde, qui écoute", new QuiRegardeVM(), 0, "caméra micro position"), new Volet("Traces", traces, 0, "historique cookies navigateur"),
-                new Volet("Broyeur", new BroyeurVM(), 0, "détruire effacer définitivement"), new Volet("Dossiers protégés", new ProtectionVM(), 0, "mot de passe cacher"),
+                new Volet("Avant d'envoyer", new AvantDEnvoyerVM(), 0, "photo lieu gps métadonnées auteur envoyer"), new Volet("Broyeur", new BroyeurVM(), 0, "détruire effacer définitivement"), new Volet("Dossiers protégés", new ProtectionVM(), 0, "mot de passe cacher"),
                 new Volet("Céder ce PC", new CessionVM(), 0, "donner vendre jeter effacer réinitialiser")) { Groupe = "Protection", Entete = "Vie privée" },
             new HistoriqueVM { Groupe = "Hygie" },
             new ReglagesVM { Groupe = "Hygie" },
@@ -388,12 +464,20 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Menu.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(Section.Groupe)));
         _sectionCourante = Sections[0];
         (_partie, _lieu) = (PartieCourante, (_sectionCourante, 0));
-        foreach (var page in Sections.OfType<PageReunie>())
+        foreach (var page in Sections)
             page.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(Section.Onglet) && page == _sectionCourante)
+                if (e.PropertyName != nameof(Section.Onglet) || page != _sectionCourante)
+                    return;
+                if (page is PageReunie)
                     Entrer();
+                else
+                    NoterOnglet();
             };
+        if (!Demonstration.Active && OngletsReplies.Decouvrir(Preferences.Lire(), Sections.Select(s => (s.Titre, s.Onglets)), DateTime.Now))
+            Plus.Regler(p => OngletsReplies.Decouvrir(p, Sections.Select(s => (s.Titre, s.Onglets)), DateTime.Now));
+        EpinglerCommande = new Commande(() => Epingler(Lieu));
+        RelireEpingles();
         accueil.SuggestionsComptees += n => suggestions.Compte = n == 0 ? "" : $"{n}";
         Simple = new(this, accueil);
         RevenirCommande = new Commande(Rentrer);

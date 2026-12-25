@@ -12,6 +12,8 @@ Le principe, partout le même : Hygie regarde, montre, puis attend ta décision.
 - **Revenir** à la page précédente : Alt + Gauche. **Passer** à l'onglet suivant : Ctrl + Tab.
 - **Agrandir** ou réduire l'affichage : Ctrl + Plus, Ctrl + Moins ; Ctrl + 0 reprend la taille du texte de Windows. Quand la place manque, le menu se réduit à ses icônes : survole-les pour lire leur nom.
 - Le nombre à côté de Mises à jour dit combien de logiciels ont une version plus récente, Hygie comprise ; celui de l'Accueil, les suggestions qui attendent une réponse ; celui de Supervision, ce que tu n'as pas encore vu.
+- **Épingler** : l'épingle, en haut à droite d'une page, la garde en haut du menu.
+- **Plus** : dans une longue rangée, un onglet jamais ouvert en un mois se range sous « Plus ». Un clic droit sur un onglet le range ou le garde ; Réglages, « Toujours montrer tous les onglets », les remet tous.
 - Les droits d'Hygie s'affichent sous son nom. Avec des droits ordinaires, ce qui touche tout le PC est grisé, et « Relancer en administrateur » le débloque.
 
 ### Affichage simple
@@ -64,6 +66,8 @@ Effacé, déplacé, ou jamais enregistré : tape un mot de son nom. Hygie cherch
 
 « Rendre » recopie le fichier à sa place, ou à côté si un autre y est déjà. « Ailleurs… » choisit un dossier. La copie trouvée reste où elle est. Pour un fichier qui vivait dans OneDrive, regarde aussi sa corbeille en ligne : elle garde trente jours ce qui a été effacé depuis un autre appareil.
 
+**Tu te rappelles ce qu'il dit, pas son nom ?** « Un mot écrit dedans » cherche dans les documents et les images de Documents, du Bureau et de Téléchargements, et dans les dossiers de captures d'écran et de scans d'Images. Windows lit les images lui-même, sur ce PC. La première recherche prend quelques dizaines de secondes, les suivantes sont immédiates tant qu'Hygie reste ouverte. Sur un scan pâle ou penché, une lettre se lit parfois de travers : essaie un seul mot, ou un plus court.
+
 #### Fichiers abîmés
 
 ![Des fichiers qui ne s'ouvriront plus](images/fichiers-abimes.png)
@@ -73,6 +77,14 @@ Une coupure de courant, une copie interrompue, un disque qui fatigue : une photo
 « Rendre la bonne copie » apparaît si ta sauvegarde, branchée, en a une version saine : elle se pose à côté de l'autre. Ouvre-la avant de jeter quoi que ce soit.
 
 Hygie vérifie la structure des fichiers, pas ce qu'ils montrent : un défaut discret peut lui échapper. Un fichier protégé par un mot de passe n'est pas compté comme abîmé. Si beaucoup deviennent méconnaissables d'un coup, la page le dit à part, car un logiciel qui prend les fichiers en otage laisse cette trace.
+
+#### Un fichier qui résiste
+
+![Un document tenu par un programme, et qui porte un faux nom](images/fichier-qui-resiste.png)
+
+Il ne s'efface pas, ne se renomme pas, ne s'ouvre pas. Choisis-le ou glisse-le sur la page : Hygie dit quel programme le tient, si son nom ment sur ce qu'il contient, s'il est trop long pour Windows, s'il n'existe qu'en ligne ou s'il est vide, et avec quoi l'ouvrir.
+
+« Lui demander de se fermer » fait comme un clic sur la croix du programme : il te propose d'enregistrer. Hygie ne le force jamais. Si un document se révèle être un programme déguisé, elle le dit et ne propose pas de lui rendre son vrai nom.
 
 #### Une arnaque
 
@@ -121,7 +133,7 @@ Sous chaque projet, ce qui n'existe que sur ce PC : fichiers modifiés, commits 
 
 ![Carte du disque](images/espace-disque.png)
 
-Choisis un lecteur ou un dossier, puis « Analyser ». Neuf onglets :
+Choisis un lecteur ou un dossier, puis « Analyser ». Onze onglets, dont les deux derniers sont décrits plus bas :
 
 - **Carte** : chaque dossier prend la surface de son poids. Un clic y entre, la flèche en haut en ressort, un clic droit l'ouvre dans l'Explorateur.
 - **Dossiers** et **Types** : la même chose en liste, et par genre de fichiers.
@@ -145,6 +157,14 @@ Choisis un lecteur ou un dossier, puis « Analyser ». Neuf onglets :
 **Mettre un gros dossier de côté.** Hygie le copie sur un autre disque, relit chaque fichier et le compare, puis te propose d'envoyer l'original à la Corbeille ; la place se libère quand tu la vides. « Ramener » le recopie à sa place. Il n'en reste alors qu'un exemplaire, sur ce disque : ce n'est pas une sauvegarde. Et s'il était dans ta sauvegarde, il en disparaîtra au bout du délai que tu as réglé ; Hygie te le rappelle avant.
 
 Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait pour de bon.
+
+#### Disque à vider
+
+![Ce qui n'existe que sur un vieux disque](images/disque-a-vider.png)
+
+Avant d'effacer, de donner ou de jeter un vieux disque ou une clé. « Comparer » lit ses fichiers et les cherche sur ce PC et dans ta sauvegarde si elle est branchée, par leur contenu : un fichier renommé est reconnu. Ce qui n'existe que là s'affiche, dossier par dossier. « Récupérer les cochés » les copie dans Documents et relit chaque copie. Le disque n'est pas modifié.
+
+Lis les lignes sous le résultat avant d'effacer : ce qui n'a pas pu être lu, les dossiers de Windows et de logiciels laissés de côté, et les fichiers dont il ne restera plus qu'un exemplaire. Au-delà de 4 Mo, un fichier de même taille et de même date se compare sur huit morceaux ; la case « Comparer chaque octet » lit tout, bien plus lentement. Ensuite, formate le disque sans « Formatage rapide ».
 
 ### Programmes
 
@@ -374,6 +394,16 @@ La facture que l'on cherche le jour de la panne. « Ajouter un achat » demande 
 
 Ce sont des dossiers ordinaires, dans Documents, « Papiers du PC » : ils s'ouvrent sans Hygie et partent avec ta sauvegarde. Rien ne quitte ce PC.
 
+En dessous, « Chercher dans ces papiers » retrouve un magasin, un montant ou un numéro de série, y compris sur une facture prise en photo.
+
+#### Favoris
+
+![Les favoris de chaque navigateur](images/favoris.png)
+
+Les sites que tu as gardés tiennent dans un fichier que personne ne pense à copier. Hygie met ceux de Chrome, Edge, Brave, Vivaldi, Opera et Firefox dans ta sauvegarde quand ils ont changé, et garde les douze derniers états de chacun. « Les enregistrer maintenant… » les écrit où tu veux.
+
+Pour les reprendre, dans n'importe quel navigateur : menu des favoris, « Importer », puis « Fichier HTML ». Les mots de passe et l'historique n'y sont pas, et Hygie n'écrit jamais dans un navigateur. Firefox fait sa propre copie une fois par jour : un favori de ce matin peut attendre demain.
+
 ### Vie privée
 
 ![Qui se sert de la caméra et du micro](images/vie-privee.png)
@@ -389,6 +419,14 @@ Un logiciel espion qui aurait déjà pris le PC peut se cacher de ce registre : 
 #### Traces
 
 Documents récents, listes de raccourcis, historiques et cookies. Les cookies sont décochés, parce qu'ils te déconnectent des sites. Les mots de passe enregistrés ne sont jamais proposés.
+
+#### Avant d'envoyer
+
+![Ce qu'une photo et un document disent en trop](images/avant-d-envoyer.png)
+
+Une photo garde souvent l'endroit où elle a été prise, parfois devant chez toi ; un document, le nom de son auteur et de son entreprise. Choisis les fichiers ou glisse-les sur la page : Hygie montre ce qu'ils disent. « Faire les copies à envoyer » pose à côté de chacun une copie sans ces informations, terminée par « (à envoyer) ». L'image n'est pas recompressée et l'original ne change pas.
+
+Hygie nettoie les JPEG, PNG, HEIC, MP4, MOV et les documents Word, Excel, PowerPoint et LibreOffice ; elle lit les PDF sans savoir les récrire. Les modifications suivies et les commentaires font partie du texte : elle les signale, à toi de les accepter ou de les retirer. Un visage, une plaque ou une adresse visible sur l'image y reste.
 
 #### Broyeur
 
@@ -425,6 +463,10 @@ Thème, langue (français, anglais ou espagnol), taille de l'affichage, affichag
 **Un logiciel marchait hier, et plus aujourd'hui.** « Ça ne marche pas », onglet « Depuis quand ? » : ce qui a changé entre-temps y est, avec le moyen d'essayer sans.
 
 **Un fichier a disparu.** « Ça ne marche pas », onglet « Un fichier perdu », le cherche partout. Est-ce Hygie ? Historique, onglet Passages : cherche un morceau de son nom. S'il n'y figure pas, Hygie ne l'a ni supprimé en nettoyant, ni envoyé à la Corbeille. Le Broyeur, lui, ne laisse volontairement aucune trace.
+
+**Un fichier refuse de s'effacer.** « Ça ne marche pas », onglet « Un fichier qui résiste » : le programme qui le tient y est nommé.
+
+**Un onglet a disparu.** Il est sous « Plus », au bout de la rangée, parce que tu ne l'avais jamais ouvert. Ctrl + K le trouve aussi.
 
 **Le nettoyage planifié a-t-il tourné ?** Réglages, onglet Nettoyage, et le bas de l'Accueil. Il se rattrape au démarrage suivant si le PC était éteint, et ne se lance jamais sur batterie.
 

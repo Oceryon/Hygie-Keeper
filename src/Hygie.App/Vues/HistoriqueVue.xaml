@@ -8,7 +8,7 @@
             <TextBlock Style="{StaticResource SousTitrePage}"
                        Text="{app:T 'Ce qu\'Hygie a supprimé ou envoyé à la Corbeille, fichier par fichier, et les sauvegardes prises avant chaque retrait dans le registre ou le Planificateur de tâches.'}" />
         </StackPanel>
-        <TabControl SelectedIndex="{Binding Onglet}">
+        <app:OngletsRepliables SelectedIndex="{Binding Onglet}">
             <TabItem Header="{app:T 'Passages'}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
@@ -98,6 +98,6 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-        </TabControl>
+        </app:OngletsRepliables>
     </DockPanel>
 </UserControl>

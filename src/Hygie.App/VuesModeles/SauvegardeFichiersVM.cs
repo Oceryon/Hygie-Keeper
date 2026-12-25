@@ -41,9 +41,9 @@ public sealed class SauvegardeFichiersVM : Section
 
     public override string Titre => "Sauvegarde";
     public override string Icone => "\uE8F1";
-    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "En ligne", "Téléphone", "Clé du disque", "PC neuf", "Famille", "Papiers"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "En ligne", "Téléphone", "Clé du disque", "PC neuf", "Famille", "Papiers", "Favoris"];
 
-    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletEnLigne = 3, OngletTelephone = 4, OngletCle = 5, OngletPcNeuf = 6, OngletFamille = 7, OngletPapiers = 8;
+    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletEnLigne = 3, OngletTelephone = 4, OngletCle = 5, OngletPcNeuf = 6, OngletFamille = 7, OngletPapiers = 8, OngletFavoris = 9;
 
     /// <summary>Vide sur un PC personnel.</summary>
     public string MentionEntreprise => Entreprise.Gere ? $"Ce PC est géré par {Entreprise.Nom} : demande avant de copier des documents de travail sur un disque à toi." : "";
@@ -123,16 +123,20 @@ public sealed class SauvegardeFichiersVM : Section
             Famille.Ouvrir();
         else if (Onglet == OngletPapiers)
             Papiers.Ouvrir();
+        else if (Onglet == OngletFavoris)
+            Favoris.Ouvrir();
     }
 
     public FamilleVM Famille { get; } = new();
     public PapiersVM Papiers { get; } = new();
+    public FavorisVM Favoris { get; } = new();
     public EnLigneVM EnLigne { get; } = new();
     public TelephoneVM Telephone { get; } = new();
     public CleVM Cle { get; } = new();
 
     public override IEnumerable<(string, string, Action)> Contenu =>
-        [("Papiers du PC", "facture garantie licence achat ticket preuve numéro de série sav", () => Onglet = OngletPapiers),
+        [("Favoris des navigateurs", "marque-pages signets chrome edge firefox exporter importer sites", () => Onglet = OngletFavoris),
+         ("Papiers du PC", "facture garantie licence achat ticket preuve numéro de série sav", () => Onglet = OngletPapiers),
          ("Aider un proche à distance", "famille parents gestes demander de l'aide", () => Onglet = OngletFamille),
          ("PC de la famille", "maison réseau partagé résumé autre ordinateur parents enfants plusieurs", () => Onglet = OngletFamille),
             ("Photos du téléphone", "iphone android appareil photo carte importer copier images", () => Onglet = OngletTelephone),

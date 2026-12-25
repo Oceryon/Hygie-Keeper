@@ -68,7 +68,7 @@ public static class CarnetPc
         nameof(Preferences.PaquetsPlanifies), nameof(Preferences.SuivreTout), nameof(Preferences.PaquetsLaisses), nameof(Preferences.AttendreCalme), nameof(Preferences.LaisserOuverts),
         nameof(Preferences.MisesAJourEcartees), nameof(Preferences.SuggestionsEcartees), nameof(Preferences.ConseilsCompris), nameof(Preferences.CasesNettoyage),
         nameof(Preferences.ChercherVersions), nameof(Preferences.ChercherLogiciels), nameof(Preferences.ChercherFailles), nameof(Preferences.SupervisionActive),
-        nameof(Preferences.NotificationsSupervision), nameof(Preferences.JoursSupervision), nameof(Preferences.Veilleurs),
+        nameof(Preferences.NotificationsSupervision), nameof(Preferences.JoursSupervision), nameof(Preferences.Veilleurs), nameof(Preferences.Epinglees), nameof(Preferences.OngletsRanges), nameof(Preferences.TousLesOnglets),
     ];
 
     // --- Écrire ---
