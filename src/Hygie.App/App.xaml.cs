@@ -431,7 +431,7 @@ public partial class App : Application
         if (Hygie.Coeur.Sauvegarde.PassageSauvegarde.Annonce(reglage, issue, maintenant, jours) is { } texte)
         {
             Notification.Afficher(issue.Bilan is null ? $"{nom} en retard" : nom, texte, Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page);
-            if (issue.Bilan is null or { Arret: not null })
+            if (issue.Bilan is null or { Arret: not null } or { Doute: not null })
                 Preferences.Modifier(p => { if (Hygie.Coeur.Sauvegarde.PassageSauvegarde.De(p, reglage.Volume) is { } s) s.DernierRappel = maintenant; });
         }
         // Le disque est là, la copie vient d'être faite : le bon moment pour en relire une part, une fois par mois.

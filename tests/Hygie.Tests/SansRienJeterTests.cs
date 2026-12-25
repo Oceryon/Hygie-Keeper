@@ -3,6 +3,7 @@ using Hygie.Coeur.Sauvegarde;
 
 namespace Hygie.Tests;
 
+[Collection("Sauvegardes")]
 public sealed class SansRienJeterTests : IDisposable
 {
     private readonly string _racine = Directory.CreateTempSubdirectory("hygie-place-").FullName;

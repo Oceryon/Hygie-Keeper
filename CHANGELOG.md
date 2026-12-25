@@ -1,6 +1,31 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.43 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.44 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.44.0 (25/12/2026)
+
+Hygie retient la sauvegarde quand trop de fichiers disparaissent d'un coup, prépare le jour où Windows ne démarrera plus, convertit et allège des photos, range les photos par date, déplace Documents ou Images sur un autre disque, et dit où le Wi-Fi faiblit dans la maison.
+
+### Ajouté
+
+- Sauvegarde : quand beaucoup de fichiers ont disparu, changé, ou reçu une seconde fin de nom depuis la dernière copie, Hygie garde les copies telles quelles et te demande si c'est voulu. Les nouveaux fichiers se copient quand même.
+- Sauvegarde, onglet « Secours » : la réparation de Windows est-elle allumée, une clé USB démarre-t-elle ce PC, et une fiche d'une page à imprimer, faite pour ce PC, qui dit quoi faire dans l'ordre. Elle dit où est la clé de récupération, jamais ses chiffres.
+- Une page, « Préparer un fichier » : une photo d'iPhone en JPEG, des photos plus légères, plusieurs scans dans un seul PDF. Rien ne part sur Internet, et l'original ne change pas.
+- Espace disque, onglet « Photos par date » : des photos en vrac, rangées par année et par mois d'après la date que la photo porte. Tu vois tout avant ; un clic défait tout.
+- Espace disque, onglet « Changer de disque » : Documents, Images, Vidéos, Musique ou Téléchargements sur un autre disque du PC. Chaque fichier est relu avant que Windows ne change d'adresse, et « Ramener » fait le chemin inverse.
+- Supervision, onglet « Wi-Fi » : la force du signal, pièce par pièce, et ce qui aiderait : déplacer la box, poser un relais, changer de canal.
+
+### Corrigé
+
+- « Mot de passe refusé sur ce PC » alertait sans raison quand un navigateur ouvrait un profil neuf : il essaie un mot de passe vide pour savoir si le compte en a un. Hygie nomme maintenant le programme en cause, et n'alerte plus dans ce cas.
+- Un dossier Téléchargements déplacé sur un autre disque est protégé, analysé et sauvegardé là où il est vraiment.
+
+### Pour qui lit le code
+
+- `GrandChangement` regarde le plan de copie avant de l'exécuter ; `PassageSauvegarde.Trancher` retient ce qui écraserait ou retirerait une copie.
+- `CarnetDeRangement` porte le rangement et son retour en arrière, pour « Ranger » comme pour « Photos par date ».
+- `Chemins.Proteges` se relit quand un dossier de Windows change de place.
+- `essai-clics.ps1` attend l'état voulu au lieu d'une seconde fixe dans deux contrôles qui échouaient sur un PC occupé.
 
 ## 1.43.0 (25/12/2026)
 

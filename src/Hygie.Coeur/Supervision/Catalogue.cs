@@ -181,7 +181,8 @@ public static partial class CatalogueSupervision
                 SondeJournal.Filtre(("Microsoft-Windows-TerminalServices-LocalSessionManager", [21, 25])), OuvertureADistance)) { NotifieDOrigine = true },
         new("echecs", Securite, "Mots de passe refusés", "Tentatives d'ouverture de session ratées sur ce PC.", Minute,
             c => new SondeJournal(c, "Security", SondeJournal.Filtre(("Microsoft-Windows-Security-Auditing", [4625])),
-                e => Refus(SondeJournal.Propriete(e, 5), SondeJournal.Propriete(e, 9), SondeJournal.Propriete(e, 10), SondeJournal.Propriete(e, 19))))
+                e => Refus(SondeJournal.Propriete(e, 5), SondeJournal.Propriete(e, 9), SondeJournal.Propriete(e, 10), SondeJournal.Propriete(e, 19),
+                    SondeJournal.Propriete(e, 18), VientDOuvrir(SondeJournal.Propriete(e, 17), e.TimeCreated ?? DateTime.Now))))
             { NotifieDOrigine = true, NecessiteAdmin = true },
         new("effacement", Securite, "Journaux de Windows effacés", "Effacer un journal sert à faire de la place, ou à cacher ce qu'il disait.", Courant,
             c => new SondeJournal(c, "System", SondeJournal.Filtre(("Microsoft-Windows-Eventlog", [104])),

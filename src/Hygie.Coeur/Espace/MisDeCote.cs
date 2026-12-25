@@ -1,5 +1,7 @@
+using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Hygie.Coeur.Nettoyage;
 using Hygie.Coeur.Sauvegarde;
 using Hygie.Coeur.Systeme;
@@ -18,7 +20,7 @@ public sealed record DossierMisDeCote(string Origine, string Volume, string Disq
 /// Un gros dossier qu'on n'ouvre plus, copié sur un autre disque, relu et comparé fichier par fichier avant que le PC s'en
 /// sépare. Hygie se souvient où il est, et sait le ramener. Elle n'efface rien : l'original part à la Corbeille, si tu le dis.
 /// </summary>
-public static class MisDeCote
+public static partial class MisDeCote
 {
     public const string SousDossier = "Hygie-Mis-de-cote";
     private const long Marge = 1L << 30;
@@ -40,9 +42,12 @@ public static class MisDeCote
         return null;
     }
 
+    private const FileAttributes Renvoi = FileAttributes.ReparsePoint | FileAttributes.System | FileAttributes.Hidden;
+
     /// <summary>Ce qu'il contient, à copier en entier ou pas du tout.</summary>
+    /// <param name="deWindows">Laisse de côté les renvois cachés que Windows pose lui-même dans Documents (« My Pictures »), pour de vieux programmes.</param>
     /// <exception cref="IOException">Un lien, un fichier en ligne ou un sous-dossier fermé manquerait à la copie.</exception>
-    internal static (IReadOnlyList<FileInfo> Fichiers, IReadOnlyList<string> Dossiers) Inventorier(string dossier, CancellationToken jeton)
+    internal static (IReadOnlyList<FileInfo> Fichiers, IReadOnlyList<string> Dossiers) Inventorier(string dossier, CancellationToken jeton, bool deWindows = false)
     {
         var tout = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false };
         var (fichiers, dossiers) = (new List<FileInfo>(), new List<string>());
@@ -58,7 +63,10 @@ public static class MisDeCote
             catch (UnauthorizedAccessException) { throw new IOException($"Windows ne laisse pas lire {d.FullName} : sa copie serait incomplète."); }
             foreach (var e in contenu)
                 if (e is DirectoryInfo s)
-                    aVoir.Push(s);
+                {
+                    if (!deWindows || (s.Attributes & Renvoi) != Renvoi)
+                        aVoir.Push(s);
+                }
                 else if (e is FileInfo f)
                     fichiers.Add(CopieSauvegarde.EstUnLien(f) ? throw new IOException($"{f.FullName} est un lien vers un autre fichier.")
                         : CopieSauvegarde.EstEnLigne(f) ? throw new IOException($"{f.FullName} n'est gardé qu'en ligne : fais-le revenir d'abord (Sauvegarde, « En ligne »).") : f);
@@ -117,19 +125,22 @@ public static class MisDeCote
         return endroit;
     }
 
-    private static (int Fichiers, long Taille, string Endroit) Transporter(string source, string parent, string nom, long libre, IProgress<double>? avance, CancellationToken jeton)
+    /// <param name="deWindows">Les droits d'un dossier que Windows va désigner à la place de l'autre : s'il a changé pendant la copie, elle ne sert à rien.</param>
+    internal static (int Fichiers, long Taille, string Endroit) Transporter(string source, string parent, string nom, long libre, IProgress<double>? avance, CancellationToken jeton, DirectorySecurity? deWindows = null)
     {
-        var (fichiers, dossiers) = Inventorier(source, jeton);
+        var (fichiers, dossiers) = Inventorier(source, jeton, deWindows is not null);
         long taille = fichiers.Sum(f => f.Length), fait = 0;
         if (taille + Marge > libre)
             throw new IOException($"Il faudrait {FormatTaille.Texte(taille)}, et le disque n'a que {FormatTaille.Texte(libre)} de libres.");
         var endroit = Enumerable.Range(1, 99).Select(i => Path.Combine(parent, i == 1 ? nom : $"{nom} ({i})")).FirstOrDefault(d => !Directory.Exists(d) && !File.Exists(d))
             ?? throw new IOException($"Aucun nom libre pour « {nom} » dans {parent}.");
         using var tenu = DossierTenu.Creer(parent);
+        RetirerLesMoities(parent, DateTime.Now);
         // Sous un nom provisoire : un dossier coupé au milieu ne doit pas passer pour le bon.
         var provisoire = Path.Combine(parent, $".{Guid.NewGuid():N}{DossierTenu.Partiel}");
         try
         {
+            deWindows?.CreateDirectory(provisoire);
             using (var tenus = new DossiersTenus())
             {
                 foreach (var d in dossiers)
@@ -146,6 +157,13 @@ public static class MisDeCote
                     avance?.Report((double)(fait += f.Length) / Math.Max(1, taille));
                 }
             }
+            if (deWindows is not null)
+            {
+                if (!DossiersDeplaces.Pareils(provisoire, source, jeton))
+                    throw new IOException("Le dossier a changé pendant la copie : ferme ce qui s'en sert et recommence. Rien n'a bougé.");
+                // Windows montre « Documents » dans la langue du PC et avec son dessin si le dossier porte cette marque.
+                File.SetAttributes(provisoire, File.GetAttributes(source) & (FileAttributes.ReadOnly | FileAttributes.System | FileAttributes.Hidden) | FileAttributes.Directory);
+            }
             Directory.Move(provisoire, endroit);
             return (fichiers.Count, taille, endroit);
         }
@@ -156,6 +174,16 @@ public static class MisDeCote
             throw;
         }
     }
+
+    /// <summary>Une coupure de courant laisse une copie à moitié faite, sous son nom provisoire, que personne ne verrait : l'original, lui, n'a pas bougé.</summary>
+    internal static void RetirerLesMoities(string parent, DateTime maintenant)
+    {
+        foreach (var d in new DirectoryInfo(parent).EnumerateDirectories($".*{DossierTenu.Partiel}").Where(d => Provisoire().IsMatch(d.Name) && maintenant - d.CreationTime > TimeSpan.FromDays(1)).ToList())
+            ExplorateurFichiers.SupprimerDossier(d.FullName);
+    }
+
+    [GeneratedRegex(@"^\.[0-9a-f]{32}\.hygie-partiel$")]
+    private static partial Regex Provisoire();
 
     private static byte[] Empreinte(string fichier, CancellationToken jeton)
     {

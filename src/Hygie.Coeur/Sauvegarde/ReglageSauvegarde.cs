@@ -1,3 +1,5 @@
+using Hygie.Coeur.Systeme;
+
 namespace Hygie.Coeur.Sauvegarde;
 
 /// <summary>Ce qui est sauvegardé, où, et à quel rythme ; gardé dans preferences.json.</summary>
@@ -33,6 +35,12 @@ public sealed class ReglageSauvegarde
 
     /// <summary>Le dernier passage a laissé des fichiers ou des dossiers de côté.</summary>
     public bool Incomplete { get; set; }
+
+    /// <summary>Le grand changement qui attend une réponse ; vide s'il n'y en a pas.</summary>
+    public string Attente { get; set; } = "";
+
+    /// <summary>Ce changement porte la trace d'un logiciel qui prend les fichiers en otage.</summary>
+    public bool AttenteOtage { get; set; }
 
     /// <summary>Quand ce disque a été choisi : une sauvegarde jamais faite se rappelle à partir de là.</summary>
     public DateTime? Choisie { get; set; }
@@ -86,6 +94,6 @@ public sealed class ReglageSauvegarde
         {
             Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.MyPictures,
             Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.MyMusic,
-        }.Select(Environment.GetFolderPath).Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))
+        }.Select(Environment.GetFolderPath).Append(DossiersConnus.Lire(DossiersConnus.Telechargements) ?? "")
         .Where(d => Path.IsPathFullyQualified(d) && Directory.Exists(d)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 }

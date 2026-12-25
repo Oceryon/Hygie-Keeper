@@ -123,6 +123,17 @@ Un `Veilleur` décrit (nom, groupe, période, seuil), une `Sonde` observe et ren
 - `Sauvegarde/Favoris.cs` : le fichier `Bookmarks` des navigateurs Chromium, la copie quotidienne de Firefox. Douze états par navigateur, un nouveau seulement quand quelque chose a changé.
 - `Systeme/OngletsReplies.cs` : la règle ; `OngletsRepliables`, dans l'application, l'affichage. Le premier onglet et ceux qui portent un nombre ne se rangent jamais.
 
+### Grand changement, secours, préparer un fichier, photos par date, changer de disque et Wi-Fi
+
+- `Sauvegarde/GrandChangement.cs` : lit le plan de copie, pas le disque. Un fichier retrouvé ailleurs avec le même nom et la même taille n'est pas perdu, il est rangé. Deux seuils à la fois, un nombre et une part, pour qu'un petit ménage passe sans question.
+- `Sauvegarde/Secours.cs` : `reagentc /info` pour la réparation, l'étiquette et les fichiers d'une clé pour la reconnaître, la touche de démarrage selon la marque. La fiche est une liste de phrases ; `Impression.cs`, dans l'application, en fait une page.
+- `Fichiers/PreparerFichier.cs` : les décodeurs de Windows (`Windows.Graphics.Imaging`, `Windows.Data.Pdf`). Le PDF s'écrit à la main, une image JPEG par page, puis se rouvre pour compter ses pages.
+- `Espace/PhotosParDate.cs` : la date de la photo, sinon celle du nom, sinon rien de coché. `CarnetDeRangement.cs` déplace et sait défaire.
+- `Systeme/DossiersConnus.cs` et `Espace/DossiersDeplaces.cs` : `SHSetKnownFolderPath`, appelé après la copie et la relecture. Si Windows refuse, la copie est retirée et rien n'a bougé.
+- `Reseau/SignalWiFi.cs` : `wlanapi`, lu octet par octet, chaque taille vérifiée. `WiFiParPiece.cs` en tire des conseils sans jamais nommer un réseau voisin.
+
+Pour revoir l'alerte de la sauvegarde avec des données inventées : `Hygie.exe --captures … --demo --arret`, ou `--otage`.
+
 ### Les langues
 
 Hygie pense, garde et journalise en français, et traduit au moment d'afficher. Le code écrit une phrase française finie, `$"{Mots.Nombre(n, "fichier")} dans {dossier}"` ; `Langue.T` retrouve dans `Langues/en.json` le modèle « {0} dans {1} », et traduit ce qui remplit les trous. Aucun code n'a donc à connaître la langue, et aucune clé, aucun lien, aucun fichier n'en dépend.

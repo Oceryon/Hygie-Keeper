@@ -20,6 +20,9 @@ namespace Hygie.App;
 /// </summary>
 internal static class Demonstration
 {
+    /// <summary>« --arret » et « --otage » montrent une sauvegarde qui attend une réponse.</summary>
+    private static bool Otage => Environment.GetCommandLineArgs().Contains("--otage");
+
     public const string Argument = "--demo";
 
     private const long Mo = 1L << 20, Go = 1L << 30;
@@ -34,6 +37,16 @@ internal static class Demonstration
         new(@"C:\", "", @"\\?\Volume{0d3c6a52-demo-0000-0000-000000000001}\", 212 * Go, 931 * Go, false, 0),
         new(@"E:\", "Sauvegarde", VolumeExterne, 1310 * Go, 1863 * Go, true, 1),
     ];
+
+    public static IReadOnlyList<Hygie.Coeur.Reseau.MesureWiFi> PiecesWiFi()
+    {
+        Hygie.Coeur.Reseau.MesureWiFi Une(string piece, int minutes, int force, string bande, int canal, int debit, int voisins) => new(Langue.T(piece), DateTime.Today.AddHours(18).AddMinutes(minutes), "Maison", force, bande, canal, debit, voisins, 0);
+        return
+        [
+            Une("Salon", 2, -43, "5 GHz", 44, 1200, 0), Une("Cuisine", 4, -56, "5 GHz", 44, 866, 1), Une("Couloir", 6, -65, "5 GHz", 44, 400, 1),
+            Une("Grenier", 9, -58, "2,4 GHz", 6, 144, 4), Une("Chambre", 12, -79, "5 GHz", 44, 54, 2),
+        ];
+    }
 
     public static IReadOnlyList<Hygie.Coeur.Reseau.ResultatDebit> Debits()
     {
@@ -63,6 +76,21 @@ internal static class Demonstration
         const string Portable = "7C10B2E4-3F6A-4D18-9E55-0A1B2C3D4E5F";
         return ([new("C:", "c", Hygie.Coeur.Sauvegarde.EtatChiffrement.Protege, ["4F2A91C7-0D3B-4E6F-8A11-22B3C4D5E6F7"], true),
             new("E:", "e", Hygie.Coeur.Sauvegarde.EtatChiffrement.Protege, [Portable], false)], new() { Identifiant = Portable, Date = DateTime.Today.AddDays(-40) });
+    }
+
+    public static IReadOnlyList<VuesModeles.FichierAPreparerVM> APreparer(VuesModeles.PreparationVM page)
+    {
+        var photo = new VuesModeles.FichierAPreparerVM(@"C:\Exemple\IMG_2041.heic", (long)(3.1 * Mo), page);
+        photo.Dire($"IMG_2041.jpg, {FormatTaille.Texte((long)(4.4 * Mo))}");
+        return [photo, new(@"C:\Exemple\" + Langue.T("Bail page 1.jpg"), (long)(5.2 * Mo), page), new(@"C:\Exemple\" + Langue.T("Bail page 2.jpg"), (long)(4.9 * Mo), page), new(@"C:\Exemple\" + Langue.T("État des lieux.pdf"), (long)(1.8 * Mo), page)];
+    }
+
+    public static Hygie.Coeur.Sauvegarde.EtatDuPc PourLaFiche()
+    {
+        var (disques, notee) = Cles();
+        return new("SALON", "Dell XPS 8960", ("Dell", "https://www.dell.com/support/home"), Hygie.Coeur.Sauvegarde.EtatReparation.EnPlace, DateTime.Today.AddDays(-95), disques,
+            new Dictionary<string, Hygie.Coeur.Sauvegarde.CleNotee> { ["c"] = new() { Identifiant = disques[0].Cles[0], Date = notee.Date } },
+            [new() { Volume = "e", Description = "le disque E: Sauvegarde", Derniere = DateTime.Today.AddDays(-1) }]);
     }
 
     public static IReadOnlyList<Hygie.Coeur.Sauvegarde.FichierEnLigne> EnLigne()
@@ -118,6 +146,19 @@ internal static class Demonstration
         new("Atelier Vidéo", @"C:\Program Files\Atelier Vidéo", 9 * Go, 5 * Go, 12_310, 0),
         new("Course de nuit", @"D:\Jeux\Course de nuit", 38 * Go, 38 * Go, 940, 2 * Go),
     ];
+
+    public static IReadOnlyList<Hygie.Coeur.Sauvegarde.Lecteur> DisquesInternes() => [new(@"D:\", "Données", @"\\?\Volume{0d3c6a52-demo-0000-0000-000000000003}\", 1480 * Go, 1863 * Go, false, 2)];
+
+    public static List<(DossierPersonnel, string?)> DossiersDeWindows()
+    {
+        DossierPersonnel Un(string nom, string ici, string origine) => new(nom, Guid.Empty, ici, $@"C:\Users\moi\{origine}");
+        return
+        [
+            (Un("Documents", @"C:\Users\moi\OneDrive\Documents", "Documents"), "OneDrive s'en occupe déjà. Arrête d'abord sa sauvegarde dans les réglages de OneDrive, sinon il le remettrait à sa place."),
+            (Un("Images", @"C:\Users\moi\Pictures", "Pictures"), null), (Un("Vidéos", @"D:\Videos", "Videos"), null),
+            (Un("Musique", @"C:\Users\moi\Music", "Music"), null), (Un("Téléchargements", @"C:\Users\moi\Downloads", "Downloads"), null),
+        ];
+    }
 
     public static IReadOnlyList<DossierMisDeCote> DossiersMisDeCote() =>
         [new(@"C:\Users\moi\Videos\Films de famille 2019", VolumeExterne, "le disque E: Sauvegarde", @"Hygie-Mis-de-cote\Films de famille 2019", DateTime.Today.AddDays(-12), 48 * Go, 214)];
@@ -299,6 +340,9 @@ internal static class Demonstration
         {
             p.EvenementsVus = maintenant.Date.AddDays(-2);
             p.Sauvegarde = new() { Dossiers = DossiersPersonnels(), Volume = VolumeExterne, Description = "le disque E: Sauvegarde", Heures = 24, JoursVersions = 30, Reussies = [.. Enumerable.Range(0, 60).Where(j => j is not (>= 8 and < 19)).Select(j => maintenant.Date.AddDays(-j)).Reverse()],
+                Attente = Otage ? "312 fichiers ont reçu une seconde fin de nom, par exemple budget.xlsx.fermé : c'est la trace d'un logiciel qui prend les fichiers en otage."
+                    : Environment.GetCommandLineArgs().Contains("--arret") ? "1 240 fichiers ont disparu depuis la dernière copie, surtout dans Pictures (1 180), Documents (60)." : "",
+                AttenteOtage = Otage,
                 Derniere = maintenant.Date.AddHours(8).AddMinutes(47), DernierBilan = $"{maintenant:dd/MM} à 08:47 : 37 fichiers ajoutés, 4 modifiés (812 Mo copiés).",
                 DernierControle = maintenant.Date.AddDays(-6), BilanControle = $"{maintenant.AddDays(-6):dd/MM} à 08:51 : 214 copies relues au hasard (512 Mo), dont 209 comparées à l'original : tout est bon." };
         });
@@ -658,6 +702,13 @@ internal static class Demonstration
             new(GenreAjout.Extension, NatureChangement.Apparu, "Navigateur Libre | Default | exemple", "", "Barre d'achats malins"),
             new(GenreAjout.Association, NatureChangement.Modifie, "Images JPEG", "Photos", "Lecteur Photo"),
         ]);
+    }
+
+    public static IReadOnlyList<PhotoAPlacer> PhotosEnVrac()
+    {
+        var debut = new DateTime(DateTime.Today.Year - 2, 7, 14, 18, 20, 0);
+        return [.. Enumerable.Range(0, 640).Select(i => new PhotoAPlacer($@"C:\Exemple\Images\IMG_{1200 + i}.jpg", (3L << 20) + i * 1900, debut.AddHours(i * 26.0), SourceDate.Photo)),
+            .. Enumerable.Range(1, 18).Select(i => new PhotoAPlacer($@"C:\Exemple\Images\image reçue {i}.jpg", 400_000, DateTime.Today.AddDays(-40 - i), SourceDate.Fichier))];
     }
 
     public static IReadOnlyList<ARanger> ARanger()

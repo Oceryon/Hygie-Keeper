@@ -17,6 +17,15 @@ public sealed record PlanSauvegarde(string Racine, IReadOnlyList<OperationCopie>
     /// <summary>Chaque dossier copié et son nom dans la sauvegarde.</summary>
     public IReadOnlyList<(string Source, string Nom)> Dossiers { get; init; } = [];
 
+    /// <summary>Un grand changement à faire confirmer ; nul le plus souvent.</summary>
+    public Doute? Doute { get; init; }
+
+    /// <summary>Ce qui a été mis en attente par <see cref="Retenir"/>.</summary>
+    public int Retenues { get; private init; }
+
+    /// <summary>Le même plan, sans ce que le doute porte : le neuf se copie, le reste attend.</summary>
+    public PlanSauvegarde Retenir() => Doute is not { } d ? this : this with { Operations = Operations.Where(o => !d.Retenues.Contains(o)).ToList(), Retenues = d.Retenues.Count };
+
     /// <summary>Aucun dossier n'a pu être lu : rien copier n'est alors pas une sauvegarde.</summary>
     public bool RienDeLu => Ecartes.Count > 0 && Fichiers == 0 && Operations.Count == 0;
 
@@ -25,12 +34,12 @@ public sealed record PlanSauvegarde(string Racine, IReadOnlyList<OperationCopie>
 
 public sealed record AvanceSauvegarde(int Faites, int Total, long Octets, long OctetsTotal);
 
-public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, int Laisses, long Octets, IReadOnlyList<string> Ecartes, string? Arret = null, string Dehors = "")
+public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, int Laisses, long Octets, IReadOnlyList<string> Ecartes, string? Arret = null, string Dehors = "", Doute? Doute = null)
 {
-    public bool Complet => Arret is null && Laisses == 0 && Ecartes.Count == 0;
+    public bool Complet => Arret is null && Laisses == 0 && Ecartes.Count == 0 && Doute is null;
 
     public string Texte => Arret is not null ? $"Arrêtée : {Arret}" + PasTouche
-        : (Nouveaux + Modifies + Archives == 0 ? (Laisses == 0 ? "Rien de changé depuis la dernière fois." : "Rien n'a pu être copié.")
+        : (Nouveaux + Modifies + Archives == 0 ? (Doute is not null ? "Rien de neuf à copier." : Laisses == 0 ? "Rien de changé depuis la dernière fois." : "Rien n'a pu être copié.")
             : string.Join(", ", new[]
             {
                 Nouveaux == 0 ? null : Mots.Nombre(Nouveaux, "fichier ajouté", "fichiers ajoutés"),
@@ -39,6 +48,7 @@ public sealed record BilanSauvegarde(int Nouveaux, int Modifies, int Archives, i
             }.OfType<string>()) + $" ({FormatTaille.Texte(Octets)} copiés).")
         + (Laisses == 0 ? "" : $" {Mots.Nombre(Laisses, "fichier ouvert ou refusé", "fichiers ouverts ou refusés")}, repris la prochaine fois.")
         + PasTouche
+        + (Doute is null ? "" : $" En attente de ta réponse : {Doute.Texte}")
         + (Dehors.Length == 0 ? "" : $" {Dehors}");
 
     private string PasTouche => Ecartes.Count == 0 ? "" : $" Pas touché : {string.Join(" ; ", Ecartes)}.";
@@ -90,6 +100,8 @@ public static class CopieSauvegarde
         var operations = new List<OperationCopie>();
         var ecartes = new List<string>();
         int fichiers = 0, enLigne = 0, liens = 0, illisibles = 0;
+        var connus = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var presents = new HashSet<(string, long)>();
         foreach (var (source, nom) in Noms(dossiers))
         {
             var cible = Path.Combine(racine, nom);
@@ -107,6 +119,8 @@ public static class CopieSauvegarde
                 continue;
             }
             var ici = lu.Fichiers;
+            connus[nom] = copie.Count;
+            presents.UnionWith(ici.Values.Select(f => GrandChangement.Cle(f.Name, f.Length)));
             fichiers += ici.Count;
             enLigne += lu.EnLigne.Count;
             liens += lu.Liens;
@@ -126,7 +140,7 @@ public static class CopieSauvegarde
             liens == 0 ? null : Mots.Nombre(liens, "lien vers un autre dossier", "liens vers d'autres dossiers"),
             illisibles == 0 ? null : Mots.Nombre(illisibles, "sous-dossier que Windows ne laisse pas lire", "sous-dossiers que Windows ne laisse pas lire"),
         }.OfType<string>().ToList();
-        return new(racine, operations, ecartes, fichiers, dehors.Count == 0 ? "" : $"Pas dans la copie : {string.Join(", ", dehors)}.") { Dossiers = Noms(dossiers) };
+        return new(racine, operations, ecartes, fichiers, dehors.Count == 0 ? "" : $"Pas dans la copie : {string.Join(", ", dehors)}.") { Dossiers = Noms(dossiers), Doute = GrandChangement.Juger(operations, connus, presents) };
     }
 
     /// <summary>
@@ -315,12 +329,13 @@ public static class CopieSauvegarde
         if (laisses > 0 && !Directory.Exists(racine))
             return Bilan("le disque de sauvegarde n'est plus là.");
         tenus.Tenir(racine);
-        int purgees = Purger(Path.Combine(racine, DossierVersions), maintenant, joursVersions);
-        Suivi.Noter("sauvegarde", $"{nouveaux} nouveaux, {modifies} modifiés, {archives} mis de côté, {laisses} laissés, {octets} octets ; {purgees} anciennes versions retirées");
+        // Tant que la réponse manque, une ancienne version est peut-être la dernière bonne.
+        int purgees = plan.Retenues > 0 ? 0 : Purger(Path.Combine(racine, DossierVersions), maintenant, joursVersions);
+        Suivi.Noter("sauvegarde", $"{nouveaux} nouveaux, {modifies} modifiés, {archives} mis de côté, {laisses} laissés, {plan.Retenues} en attente, {octets} octets ; {purgees} anciennes versions retirées");
         EcrireLisezMoi(racine, maintenant, joursVersions, plan.Dossiers);
         return Bilan(null);
 
-        BilanSauvegarde Bilan(string? arret) => new(nouveaux, modifies, archives, laisses, octets, plan.Ecartes, arret, plan.Dehors);
+        BilanSauvegarde Bilan(string? arret) => new(nouveaux, modifies, archives, laisses, octets, plan.Ecartes, arret, plan.Dehors, plan.Retenues > 0 ? plan.Doute : null);
     }
 
     /// <summary>Copie sous un nom provisoire, puis remplace d'un coup : une copie coupée au milieu ne passe jamais pour la bonne.</summary>
@@ -409,6 +424,7 @@ public static class CopieSauvegarde
         var quand = d.Date == maintenant.Date ? $"aujourd'hui à {d:HH:mm}" : $"le {d:dd/MM à HH:mm}";
         return age > TimeSpan.FromDays(14) ? [new("Sauvegarde", $"Dernière {quand}, il y a {age.Days} jours. {reglage.ARetablir}.", Optimisation.Niveau.Alerte, Page)]
             : age > TimeSpan.FromHours(reglage.Heures * 2 + 12) ? [new("Sauvegarde", $"Dernière {quand}. {reglage.ARetablir}.", Optimisation.Niveau.Information, Page)]
+            : reglage.Attente.Length > 0 ? [new("Sauvegarde", $"Un grand changement attend ta réponse. {reglage.Attente}", Optimisation.Niveau.Alerte, Page)]
             : reglage.ControleMauvais ? [new("Sauvegarde", $"Dernière {quand}, mais le contrôle a trouvé des copies douteuses : la page dit lesquelles.", Optimisation.Niveau.Alerte, Page)]
             : reglage.Incomplete ? [new("Sauvegarde", $"Dernière {quand}, incomplète : la page dit ce qui manque.", Optimisation.Niveau.Information, Page)]
             : reglage.EssaiDu(maintenant) ? [new("Sauvegarde", $"Dernière {quand}. Aucun essai de restauration depuis un an : cinq minutes suffisent.", Optimisation.Niveau.Information, Page)]

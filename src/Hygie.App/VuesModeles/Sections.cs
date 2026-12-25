@@ -209,7 +209,7 @@ public sealed class FenetrePrincipaleVM : ObservableObject
         Partie<AccueilVM>().NoterVisite(ancienne.Titre);
         _silence?.Dispose();
         // Ces pages manient des fichiers qu'on veut faire disparaître, ou rendre discrets : leur nom n'entre pas dans le suivi.
-        _silence = _partie is BroyeurVM or ProtectionVM or AvantDEnvoyerVM ? Suivi.Taire() : null;
+        _silence = _partie is BroyeurVM or ProtectionVM or AvantDEnvoyerVM or PreparerVM ? Suivi.Taire() : null;
         _partie.Activer();
         Suivi.NoterDuree("page", _partie.Titre, depart, 0.5);
     }
@@ -445,12 +445,14 @@ public sealed class FenetrePrincipaleVM : ObservableObject
             Reunir(nettoyage, "Ménage", new Volet("Fichiers", nettoyage, 0, "temporaires cache"), new Volet("Registre", new RegistreVM()),
                 new Volet("Développement", new DeveloppementVM(), 0, "programmation projets code node_modules git docker linux wsl")),
             new EspaceVM { Groupe = "Ménage" },
+            new PreparerVM { Groupe = "Ménage" },
             Reunir(programmes, "Logiciels", DeSoi(programmes, "Programmes"), DeSoi(programmes, "Avant / après"), new Volet("Démarrage", new DemarrageVM(), 0, "lancement ouverture services"),
                 DeSoi(programmes, "Microsoft Store"), DeSoi(programmes, "Extensions"), new Volet("Notifications", programmes, programmes.Onglets.ToList().IndexOf("Notifications"), "sites alertes navigateur fausses pub autoriser"), DeSoi(programmes, "Clic droit")),
             new MisesAJourVM { Groupe = "Logiciels" },
             new OptimisationVM { Groupe = "Le PC" },
             Reunir(supervision, "Le PC", DeSoi(supervision, "Événements"), DeSoi(supervision, "Semaine"), DeSoi(supervision, "Mois"), DeSoi(supervision, "En direct"), DeSoi(supervision, "Connexion"),
-                new Volet("Internet", new InternetVM(), 0, "débit test vitesse consommation données"), new Volet("Appareils", new AppareilsVM(), 0, "réseau maison wifi box connecté inconnu voisin"), DeSoi(supervision, "Veilleurs"), DeSoi(supervision, "Plantages")),
+                new Volet("Internet", new InternetVM(), 0, "débit test vitesse consommation données"), new Volet("Appareils", new AppareilsVM(), 0, "réseau maison wifi box connecté inconnu voisin"),
+                new Volet("Wi-Fi", new PiecesWiFiVM(), 0, "signal faible chambre box relais répéteur canal portée lent"), DeSoi(supervision, "Veilleurs"), DeSoi(supervision, "Plantages")),
             new SauvegardeFichiersVM { Groupe = "Le PC" },
             new SecuriteVM { Groupe = "Protection" },
             new PageReunie("Vie privée", "\uE72E", new Volet("Qui regarde, qui écoute", new QuiRegardeVM(), 0, "caméra micro position"), new Volet("Traces", traces, 0, "historique cookies navigateur"),

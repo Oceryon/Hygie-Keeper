@@ -147,6 +147,9 @@ public sealed class Preferences
     /// <summary>Clés de récupération mises à l'abri, par volume : leur identifiant et la date, jamais la clé.</summary>
     public Dictionary<string, Sauvegarde.CleNotee> ClesDeSecours { get; set; } = [];
 
+    /// <summary>De quand date la clé USB de secours vue par Hygie ; nul si elle n'en a vu aucune.</summary>
+    public DateTime? CleDeDemarrage { get; set; }
+
     /// <summary>Où vont les photos du téléphone ; vide, le dossier d'origine sous Images.</summary>
     public string DossierTelephone { get; set; } = "";
 

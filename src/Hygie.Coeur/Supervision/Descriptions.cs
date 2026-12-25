@@ -288,8 +288,16 @@ public static partial class CatalogueSupervision
     /// <summary>
     /// Une ouverture de session ratée (événement 4625). Windows n'écrit que « - » comme compte quand le code PIN est faux.
     /// </summary>
-    internal static Vu Refus(string compte, string raison, string genre, string origine)
+    /// <param name="programme">Le programme qui a demandé, tel que Windows le note.</param>
+    /// <param name="aLOuverture">Il venait de s'ouvrir, ou s'est refermé depuis.</param>
+    internal static Vu Refus(string compte, string raison, string genre, string origine, string programme = "", bool aLOuverture = false)
     {
+        programme = CheminDuNoyau.Traduire(programme);
+        // Edge, Chrome et leurs cousins essaient un mot de passe vide à l'ouverture d'un profil neuf, pour savoir si le compte
+        // en a un. Un navigateur ouvert depuis longtemps, lui, a pu demander le mot de passe avant de montrer ceux qu'il garde.
+        if (genre == "2" && aLOuverture && EstUnNavigateur(programme))
+            return new(Gravite.Information, $"{NomDuNavigateur(programme)} a vérifié que ton compte a un mot de passe",
+                "Il en essaie un vide en ouvrant un profil neuf, et Windows note un refus. Personne n'a cherché à entrer.", programme);
         var quoi = unchecked((uint)(long.TryParse(raison, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var code) ? code : 0)) switch
         {
             0xC0000380 => "Code PIN refusé",  // STATUS_SMARTCARD_WRONG_PIN
@@ -307,7 +315,42 @@ public static partial class CatalogueSupervision
             "2" or "7" or "11" when adresse.Length == 0 => "Au clavier de ce PC : une faute de frappe, ou quelqu'un d'autre devant l'écran.",
             _ => adresse.Length > 0 ? $"Depuis {adresse}." : "",
         };
-        return new(Gravite.Attention, compte.Length > 1 ? $"{quoi} pour {compte}" : $"{quoi} sur ce PC", detail);
+        if (programme.Length > 1 && !programme.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\", StringComparison.OrdinalIgnoreCase))
+            detail = $"Demandé par {Path.GetFileName(programme)}. {(genre is "2" or "7" or "11" ? "" : detail)}".TrimEnd();
+        else
+            programme = "";
+        return new(Gravite.Attention, compte.Length > 1 ? $"{quoi} pour {compte}" : $"{quoi} sur ce PC", detail, programme.Length > 0 ? programme : null);
+    }
+
+    private static readonly Dictionary<string, string> Navigateurs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["msedge.exe"] = "Edge", ["chrome.exe"] = "Chrome", ["brave.exe"] = "Brave", ["vivaldi.exe"] = "Vivaldi", ["opera.exe"] = "Opera",
+    };
+
+    private static string NomDuNavigateur(string programme) => Navigateurs[Path.GetFileName(programme)];
+
+    /// <summary>Ailleurs que dans Program Files, n'importe quel programme peut prendre ce nom.</summary>
+    private static bool EstUnNavigateur(string programme) => Navigateurs.ContainsKey(Path.GetFileName(programme)) && Path.IsPathFullyQualified(programme)
+        && new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }.Any(d => Chemins.EstDans(Path.GetFullPath(programme), Environment.GetFolderPath(d)));
+
+    /// <summary>Windows note le numéro du programme « 0x3f2c ».</summary>
+    internal static bool VientDOuvrir(string numero, DateTime quand)
+    {
+        bool lu = numero.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? int.TryParse(numero.AsSpan(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var id)
+            : int.TryParse(numero, NumberStyles.None, CultureInfo.InvariantCulture, out id);
+        return lu && Recent(id, quand);
+    }
+
+    private static bool Recent(int id, DateTime quand)
+    {
+        try
+        {
+            using var p = System.Diagnostics.Process.GetProcessById(id);
+            return quand - p.StartTime < TimeSpan.FromMinutes(2);
+        }
+        catch (ArgumentException) { return true; }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { return false; }
     }
 
     private static Vu Plantage(EventRecord e) => e.Id == 1000

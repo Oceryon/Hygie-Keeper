@@ -11,7 +11,7 @@ namespace Hygie.Coeur.Espace;
 /// </summary>
 internal static partial class OrdreExemplaires
 {
-    private static readonly string Telechargements = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+    private static string Telechargements => DossiersConnus.Lire(DossiersConnus.Telechargements) ?? "";
 
     private static readonly IReadOnlyList<string> Personnels = new[]
         {

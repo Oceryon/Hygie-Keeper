@@ -1,0 +1,67 @@
+<UserControl x:Class="Hygie.App.Vues.WiFiParPieceVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Va dans une pièce avec ce PC, écris son nom, mesure. Commence par celle de la box. Après deux ou trois pièces, Hygie dit s\'il faut déplacer la box, poser un relais ou changer de canal. Sur un PC fixe, elle ne dit que ce qui se passe à sa place.'}" />
+            <WrapPanel>
+                <TextBox Text="{Binding Piece, UpdateSourceTrigger=PropertyChanged}" Width="260" MaxLength="40" Margin="0,0,8,8" app:Habillage.Invite="{app:T 'Salon, chambre, bureau…'}" AutomationProperties.Name="{app:T 'Nom de la pièce'}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding MesurerCommande}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+                <Button Content="{app:T 'Mesurer ici'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE701;" Margin="0,0,8,8" Command="{Binding MesurerCommande}" />
+                <Button Content="{app:T 'Permettre la localisation'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding LocalisationCommande}" ToolTip="{app:T 'Ouvre le réglage de Windows ; tu pourras la couper après'}" Visibility="{Binding Localisation, Converter={StaticResource SiVrai}}" />
+            </WrapPanel>
+            <vues:TravailVue />
+            <Border Style="{StaticResource CadrePlein}" Padding="16,12" Margin="0,2,0,12" Visibility="{Binding ADesConseils, Mode=OneWay, Converter={StaticResource SiVrai}}">
+                <StackPanel>
+                    <TextBlock Text="{app:T 'Ce que ça donne'}" Style="{StaticResource TitreCarte}" />
+                    <ItemsControl ItemsSource="{Binding Conseils}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{app:Lu ., Mode=OneWay}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource Texte}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Pieces}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                    <Button Content="{app:T 'Mesurer de nouveau'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,0" Command="{Binding RefaireCommande}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                    <Button Content="{app:T 'Oublier'}" Style="{StaticResource BoutonBase}" Command="{Binding OublierCommande}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{app:Lu Qualite, Mode=OneWay}" FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding EstFaible}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                                    </DockPanel>
+                                    <ProgressBar Value="{Binding Part, Mode=OneWay}" Margin="0,7,0,6" AutomationProperties.Name="{app:T 'Force du signal'}" />
+                                    <TextBlock Text="{app:Lu Detail, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

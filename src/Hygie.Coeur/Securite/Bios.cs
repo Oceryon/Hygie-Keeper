@@ -80,6 +80,15 @@ public static class Bios
         return parLePc ? pc : Connu(carte.Fabricant) ?? pc;
     }
 
+    /// <summary>« Dell XPS 13 », ou la carte mère d'un PC monté soi-même ; vide si le fabricant n'a rien rempli.</summary>
+    public static string Modele(CarteMere? carte)
+    {
+        if (carte is null)
+            return "";
+        var modele = Rempli(carte.ModelePc) ? carte.ModelePc : Rempli(carte.Modele) ? carte.Modele : "";
+        return Assistance(carte) is { } marque && !modele.Contains(marque.Nom, StringComparison.OrdinalIgnoreCase) ? $"{marque.Nom} {modele}".TrimEnd() : modele;
+    }
+
     private static (string Nom, string Lien)? Connu(string marque) =>
         Fabricants.FirstOrDefault(f => marque.Split([' ', ',', '.'], StringSplitOptions.RemoveEmptyEntries).Any(m => m.Equals(f.Motif, StringComparison.OrdinalIgnoreCase))
             || (f.Motif.Length > 3 && marque.Contains(f.Motif, StringComparison.OrdinalIgnoreCase))) is { Nom: not null } trouve ? (trouve.Nom, trouve.Lien) : null;

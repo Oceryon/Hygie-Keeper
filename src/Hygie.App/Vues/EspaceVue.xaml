@@ -278,6 +278,14 @@
             <TabItem Header="{app:T 'Disque à vider'}">
                 <vues:DisqueAViderVue DataContext="{Binding DisqueAVider}" />
             </TabItem>
+
+            <TabItem Header="{app:T 'Photos par date'}">
+                <vues:PhotosParDateVue DataContext="{Binding PhotosParDate}" />
+            </TabItem>
+
+            <TabItem Header="{app:T 'Changer de disque'}">
+                <vues:DossiersDeplacesVue DataContext="{Binding Deplaces}" />
+            </TabItem>
         </app:OngletsRepliables>
     </DockPanel>
 </UserControl>

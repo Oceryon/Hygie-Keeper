@@ -1,0 +1,86 @@
+<UserControl x:Class="Hygie.App.Vues.PreparerVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues"
+             AllowDrop="True" DragOver="Survoler" Drop="Deposer">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,20" MaxWidth="900" HorizontalAlignment="Left" DataContext="{Binding Travail}">
+            <TextBlock Text="{app:T 'Préparer un fichier'}" Style="{StaticResource TitrePage}" />
+            <TextBlock Style="{StaticResource SousTitrePage}"
+                       Text="{app:T 'Une photo que personne n\'ouvre, trop lourde pour un courriel, dix scans à rendre en un seul PDF : choisis tes fichiers ou glisse-les ici, et rien ne part sur un site inconnu. L\'original ne change jamais.'}" />
+            <WrapPanel>
+                <Button Content="{app:T 'Choisir les fichiers…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE8E5;" Margin="0,0,8,8" Command="{Binding ChoisirCommande}" />
+                <Button Content="{app:T 'Vider la liste'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,8" Command="{Binding ViderCommande}" ToolTip="{app:T 'Les fichiers restent où ils sont'}" />
+            </WrapPanel>
+            <ItemsControl ItemsSource="{Binding Fichiers}" Focusable="False" Margin="0,0,0,6">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,6,8,6" MinWidth="560">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE70E;" ToolTip="{app:T 'Monter d\'une place'}" AutomationProperties.Name="{app:T 'Monter d\'une place'}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}"
+                                            Command="{Binding MonterCommande, Mode=OneWay}" />
+                                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE70D;" ToolTip="{app:T 'Descendre d\'une place'}" AutomationProperties.Name="{app:T 'Descendre d\'une place'}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}"
+                                            Command="{Binding DescendreCommande, Mode=OneWay}" />
+                                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE711;" ToolTip="{app:T 'Retirer de la liste'}" AutomationProperties.Name="{app:T 'Retirer de la liste'}" AutomationProperties.HelpText="{Binding Nom, Mode=OneWay}"
+                                            Command="{Binding RetirerCommande, Mode=OneWay}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{app:Lu Taille, Mode=OneWay}" Style="{StaticResource Petit}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <TextBlock Text="{Binding Nom, Mode=OneWay}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" Foreground="{DynamicResource Texte}" />
+                                    </DockPanel>
+                                    <TextBlock Text="{app:Lu Etat, Mode=OneWay}" TextWrapping="Wrap" Visibility="{Binding Etat, Mode=OneWay, Converter={StaticResource SiTexte}}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Petit}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding EstAlerte, Mode=OneWay}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <vues:TravailVue />
+            <Button Content="{app:T 'Montrer la copie'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE838;" HorizontalAlignment="Left" Margin="0,0,0,10" Command="{Binding MontrerCommande}" Visibility="{Binding Copie, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+            <StackPanel Visibility="{Binding Vide, Mode=OneWay, Converter={StaticResource SiFaux}}">
+                <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Convertir en JPEG'}" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding JpegCommande}" />
+                        <StackPanel>
+                            <TextBlock Text="{app:T 'Une image qui s\'ouvre partout'}" Style="{StaticResource TitreCarte}" />
+                            <TextBlock Text="{app:T 'HEIC d\'un iPhone, WebP d\'un site, PNG d\'une capture : une copie en JPEG, à la même taille.'}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Alléger'}" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding AllegerCommande}" />
+                        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Choix}" SelectedItem="{Binding Choisi}" app:Choix.Par="Nom" MinWidth="230" Margin="14,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{app:T 'Pour quel usage alléger'}" />
+                        <StackPanel>
+                            <TextBlock Text="{app:T 'Des photos moins lourdes'}" Style="{StaticResource TitreCarte}" />
+                            <TextBlock Text="{app:T 'Une copie plus petite, qui finit par « (allégée) ».'}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{app:T 'Réunir en un PDF…'}" Style="{StaticResource BoutonBase}" Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding ReunirCommande}" />
+                        <StackPanel>
+                            <TextBlock Text="{app:T 'Tous les scans dans un seul PDF'}" Style="{StaticResource TitreCarte}" />
+                            <TextBlock Text="{app:T 'Une page A4 par image, dans l\'ordre de la liste. Un PDF peut en faire partie : ses pages deviennent alors des images, et leur texte ne se copie plus.'}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,6,0,0" Text="{app:T 'La copie garde la date de la photo et perd le lieu où elle a été prise.'}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

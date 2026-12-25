@@ -137,7 +137,7 @@ Under each project, what exists only on this PC: changed files, commits not push
 
 ![Map of the disk](images/en/espace-disque.png)
 
-Choose a drive or a folder, then "Analyze". Eleven tabs, the last two described further down:
+Choose a drive or a folder, then "Analyze". Thirteen tabs, the last four described further down:
 
 - **Map**: each folder takes the area of its weight. A click goes in, the arrow at the top comes out, a right-click opens it in File Explorer.
 - **Folders** and **Types**: the same thing as a list, and by kind of file.
@@ -169,6 +169,34 @@ What does not fit in the Recycle Bin is not sent there: Windows would erase it f
 Before erasing, giving away or throwing out an old disk or a USB stick. "Compare" reads its files and looks for them on this PC, and in your backup if it is plugged in, by their content: a renamed file is recognized. What exists only there is shown, folder by folder. "Recover the ticked ones" copies them to Documents and reads each copy again. The disk is not changed.
 
 Read the lines under the result before erasing: what could not be read, the Windows and software folders left aside, and the files that will have only one copy left. Above 4 MB, a file of the same size and date is compared on eight pieces; the "Compare every byte" box reads everything, much more slowly. Then format the disk without "Quick Format".
+
+#### Photos by date
+
+![Loose photos, by year](images/en/photos-par-date.png)
+
+Years of photos in a single folder. Choose it, "Look at this folder": Hygie offers one folder per year and one per month, in the same place. The date comes from the photo, or else from its name ("IMG_20240714"). When neither gives it, the photo goes under "Uncertain date", unchecked: the date of the file is often that of a copy.
+
+The video of a live photo and its edited versions follow their photo. Subfolders do not move. "Undo the tidying" puts each photo back where it was, except those you have moved since.
+
+#### Change disk
+
+![Pictures and Videos on another disk](images/en/changer-de-disque.png)
+
+The Windows disk is full and another disk of the PC has room. "Move" copies the folder, reads every file back, then gives Windows its new address: File Explorer and your programs follow. The old copy goes to the Recycle Bin if you agree. "Bring back" does the reverse.
+
+Hygie refuses an external disk (once unplugged, Windows would no longer find your documents), a folder OneDrive takes care of, and the disk your backup already goes to. First close whatever is using the folder. A program that had noted the old location may ask you again where its files are.
+
+### Prepare a file
+
+![Four files, three things to do with them](images/en/preparer-un-fichier.png)
+
+Choose your files or drop them on the page. The original never changes: the result is placed next to it.
+
+- **A picture that opens everywhere.** A photo from an iPhone (HEIC), a picture from a website (WebP) or a screenshot (PNG) becomes a JPEG. For HEIC, Windows needs two extensions from the Microsoft Store; the page names them if they are missing.
+- **Lighter photos.** For an email, for an online listing, or almost the same. A photo that is already light is left as it is.
+- **All the scans in a single PDF.** One A4 page per picture, in the order of the list. A PDF can be one of them: its pages become pictures, and their text can no longer be copied.
+
+The copy keeps the date of the photo and loses the place where it was taken.
 
 ### Programs
 
@@ -324,6 +352,14 @@ Who is connected to your network, by cable or Wi-Fi. "See who is there" calls ea
 
 Recent phones change their address on purpose from one network to another, and sometimes on the same one: one of them may therefore come back as new. If a device belongs to no one, change the Wi-Fi password on your router's page. Do this only at home; on a work PC, Hygie refuses.
 
+#### Wi-Fi
+
+![Wi-Fi, room by room](images/en/wifi.png)
+
+With a laptop. Start near the router, type the name of the room, "Measure here", then go to the next one. After two or three rooms, Hygie says what would help: moving the router, adding a repeater halfway, changing channel, or nothing at all. On a desktop PC, it only tells what happens where it stands.
+
+Windows only gives the Wi-Fi strength if location is allowed for desktop apps: the networks around you tell where you are. "Allow location" opens the setting; you can turn it off afterwards.
+
 ### Backup
 
 ![Backup page](images/en/sauvegarde.png)
@@ -339,6 +375,7 @@ Your personal folders copied to another disk, then kept up to date by themselves
 - **Getting a file back.** "Find" tab: type part of its name, choose the version, "Give back to the PC". It returns to its folder; if a file of the same name is still there, the old version is placed beside it with its date in its name. "Elsewhere…" chooses another folder. Without a search, the page first shows what is no longer on the PC.
 - **Without Hygie.** "Open the backup": these are ordinary files, to copy by hand from any PC.
 - **Check.** Once a month, after a copy, Hygie reads back a share of the files at random and compares them with the originals that have not changed. A copy that is unreadable or different is reported, with its name.
+- **Big change.** If at least two hundred files, and a quarter of a folder, have disappeared or changed since the last copy, Hygie leaves the copies alone and asks whether you meant it. New files are copied all the same. Files merely moved elsewhere do not count. If about twenty of them suddenly get a second extension, that is the mark of a program that holds files hostage: unplug the backup disk, then follow "A scam".
 - **Try it.** Once a year, Home offers a trial: five files taken at random, given back in a separate folder, that you open yourself. A disk can give back the right bytes of a photo damaged long ago; only you can see it.
 - **Stopping.** "Pause" suspends the copy; "Stop backing up" removes the scheduled task, and leaves the copies already made on the disk.
 
@@ -407,6 +444,16 @@ Below, "Search in these papers" finds a shop, an amount or a serial number, even
 The sites you have kept sit in a file nobody thinks of copying. Hygie puts those of Chrome, Edge, Brave, Vivaldi, Opera and Firefox in your backup when they have changed, and keeps the last twelve states of each. "Save them now…" writes them where you like.
 
 To take them back, in any browser: bookmarks menu, "Import", then "HTML file". Passwords and history are not in there, and Hygie never writes in a browser. Firefox makes its own copy once a day: a bookmark from this morning may wait until tomorrow.
+
+#### Rescue
+
+![The repair tools, the USB drive and the sheet](images/en/secours.png)
+
+The day Windows no longer starts, Hygie will not open either. Three things are prepared beforehand:
+
+- **Windows' repair tools.** After three failed starts, Windows opens its tools by itself, if they are turned on. If they are not, a button turns them back on (as administrator).
+- **The rescue USB drive.** The Windows tool prepares it. It needs a drive of at least 16 GB, and erases everything on it. Make it again every year.
+- **The sheet.** One page to print, made for this PC: which key to tap, where the recovery key is, where your copies are, and in what order to try things. The lines are filled in by hand. Do not write the digits of the recovery key on it.
 
 ### Privacy
 

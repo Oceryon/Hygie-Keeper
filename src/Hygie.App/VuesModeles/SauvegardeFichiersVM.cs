@@ -41,9 +41,9 @@ public sealed class SauvegardeFichiersVM : Section
 
     public override string Titre => "Sauvegarde";
     public override string Icone => "\uE8F1";
-    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "En ligne", "Téléphone", "Clé du disque", "PC neuf", "Famille", "Papiers", "Favoris"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Copier", "Retrouver", "Essayer", "En ligne", "Téléphone", "Clé du disque", "PC neuf", "Famille", "Papiers", "Favoris", "Secours"];
 
-    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletEnLigne = 3, OngletTelephone = 4, OngletCle = 5, OngletPcNeuf = 6, OngletFamille = 7, OngletPapiers = 8, OngletFavoris = 9;
+    private const int OngletRetrouver = 1, OngletEssayer = 2, OngletEnLigne = 3, OngletTelephone = 4, OngletCle = 5, OngletPcNeuf = 6, OngletFamille = 7, OngletPapiers = 8, OngletFavoris = 9, OngletSecours = 10;
 
     /// <summary>Vide sur un PC personnel.</summary>
     public string MentionEntreprise => Entreprise.Gere ? $"Ce PC est géré par {Entreprise.Nom} : demande avant de copier des documents de travail sur un disque à toi." : "";
@@ -72,6 +72,9 @@ public sealed class SauvegardeFichiersVM : Section
     public ICommand OuvrirCommande { get; }
     public ICommand ControlerCommande { get; }
     public ICommand PauseCommande { get; }
+    public ICommand VouluCommande { get; }
+    public ICommand VoirManquantsCommande { get; }
+    public ICommand ArnaqueCommande { get; }
     public ICommand AbandonnerCommande { get; }
 
     public SauvegardeFichiersVM()
@@ -86,7 +89,10 @@ public sealed class SauvegardeFichiersVM : Section
         MontrerOublieCommande = new Commande(o => { if (!Demonstration.Active) Lancement.Ouvrir(((DossierOublie)o!).Chemin); });
         RetirerDossierCommande = new Commande(d => { Dossiers.Remove((string)d!); Toucher(); }, () => !EnCours);
         EnregistrerCommande = new CommandeAsynchrone(EnregistrerAsync, () => !EnCours && (_modifie || !EstChoisie) && Refus is null);
-        SauvegarderCommande = new CommandeAsynchrone(SauvegarderAsync, () => !EnCours && EstChoisie && !_modifie && Presents.Any());
+        VouluCommande = new CommandeAsynchrone(ConfirmerAsync, () => !EnCours && !_modifie && EnAttente is { } r && EstPresent(r));
+        VoirManquantsCommande = new Commande(() => Onglet = OngletRetrouver, () => !EnCours);
+        ArnaqueCommande = new Commande(() => FenetrePrincipaleVM.Courante?.Aller(Hygie.Coeur.Securite.Arnaque.Page));
+        SauvegarderCommande = new CommandeAsynchrone(() => SauvegarderAsync(false), () => !EnCours && EstChoisie && !_modifie && Presents.Any());
         ArreterCommande = new Commande(() => _annulation?.Cancel(), () => EnCours);
         OuvrirCommande = new Commande(Ouvrir, () => EstChoisie && Branche);
         ControlerCommande = new CommandeAsynchrone(ControlerAsync, () => !EnCours && Presents.Any(r => r.Derniere is not null));
@@ -125,17 +131,21 @@ public sealed class SauvegardeFichiersVM : Section
             Papiers.Ouvrir();
         else if (Onglet == OngletFavoris)
             Favoris.Ouvrir();
+        else if (Onglet == OngletSecours)
+            Secours.Ouvrir();
     }
 
     public FamilleVM Famille { get; } = new();
     public PapiersVM Papiers { get; } = new();
     public FavorisVM Favoris { get; } = new();
+    public SecoursVM Secours { get; } = new();
     public EnLigneVM EnLigne { get; } = new();
     public TelephoneVM Telephone { get; } = new();
     public CleVM Cle { get; } = new();
 
     public override IEnumerable<(string, string, Action)> Contenu =>
-        [("Favoris des navigateurs", "marque-pages signets chrome edge firefox exporter importer sites", () => Onglet = OngletFavoris),
+        [("Windows ne démarre plus", "secours panne écran bleu noir réparer démarrage clé usb fiche imprimer", () => Onglet = OngletSecours),
+         ("Favoris des navigateurs", "marque-pages signets chrome edge firefox exporter importer sites", () => Onglet = OngletFavoris),
          ("Papiers du PC", "facture garantie licence achat ticket preuve numéro de série sav", () => Onglet = OngletPapiers),
          ("Aider un proche à distance", "famille parents gestes demander de l'aide", () => Onglet = OngletFamille),
          ("PC de la famille", "maison réseau partagé résumé autre ordinateur parents enfants plusieurs", () => Onglet = OngletFamille),
@@ -373,7 +383,7 @@ public sealed class SauvegardeFichiersVM : Section
         RemplirSeconds();
         _modifie = false;
         _ = SonderReseauxAsync(preferences);
-        Signaler(nameof(EtatSecond), nameof(Chiffrement), nameof(AChiffrer), nameof(Lecteur), nameof(Rythme), nameof(Duree), nameof(EstChoisie), nameof(PasChoisie), nameof(EstActive), nameof(Pause), nameof(Branche),
+        Signaler(nameof(Attente), nameof(AttenteOtage), nameof(ConseilAttente), nameof(EtatSecond), nameof(Chiffrement), nameof(AChiffrer), nameof(Lecteur), nameof(Rythme), nameof(Duree), nameof(EstChoisie), nameof(PasChoisie), nameof(EstActive), nameof(Pause), nameof(Branche),
             nameof(Etat), nameof(DernierBilan), nameof(BilanControle), nameof(ControleMauvais), nameof(Destination), nameof(BoutonEnregistrer), nameof(Avertissement), nameof(Refus), nameof(SansDossier), nameof(Conseil));
         CommandManager.InvalidateRequerySuggested();
     }
@@ -493,7 +503,7 @@ public sealed class SauvegardeFichiersVM : Section
         Charger();
         if (!premiere || !Presents.Any())
             return;
-        await SauvegarderAsync();
+        await SauvegarderAsync(false);
         // Le bilan de la première copie ne doit pas faire oublier que la suivante ne viendra pas seule.
         if (refus.Length > 0)
             Message = $"{Message} {refus}";
@@ -515,7 +525,24 @@ public sealed class SauvegardeFichiersVM : Section
         }
     }
 
-    private async Task SauvegarderAsync()
+    // --- Un grand changement à confirmer ---
+
+    private ReglageSauvegarde? EnAttente => new[] { _reglage, _reglageSecond }.OfType<ReglageSauvegarde>().FirstOrDefault(r => r.Attente.Length > 0);
+
+    public string Attente => EnAttente?.Attente ?? "";
+    public bool AttenteOtage => EnAttente is { AttenteOtage: true };
+    public string ConseilAttente => EnAttente is not { } r ? ""
+        : r.AttenteOtage ? $"Débranche {r.Description} maintenant : ce qui y est encore est peut-être ta seule bonne copie. Coupe Internet, puis suis « Une arnaque »."
+        : "Si tu as fait ce ménage, dis-le et la copie suivra. Sinon, ces fichiers sont encore sur le disque de sauvegarde : tu peux les reprendre. En attendant, seuls les nouveaux fichiers se copient.";
+
+    private async Task ConfirmerAsync()
+    {
+        if (MessageBox.Show(Langue.T(AttenteOtage ? $"{Attente}\n\nRemplacer quand même les copies par ces fichiers ?" : $"{Attente}\n\nC'est bien toi ? La copie suivra : ce qui a disparu ou changé ira dans les anciennes versions, gardées {Duree.Nom}."),
+                Langue.T("Sauvegarde"), MessageBoxButton.OKCancel, AttenteOtage ? MessageBoxImage.Warning : MessageBoxImage.Question, MessageBoxResult.Cancel) == MessageBoxResult.OK)
+            await SauvegarderAsync(true);
+    }
+
+    private async Task SauvegarderAsync(bool voulu)
     {
         if (_reglage is not { EstChoisie: true } reglage)
             return;
@@ -542,7 +569,7 @@ public sealed class SauvegardeFichiersVM : Section
             var presents = Presents.ToList();
             foreach (var vers in presents.Count > 0 ? presents : [reglage])
             {
-                var issue = await Task.Run(() => PassageSauvegarde.Passer(vers, DateTime.Now, avance, jeton));
+                var issue = await Task.Run(() => PassageSauvegarde.Passer(vers, DateTime.Now, avance, jeton, voulu && vers.Attente.Length > 0));
                 bilans.Add((presents.Count > 1 ? $"Vers {vers.Description} : " : "") + (issue.Bilan?.Texte ?? $"Pas de sauvegarde : {issue.Raison}"));
                 if (jeton.IsCancellationRequested)
                     break;

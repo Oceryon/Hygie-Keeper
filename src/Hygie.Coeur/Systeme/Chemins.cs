@@ -42,11 +42,13 @@ public static class Chemins
     ];
 
     /// <summary>Dossiers personnels et communs de Windows : leur contenu se traite, jamais eux.</summary>
-    public static IReadOnlyList<string> Proteges { get; } = Speciaux.Select(Environment.GetFolderPath)
-        .Append(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))
-        .Where(Path.IsPathFullyQualified)
-        .Distinct(StringComparer.OrdinalIgnoreCase)
-        .ToList();
+    public static IReadOnlyList<string> Proteges { get; private set; } = Lister();
+
+    /// <summary>À refaire dès que l'un d'eux a changé de place : c'est le nouveau qu'il faut protéger.</summary>
+    public static void Relire() => Proteges = Lister();
+
+    private static List<string> Lister() => Speciaux.Select(Environment.GetFolderPath).Append(DossiersConnus.Lire(DossiersConnus.Telechargements) ?? "")
+        .Where(Path.IsPathFullyQualified).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     /// <summary>
     /// Vrai si agir sur tout ce dossier emporterait un dossier protégé : il en est un, il en contient un

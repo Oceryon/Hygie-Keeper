@@ -30,10 +30,10 @@ BANNIERE = {
 
 # Le guide montre ces pages en entier. « Microsoft Store » et « Démarrage » liraient le vrai PC : elles n'y sont pas.
 GUIDE = {
-    "suggestions": "Accueil 2", "espace-disque": "Espace disque", "ranger": "Espace disque 9", "sans-rien-jeter": "Espace disque 10", "disque-a-vider": "Espace disque 11", "programmes": "Programmes", "avant-apres": "Programmes 2",
+    "suggestions": "Accueil 2", "espace-disque": "Espace disque", "ranger": "Espace disque 9", "sans-rien-jeter": "Espace disque 10", "disque-a-vider": "Espace disque 11", "photos-par-date": "Espace disque 12", "changer-de-disque": "Espace disque 13", "preparer-un-fichier": "Préparer un fichier", "programmes": "Programmes", "avant-apres": "Programmes 2",
     "securite": "Sécurité", "reconnaitre": "Sécurité 5", "supervision": "Supervision", "semaine": "Supervision 2", "mois": "Supervision 3",
-    "connexion": "Supervision 5", "internet": "Supervision 6", "appareils": "Supervision 7", "veilleurs": "Supervision 8", "sauvegarde": "Sauvegarde", "pc-neuf": "Sauvegarde 7",
-    "famille": "Sauvegarde 8", "telephone": "Sauvegarde 5", "cle-du-disque": "Sauvegarde 6", "favoris": "Sauvegarde 10", "vie-privee": "Vie privée", "avant-d-envoyer": "Vie privée 3", "ceder": "Vie privée 6",
+    "connexion": "Supervision 5", "internet": "Supervision 6", "appareils": "Supervision 7", "wifi": "Supervision 8", "veilleurs": "Supervision 9", "sauvegarde": "Sauvegarde", "pc-neuf": "Sauvegarde 7",
+    "famille": "Sauvegarde 8", "telephone": "Sauvegarde 5", "cle-du-disque": "Sauvegarde 6", "favoris": "Sauvegarde 10", "secours": "Sauvegarde 11", "vie-privee": "Vie privée", "avant-d-envoyer": "Vie privée 3", "ceder": "Vie privée 6",
     "historique": "Historique 2", "depannage": "Ça ne marche pas", "depuis-quand": "Ça ne marche pas 2", "fichier-perdu": "Ça ne marche pas 3", "fichiers-abimes": "Ça ne marche pas 4", "fichier-qui-resiste": "Ça ne marche pas 5", "arnaque": "Ça ne marche pas 6", "materiel": "Ça ne marche pas 7", "developpement": "Nettoyage 3", "version-windows": "Mises à jour 6", "papiers": "Sauvegarde 9", "simple": "Affichage simple 2", "disques": "Optimisation 7",
 }
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
@@ -96,7 +96,7 @@ def tour(captures):
 
 
 def vues(captures):
-    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 9", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 4", "vue-lenteur", 0.98), ("Sauvegarde 8", "vue-famille", 0.8), ("Ça ne marche pas", "vue-depannage", 0.72), ("Ça ne marche pas 6", "vue-arnaque", 0.96)):
+    for nom, fichier, bas in (("Sauvegarde 2", "vue-retrouver", 0.66), ("Mises à jour", "vue-mises-a-jour", 1), ("Supervision 10", "vue-plantages", 1), ("Espace disque", "vue-disque", 0.86), ("Supervision 4", "vue-lenteur", 0.98), ("Sauvegarde 8", "vue-famille", 0.8), ("Ça ne marche pas", "vue-depannage", 0.72), ("Ça ne marche pas 6", "vue-arnaque", 0.96)):
         arrondi(sans_menu(capture(captures, nom), bas)).save(IMAGES / f"{fichier}.webp", quality=90, method=6)
 
 
