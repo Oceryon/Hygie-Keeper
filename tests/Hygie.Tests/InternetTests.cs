@@ -2,6 +2,7 @@ using System.Net;
 using Hygie.Coeur.Reseau;
 using Hygie.Coeur.Suggestions;
 using Hygie.Coeur.Surveillance;
+using Hygie.Coeur.Systeme;
 
 namespace Hygie.Tests;
 
@@ -90,7 +91,7 @@ public sealed class InternetTests : IDisposable
     {
         var volumes = new Dictionary<string, string> { [@"\Device\HarddiskVolume3"] = "C:" };
 
-        Assert.Equal(@"C:\program files\x\x.exe", ConsommationReseau.Chemin(@"\device\harddiskvolume3\program files\x\x.exe", volumes));
+        Assert.Equal(@"C:\program files\x\x.exe", CheminDuNoyau.Traduire(@"\device\harddiskvolume3\program files\x\x.exe", volumes));
         Assert.Equal(ConsommationReseau.NomWindows, ConsommationReseau.Nommer("", volumes).Nom);
         Assert.Equal("Desktop App Installer", ConsommationReseau.Nommer("Microsoft.DesktopAppInstaller_8wekyb3d8bbwe", volumes).Nom);
         Assert.Equal("Inconnu", ConsommationReseau.Nommer(@"\device\harddiskvolume9\jeux\inconnu.exe", volumes).Nom);

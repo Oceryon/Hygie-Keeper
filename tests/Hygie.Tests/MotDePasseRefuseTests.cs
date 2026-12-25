@@ -1,6 +1,7 @@
 using System.Diagnostics.Eventing.Reader;
 using System.Runtime.InteropServices;
 using Hygie.Coeur.Supervision;
+using Hygie.Coeur.Systeme;
 using Xunit.Abstractions;
 
 namespace Hygie.Tests;
@@ -18,6 +19,20 @@ public sealed class MotDePasseRefuseTests(ITestOutputHelper sortie)
 
         Assert.Equal(Gravite.Information, vu.Gravite);
         Assert.StartsWith("Edge a vérifié", vu.Titre);
+    }
+
+    /// <summary>Le journal nomme parfois le programme par son volume, sans lettre de lecteur.</summary>
+    [Fact]
+    public void Il_se_reconnait_aussi_sous_le_nom_que_lui_donne_le_noyau()
+    {
+        var c = CheminDuNoyau.Volumes().First(v => v.Value.Equals(Edge[..2], StringComparison.OrdinalIgnoreCase)).Key;
+
+        var vu = CatalogueSupervision.Refus("-", Faux, "2", "-", c + Edge[2..], aLOuverture: true);
+
+        Assert.Equal((Gravite.Information, Edge), (vu.Gravite, vu.Chemin));
+        Assert.Equal(Gravite.Attention, CatalogueSupervision.Refus("-", Faux, "2", "-", @"\Device\HarddiskVolume999" + Edge[2..], aLOuverture: true).Gravite);
+        var svchost = c + Path.Combine(Environment.SystemDirectory, "svchost.exe")[2..];
+        Assert.StartsWith("Au clavier de ce PC", CatalogueSupervision.Refus("-", Faux, "7", "127.0.0.1", svchost).Detail);
     }
 
     [Theory]
@@ -69,7 +84,7 @@ public sealed class MotDePasseRefuseTests(ITestOutputHelper sortie)
                 using (e)
                     if (SondeJournal.Propriete(e, 5) == compte)
                     {
-                        Assert.Equal(Environment.ProcessPath, SondeJournal.Propriete(e, 18), ignoreCase: true);
+                        Assert.Equal(Environment.ProcessPath, CheminDuNoyau.Traduire(SondeJournal.Propriete(e, 18)), ignoreCase: true);
                         Assert.True(CatalogueSupervision.VientDOuvrir(SondeJournal.Propriete(e, 17), System.Diagnostics.Process.GetCurrentProcess().StartTime));
                         return;
                     }

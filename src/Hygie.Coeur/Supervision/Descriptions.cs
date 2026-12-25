@@ -292,6 +292,7 @@ public static partial class CatalogueSupervision
     /// <param name="aLOuverture">Il venait de s'ouvrir, ou s'est refermé depuis.</param>
     internal static Vu Refus(string compte, string raison, string genre, string origine, string programme = "", bool aLOuverture = false)
     {
+        programme = CheminDuNoyau.Traduire(programme);
         // Edge, Chrome et leurs cousins essaient un mot de passe vide à l'ouverture d'un profil neuf, pour savoir si le compte
         // en a un. Un navigateur ouvert depuis longtemps, lui, a pu demander le mot de passe avant de montrer ceux qu'il garde.
         if (genre == "2" && aLOuverture && EstUnNavigateur(programme))

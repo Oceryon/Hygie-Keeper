@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Text;
+using Hygie.Coeur.Systeme;
 using Windows.Networking.Connectivity;
 
 namespace Hygie.Coeur.Reseau;
@@ -38,7 +39,7 @@ public static class ConsommationReseau
                 totaux[u.AttributionId ?? ""] = (t.Recus + (long)u.BytesReceived, t.Envoyes + (long)u.BytesSent);
             }
         }
-        var volumes = Volumes();
+        var volumes = CheminDuNoyau.Volumes();
         return Regrouper(totaux.Select(t => (Nommer(t.Key, volumes), t.Value.Recus, t.Value.Envoyes)));
     }
 
@@ -63,7 +64,7 @@ public static class ConsommationReseau
             var nom = famille.Contains('.') ? famille[(famille.LastIndexOf('.') + 1)..] : famille;
             return (Espacer(nom), id);
         }
-        var chemin = Chemin(id, volumes);
+        var chemin = CheminDuNoyau.Traduire(id, volumes);
         string? description = null;
         try
         {
@@ -107,32 +108,6 @@ public static class ConsommationReseau
         }
         return b.ToString();
     }
-
-    /// <summary>Le chemin du noyau ramené à une lettre de lecteur, quand elle existe.</summary>
-    internal static string Chemin(string id, IReadOnlyDictionary<string, string> volumes)
-    {
-        foreach (var (peripherique, lettre) in volumes)
-            if (id.StartsWith(peripherique + "\\", StringComparison.OrdinalIgnoreCase))
-                return lettre + id[peripherique.Length..];
-        return id;
-    }
-
-    /// <summary>« \device\harddiskvolume3 » → « C: », pour chaque lettre.</summary>
-    private static Dictionary<string, string> Volumes()
-    {
-        var volumes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var tampon = new StringBuilder(512);
-        foreach (var d in DriveInfo.GetDrives())
-        {
-            var lettre = d.Name[..2];
-            if (QueryDosDevice(lettre, tampon, tampon.Capacity) > 0)
-                volumes[tampon.ToString()] = lettre;
-        }
-        return volumes;
-    }
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "QueryDosDeviceW")]
-    private static extern int QueryDosDevice(string nom, StringBuilder cible, int taille);
 }
 
 /// <summary>Mode de l'Optimisation de la distribution : de qui Windows reçoit ses mises à jour, et à qui il en renvoie.</summary>
