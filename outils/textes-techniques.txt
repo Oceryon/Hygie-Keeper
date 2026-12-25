@@ -57,6 +57,7 @@ Bochs
 Boot
 Bordure
 Brave
+Brave Software, Inc.
 Cache
 Camera
 Capture One
@@ -118,6 +119,7 @@ GoTo Resolve
 Google
 Google Chrome
 Google Drive
+Google LLC
 Hewlett
 History
 History-journal
@@ -145,6 +147,7 @@ MMMM yyyy
 Mailbird
 Manufacturer
 Microsoft
+Microsoft Corporation
 Microsoft Edge
 Microsoft Office
 Microsoft Print to PDF
@@ -167,6 +170,7 @@ Not Applicable
 Not Specified
 Opera
 Opera GX
+Opera Norway AS
 Oracle
 Ouvre Hygie en administrateur à la demande, sans question. Se retire dans ses Réglages.
 PDF (*.pdf)|*.pdf
@@ -247,6 +251,7 @@ Virtual Machine
 Visited Links
 Visual Studio Code
 Vivaldi
+Vivaldi Technologies AS
 Volume
 Windows Live Mail
 Windows Registry Editor Version 5.00\r\n

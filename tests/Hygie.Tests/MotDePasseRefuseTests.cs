@@ -1,5 +1,6 @@
 using System.Diagnostics.Eventing.Reader;
 using System.Runtime.InteropServices;
+using Hygie.Coeur.Securite;
 using Hygie.Coeur.Supervision;
 using Hygie.Coeur.Systeme;
 using Xunit.Abstractions;
@@ -47,6 +48,50 @@ public sealed class MotDePasseRefuseTests(ITestOutputHelper sortie)
 
         Assert.Equal(Gravite.Attention, vu.Gravite);
         Assert.Contains($"Demandé par {Path.GetFileName(programme ?? Edge)}.", vu.Detail);
+    }
+
+    private const string ChromeDuProfil = @"C:\Users\moi\AppData\Local\Google\Chrome\Application\chrome.exe";
+
+    /// <summary>Chrome s'installe dans le profil quand on refuse les droits d'administrateur : vu le 25/12/2026, le soir même de la 1.44.0.</summary>
+    [Fact]
+    public void Installe_dans_le_profil_il_se_reconnait_a_sa_signature()
+    {
+        var vu = CatalogueSupervision.Refus("-", Faux, "2", "-", ChromeDuProfil, aLOuverture: true, _ => new(EtatSignature.Valide, "Google LLC"));
+
+        Assert.Equal((Gravite.Information, ChromeDuProfil), (vu.Gravite, vu.Chemin));
+        Assert.StartsWith("Chrome a vérifié", vu.Titre);
+    }
+
+    [Theory]
+    [InlineData(EtatSignature.Valide, "Exemple SA", true)] // Bien signé, par un autre.
+    [InlineData(EtatSignature.Valide, "Microsoft Corporation", true)] // L'éditeur d'un autre navigateur.
+    [InlineData(EtatSignature.Refusee, "Google LLC", true)] // Ce nom-là, n'importe qui peut l'écrire dans son certificat.
+    [InlineData(EtatSignature.Rompue, "Google LLC", true)]
+    [InlineData(EtatSignature.Absente, "", true)]
+    [InlineData(EtatSignature.Inconnue, "", true)]
+    [InlineData(EtatSignature.Valide, "Google LLC", false)] // Ouvert depuis longtemps.
+    public void Dans_le_profil_sans_la_bonne_signature_il_alerte(EtatSignature etat, string signataire, bool ouverture) =>
+        Assert.Equal(Gravite.Attention, CatalogueSupervision.Refus("-", Faux, "2", "-", ChromeDuProfil, ouverture, _ => new(etat, signataire)).Gravite);
+
+    /// <summary>Sans signature fournie, c'est bien celle de Windows qui est lue.</summary>
+    [Fact]
+    public void Une_vraie_copie_d_Edge_hors_de_Program_Files_se_reconnait()
+    {
+        if (!File.Exists(Edge))
+            return;
+        var bac = Directory.CreateTempSubdirectory("hygie-refus-").FullName;
+        try
+        {
+            var copie = Path.Combine(bac, "msedge.exe");
+            File.Copy(Edge, copie);
+            Assert.Equal(Gravite.Information, CatalogueSupervision.Refus("-", Faux, "2", "-", copie, aLOuverture: true).Gravite);
+            var octets = File.ReadAllBytes(copie);
+            octets[4000] ^= 1;
+            File.WriteAllBytes(copie, octets);
+            File.SetLastWriteTimeUtc(copie, DateTime.UtcNow.AddMinutes(1));
+            Assert.Equal(Gravite.Attention, CatalogueSupervision.Refus("-", Faux, "2", "-", copie, aLOuverture: true).Gravite);
+        }
+        finally { Directory.Delete(bac, recursive: true); }
     }
 
     [Fact]
