@@ -29,6 +29,19 @@
             <Border Style="{StaticResource CadrePlein}" Padding="14,10" Margin="0,0,0,14" Visibility="{Binding MentionEntreprise, Mode=OneWay, Converter={StaticResource SiTexte}}">
                 <TextBlock Text="{app:Lu MentionEntreprise, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" />
             </Border>
+            <!-- Un grand changement : rien ne suit avant une réponse -->
+            <Border Style="{StaticResource Bandeau}" Margin="0,0,0,14" Visibility="{Binding Attente, Converter={StaticResource SiTexte}}">
+                <StackPanel>
+                    <TextBlock Text="{app:T 'La copie attend ta réponse'}" Style="{StaticResource TitreCarte}" />
+                    <TextBlock Text="{app:Lu Attente, Mode=OneWay}" TextWrapping="Wrap" Foreground="{DynamicResource Texte}" />
+                    <TextBlock Text="{app:Lu ConseilAttente, Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Content="{app:T 'Ouvrir « Une arnaque »'}" Style="{StaticResource BoutonPrincipal}" Command="{Binding ArnaqueCommande}" Margin="0,0,10,6" Visibility="{Binding AttenteOtage, Converter={StaticResource SiVrai}}" />
+                        <Button Content="{app:T 'Voir ce qui manque'}" Style="{StaticResource BoutonBase}" Command="{Binding VoirManquantsCommande}" Margin="0,0,10,6" ToolTip="{app:T 'Ouvre « Retrouver » : ce qui n\'est plus sur le PC s\'y rend d\'un clic'}" />
+                        <Button Content="{app:T 'C\'est voulu…'}" Style="{StaticResource BoutonBase}" Command="{Binding VouluCommande}" Margin="0,0,10,6" ToolTip="{app:T 'La copie suit alors le PC, et garde ce qu\'elle remplace dans les anciennes versions'}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
             <!-- Sauvegarde enregistrée : où elle en est -->
             <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,18" Visibility="{Binding EstChoisie, Converter={StaticResource SiVrai}}">
                 <StackPanel>
@@ -325,6 +338,9 @@
             </TabItem>
             <TabItem Header="{app:T 'Favoris'}">
                 <vues:FavorisVue DataContext="{Binding Favoris}" />
+            </TabItem>
+            <TabItem Header="{app:T 'Secours'}">
+                <vues:SecoursVue DataContext="{Binding Secours}" />
             </TabItem>
         </app:OngletsRepliables>
     </DockPanel>

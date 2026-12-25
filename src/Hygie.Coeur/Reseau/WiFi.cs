@@ -181,7 +181,7 @@ public static class WiFi
         catch (ArgumentOutOfRangeException) { return null; }
     }
 
-    private static List<Guid> Interfaces(IntPtr client)
+    internal static List<Guid> Interfaces(IntPtr client)
     {
         var liste = new List<Guid>();
         if (WlanEnumInterfaces(client, IntPtr.Zero, out var brut) != 0)

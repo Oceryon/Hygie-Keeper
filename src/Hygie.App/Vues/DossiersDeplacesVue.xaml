@@ -1,0 +1,34 @@
+<UserControl x:Class="Hygie.App.Vues.DossiersDeplacesVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,10"
+                       Text="{app:T 'Le disque de Windows est plein et un autre a de la place : Hygie copie le dossier, relit chaque fichier, puis dit à Windows où il est. L\'Explorateur et les logiciels suivent, et le chemin inverse reste ouvert.'}" />
+            <TextBlock Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="{Binding SansDisque, Mode=OneWay, Converter={StaticResource SiVrai}}" Text="{app:T 'Aucun second disque dans ce PC. Un disque externe ne convient pas : débranché, Windows ne trouverait plus tes documents.'}" />
+            <ComboBox ItemsSource="{Binding Disques}" SelectedItem="{Binding Disque}" app:Choix.Par="Texte" MinWidth="320" HorizontalAlignment="Left" Margin="0,0,0,8" IsEnabled="{Binding Libre}" AutomationProperties.Name="{app:T 'Disque où poser le dossier'}" Visibility="{Binding AUnDisque, Mode=OneWay, Converter={StaticResource SiVrai}}" />
+            <vues:TravailVue />
+            <ItemsControl ItemsSource="{Binding Dossiers}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,6" Padding="14,9">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                    <Button Content="{app:T 'Déplacer'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE8DE;" Command="{Binding DeplacerCommande}" Visibility="{Binding PeutPartir, Mode=OneWay, Converter={StaticResource SiVrai}}" AutomationProperties.HelpText="{app:Lu Nom, Mode=OneWay}" />
+                                    <Button Content="{app:T 'Ramener'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE7A7;" Command="{Binding RamenerCommande}" Visibility="{Binding PeutRevenir, Mode=OneWay, Converter={StaticResource SiVrai}}" ToolTip="{app:T 'Le remettre là où Windows le met d\'origine'}" AutomationProperties.HelpText="{app:Lu Nom, Mode=OneWay}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{app:Lu Nom, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <TextBlock Text="{Binding Chemin, Mode=OneWay}" Style="{StaticResource Petit}" TextTrimming="CharacterEllipsis" app:Habillage.BulleSiCoupe="True" />
+                                    <TextBlock Text="{app:Lu Refus, Mode=OneWay}" Style="{StaticResource Petit}" TextWrapping="Wrap" Visibility="{Binding Refus, Mode=OneWay, Converter={StaticResource SiTexte}}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

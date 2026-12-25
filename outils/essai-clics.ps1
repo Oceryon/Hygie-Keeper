@@ -215,6 +215,37 @@ try {
     Write-Verdict 'Sans rien jeter : prête, et rien de pesé' ((Find-Element $f 'Peser les logiciels installés').Current.IsEnabled -and -not (@(Get-Textes $f) -match 'de plus de 500 Mo'))
     Stop-Essai
 
+    # --- Préparer un fichier : vide, rien à convertir ---
+    $f = Start-Page 'Préparer un fichier' 60
+    $null = Find-Element $f 'Choisir les fichiers…'
+    Write-Verdict 'Préparer un fichier : sans fichier, aucun bouton pour convertir' (-not (@(Get-Textes $f) -contains 'Une image qui s''ouvre partout'))
+    Stop-Essai
+
+    # --- Photos par date, Changer de disque : rien n'est lu ni déplacé avant le clic ---
+    $f = Start-Page 'Espace disque' 90
+    Select-Onglet 'Photos par date'
+    $null = Find-Element $f 'Un autre dossier…'
+    Write-Verdict 'Photos par date : aucune photo lue avant le clic' (-not (Test-Path (Join-Path $donnees 'photos-rangees.json')) -and -not (@(Get-Textes $f) -match 'photos et vidéos à ranger'))
+    Select-Onglet 'Changer de disque'
+    Write-Verdict 'Changer de disque : les dossiers de ce PC, ou pourquoi c''est impossible' (Wait-Condition { @(Get-Textes $f) -match '^Aucun second disque|^Téléchargements$' })
+    Stop-Essai
+
+    # --- Wi-Fi : une pièce sans nom ne se mesure pas ; rien n'est mesuré ici ---
+    $f = Start-Page 'Supervision' 90
+    Select-Onglet 'Wi-Fi'
+    $mesurer = Find-Element $f 'Mesurer ici'
+    $avant = $mesurer.Current.IsEnabled
+    (Find-Element $f 'Nom de la pièce' ([System.Windows.Automation.ControlType]::Edit)).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('Salon')
+    Write-Verdict 'Wi-Fi : « Mesurer ici » attend le nom de la pièce' (-not $avant -and (Wait-Condition { $mesurer.Current.IsEnabled } 10) -and -not (Test-Path (Join-Path $donnees 'wifi-pieces.json')))
+    Stop-Essai
+
+    # --- Secours : la fiche de ce PC, sans aucune clé de récupération ---
+    $f = Start-Page 'Sauvegarde' 90
+    Select-Onglet 'Secours'
+    $fini = Wait-Condition { $script:lus = @(Get-Textes $f); $lus -match '^6\. Qui appeler' } 45
+    Write-Verdict 'Secours : la fiche est prête, et ne porte aucune clé de récupération' ($fini -and -not ($lus -match '\d{6}-\d{6}'))
+    Stop-Essai
+
     # --- Papiers : la fiche s'ouvre et s'annule ; l'enregistrer écrirait dans les vrais Documents ---
     $f = Start-Page 'Sauvegarde' 90
     Select-Onglet 'Papiers'
@@ -249,9 +280,8 @@ try {
     $cases = $f.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [System.Windows.Automation.ControlType]::CheckBox)))
     $premiere = $cases[0].GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     Write-Verdict 'Toujours décochée au lancement suivant' ($premiere.Current.ToggleState -eq 'Off')
-    $premiere.Toggle(); Start-Sleep 1
-    $n = (Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).CasesNettoyage
-    Write-Verdict 'Recochée : plus rien à retenir' (@($n.PSObject.Properties).Count -eq 0)
+    $premiere.Toggle()
+    Write-Verdict 'Recochée : plus rien à retenir' (Wait-Condition { @((Get-Content -Raw -Encoding UTF8 $prefs | ConvertFrom-Json).CasesNettoyage.PSObject.Properties).Count -eq 0 } 10)
     Invoke-Bouton (Find-Element $f 'Chaque semaine…')
     Write-Verdict '« Chaque semaine… » ouvre les Réglages' ((Get-Textes $f) -contains 'Exclusions du nettoyage')
     Stop-Essai
@@ -382,7 +412,11 @@ try {
         $attendu = $essai[1]
         $trouve = Wait-Condition {
             $reponses = $f.FindFirst('Descendants', $c)
-            if (-not $reponses) { $reponses = $AE::RootElement.FindFirst('Descendants', $c) }
+            # La liste vit dans sa propre fenêtre : la chercher parmi celles d'Hygie, et non dans tout le bureau, qui peut prendre plus que le délai.
+            if (-not $reponses) {
+                $siennes = $AE::RootElement.FindAll('Children', (New-Object System.Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $script:p.Id)))
+                foreach ($w in $siennes) { if (-not $reponses) { $reponses = $w.FindFirst('Subtree', $c) } }
+            }
             $textes = if ($reponses) { Get-Textes $reponses } else { @() }
             [bool]($textes -match $attendu)
         } 15

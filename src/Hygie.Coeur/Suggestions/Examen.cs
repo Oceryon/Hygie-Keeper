@@ -170,13 +170,8 @@ public static class Examen
 
     // --- Téléchargements ---
 
-    internal static string DossierTelechargements()
-    {
-        using var cle = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders");
-        return cle?.GetValue("{374DE290-123F-4565-9164-39C4925E467B}") is string chemin && Path.IsPathFullyQualified(chemin)
-            ? chemin
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-    }
+    internal static string DossierTelechargements() => DossiersConnus.Lire(DossiersConnus.Telechargements)
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
 
     internal static IEnumerable<Suggestion> Telechargements(string dossier, DateTime maintenant, IReadOnlyList<string> programmes, CancellationToken jeton)
     {

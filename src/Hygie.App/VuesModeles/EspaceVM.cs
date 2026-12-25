@@ -94,7 +94,7 @@ public sealed class GroupeVM(string entete, IEnumerable<FichierVM> fichiers)
 
 public sealed class EspaceVM : Section
 {
-    private const int OngletDoublons = 4, OngletEvolution = 7, OngletRanger = 8, OngletSansJeter = 9, OngletDisque = 10;
+    private const int OngletDoublons = 4, OngletEvolution = 7, OngletRanger = 8, OngletSansJeter = 9, OngletDisque = 10, OngletPhotos = 11, OngletChanger = 12;
 
     private string _racine = Path.GetPathRoot(Environment.SystemDirectory)!;
     private string _resume = "Choisis un lecteur ou un dossier, puis lance l'analyse.";
@@ -107,16 +107,20 @@ public sealed class EspaceVM : Section
     public override string Titre => "Espace disque";
     public override string Icone => "";
     public override ICommand Rafraichir => AnalyserCommande;
-    public override IReadOnlyList<string> Onglets { get; } = ["Carte", "Dossiers", "Types", "Gros fichiers", "Doublons", "Photos proches", "Dossiers vides", "Ce qui a grossi", "Ranger", "Sans rien jeter", "Disque à vider"];
+    public override IReadOnlyList<string> Onglets { get; } = ["Carte", "Dossiers", "Types", "Gros fichiers", "Doublons", "Photos proches", "Dossiers vides", "Ce qui a grossi", "Ranger", "Sans rien jeter", "Disque à vider", "Photos par date", "Changer de disque"];
 
     public EvolutionVM Evolution { get; }
     public RangerVM Ranger { get; } = new();
+    public PhotosParDateVM PhotosParDate { get; } = new();
+    public DossiersDeplacesVM Deplaces { get; } = new();
     public SansJeterVM SansJeter { get; } = new();
     public DisqueAViderVM DisqueAVider { get; } = new();
 
     public override IEnumerable<(string, string, Action)> Contenu =>
-        [("Ranger Téléchargements et le Bureau", "trier fichiers classer ordre désordre images documents vidéos par genre année", () => Onglet = OngletRanger),
+        [("Ranger des photos par année et par mois", "trier classer images vrac date prise de vue dossier album vidéos", () => Onglet = OngletPhotos),
+         ("Ranger Téléchargements et le Bureau", "trier fichiers classer ordre désordre images documents vidéos par genre année", () => Onglet = OngletRanger),
             ("Compresser un jeu ou un logiciel", "gagner place sans supprimer désinstaller compact compression jeux steam", () => Onglet = OngletSansJeter),
+            ("Déplacer Documents, Images ou Téléchargements sur un autre disque", "changer emplacement dossier windows disque plein libérer place second disque", () => Onglet = OngletChanger),
             ("Mettre un gros dossier de côté", "déplacer autre disque externe archiver libérer place vidéos", () => Onglet = OngletSansJeter),
             ("Effacer ou donner un vieux disque", "clé usb vider formater comparer copie déjà sauvegardé ancien disque dur", () => Onglet = OngletDisque)];
 
@@ -130,6 +134,10 @@ public sealed class EspaceVM : Section
                 Evolution.Charger();
             else if (value == OngletRanger)
                 Ranger.Ouvrir();
+            else if (value == OngletPhotos)
+                PhotosParDate.Ouvrir();
+            else if (value == OngletChanger)
+                Deplaces.Ouvrir();
             else if (value == OngletSansJeter)
                 SansJeter.Ouvrir();
             else if (value == OngletDisque)

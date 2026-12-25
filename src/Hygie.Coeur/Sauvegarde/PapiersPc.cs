@@ -36,7 +36,7 @@ public static class PapiersPc
     /// <summary>Ce qui se lit et ne s'exécute pas : le dossier s'ouvre d'un clic, il n'a pas à cacher un programme.</summary>
     public static IReadOnlyList<string> Extensions { get; } = [".pdf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".tif", ".tiff", ".txt", ".eml", ".msg", ".docx", ".odt", ".xlsx", ".ods"];
 
-    public static string Racine { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Papiers du PC");
+    public static string Racine => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Papiers du PC");
 
     public static IReadOnlyList<ObjetAchete> Lire(string racine)
     {

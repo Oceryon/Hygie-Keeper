@@ -22,7 +22,12 @@ public static class PassageSauvegarde
     /// <summary>Le second endroit est souvent un disque gardé ailleurs, qu'on ne rapporte pas chaque semaine.</summary>
     public const int JoursAvantRappelSecond = 45;
 
-    public static IssueSauvegarde Passer(ReglageSauvegarde reglage, DateTime maintenant, IProgress<AvanceSauvegarde>? avance, CancellationToken jeton)
+    /// <summary>Répondre « c'est voulu » à un dossier vidé ne vaut pas pour des fichiers pris en otage depuis.</summary>
+    internal static PlanSauvegarde Trancher(PlanSauvegarde plan, ReglageSauvegarde reglage, bool voulu) =>
+        voulu && (plan.Doute is not { Otage: true } || reglage.AttenteOtage) ? plan : plan.Retenir();
+
+    /// <param name="voulu">On vient de dire que le grand changement est voulu : la copie le suit.</param>
+    public static IssueSauvegarde Passer(ReglageSauvegarde reglage, DateTime maintenant, IProgress<AvanceSauvegarde>? avance, CancellationToken jeton, bool voulu = false)
     {
         if (!reglage.EstChoisie)
             return new(null, "aucun disque ni dossier choisi.");
@@ -31,6 +36,7 @@ public static class PassageSauvegarde
         var (bilan, raison) = Seul(() =>
         {
             var plan = CopieSauvegarde.Preparer(reglage.Dossiers, ReglageSauvegarde.Racine(lecteur), jeton);
+            plan = Trancher(plan, reglage, voulu);
             var fait = CopieSauvegarde.Executer(plan, maintenant, reglage.JoursVersions, avance, jeton);
             Noter(reglage.Volume, maintenant, fait);
             // Le carnet part avec les copies : le jour où le PC meurt, c'est là qu'on le cherchera.
@@ -101,6 +107,7 @@ public static class PassageSauvegarde
         {
             (s.Derniere, s.Incomplete) = (maintenant, !bilan.Complet);
             s.NoterReussite(maintenant);
+            (s.Attente, s.AttenteOtage) = (bilan.Doute?.Texte ?? "", bilan.Doute?.Otage ?? false);
         }
         s.DernierBilan = $"{maintenant:dd/MM à HH:mm} : {bilan.Texte}";
     });
@@ -111,6 +118,9 @@ public static class PassageSauvegarde
         // Une copie qui s'arrête est retentée dans l'heure : la même raison ne se répète qu'une fois par jour.
         if (issue.Bilan is { Arret: not null } arretee)
             return avant.DernierRappel is { } dit && maintenant - dit < TimeSpan.FromDays(1) ? null : arretee.Texte;
+        // Tant qu'on n'a pas répondu, chaque passage retrouve le même doute.
+        if (issue.Bilan is { Doute: { } doute })
+            return avant.DernierRappel is { } rappele && maintenant - rappele < TimeSpan.FromDays(1) ? null : $"Un grand changement attend ta réponse. {doute.Texte}";
         if (issue.Bilan is { } b)
             return !b.Complet || avant.Derniere is null ? b.Texte : null;
         return (avant.Derniere ?? avant.Choisie) is { } d && maintenant - d > TimeSpan.FromDays(jours)

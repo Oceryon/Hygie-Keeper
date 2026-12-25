@@ -87,6 +87,14 @@ Faire revenir un fichier resté en ligne le demande à ton propre service (OneDr
 
 « Favoris » lit les favoris des navigateurs, sans ouvrir leurs mots de passe ni leur historique, et n'écrit jamais dans un navigateur. La copie est un fichier ordinaire dans ta sauvegarde : qui ouvre ce disque peut le lire.
 
+« Préparer un fichier » et « Photos par date » lisent et écrivent sur ce PC, par les outils d'image de Windows ; rien n'est envoyé, et le suivi n'en garde que des nombres. `photos-rangees.json` retient d'où vient chaque photo rangée, pour pouvoir la remettre ; Hygie n'y lit que des endroits du dossier rangé.
+
+« Changer de disque » demande à Windows de changer l'adresse d'un dossier de ton compte. La copie n'est lisible que par toi, Windows et les administrateurs, dès sa création, et chaque fichier est comparé à l'original avant le changement. Si le disque choisi n'est pas chiffré alors que l'actuel l'est, Hygie le dit avant.
+
+« Secours » lit l'état de la réparation de Windows. La fiche ne porte ni la clé de récupération, ni un mot de passe : elle laisse une ligne pour écrire où tu les ranges.
+
+« Wi-Fi » lit le signal que la carte reçoit, seulement quand tu cliques. Windows exige pour cela que la localisation soit permise aux applications de bureau, parce que les réseaux voisins disent où tu es : Hygie ne demande pas ta position, et des réseaux voisins ne garde que leur nombre, ni nom ni adresse. `wifi-pieces.json` reste sur ce PC.
+
 « Papiers » écrit dans Documents, « Papiers du PC », et n'en fait rien sortir. « Développement » interroge git sans rien envoyer, jamais en administrateur, et laisse de côté un dépôt dont la configuration nomme des commandes à lancer.
 
 La supervision ne regarde jamais, quel que soit le réglage : les touches frappées, le presse-papiers, l'image de l'écran, le titre des fenêtres, les sites visités, le contenu des fichiers. Le Broyeur et les Dossiers protégés ne laissent aucun nom de fichier, ni dans le journal ni dans le suivi.

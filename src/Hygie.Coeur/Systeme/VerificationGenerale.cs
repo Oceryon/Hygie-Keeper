@@ -56,6 +56,7 @@ public static class VerificationGenerale
         Simple("Sauvegarde", Hygie.Coeur.Sauvegarde.CopieSauvegarde.Page, _ => Preferences.Lire() is var p
             ? [.. Hygie.Coeur.Sauvegarde.CopieSauvegarde.Point(p.Sauvegarde, DateTime.Now), .. Hygie.Coeur.Sauvegarde.CopieSauvegarde.PointSecond(p.SecondeSauvegarde, DateTime.Now)] : []),
         Simple("Clé du disque", Hygie.Coeur.Sauvegarde.CleDeSecours.Page, _ => Entreprise.Gere ? [] : Hygie.Coeur.Sauvegarde.CleDeSecours.Points(Hygie.Coeur.Sauvegarde.CleDeSecours.Lire(), Preferences.Lire())),
+        Simple("Réparation de Windows", Hygie.Coeur.Sauvegarde.Secours.Page, _ => Entreprise.Gere ? [] : Hygie.Coeur.Sauvegarde.Secours.Points(Hygie.Coeur.Sauvegarde.Secours.LireReparation())),
         Simple("Registre", "Registre", jeton => [EntreesRegistre(new NettoyageRegistre(SourcesRegistre.Systeme()).Analyser(jeton).Count(e => e.Famille.CocheeParDefaut))]),
     ];
 

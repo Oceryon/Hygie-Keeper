@@ -1,0 +1,73 @@
+<UserControl x:Class="Hygie.App.Vues.SecoursVue"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Hygie.App"
+             xmlns:vues="clr-namespace:Hygie.App.Vues">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,14,0" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource Corps}" Margin="0,0,0,12"
+                       Text="{app:T 'Le jour où Windows ne démarre plus, Hygie ne s\'ouvrira pas non plus. Trois choses se préparent avant : la réparation de Windows, une clé USB qui démarre le PC, et une page de papier qui dit quoi faire, dans l\'ordre.'}" />
+            <vues:TravailVue />
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="{app:T 'La réparation de Windows'}" Style="{StaticResource TitreCarte}" />
+                    <TextBlock Text="{app:Lu Reparation, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource Texte}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ReparationEteinte, Mode=OneWay}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource Alerte}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="{app:T 'Rallumer la réparation'}" Style="{StaticResource BoutonPrincipal}" Margin="0,0,8,4" Command="{Binding RallumerCommande}" Visibility="{Binding PeutRallumer, Mode=OneWay, Converter={StaticResource SiVrai}}" />
+                        <Button Content="{app:T 'Ouvrir Hygie en administrateur'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE7EF;" Margin="0,0,8,4" Command="{Binding RelancerEnAdminCommande}" Visibility="{Binding ManqueAdmin, Mode=OneWay, Converter={StaticResource SiVrai}}" />
+                        <Button Content="{app:T 'L\'essayer dans Windows'}" Style="{StaticResource BoutonBase}" Margin="0,0,8,4" Command="{Binding EssayerCommande}"
+                                ToolTip="{app:T 'Ouvre la page Récupération : « Redémarrer maintenant » montre les outils, puis « Continuer » revient à Windows. Rien ne change sur le PC.'}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="{app:T 'La clé USB de secours'}" Style="{StaticResource TitreCarte}" />
+                    <TextBlock Text="{app:Lu Cle, Mode=OneWay}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Texte}" />
+                    <TextBlock Text="{app:T 'L\'outil de Windows la prépare, ce qui peut durer plusieurs heures. Il lui faut une clé d\'au moins 16 Go, et il efface tout ce qu\'elle contient.'}" Style="{StaticResource Petit}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <WrapPanel Margin="0,10,0,0">
+                        <Button Content="{app:T 'Préparer une clé…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE88E;" Margin="0,0,8,4" Command="{Binding FaireLaCleCommande}" ToolTip="{app:T 'Ouvre « Créer un lecteur de récupération », l\'outil de Windows. C\'est lui qui demande quelle clé effacer.'}" />
+                        <Button Content="{app:T 'Actualiser'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE72C;" Margin="0,0,8,4" Command="{Binding ActualiserCommande}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CadrePlein}" Margin="0,0,0,10" Visibility="{Binding AUneFiche, Mode=OneWay, Converter={StaticResource SiVrai}}">
+                <StackPanel>
+                    <TextBlock Text="{app:T 'La fiche à garder près du PC'}" Style="{StaticResource TitreCarte}" />
+                    <TextBlock Text="{app:T 'Une seule page, faite pour ce PC. Elle dit où est la clé de récupération, jamais ses chiffres.'}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    <WrapPanel Margin="0,10,0,6">
+                        <Button Content="{app:T 'Imprimer la fiche…'}" Style="{StaticResource BoutonPrincipal}" app:Habillage.Icone="&#xE749;" Margin="0,0,8,4" Command="{Binding ImprimerCommande}" />
+                        <Button Content="{app:T 'L\'enregistrer…'}" Style="{StaticResource BoutonBase}" app:Habillage.Icone="&#xE74E;" Margin="0,0,8,4" Command="{Binding EnregistrerCommande}" />
+                    </WrapPanel>
+                    <ItemsControl ItemsSource="{Binding Fiche, Mode=OneWay}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,8,0,0">
+                                    <TextBlock Text="{app:Lu Titre, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Texte}" />
+                                    <ItemsControl ItemsSource="{Binding Lignes, Mode=OneWay}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{app:Lu ., Mode=OneWay}" Style="{StaticResource Discret}" TextWrapping="Wrap" Margin="14,3,0,0" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

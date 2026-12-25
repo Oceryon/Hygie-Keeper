@@ -133,7 +133,7 @@ Sous chaque projet, ce qui n'existe que sur ce PC : fichiers modifiés, commits 
 
 ![Carte du disque](images/espace-disque.png)
 
-Choisis un lecteur ou un dossier, puis « Analyser ». Onze onglets, dont les deux derniers sont décrits plus bas :
+Choisis un lecteur ou un dossier, puis « Analyser ». Treize onglets, dont les quatre derniers sont décrits plus bas :
 
 - **Carte** : chaque dossier prend la surface de son poids. Un clic y entre, la flèche en haut en ressort, un clic droit l'ouvre dans l'Explorateur.
 - **Dossiers** et **Types** : la même chose en liste, et par genre de fichiers.
@@ -165,6 +165,34 @@ Ce qui ne tient pas dans la Corbeille n'y est pas envoyé : Windows l'effacerait
 Avant d'effacer, de donner ou de jeter un vieux disque ou une clé. « Comparer » lit ses fichiers et les cherche sur ce PC et dans ta sauvegarde si elle est branchée, par leur contenu : un fichier renommé est reconnu. Ce qui n'existe que là s'affiche, dossier par dossier. « Récupérer les cochés » les copie dans Documents et relit chaque copie. Le disque n'est pas modifié.
 
 Lis les lignes sous le résultat avant d'effacer : ce qui n'a pas pu être lu, les dossiers de Windows et de logiciels laissés de côté, et les fichiers dont il ne restera plus qu'un exemplaire. Au-delà de 4 Mo, un fichier de même taille et de même date se compare sur huit morceaux ; la case « Comparer chaque octet » lit tout, bien plus lentement. Ensuite, formate le disque sans « Formatage rapide ».
+
+#### Photos par date
+
+![Des photos en vrac, par année](images/photos-par-date.png)
+
+Des années de photos dans un seul dossier. Choisis-le, « Regarder ce dossier » : Hygie propose un dossier par année et un par mois, au même endroit. La date vient de la photo, sinon de son nom (« IMG_20240714 »). Quand ni l'une ni l'autre ne la disent, la photo est dans « Date incertaine », décochée : la date du fichier est souvent celle d'une copie.
+
+Le film d'une photo animée et les retouches suivent leur photo. Les sous-dossiers ne bougent pas. « Défaire le rangement » remet chaque photo où elle était, sauf celles que tu as déplacées depuis.
+
+#### Changer de disque
+
+![Images et Vidéos sur un autre disque](images/changer-de-disque.png)
+
+Le disque de Windows est plein et un autre disque du PC a de la place. « Déplacer » copie le dossier, relit chaque fichier, puis donne à Windows sa nouvelle adresse : l'Explorateur et les logiciels suivent. L'ancien exemplaire va à la Corbeille si tu l'acceptes. « Ramener » fait le chemin inverse.
+
+Hygie refuse un disque externe (débranché, Windows ne trouverait plus tes documents), un dossier dont OneDrive s'occupe, et le disque où va déjà ta sauvegarde. Ferme d'abord ce qui se sert du dossier. Un logiciel qui avait noté l'ancien emplacement peut te redemander où sont ses fichiers.
+
+### Préparer un fichier
+
+![Quatre fichiers, trois choses à en faire](images/preparer-un-fichier.png)
+
+Choisis tes fichiers ou glisse-les sur la page. L'original ne change jamais : le résultat se pose à côté.
+
+- **Une image qui s'ouvre partout.** La photo d'un iPhone (HEIC), l'image d'un site (WebP) ou une capture (PNG) devient un JPEG. Pour le HEIC, Windows a besoin de deux extensions du Microsoft Store ; la page les nomme si elles manquent.
+- **Des photos moins lourdes.** Pour un courriel, pour une annonce, ou presque la même. Une photo déjà légère est laissée telle quelle.
+- **Tous les scans dans un seul PDF.** Une page A4 par image, dans l'ordre de la liste. Un PDF peut en faire partie : ses pages deviennent des images, et leur texte ne se copie plus.
+
+La copie garde la date de la photo et perd le lieu où elle a été prise.
 
 ### Programmes
 
@@ -320,6 +348,14 @@ Qui est branché sur ton réseau, par câble ou en Wi-Fi. « Regarder qui est l�
 
 Les téléphones récents changent d'adresse exprès d'un réseau à l'autre, et parfois sur le même : l'un d'eux peut donc revenir comme nouveau. Si un appareil n'est à personne, change le mot de passe du Wi-Fi dans la page de ta box. Fais-le chez toi seulement ; sur un PC de travail, Hygie refuse.
 
+#### Wi-Fi
+
+![Le Wi-Fi, pièce par pièce](images/wifi.png)
+
+Avec un PC portable. Commence près de la box, écris le nom de la pièce, « Mesurer ici », puis passe à la suivante. Après deux ou trois pièces, Hygie dit ce qui aiderait : déplacer la box, poser un relais à mi-chemin, changer de canal, ou rien du tout. Sur un PC fixe, elle ne dit que ce qui se passe à sa place.
+
+Windows ne donne la force du Wi-Fi que si la localisation est permise aux applications de bureau : les réseaux autour de toi disent où tu es. « Permettre la localisation » ouvre le réglage ; tu peux la couper après.
+
 ### Sauvegarde
 
 ![Page Sauvegarde](images/sauvegarde.png)
@@ -334,6 +370,7 @@ Tes dossiers personnels copiés sur un autre disque, puis tenus à jour tout seu
 - **Trouvé ailleurs.** Beaucoup de programmes rangent leurs fichiers hors de tes dossiers : parties de jeux, courriels de Thunderbird, archives d'Outlook, pense-bêtes, sauvegardes d'iPhone. La page montre ceux qu'elle connaît et qui ne sont pas copiés ; « Ajouter » les prend. À la reprise sur un autre PC, ils arrivent dans Documents, « Repris de … » ; le Lisez-moi du disque dit d'où vient chacun, pour le remettre à sa place.
 - **Récupérer un fichier.** Onglet « Retrouver » : tape une partie de son nom, choisis la version, « Rendre au PC ». Il revient dans son dossier ; si un fichier du même nom y est encore, l'ancienne version se pose à côté avec sa date dans son nom. « Ailleurs… » choisit un autre dossier. Sans recherche, la page montre d'abord ce qui n'est plus sur le PC.
 - **Sans Hygie.** « Ouvrir la sauvegarde » : ce sont des fichiers ordinaires, à copier à la main depuis n'importe quel PC.
+- **Grand changement.** Si au moins deux cents fichiers, et un quart d'un dossier, ont disparu ou changé depuis la dernière copie, Hygie ne touche pas aux copies et te demande si c'est voulu. Les nouveaux fichiers se copient quand même. Des fichiers seulement rangés ailleurs ne comptent pas. Si une vingtaine reçoivent d'un coup une seconde fin de nom, c'est la trace d'un logiciel qui prend les fichiers en otage : débranche le disque de sauvegarde, puis suis « Une arnaque ».
 - **Contrôle.** Une fois par mois, après une copie, Hygie relit une part des fichiers au hasard et les compare aux originaux qui n'ont pas changé. Une copie illisible ou différente se dit, avec son nom.
 - **Essayer.** Une fois par an, l'Accueil propose un essai : cinq fichiers pris au hasard, rendus dans un dossier à part, que tu ouvres toi-même. Un disque peut rendre les bons octets d'une photo abîmée depuis longtemps ; toi seul le vois.
 - **Arrêter.** « Mettre en pause » suspend la copie ; « Ne plus sauvegarder » retire la tâche planifiée, et laisse les copies déjà faites sur le disque.
@@ -403,6 +440,16 @@ En dessous, « Chercher dans ces papiers » retrouve un magasin, un montant ou u
 Les sites que tu as gardés tiennent dans un fichier que personne ne pense à copier. Hygie met ceux de Chrome, Edge, Brave, Vivaldi, Opera et Firefox dans ta sauvegarde quand ils ont changé, et garde les douze derniers états de chacun. « Les enregistrer maintenant… » les écrit où tu veux.
 
 Pour les reprendre, dans n'importe quel navigateur : menu des favoris, « Importer », puis « Fichier HTML ». Les mots de passe et l'historique n'y sont pas, et Hygie n'écrit jamais dans un navigateur. Firefox fait sa propre copie une fois par jour : un favori de ce matin peut attendre demain.
+
+#### Secours
+
+![La réparation, la clé et la fiche](images/secours.png)
+
+Le jour où Windows ne démarre plus, Hygie ne s'ouvrira pas non plus. Trois choses se préparent avant :
+
+- **La réparation de Windows.** Après trois démarrages ratés, Windows ouvre seul ses outils, s'ils sont allumés. S'ils ne le sont pas, un bouton les rallume (en administrateur).
+- **La clé USB de secours.** C'est l'outil de Windows qui la prépare. Il lui faut une clé d'au moins 16 Go, dont il efface tout. Refais-la chaque année.
+- **La fiche.** Une page à imprimer, faite pour ce PC : sur quelle touche tapoter, où est la clé de récupération, où sont tes copies, et dans quel ordre essayer. Les lignes se remplissent à la main. N'y écris pas les chiffres de la clé de récupération.
 
 ### Vie privée
 

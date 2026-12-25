@@ -26,6 +26,9 @@ $env:PSModulePath = $PSHOME + '\Modules'; $dernier = { (Get-ComputerRestorePoint
 *[System[{0} and TimeCreated[@SystemTime>='{1}' and @SystemTime<='{2}']]]
 -NoProfile -Command "{0}"
 7-zip:7-zip
+<< /Type /Catalog /Pages 2 0 R >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {0} {1}] /Resources << /XObject << /I {2} 0 R >> >> /Contents {3} 0 R >>
+<< /Type /Pages /Count {0} /Kids [{1}] >>
 AMD Chipset Software
 AMD Software {0}
 ASP.NET Core
@@ -166,6 +169,7 @@ Opera
 Opera GX
 Oracle
 Ouvre Hygie en administrateur à la demande, sans question. Se retire dans ses Réglages.
+PDF (*.pdf)|*.pdf
 Package Cache
 Packages
 Par
@@ -391,6 +395,7 @@ dns {0}
 docker:desktop
 docker:docker_desktop
 dossiers
+dossiers déplacés
 double
 download --id "{0}" --exact --download-directory "{1}" --accept-package-agreements {2}
 eM Client
@@ -561,6 +566,7 @@ path
 pdf-xchange:pdf-xchange_editor
 peripheriques
 photo_{0}
+photos par date
 pilotes
 pip
 pipfile
@@ -582,6 +588,7 @@ promisor
 protection
 protections
 proxy {0}
+préparer un fichier
 pua
 public
 pushurl
@@ -591,6 +598,7 @@ python
 python:cpython
 python:python
 pythonw
+q {0} 0 0 {1} {2} {3} cm /I Do Q
 raccourcis
 racine {0}
 racines
@@ -628,6 +636,7 @@ sauvegardes
 schannel
 script proxy {0}
 script {0}
+secours
 securite
 service-{0}
 services
@@ -715,6 +724,7 @@ wmi {0} {1}
 word
 worktreeconfig
 wscript
+xref\n0 {0}\n0000000000 65535 f \n{1}trailer\n<< /Size {2} /Root 1 0 R >>\nstartxref\n{3}\n%%EOF\n
 yyyy-MM-dd HH'h'mm
 yyyy-MM-dd'T'HH:mm:ss
 yyyy-MM-dd'T'HH:mm:ss'Z'
@@ -724,6 +734,8 @@ zoom:meetings
 zoom:workplace
 zoom:workplace_desktop
 zoom:zoom
+{0} 0 obj\n<< {1}/Length {2} >>\nstream\n
+{0} 0 obj\n{1}\nendobj\n
 {0} : échec, {1}
 {0} bibliothèque chargée
 {0} bibliothèques chargées
@@ -736,6 +748,7 @@ zoom:zoom
 {0}.copie
 {0}.exe
 {0}.json.gz
+{0}.pdf
 {0}.pfx
 {0}.tmp
 {0}.txt
