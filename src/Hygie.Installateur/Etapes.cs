@@ -92,7 +92,7 @@ namespace Hygie.Installateur
             return true;
         }
 
-        private static bool Ouverte()
+        public static bool Ouverte()
         {
             var processus = Process.GetProcessesByName("Hygie");
             foreach (var p in processus)

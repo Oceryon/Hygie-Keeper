@@ -168,7 +168,7 @@ La fenêtre est dessinée par le processeur (`RenderMode.SoftwareOnly`, dans `Ap
 
 `src/Hygie.Installateur` est en .NET Framework 4.8, présent sur tout Windows 11 : il doit s'ouvrir là où .NET 10 manque. Il porte l'application en archive et ne demande l'administrateur que pour la copie. `Pose.cs` échange les dossiers d'un seul geste ; tout le reste (raccourci, « Applications installées », tâches) est fait par `Hygie.exe --inscrire`.
 
-`MiseAJourHygie` cherche, vérifie et télécharge ; `VeilleVersion` s'en sert une fois par jour et lance l'installateur avec `--mise-a-jour`, suivi de ce qu'Hygie doit recevoir en se rouvrant.
+`MiseAJourHygie` cherche, vérifie et télécharge ; `VeilleVersion` s'en sert une fois par jour et lance l'installateur avec `--mise-a-jour`, suivi de ce qu'Hygie doit recevoir en se rouvrant. Sans clic, c'est `--silencieux --rouvrir` ; `VersionTentee`, dans les préférences, empêche une version qui échoue de se retenter à chaque ouverture.
 
 ## Données
 

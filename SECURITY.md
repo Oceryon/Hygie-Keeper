@@ -119,7 +119,8 @@ Hygie tourne souvent en administrateur : ce qu'elle installe doit venir de son a
 - Signature absente ou fausse, empreinte différente, version plus ancienne : refus, et le fichier est supprimé. Un compte GitHub piraté ne suffit pas.
 - En administrateur, l'installateur est posé dans Program Files et tenu ouvert entre son contrôle et son lancement : aucun programme sans ces droits ne peut le remplacer.
 - L'ancienne version n'est retirée qu'une fois la nouvelle complète à sa place.
-- Rien ne s'installe sans ton clic, ou sans la commande `--silencieux` donnée à l'installateur. En silence, il ne donne jamais à Hygie l'ouverture en administrateur permanente, et refuse de revenir à une version plus ancienne.
+- Depuis la 1.45.0, Hygie ouverte en administrateur installe seule une version qui a passé ces contrôles, fenêtre rangée. Qui volerait la clé de l'auteur atteindrait donc ton PC sans ton clic. Le réglage « Installer les nouvelles versions toute seule », dans Mises à jour, le coupe.
+- L'installateur accepte la commande `--silencieux`. En silence, il ne donne jamais à Hygie l'ouverture en administrateur permanente, et refuse de revenir à une version plus ancienne.
 
 Cette signature ne remplace pas celle que Windows attend. Au premier téléchargement, rien ne prouve l'auteur à part la page d'où vient le fichier.
 

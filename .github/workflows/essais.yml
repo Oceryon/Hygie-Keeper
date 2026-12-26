@@ -58,3 +58,18 @@ jobs:
         shell: pwsh
         # L'essai entier, pesée du disque comprise, ne tourne que sur main : il prend dix minutes de plus.
         run: outils/essai-jetable.ps1 -Installateur (Get-Item publication/Installer-Hygie-Keeper-*.exe).FullName -Rapide:($env:GITHUB_EVENT_NAME -eq 'pull_request')
+
+  seule:
+    name: Mise à jour sans personne
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Se remplacer, se rouvrir, prendre la version publiée
+        shell: pwsh
+        run: outils/essai-maj-seule.ps1

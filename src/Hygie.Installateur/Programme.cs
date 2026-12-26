@@ -17,6 +17,9 @@ namespace Hygie.Installateur
 
         private const string ArgumentSilencieux = "--silencieux";
 
+        /// <summary>Avec --silencieux : Hygie s'est fermée pour laisser la place, et se rouvre que l'installation réussisse ou non.</summary>
+        private const string ArgumentRouvrir = "--rouvrir";
+
         /// <summary>Suivi d'un chemin : où écrire ce qui n'a pas marché, faute de fenêtre pour le dire.</summary>
         private const string ArgumentJournal = "--journal";
 
@@ -62,6 +65,7 @@ namespace Hygie.Installateur
             int j = Array.IndexOf(arguments, ArgumentJournal);
             var journal = j >= 0 && j + 1 < arguments.Length ? arguments[j + 1] : null;
             var etape = "";
+            bool rouvrir = arguments.Contains(ArgumentRouvrir);
             try
             {
                 etape = "version";
@@ -71,13 +75,13 @@ namespace Hygie.Installateur
                 if (!Etapes.DotNetPresent())
                     Etapes.PoserDotNet();
                 etape = "fermeture d'Hygie";
-                bool ouverte = Etapes.Fermer();
+                rouvrir |= Etapes.Fermer();
                 etape = "copie";
                 // Les droits d'administrateur permanents ne se donnent pas sans que quelqu'un l'ait choisi.
                 Etapes.Copier(administrateur: false);
                 etape = "déclaration à Windows";
                 Etapes.Declarer();
-                if (ouverte)
+                if (rouvrir)
                     Etapes.Ouvrir(new[] { "--zone" });
                 Noter("Hygie Keeper " + Etapes.Version + " installée dans " + Etapes.Cible + ".");
                 return 0;
@@ -85,6 +89,9 @@ namespace Hygie.Installateur
             catch (Exception e)
             {
                 Noter("Arrêt à l'étape « " + etape + " » : " + e.Message);
+                // L'ancienne version est toujours là : sans elle, plus personne ne surveillerait ce PC.
+                if (rouvrir && Etapes.VersionInstallee() != null && !Etapes.Ouverte())
+                    Etapes.Ouvrir(new[] { "--zone" });
                 return 1;
             }
 

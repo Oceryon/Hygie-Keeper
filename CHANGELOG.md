@@ -1,6 +1,22 @@
 # Journal des versions
 
-La plus récente en haut. Les versions 0.1 à 1.44 datent toutes de la même semaine : Hygie est jeune.
+La plus récente en haut. Les versions 0.1 à 1.45 datent toutes de la même semaine : Hygie est jeune.
+
+## 1.45.0 (26/12/2026)
+
+Hygie installe seule ses nouvelles versions, quand sa fenêtre est rangée. Celle-ci s'installe encore d'un clic.
+
+### Ajouté
+
+- Fenêtre rangée, rien en cours, pas de jeu ni de film en plein écran : Hygie se remplace et reprend sa place près de l'horloge, puis te le dit. Le fichier passe les mêmes contrôles qu'avant : signature de l'auteur et empreinte.
+- Il faut qu'elle s'ouvre en administrateur. Sinon Windows te demanderait ton accord : elle te prévient et attend ton clic, comme avant.
+- Le réglage « Installer les nouvelles versions toute seule » le coupe, dans Mises à jour, onglet « Hygie Keeper ».
+- Une installation ratée rouvre l'ancienne version, et ne se retente pas seule.
+
+### Pour qui lit le code
+
+- L'installateur connaît `--rouvrir`, avec `--silencieux`.
+- `outils/essai-maj-seule.ps1` installe la même Hygie sous un vieux numéro et attend qu'elle prenne la version publiée.
 
 ## 1.44.1 (25/12/2026)
 

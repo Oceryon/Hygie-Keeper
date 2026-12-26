@@ -37,7 +37,8 @@ public static class PcLibre
     /// <summary>Un geste récent, ou un plein écran : une manette et un film ne passent pas pour des gestes.</summary>
     private static bool Occupe() => MesuresCommunes.SansGeste() < Calme || PleinEcran();
 
-    private static bool PleinEcran() => SHQueryUserNotificationState(out int etat) == 0 && etat is Occupee or JeuPleinEcran or Presentation;
+    /// <summary>Un jeu, un film ou une présentation tient l'écran.</summary>
+    public static bool PleinEcran() => SHQueryUserNotificationState(out int etat) == 0 && etat is Occupee or JeuPleinEcran or Presentation;
 
     private const int Occupee = 2, JeuPleinEcran = 3, Presentation = 4;
 

@@ -133,7 +133,7 @@ Page by page, in detail: [user guide](docs/guide.en.md).
 2. Windows probably shows "Windows protected your PC": "More info", then "Run anyway". Windows does not know the publisher: a certificate it recognizes is paid for every year.
 3. Accept the approval Windows asks for to write to `C:\Program Files\Hygie`.
 
-Hygie then tells you when a new version comes out, and installs it with one click. It checks each one itself: the announcement is signed by the author, with a key kept off GitHub, and the installer's fingerprint must match.
+Hygie then installs its new versions on its own, when its window is put away. If it does not open as administrator, it tells you and waits for your click. It checks each one itself: the announcement is signed by the author, with a key kept off GitHub, and the installer's fingerprint must match.
 
 If .NET 10, the free Microsoft engine Hygie needs, is missing, the installer adds it through winget. Hygie is uninstalled from "Installed apps" in Windows.
 

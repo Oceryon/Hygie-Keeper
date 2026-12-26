@@ -300,7 +300,10 @@
                             <StackPanel>
                                 <CheckBox IsChecked="{Binding ChercherSeule}" Style="{StaticResource Interrupteur}" Content="{app:T 'Chercher chaque jour et me prévenir d\'une nouvelle version'}" />
                                 <TextBlock TextWrapping="Wrap" Margin="52,8,0,0" Style="{StaticResource Discret}"
-                                           Text="{app:T 'Hygie lit la page publique des versions, sans rien dire de toi ni de ce PC. Elle n\'installe rien sans ton clic, et refuse un fichier que son auteur n\'a pas signé.'}" />
+                                           Text="{app:T 'Hygie lit la page publique des versions, sans rien dire de toi ni de ce PC. Elle refuse un fichier que son auteur n\'a pas signé.'}" />
+                                <CheckBox IsChecked="{Binding InstallerSeule}" IsEnabled="{Binding ChercherSeule}" Style="{StaticResource Interrupteur}" Margin="0,16,0,0" Content="{app:T 'Installer les nouvelles versions toute seule'}" />
+                                <TextBlock TextWrapping="Wrap" Margin="52,8,0,0" Style="{StaticResource Discret}"
+                                           Text="{app:T 'Quand sa fenêtre est rangée et que rien ne travaille, Hygie change de version et reprend sa place près de l\'horloge. Il faut qu\'elle s\'ouvre en administrateur ; sinon, elle te prévient et attend ton clic.'}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>

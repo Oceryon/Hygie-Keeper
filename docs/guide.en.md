@@ -258,7 +258,7 @@ A version refused by its installer is tried again once a week. "Remove missing o
 - **After**: settings that went back, with a button to restore them, protections that were turned off, devices that stopped working, what appeared. Hygie compares with the state it notes every week while it runs; "Record the PC's state" does it right away.
 - **Going back**: Windows allows it for ten days. The deadline is written, and the button opens the page that does it. Emptying "Windows.old" puts an end to it.
 
-**Hygie Keeper**: Hygie itself. It looks for a new version every day and tells you once. "Install version…" downloads it, checks that it really comes from its author, then Hygie closes and opens again. If it is in the middle of something, it asks you to wait. You also get there from the version number, at the bottom left, and from the icon near the clock.
+**Hygie Keeper**: Hygie itself. It looks for a new version every day and installs it on its own, with its window put away, if it opens as administrator; otherwise it tells you once. Either can be turned off. "Install version…" downloads it, checks that it really comes from its author, then Hygie closes and opens again. If it is in the middle of something, it asks you to wait. You also get there from the version number, at the bottom left, and from the icon near the clock.
 
 ### Optimization
 

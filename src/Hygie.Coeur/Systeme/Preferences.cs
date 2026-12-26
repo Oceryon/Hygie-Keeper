@@ -95,6 +95,12 @@ public sealed class Preferences
     /// <summary>Demander chaque jour à GitHub si une nouvelle Hygie est publiée.</summary>
     public bool ChercherVersions { get; set; } = true;
 
+    /// <summary>Installer sans clic les nouvelles Hygie, quand sa fenêtre est rangée et que rien ne travaille.</summary>
+    public bool InstallerVersions { get; set; } = true;
+
+    /// <summary>Version qu'Hygie a commencé à installer seule. Un échec ne se retente pas : il recommencerait à chaque ouverture.</summary>
+    public string? VersionTentee { get; set; }
+
     public DateTime? DerniereRechercheVersion { get; set; }
 
     /// <summary>Demander quatre fois par jour à winget quels logiciels ont une version plus récente.</summary>
