@@ -63,6 +63,17 @@ public sealed class MiseAJourHygieTests : IDisposable
         Assert.Null(await Service.ChercherAsync("1.22.0"));
     }
 
+    [Theory]
+    [InlineData(true, true, true, null, true)]
+    [InlineData(true, true, true, "1.44.0", true)]
+    // Un échec ne se retente pas seul ; sans droits, Windows poserait une question.
+    [InlineData(true, true, true, "1.45.0", false)]
+    [InlineData(true, true, false, null, false)]
+    [InlineData(true, false, true, null, false)]
+    [InlineData(false, true, true, null, false)]
+    public void Ne_s_installe_seule_que_si_c_est_voulu_et_sans_question(bool chercher, bool installer, bool administrateur, string? tentee, bool attendu) =>
+        Assert.Equal(attendu, MiseAJourHygie.PeutSInstallerSeule("1.45.0", new Preferences { ChercherVersions = chercher, InstallerVersions = installer, VersionTentee = tentee }, administrateur));
+
     [Fact]
     public async Task Rien_de_publie_n_est_pas_une_erreur() => Assert.Null(await Service.ChercherAsync("1.22.0"));
 

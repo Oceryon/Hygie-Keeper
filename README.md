@@ -165,7 +165,7 @@ Chaque refus a sa raison dans la [feuille de route](FEUILLE-DE-ROUTE.md#écarté
 2. Windows affiche sans doute « Windows a protégé votre ordinateur » : « Informations complémentaires », puis « Exécuter quand même ».
 3. Accepte l'accord que Windows demande pour écrire dans `C:\Program Files\Hygie`.
 
-Hygie prévient ensuite quand une nouvelle version sort, et l'installe d'un clic.
+Hygie installe ensuite seule ses nouvelles versions, quand sa fenêtre est rangée. Si elle ne s'ouvre pas en administrateur, elle te prévient et attend ton clic.
 
 <details>
 <summary>Pourquoi cet avertissement de Windows ?</summary>
@@ -194,7 +194,7 @@ Elle se désinstalle depuis « Applications installées » de Windows.
 <br>
 
 ```powershell
-.\Installer-Hygie-Keeper-1.44.1.exe --silencieux --journal "$env:TEMP\hygie.txt"
+.\Installer-Hygie-Keeper-1.45.0.exe --silencieux --journal "$env:TEMP\hygie.txt"
 ```
 
 Le code de sortie vaut 0 si tout s'est bien passé ; le journal dit le reste. Depuis une console sans droits d'administrateur, Windows demande quand même son accord.

@@ -57,6 +57,16 @@ public sealed class VersionHygieVM : ObservableObject
         }
     }
 
+    public bool InstallerSeule
+    {
+        get => Preferences.Lire().InstallerVersions;
+        set
+        {
+            Preferences.Modifier(p => p.InstallerVersions = value);
+            Signaler(nameof(InstallerSeule));
+        }
+    }
+
     public ICommand ChercherCommande { get; }
     public ICommand InstallerCommande { get; }
     public ICommand VoirCommande { get; } = new Commande(() => Lancement.Ouvrir("https://github.com/Oceryon/Hygie-Keeper/releases"));

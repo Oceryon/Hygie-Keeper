@@ -7,8 +7,8 @@ using Hygie.Coeur.Systeme;
 namespace Hygie.App;
 
 /// <summary>
-/// Les nouvelles versions d'Hygie elle-même : cherchées une fois par jour tant qu'elle tourne, annoncées une seule fois,
-/// installées seulement quand l'utilisateur le demande.
+/// Les nouvelles versions d'Hygie elle-même : cherchées une fois par jour tant qu'elle tourne, puis installées sans clic
+/// quand la fenêtre est rangée. Sans droits d'administrateur, ou si ce réglage est coupé, annoncées une seule fois.
 /// </summary>
 internal static class VeilleVersion
 {
@@ -32,7 +32,9 @@ internal static class VeilleVersion
         {
             _minuteur.Interval = Regard;
             await Task.Run(Ranger);
+            DireLeResultat();
             await RonderAsync();
+            await InstallerSeuleAsync();
         };
         _minuteur.Start();
     }
@@ -49,7 +51,7 @@ internal static class VeilleVersion
             return;
         try
         {
-            if (await ChercherAsync() is not { } version || preferences.VersionAnnoncee == version.Version)
+            if (await ChercherAsync() is not { } version || preferences.VersionAnnoncee == version.Version || PeutSInstallerSeule(version))
                 return;
             Preferences.Modifier(p => p.VersionAnnoncee = version.Version);
             Notification.Afficher($"{Produit.Nom} {version.Version} est disponible", "Clique ici pour voir ce qui change et l'installer.", Page);
@@ -57,6 +59,43 @@ internal static class VeilleVersion
         // Sans connexion, on réessaiera dans une demi-heure : rien à en dire.
         catch (ErreurMiseAJour e) { Suivi.NoterErreur("nouvelle version", e); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Suivi.NoterErreur("nouvelle version", e); }
+    }
+
+    private static bool PeutSInstallerSeule(VersionPubliee version) =>
+        MiseAJourHygie.PeutSInstallerSeule(version.Version, Preferences.Lire(), Privileges.EstAdministrateur());
+
+    /// <summary>Le moment de se fermer sans que personne le remarque.</summary>
+    private static bool PersonneNeRegarde() =>
+        Application.Current is App { FenetreVisible: false } && Empechement() is null && !CommandeAsynchrone.UneEnCours
+        && !System.Windows.Interop.ComponentDispatcher.IsThreadModal && !Hygie.Coeur.Surveillance.PcLibre.PleinEcran();
+
+    private static async Task InstallerSeuleAsync()
+    {
+        if (Disponible is not { } version || !PeutSInstallerSeule(version) || !PersonneNeRegarde())
+            return;
+        try
+        {
+            await using (var installateur = await new MiseAJourHygie().TelechargerAsync(version, MiseAJourHygie.Depot))
+            {
+                // Le téléchargement a pris du temps : la fenêtre a pu se rouvrir. On réessaiera dans une demi-heure.
+                if (!PersonneNeRegarde())
+                    return;
+                Preferences.Modifier(p => p.VersionTentee = version.Version);
+                MiseAJourHygie.LancerSansFenetre(installateur);
+            }
+            Suivi.Noter("nouvelle version", $"installateur {version.Version} lancé, sans fenêtre");
+            ((App)Application.Current).Quitter();
+        }
+        catch (Exception e) when (e is ErreurMiseAJour or IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { Suivi.NoterErreur("nouvelle version", e); }
+    }
+
+    /// <summary>Après une installation sans personne : dit qu'elle a eu lieu. Ratée, RonderAsync l'annonce avec son bouton.</summary>
+    private static void DireLeResultat()
+    {
+        if (Preferences.Lire().VersionTentee is not { } tentee || MiseAJourHygie.EstPlusRecente(tentee, Produit.Version))
+            return;
+        Preferences.Modifier(p => p.VersionTentee = null);
+        Notification.Afficher($"{Produit.Nom} {Produit.Version} est installée", "Elle s'est mise à jour toute seule.", Page);
     }
 
     /// <exception cref="ErreurMiseAJour">La recherche n'a pas abouti.</exception>
@@ -93,6 +132,8 @@ internal static class VeilleVersion
             // Le téléchargement a pris du temps : un autre travail a pu commencer.
             if (Empechement() is { } raison)
                 throw new ErreurMiseAJour(raison);
+            // Un clic n'est pas une mise à jour « toute seule ».
+            Preferences.Modifier(p => p.VersionTentee = null);
             try { MiseAJourHygie.Lancer(installateur, OuvertureAdministrateur.ArgumentPage, Page); }
             catch (System.ComponentModel.Win32Exception e) { throw new ErreurMiseAJour($"L'installateur n'a pas pu s'ouvrir : {e.Message}", e); }
         }
@@ -105,6 +146,8 @@ internal static class VeilleVersion
     {
         try
         {
+            if (File.Exists(MiseAJourHygie.Journal))
+                Suivi.Noter("nouvelle version", File.ReadAllText(MiseAJourHygie.Journal).Trim());
             MiseAJourHygie.Vider(MiseAJourHygie.Depot);
             // Sans quoi la page Registre proposerait de nettoyer derrière Hygie à chaque mise à jour.
             Hygie.Coeur.Registre.NettoyageRegistre.Oublier(MiseAJourHygie.Depot);

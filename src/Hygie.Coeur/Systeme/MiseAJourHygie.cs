@@ -26,6 +26,9 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
     public const string Signature = "hygie.json.sig";
     public const string ArgumentMiseAJour = "--mise-a-jour";
 
+    /// <summary>Sans fenêtre, en notant le résultat, et en rouvrant Hygie dans la zone de notification quoi qu'il arrive.</summary>
+    private const string ArgumentSilencieux = "--silencieux", ArgumentRouvrir = "--rouvrir", ArgumentJournal = "--journal";
+
     /// <summary>Par le numéro du dépôt : un nom de compte se change, et n'importe qui peut reprendre l'ancien.</summary>
     internal const string Publications = "https://api.github.com/repositories/1509075566/releases/latest";
     private const int AnnonceMax = 1 << 20;
@@ -97,6 +100,16 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
         ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Hygie.telechargement")
         : Path.Combine(Produit.Donnees, "telechargement");
 
+    /// <summary>Ce que l'installateur a noté la dernière fois qu'Hygie s'est mise à jour seule.</summary>
+    public static string Journal { get; } = Path.Combine(Depot, "installation.txt");
+
+    /// <summary>
+    /// Vrai si cette version peut s'installer sans personne : c'est voulu, Windows ne posera pas de question, et elle n'a
+    /// pas déjà échoué.
+    /// </summary>
+    public static bool PeutSInstallerSeule(string version, Preferences preferences, bool administrateur) =>
+        preferences.ChercherVersions && preferences.InstallerVersions && administrateur && preferences.VersionTentee != version;
+
     /// <summary>
     /// Télécharge l'installateur et le vérifie. Le fichier est rendu ouvert : tant qu'il l'est, personne ne peut le
     /// remplacer entre la vérification et le lancement.
@@ -139,9 +152,14 @@ public sealed class MiseAJourHygie(HttpMessageHandler? reseau = null, string? cl
 
     /// <summary>Lance l'installateur vérifié, qui ferme Hygie, la remplace et la rouvre.</summary>
     /// <param name="arguments">Rendus à Hygie quand elle se rouvre.</param>
-    public static void Lancer(FileStream installateur, params string[] arguments)
+    public static void Lancer(FileStream installateur, params string[] arguments) => Demarrer(installateur, [ArgumentMiseAJour, .. arguments]);
+
+    /// <summary>Lance l'installateur vérifié, sans fenêtre.</summary>
+    public static void LancerSansFenetre(FileStream installateur) => Demarrer(installateur, [ArgumentSilencieux, ArgumentRouvrir, ArgumentJournal, Journal]);
+
+    private static void Demarrer(FileStream installateur, string[] arguments)
     {
-        var demande = new ProcessStartInfo(installateur.Name, [ArgumentMiseAJour, .. arguments])
+        var demande = new ProcessStartInfo(installateur.Name, arguments)
         {
             UseShellExecute = false,
             WorkingDirectory = Environment.SystemDirectory,

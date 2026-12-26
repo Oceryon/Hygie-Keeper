@@ -207,6 +207,8 @@ public partial class App : Application
             Suivi.Ouvrir(mode);
     }
 
+    public bool FenetreVisible => _fenetre is { IsVisible: true };
+
     /// <summary>Montre la fenêtre, en la créant au besoin (lancement direct dans la zone), sur la page demandée.</summary>
     public void Ouvrir(string? page = null)
     {

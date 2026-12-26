@@ -254,7 +254,7 @@ Une version que son installateur refuse est retentée une fois par semaine. « R
 - **Après** : les réglages revenus en arrière, avec « Remettre », les protections retombées, les appareils qui ne marchent plus, ce qui est apparu. Hygie compare avec l'état qu'elle note chaque semaine tant qu'elle tourne ; « Noter l'état du PC » le fait tout de suite.
 - **Revenir en arrière** : Windows le permet dix jours. La date limite est écrite, et le bouton ouvre la page qui le fait. Vider « Windows.old » y met fin.
 
-**Hygie Keeper** : Hygie elle-même. Elle cherche une nouvelle version chaque jour et te prévient une fois. « Installer la version… » la télécharge, contrôle qu'elle vient bien de son auteur, puis Hygie se ferme et se rouvre. Si elle est en plein travail, elle te demande d'attendre. On y arrive aussi par le numéro de version, en bas à gauche, et par l'icône près de l'horloge.
+**Hygie Keeper** : Hygie elle-même. Elle cherche une nouvelle version chaque jour et l'installe seule, fenêtre rangée, si elle s'ouvre en administrateur ; sinon elle te prévient une fois. Un réglage coupe l'un ou l'autre. « Installer la version… » la télécharge, contrôle qu'elle vient bien de son auteur, puis Hygie se ferme et se rouvre. Si elle est en plein travail, elle te demande d'attendre. On y arrive aussi par le numéro de version, en bas à gauche, et par l'icône près de l'horloge.
 
 ### Optimisation
 
