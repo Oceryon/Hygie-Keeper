@@ -70,10 +70,19 @@ namespace Hygie.Installateur
                 return "winget.exe";
             using (var paquets = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications"))
                 return (paquets?.GetSubKeyNames() ?? new string[0])
-                    .Where(n => n.StartsWith("Microsoft.DesktopAppInstaller_", StringComparison.OrdinalIgnoreCase) && n.Contains("_x64__"))
+                    .Where(n => n.StartsWith("Microsoft.DesktopAppInstaller_", StringComparison.OrdinalIgnoreCase)
+                        && n.Contains("_x64__")
+                        && n.EndsWith("_8wekyb3d8bbwe", StringComparison.OrdinalIgnoreCase))
+                    .OrderBy(VersionPaquet)
                     .Select(n => Path.Combine(Programmes, "WindowsApps", n, "winget.exe"))
                     .LastOrDefault(File.Exists)
                     ?? throw new Obstacle(Dit.T(".NET 10 manque sur ce PC. Prends « .NET Desktop Runtime 10, x64 » sur la page de Microsoft, installe-le, puis réessaie.", ".NET 10 is missing on this PC. Get \".NET Desktop Runtime 10, x64\" from the Microsoft page, install it, then try again.", "Falta .NET 10 en este PC. Descarga «.NET Desktop Runtime 10, x64» en la página de Microsoft, instálalo e inténtalo de nuevo."));
+        }
+
+        private static Version VersionPaquet(string nom)
+        {
+            var morceaux = nom.Split('_');
+            return morceaux.Length >= 2 && Version.TryParse(morceaux[1], out var version) ? version : new Version(0, 0);
         }
 
         /// <summary>Demande à l'Hygie ouverte de se fermer ; rend vrai si une Hygie tournait.</summary>
