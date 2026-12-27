@@ -37,7 +37,7 @@ namespace Hygie.Installateur
             }
             catch when (remplace)
             {
-                Directory.Move(ancien, cible);
+                Deplacer(ancien, cible, essais);
                 throw;
             }
             // L'ancienne version ne sert plus ; si un fichier résiste, la prochaine installation le retirera.
