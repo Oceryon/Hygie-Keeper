@@ -145,7 +145,7 @@ public static class OuvertureAdministrateur
                 gardes.Add(Installation.ArgumentZone);
             else if (arguments[i] == ArgumentApres && suivi && int.TryParse(arguments[i + 1], out int numero))
                 (gardes, i) = ([.. gardes, ArgumentApres, $"{numero}"], i + 1);
-            else if (arguments[i] == ArgumentPage && suivi && !arguments[i + 1].Contains('"') && !arguments[i + 1].StartsWith('-'))
+            else if (arguments[i] == ArgumentPage && suivi && !arguments[i + 1].Contains('"') && !arguments[i + 1].StartsWith('-') && !arguments[i + 1].EndsWith('\\'))
                 (gardes, i) = ([.. gardes, ArgumentPage, arguments[i + 1]], i + 1);
         }
         return [.. gardes];
