@@ -200,4 +200,6 @@ internal static class AnnonceRapport
         };
         _minuteur.Start();
     }
+
+    public static void Arreter() => _minuteur?.Stop();
 }

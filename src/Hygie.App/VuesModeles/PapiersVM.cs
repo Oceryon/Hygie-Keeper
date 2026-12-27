@@ -214,6 +214,8 @@ internal static class VeilleGaranties
         _minuteur.Start();
     }
 
+    public static void Arreter() => _minuteur?.Stop();
+
     private static IReadOnlyList<(string, string)> Passer()
     {
         try

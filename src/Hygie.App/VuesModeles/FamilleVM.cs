@@ -198,6 +198,12 @@ internal static class VeilleFamille
         _appels.Start();
     }
 
+    public static void Arreter()
+    {
+        _minuteur?.Stop();
+        _appels?.Stop();
+    }
+
     /// <summary>Ce que la famille a de neuf à dire ici, et si quelqu'un attend une réponse en ce moment.</summary>
     private static (IReadOnlyList<(string Titre, string Texte, bool Recue)> Annonces, bool Attend) Ecouter()
     {
