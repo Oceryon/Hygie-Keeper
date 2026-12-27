@@ -183,6 +183,7 @@ public sealed class Superviseur(IReadOnlyList<Veilleur> catalogue, JournalSuperv
             p.Sonde.Dispose();
         _postes.Clear();
         _mesures.Dispose();
+        _arret.Dispose();
     }
 
     /// <summary>Tient la place d'un veilleur que ce PC ne permet pas (pas de carte graphique mesurable…).</summary>
