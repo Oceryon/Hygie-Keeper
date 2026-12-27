@@ -327,7 +327,10 @@ public partial class App : Application
         VeilleVersion.Arreter();
         VeilleLogiciels.Arreter();
         VeilleFailles.Arreter();
+        AnnonceRapport.Arreter();
+        VeilleFamille.Arreter();
         VeilleWindows.Arreter();
+        VeilleGaranties.Arreter();
         _instance?.Dispose();
         Suivi.Fermer($"code {e.ApplicationExitCode}");
         base.OnExit(e);
