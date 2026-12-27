@@ -488,6 +488,19 @@ public sealed class SupervisionTests(ITestOutputHelper sortie) : IDisposable
         Assert.False(prevenu);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-30)]
+    public void Superviseur_BorneJoursSupervisionAvantDePurger(int jours)
+    {
+        var journal = new JournalSupervision(_dossier);
+        journal.Ajouter([new Evenement(Midi.AddHours(-2), "a", Gravite.Information, "récent", "")]);
+        using var superviseur = new Superviseur([], journal);
+        superviseur.Appliquer(new Preferences { JoursSupervision = jours });
+        superviseur.Passer(Midi);
+        Assert.Single(journal.Lire(Midi.AddDays(-1)));
+    }
+
     [Fact]
     public void Superviseur_CouperUnVeilleurEffaceSesReperes_PasLaPause()
     {
