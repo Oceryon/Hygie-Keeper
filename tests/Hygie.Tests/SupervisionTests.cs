@@ -539,6 +539,16 @@ public sealed class SupervisionTests(ITestOutputHelper sortie) : IDisposable
         Assert.True(retenue.Demander(Midi.AddHours(2)));
     }
 
+    [Fact]
+    public void Retenue_UnReculDHorlogeNeBloquePasLesNotifications()
+    {
+        var retenue = new Retenue();
+        for (int i = 0; i < 6; i++)
+            Assert.True(retenue.Demander(Midi));
+        Assert.Null(retenue.Demander(Midi));
+        Assert.True(retenue.Demander(Midi.AddMinutes(-10)));
+    }
+
     // --- Sur ce PC ---
 
     [Fact]

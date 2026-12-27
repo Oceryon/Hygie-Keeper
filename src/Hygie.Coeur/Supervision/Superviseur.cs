@@ -200,7 +200,7 @@ public sealed class Retenue(int parHeure = 6)
     /// <returns>Vrai pour envoyer, nul pour envoyer le renvoi à la page, faux pour se taire.</returns>
     public bool? Demander(DateTime maintenant)
     {
-        while (_envois.Count > 0 && maintenant - _envois.Peek() > TimeSpan.FromHours(1))
+        while (_envois.Count > 0 && (maintenant - _envois.Peek() > TimeSpan.FromHours(1) || _envois.Peek() > maintenant))
             _envois.Dequeue();
         if (_envois.Count > parHeure)
             return false;
