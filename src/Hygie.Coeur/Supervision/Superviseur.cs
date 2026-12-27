@@ -124,7 +124,7 @@ public sealed class Superviseur(IReadOnlyList<Veilleur> catalogue, JournalSuperv
             if (maintenant - _menage > TimeSpan.FromHours(12))
             {
                 _menage = maintenant;
-                journal.Oublier(maintenant.AddDays(-_preferences.JoursSupervision));
+                journal.Oublier(maintenant.AddDays(-Math.Max(1, _preferences.JoursSupervision)));
             }
         }
     }
