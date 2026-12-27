@@ -152,11 +152,34 @@ namespace Hygie.Installateur
         }
 
         public static void Ouvrir(IEnumerable<string> arguments) =>
-            Process.Start(new ProcessStartInfo(Installee, string.Join(" ", arguments.Select(a => a.Contains(" ") ? "\"" + a + "\"" : a)))
+            Process.Start(new ProcessStartInfo(Installee, string.Join(" ", arguments.Select(Citer)))
             {
                 UseShellExecute = false,
                 WorkingDirectory = Cible,
             })?.Dispose();
+
+        /// <summary>Entoure et échappe un argument selon les règles de découpage de Windows (CommandLineToArgvW).</summary>
+        private static string Citer(string argument)
+        {
+            if (argument.Length > 0 && argument.IndexOfAny(new[] { ' ', '\t', '"' }) < 0)
+                return argument;
+            var texte = new System.Text.StringBuilder("\"");
+            int barres = 0;
+            foreach (char c in argument)
+            {
+                if (c == '\\')
+                {
+                    barres++;
+                    continue;
+                }
+                if (c == '"')
+                    texte.Append('\\', barres * 2 + 1).Append('"');
+                else
+                    texte.Append('\\', barres).Append(c);
+                barres = 0;
+            }
+            return texte.Append('\\', barres * 2).Append('"').ToString();
+        }
 
         public static bool EstAdministrateur() => new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
 
