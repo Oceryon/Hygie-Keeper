@@ -212,8 +212,12 @@ public static partial class OutilsWindows
         var sortie = LireAsync(processus.StandardOutput, avance, delai.Token);
         var erreurs = processus.StandardError.ReadToEndAsync(delai.Token);
         try { await processus.WaitForExitAsync(delai.Token); }
-        catch (OperationCanceledException) when (!jeton.IsCancellationRequested)
+        catch (OperationCanceledException)
         {
+            // Un outil bloqué continuerait seul en arrière-plan après l'abandon.
+            try { processus.Kill(); }
+            catch (Exception e) when (e is InvalidOperationException or Win32Exception) { }
+            jeton.ThrowIfCancellationRequested();
             throw new TimeoutException($"{outil} n'a pas répondu en {limite.TotalMinutes:0} minutes.");
         }
         return (processus.ExitCode, await sortie + await erreurs);
