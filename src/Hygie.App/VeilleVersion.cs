@@ -16,7 +16,7 @@ internal static class VeilleVersion
 
     private static readonly TimeSpan Chaque = TimeSpan.FromHours(24), Regard = TimeSpan.FromMinutes(30);
     private static DispatcherTimer? _minuteur;
-    private static bool _cherchee;
+    private static bool _cherchee, _enCours, _arrete;
 
     /// <summary>Version qui attend d'être installée, nulle si Hygie est à jour ou n'a pas encore cherché.</summary>
     public static VersionPubliee? Disponible { get; private set; }
@@ -26,20 +26,40 @@ internal static class VeilleVersion
 
     public static void Demarrer()
     {
+        _arrete = false;
         // Laisse l'ouverture se faire ; ensuite, un regard toutes les demi-heures suffit à tenir le rythme après une veille.
-        _minuteur = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-        _minuteur.Tick += async (_, _) =>
+        var minuteur = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        _minuteur = minuteur;
+        minuteur.Tick += async (_, _) =>
         {
-            _minuteur.Interval = Regard;
-            await Task.Run(Ranger);
-            DireLeResultat();
-            await RonderAsync();
-            await InstallerSeuleAsync();
+            if (_enCours || _arrete)
+                return;
+            _enCours = true;
+            minuteur.Stop();
+            minuteur.Interval = Regard;
+            try
+            {
+                await Task.Run(Ranger);
+                DireLeResultat();
+                await RonderAsync();
+                await InstallerSeuleAsync();
+            }
+            catch (Exception e) when (e is not OutOfMemoryException) { Suivi.NoterErreur("nouvelle version", e); }
+            finally
+            {
+                _enCours = false;
+                if (!_arrete)
+                    minuteur.Start();
+            }
         };
-        _minuteur.Start();
+        minuteur.Start();
     }
 
-    public static void Arreter() => _minuteur?.Stop();
+    public static void Arreter()
+    {
+        _arrete = true;
+        _minuteur?.Stop();
+    }
 
     private static async Task RonderAsync()
     {
